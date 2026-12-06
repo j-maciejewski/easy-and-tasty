@@ -9,7 +9,7 @@ import {
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { forwardRef } from "react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 // Navigation supports two levels: only childless items may be nested under a top-level item.
 const withDepthLimit = (navigation: NavigationItem[]) =>

@@ -1,9 +1,9 @@
 import { GeistSans } from "geist/font/sans";
 
 import { ServiceWorkerRegistration } from "@/components/app/ServiceWorkerRegistration";
-import { TooltipProvider } from "@/components/ui";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/consts";
-import { NextAuthProvider } from "@/context";
+import { NextAuthProvider } from "@/context/NextAuthProvider";
 import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";

@@ -4,18 +4,20 @@ import { Copy, ExternalLink, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Sheet,
   SheetContent,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
+} from "@/components/ui/sheet";
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui";
+} from "@/components/ui/tooltip";
 
 import { UsageBadge } from "./MediaGrid";
 import {

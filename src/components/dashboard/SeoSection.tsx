@@ -1,14 +1,14 @@
 import { Pencil } from "lucide-react";
 
-import { EditSeoForm } from "@/components/dashboard";
+import { EditSeoForm } from "@/components/dashboard/forms/EditSeoForm";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui";
+} from "@/components/ui/dialog";
 import { seo, staticPageTypeEnum } from "@/server/db/schema";
 
 export namespace SeoSection {

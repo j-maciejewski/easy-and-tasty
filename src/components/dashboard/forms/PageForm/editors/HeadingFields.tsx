@@ -1,4 +1,5 @@
-import { FormLabel, Input } from "@/components/ui";
+import { FormLabel } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 
 import type { DraftEditorProps } from "../types";
 

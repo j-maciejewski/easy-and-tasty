@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Timer, Users } from "lucide-react";
 
-import { getDifficultyIcon } from "@/utils";
+import { getDifficultyIcon } from "@/utils/getDifficultyIcon";
 
 import { Rating } from "./Rating";
 

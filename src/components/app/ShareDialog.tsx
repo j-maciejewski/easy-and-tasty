@@ -3,20 +3,23 @@
 import { Check, Copy, Share2 } from "lucide-react";
 import { useState } from "react";
 
-import { Facebook, Twitter } from "@/components/icons";
+import { Facebook } from "@/components/icons/Facebook";
+import { Twitter } from "@/components/icons/Twitter";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  Input,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui";
-import { useTrackEvent } from "@/hooks";
+} from "@/components/ui/tooltip";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 
 export interface ShareDialogProps {
   shareConfig: {

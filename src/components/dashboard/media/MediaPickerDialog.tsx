@@ -4,15 +4,15 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { ImageOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui";
+} from "@/components/ui/dialog";
 import { api } from "@/trpc/react";
 
 import { SearchBar } from "../tables/shared/SearchBar";

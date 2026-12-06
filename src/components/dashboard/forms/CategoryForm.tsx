@@ -6,22 +6,22 @@ import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
-  Switch,
-  Textarea,
-} from "@/components/ui";
-import { Path } from "@/config";
-import { categoryFormSchema } from "@/constants";
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Path } from "@/config/paths";
+import { categoryFormSchema } from "@/constants/formSchemas";
 import { api } from "@/trpc/react";
-import { useCategoriesActions } from "@/utils";
+import { useCategoriesActions } from "@/utils/dashboard/useCategoriesActions";
 
 export namespace CategoryForm {
   export interface Props {

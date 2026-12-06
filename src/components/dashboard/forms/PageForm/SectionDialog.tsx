@@ -1,20 +1,25 @@
 import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  FormLabel,
+} from "@/components/ui/dialog";
+import { FormLabel } from "@/components/ui/form";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
-import { type PageSection, pageSectionTypeEnum } from "@/constants";
+} from "@/components/ui/select";
+import {
+  type PageSection,
+  pageSectionTypeEnum,
+} from "@/constants/pageSections";
 import { cn } from "@/lib/utils";
 
 import {

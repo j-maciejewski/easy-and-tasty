@@ -12,7 +12,10 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { pageSectionsSchema, stringifyPageSections } from "@/constants";
+import {
+  pageSectionsSchema,
+  stringifyPageSections,
+} from "@/constants/pageSections";
 import {
   createPreviewToken,
   getPreviewPath,

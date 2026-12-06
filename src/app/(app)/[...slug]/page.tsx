@@ -2,27 +2,26 @@ import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ViewTransition } from "react";
 
-import {
-  ArticleComments,
-  ArticlesList,
-  Banner,
-  Breadcrumbs,
-  FullWidthWrapper,
-  MarkdownContent,
-  PreviewBanner,
-  RecipeCard,
-  RecipeCardFull,
-  RecipesCarousel,
-  RecipesList,
-  ScrollableRecipes,
-  Tracker,
-} from "@/components/app";
+import { ArticleComments } from "@/components/app/ArticleComments";
+import { ArticlesList } from "@/components/app/ArticlesList";
+import { Banner } from "@/components/app/Banner";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { FullWidthWrapper } from "@/components/app/FullWidthWrapper";
+import { MarkdownContent } from "@/components/app/MarkdownComponent";
+import { PreviewBanner } from "@/components/app/PreviewBanner";
+import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
+import { RecipeCardFull } from "@/components/app/RecipeCards/RecipeCardFull";
+import { RecipesCarousel } from "@/components/app/RecipesCarousel";
+import { RecipesList } from "@/components/app/RecipesList";
 import { RetryImage } from "@/components/app/RetryImage";
-import { Separator } from "@/components/ui";
-import { type PageSection, parsePageSections } from "@/constants";
+import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
+import { Tracker } from "@/components/app/Tracker";
+import { Separator } from "@/components/ui/separator";
+import { type PageSection, parsePageSections } from "@/constants/pageSections";
 import { getArticle } from "@/lib/data";
+import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
-import { getImageTransitionName, parseMetadata, parseSlug } from "@/lib/utils";
+import { getImageTransitionName, parseSlug } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
 type ArticlePageProps = {

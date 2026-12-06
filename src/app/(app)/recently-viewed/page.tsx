@@ -3,9 +3,11 @@
 import { History } from "lucide-react";
 import { useSession } from "next-auth/react";
 
-import { EmptyState, PageHeading, RecipeCard } from "@/components/app";
-import { Button } from "@/components/ui";
-import { Path } from "@/config";
+import { EmptyState } from "@/components/app/EmptyState";
+import { PageHeading } from "@/components/app/PageHeading";
+import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
+import { Button } from "@/components/ui/button";
+import { Path } from "@/config/paths";
 import { api } from "@/trpc/react";
 
 const recipeGridClassName =

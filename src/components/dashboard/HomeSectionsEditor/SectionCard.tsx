@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
 
-import { Button } from "@/components/ui";
-import type { HomeSection } from "@/constants";
+import { Button } from "@/components/ui/button";
+import type { HomeSection } from "@/constants/homeSections";
 
 import { getSectionSummary, sectionLabels } from "./helpers";
 

@@ -12,8 +12,8 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@/components/ui";
-import { Path } from "@/config";
+} from "@/components/ui/navigation-menu";
+import { Path } from "@/config/paths";
 import { cn } from "@/lib/utils";
 import logo from "@/public/logo.png";
 

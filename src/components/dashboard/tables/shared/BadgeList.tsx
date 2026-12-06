@@ -1,9 +1,9 @@
+import { Badge } from "@/components/ui/badge";
 import {
-  Badge,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui";
+} from "@/components/ui/tooltip";
 
 interface BadgeListProps {
   items: { id: React.Key; label: React.ReactNode }[];

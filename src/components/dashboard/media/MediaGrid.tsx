@@ -3,7 +3,8 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 
-import { Badge, Skeleton } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import { EmptyState, type EmptyStateProps } from "../tables/shared/EmptyState";

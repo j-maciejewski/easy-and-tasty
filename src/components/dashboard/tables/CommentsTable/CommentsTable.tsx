@@ -4,23 +4,21 @@ import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { use, useEffect } from "react";
 
-import {
-  DataTable,
-  ErrorCatcher,
-  GenericConfirmModal,
-} from "@/components/dashboard";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui";
-import { Path } from "@/config";
-import { PaginationContext } from "@/context";
+import { DataTable } from "@/components/dashboard/DataTable";
+import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
+import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Path } from "@/config/paths";
+import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
+import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
+import { useCommentsActions } from "@/utils/dashboard/useCommentsActions";
 import {
   type CommentType,
-  useColumnsToggler,
-  useCommentsActions,
   useCommentTypeFilter,
-  useDebouncedSearchQuery,
-  useModalAction,
-} from "@/utils";
+} from "@/utils/dashboard/useCommentTypeFilter";
+import { useModalAction } from "@/utils/dashboard/useModalAction";
+import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
 
 import {
   ActiveFilter,

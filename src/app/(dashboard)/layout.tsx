@@ -1,4 +1,4 @@
-import { ThemeProvider } from "@/context";
+import { ThemeProvider } from "@/context/ThemeProvider";
 
 export default function ({ children }: React.PropsWithChildren) {
   return (

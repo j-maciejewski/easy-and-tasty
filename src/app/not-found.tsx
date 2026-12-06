@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import Image404 from "@/public/404-image.png";
 
 export default function () {

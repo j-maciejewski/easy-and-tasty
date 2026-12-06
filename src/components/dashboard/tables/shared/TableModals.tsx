@@ -1,6 +1,7 @@
 import React from "react";
 
-import { GenericConfirmModal, GenericModal } from "@/components/dashboard";
+import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
+import { GenericModal } from "@/components/dashboard/modals/GenericModal";
 
 // biome-ignore lint/suspicious/noExplicitAny: explanation
 interface FormConfig<TFormProps = any> {

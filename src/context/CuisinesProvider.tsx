@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { api } from "@/trpc/react";
-import { useBroadcastChannel } from "@/utils";
+import { useBroadcastChannel } from "@/utils/dashboard/useBroadcast";
 
 interface ICuisinesContext {
   cuisines: Map<number, CuisineWithCount>;

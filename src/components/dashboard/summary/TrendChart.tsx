@@ -16,12 +16,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+} from "@/components/ui/card";
+import {
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui";
+} from "@/components/ui/chart";
 
 import {
   chartConfig,

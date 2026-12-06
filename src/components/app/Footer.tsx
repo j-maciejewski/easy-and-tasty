@@ -1,7 +1,9 @@
 import Link from "next/link";
 
-import { Facebook, Instagram, Twitter } from "@/components/icons";
-import { Path } from "@/config";
+import { Facebook } from "@/components/icons/Facebook";
+import { Instagram } from "@/components/icons/Instagram";
+import { Twitter } from "@/components/icons/Twitter";
+import { Path } from "@/config/paths";
 
 const linkGroups = [
   {

@@ -1,14 +1,15 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 
-import { Header, SessionWrapper, Sidebar } from "@/components/dashboard";
-import { SidebarProvider, Toaster } from "@/components/ui";
+import { Header } from "@/components/dashboard/Header";
+import { SessionWrapper } from "@/components/dashboard/SessionWrapper";
+import { Sidebar } from "@/components/dashboard/Sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
 import { APP_NAME } from "@/consts";
-import {
-  CategoriesProvider,
-  CuisinesProvider,
-  PaginationProvider,
-} from "@/context";
+import { CategoriesProvider } from "@/context/CategoriesProvider";
+import { CuisinesProvider } from "@/context/CuisinesProvider";
+import { PaginationProvider } from "@/context/PaginationProvider";
 import { api } from "@/trpc/server";
 
 export const metadata: Metadata = {

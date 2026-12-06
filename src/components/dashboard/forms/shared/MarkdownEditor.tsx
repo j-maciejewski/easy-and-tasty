@@ -9,18 +9,11 @@ import { Columns2, Eye, ImagePlus, Pencil, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { MarkdownContent } from "@/components/app";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui";
-import { useTheme } from "@/context";
+import { MarkdownContent } from "@/components/app/MarkdownComponent";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTheme } from "@/context/ThemeProvider";
 import { cn } from "@/lib/utils";
 
 import { MediaPickerDialog } from "../../media/MediaPickerDialog";

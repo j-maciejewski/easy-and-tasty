@@ -3,12 +3,13 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 
-import { Card, Skeleton } from "@/components/ui";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/trpc/react";
 
 import { BarList } from "../summary/BarList";
 import { EngagementFunnel } from "../summary/EngagementFunnel";
-import { TrendChart } from "../summary/TrendChart";
+import { TrendChart } from "../summary/LazyTrendChart";
 import { formatNumber } from "../summary/utils";
 
 const shareChannelLabels: Record<string, string> = {

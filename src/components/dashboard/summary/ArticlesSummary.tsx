@@ -1,6 +1,6 @@
 "use client";
 
-import { getDashboardArticleStatsPath } from "@/config";
+import { getDashboardArticleStatsPath } from "@/config/paths";
 import { api } from "@/trpc/react";
 
 import { ActivityList, TopContentList } from "./ContentLists";
