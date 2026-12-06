@@ -29,7 +29,8 @@ export const Banner = ({
           width={2000}
           height={700}
           sizes="100vw"
-          priority={priority}
+          preload={priority}
+          fetchPriority={priority ? "high" : undefined}
           className="h-72 w-full object-cover md:h-[34rem]"
         />
         <div className="width-content mx-auto px-4 max-md:-mt-12 md:absolute md:inset-x-0 md:bottom-10">
@@ -38,7 +39,7 @@ export const Banner = ({
               {title}
             </span>
             {text && (
-              <span className="text-primary-foreground/90 mt-3 block text-base max-md:line-clamp-3 md:text-lg">
+              <span className="mt-3 block text-base max-md:line-clamp-3 md:text-lg">
                 {text}
               </span>
             )}
