@@ -188,9 +188,7 @@ export default async function () {
                 {section.title}
               </p>
               {section.subtitle && (
-                <p className="mt-4 max-w-2xl text-lg opacity-90">
-                  {section.subtitle}
-                </p>
+                <p className="mt-4 max-w-2xl text-lg">{section.subtitle}</p>
               )}
             </div>
           </FullWidthWrapper>

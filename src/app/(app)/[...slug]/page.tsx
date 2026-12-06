@@ -295,7 +295,8 @@ export default async function (props: ArticlePageProps) {
                 height={675}
                 alt={page.title}
                 sizes="(max-width: 1024px) 100vw, 900px"
-                priority
+                preload
+                fetchPriority="high"
                 className="aspect-video w-full object-cover"
               />
             </div>

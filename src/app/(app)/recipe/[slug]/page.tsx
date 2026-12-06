@@ -135,13 +135,16 @@ export default async function (props: RecipePageProps) {
               height={800}
               alt={recipe.title}
               sizes="(max-width: 1024px) 100vw, 900px"
-              priority
+              preload
+              fetchPriority="high"
               className="aspect-3/2 w-full object-cover"
             />
           </div>
         </ViewTransition>
         <RecipeInformation recipe={recipe} className="mt-4" />
         <article className="prose prose-lg prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
+          {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
+          <h2 className="sr-only">Recipe</h2>
           <MarkdownContent>{recipe.content}</MarkdownContent>
         </article>
         {(recipe.categories.length > 0 || recipe.cuisines.length > 0) && (
