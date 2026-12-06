@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 export const SummarySkeleton = ({ columns = 3 }: { columns?: 2 | 3 }) => {

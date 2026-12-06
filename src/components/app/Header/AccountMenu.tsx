@@ -1,20 +1,35 @@
 "use client";
 
 import { User } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { VisuallyHidden } from "radix-ui";
 
-import { AvatarDropdown } from "@/components/app";
-import { AuthModal } from "@/components/auth_forms";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
-  Avatar,
-  AvatarFallback,
-  Button,
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui";
+} from "@/components/ui/dialog";
+
+// Auth forms (zod + react-hook-form) are only needed once the dialog opens
+const AuthModal = dynamic(
+  () => import("@/components/auth_forms/AuthModal").then((m) => m.AuthModal),
+  { ssr: false, loading: () => <div className="h-96 w-[22rem]" /> },
+);
+
+// The dropdown (radix menu + floating-ui) is only shown to signed-in users
+const AvatarDropdown = dynamic(
+  () => import("@/components/app/AvatarDropdown").then((m) => m.AvatarDropdown),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="bg-muted size-10 animate-pulse rounded-full" />
+    ),
+  },
+);
 
 export const AccountMenu = () => {
   const session = useSession();

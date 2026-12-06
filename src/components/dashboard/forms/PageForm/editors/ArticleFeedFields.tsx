@@ -1,13 +1,13 @@
+import { FormLabel } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
-  FormLabel,
-  Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
-import type { articleFeedModeEnum } from "@/constants";
+} from "@/components/ui/select";
+import type { articleFeedModeEnum } from "@/constants/homeSections";
 
 import { parseIds } from "../helpers";
 import type { DraftEditorProps } from "../types";

@@ -1,4 +1,4 @@
-import type { PageSection } from "@/constants";
+import type { PageSection } from "@/constants/pageSections";
 
 export const sectionLabels: Record<PageSection["type"], string> = {
   markdown: "Markdown",

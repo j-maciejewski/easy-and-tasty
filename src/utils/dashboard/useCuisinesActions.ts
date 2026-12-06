@@ -2,8 +2,8 @@ import { use } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { cuisineFormSchema } from "@/constants";
-import { CuisinesContext } from "@/context";
+import { cuisineFormSchema } from "@/constants/formSchemas";
+import { CuisinesContext } from "@/context/CuisinesProvider";
 import { api } from "@/trpc/react";
 
 export const useCuisinesActions = () => {

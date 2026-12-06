@@ -4,37 +4,35 @@ import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
 
+import { DataTable } from "@/components/dashboard/DataTable";
+import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
+import { HomeSectionsEditor } from "@/components/dashboard/HomeSectionsEditor";
+import { SeoContent } from "@/components/dashboard/seo";
+import { Button } from "@/components/ui/button";
 import {
-  DataTable,
-  ErrorCatcher,
-  HomeSectionsEditor,
-  SeoContent,
-} from "@/components/dashboard";
-import {
-  Button,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui";
+} from "@/components/ui/dialog";
 import {
   getDashboardArticlePath,
   getDashboardArticleStatsPath,
-} from "@/config";
-import { PaginationContext } from "@/context";
+} from "@/config/paths";
+import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
+import { useArticlesActions } from "@/utils/dashboard/useArticlesActions";
+import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
+import { useModalAction } from "@/utils/dashboard/useModalAction";
+import { useWithReturnTo } from "@/utils/dashboard/useReturnTo";
+import { useRowSelection } from "@/utils/dashboard/useRowSelection";
+import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
 import {
   matchesStatus,
-  searchItems,
-  sortItems,
-  useArticlesActions,
-  useColumnsToggler,
-  useDebouncedSearchQuery,
-  useModalAction,
-  useRowSelection,
   useStatusFilter,
-  useWithReturnTo,
-} from "@/utils";
+} from "@/utils/dashboard/useStatusFilter";
+import { searchItems } from "@/utils/searchItems";
+import { sortItems } from "@/utils/sortItems";
 
 import {
   ActiveFilter,

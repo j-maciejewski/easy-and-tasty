@@ -2,7 +2,7 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 
-import { Path } from "@/config";
+import { Path } from "@/config/paths";
 import { env } from "@/env";
 
 interface Email {

@@ -1,4 +1,6 @@
-import { FormLabel, Input, Textarea } from "@/components/ui";
+import { FormLabel } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 import { ImageUploadField } from "../../ImageUploadField";
 import type { DraftEditorProps } from "../types";

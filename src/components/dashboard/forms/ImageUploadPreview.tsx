@@ -3,7 +3,7 @@
 import { Image as ImageIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface ImageUploadPreviewProps {
   value?: string;

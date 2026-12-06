@@ -3,14 +3,14 @@
 import { ChevronDown, LucideIcon, X } from "lucide-react";
 import { useState } from "react";
 
-import { GenericConfirmModal } from "@/components/dashboard";
+import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui";
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 interface BulkActionBase {

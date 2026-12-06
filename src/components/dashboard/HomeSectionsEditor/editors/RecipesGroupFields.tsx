@@ -1,12 +1,12 @@
+import { Label } from "@/components/ui/label";
 import {
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
-import type { taxonomyEnum } from "@/constants";
+} from "@/components/ui/select";
+import type { taxonomyEnum } from "@/constants/homeSections";
 import { api } from "@/trpc/react";
 
 import type { DraftEditorProps } from "../types";

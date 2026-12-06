@@ -6,9 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui";
-import { Path } from "@/config";
-import { useScrollDirection } from "@/hooks";
+import { Button } from "@/components/ui/button";
+import { Path } from "@/config/paths";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 import logo from "@/public/logo.png";
 
 import { AccountMenu } from "./AccountMenu";

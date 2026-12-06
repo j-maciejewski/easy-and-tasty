@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { PageForm } from "@/components/dashboard";
+import { PageForm } from "@/components/dashboard/forms/PageForm";
 import { parseId } from "@/lib/utils";
 import { api } from "@/trpc/server";
 

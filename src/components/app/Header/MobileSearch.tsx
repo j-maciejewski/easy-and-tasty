@@ -10,9 +10,9 @@ import {
   useState,
 } from "react";
 
-import { Button } from "@/components/ui";
-import { Path } from "@/config";
-import { useSearchTracking } from "@/hooks";
+import { Button } from "@/components/ui/button";
+import { Path } from "@/config/paths";
+import { useSearchTracking } from "@/hooks/useSearchTracking";
 import { api } from "@/trpc/react";
 
 import { RetryImage } from "../RetryImage";

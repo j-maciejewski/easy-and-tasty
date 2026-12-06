@@ -3,19 +3,21 @@
 import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { use, useEffect, useMemo } from "react";
 
-import { CategoryForm, DataTable } from "@/components/dashboard";
-import { CategoriesContext, PaginationContext } from "@/context";
+import { DataTable } from "@/components/dashboard/DataTable";
+import { CategoryForm } from "@/components/dashboard/forms/CategoryForm";
+import { CategoriesContext } from "@/context/CategoriesProvider";
+import { PaginationContext } from "@/context/PaginationProvider";
+import { useCategoriesActions } from "@/utils/dashboard/useCategoriesActions";
+import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
+import { useModalAction } from "@/utils/dashboard/useModalAction";
+import { useRowSelection } from "@/utils/dashboard/useRowSelection";
+import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
 import {
   matchesStatus,
-  searchItems,
-  sortItems,
-  useCategoriesActions,
-  useColumnsToggler,
-  useDebouncedSearchQuery,
-  useModalAction,
-  useRowSelection,
   useStatusFilter,
-} from "@/utils";
+} from "@/utils/dashboard/useStatusFilter";
+import { searchItems } from "@/utils/searchItems";
+import { sortItems } from "@/utils/sortItems";
 
 import {
   ActiveFilter,

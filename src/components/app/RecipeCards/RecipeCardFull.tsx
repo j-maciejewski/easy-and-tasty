@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { getImageTransitionName } from "@/lib/utils";
 
 import { RetryImage } from "../RetryImage";

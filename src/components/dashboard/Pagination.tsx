@@ -10,14 +10,16 @@ import {
   PaginationNext,
   PaginationPrevious,
   Pagination as PaginationRoot,
+} from "@/components/ui/pagination";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
-import { PaginationContext } from "@/context";
-import { getPaginationTiles } from "@/utils";
+} from "@/components/ui/select";
+import { PaginationContext } from "@/context/PaginationProvider";
+import { getPaginationTiles } from "@/utils/getPaginationTiles";
 
 export const Pagination = () => {
   const {

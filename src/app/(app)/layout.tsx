@@ -1,5 +1,6 @@
-import { Footer, Header } from "@/components/app";
-import { AuthDataProvider } from "@/context";
+import { Footer } from "@/components/app/Footer";
+import { Header } from "@/components/app/Header/Header";
+import { AuthDataProvider } from "@/context/AuthDataProvider";
 import { getNavigation } from "@/lib/data";
 
 export default async function ({ children }: React.PropsWithChildren) {

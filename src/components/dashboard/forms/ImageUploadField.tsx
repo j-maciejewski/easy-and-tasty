@@ -3,7 +3,8 @@
 import { ImagePlus, Upload } from "lucide-react";
 import { useState } from "react";
 
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 import { MediaPickerDialog } from "../media/MediaPickerDialog";
 import { ImageUploadPreview } from "./ImageUploadPreview";

@@ -2,8 +2,8 @@
 
 import { use } from "react";
 
-import { Input } from "@/components/ui";
-import { AuthData, AuthDataContext } from "@/context";
+import { Input } from "@/components/ui/input";
+import { AuthData, AuthDataContext } from "@/context/AuthDataProvider";
 import { cn } from "@/lib/utils";
 
 export const AuthInput = ({

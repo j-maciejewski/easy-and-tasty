@@ -1,8 +1,10 @@
 import { Metadata } from "next";
 
-import { Breadcrumbs, PageHeading, TaxonomyGrid } from "@/components/app";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { PageHeading } from "@/components/app/PageHeading";
+import { TaxonomyGrid } from "@/components/app/TaxonomyGrid";
 import { getCategories, getSeo } from "@/lib/data";
-import { parseMetadata } from "@/lib/utils";
+import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("categories");

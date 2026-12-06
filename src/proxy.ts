@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-import { Path } from "./config";
+import { Path } from "./config/paths";
 
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;

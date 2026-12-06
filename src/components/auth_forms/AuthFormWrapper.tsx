@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui";
+} from "@/components/ui/card";
 import logo from "@/public/logo.png";
 
 import { AuthFormType } from "./types";

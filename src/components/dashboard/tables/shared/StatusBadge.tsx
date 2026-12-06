@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
 
 interface StatusBadgeProps {
   isPublished: boolean;

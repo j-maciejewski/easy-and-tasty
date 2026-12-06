@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 
-import { PageHeading } from "@/components/app";
+import { PageHeading } from "@/components/app/PageHeading";
 import { APP_NAME } from "@/consts";
 
 import { OfflineRecipes } from "./OfflineRecipes";

@@ -7,8 +7,8 @@ import { useState } from "react";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
 import { StatusBadge } from "@/components/dashboard/tables/shared/StatusBadge";
-import { Button } from "@/components/ui";
-import { useUnsavedChangesWarning } from "@/utils";
+import { Button } from "@/components/ui/button";
+import { useUnsavedChangesWarning } from "@/utils/dashboard/useUnsavedChangesWarning";
 
 import { PreviewActions, type PreviewTarget } from "./PreviewActions";
 

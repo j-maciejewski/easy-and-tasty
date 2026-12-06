@@ -31,7 +31,7 @@ import {
   recipes,
   users,
 } from "@/server/db/schema";
-import { parseSlug } from "@/utils";
+import { parseSlug } from "@/utils/parseSlug";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

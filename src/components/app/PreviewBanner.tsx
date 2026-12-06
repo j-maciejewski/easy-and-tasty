@@ -1,6 +1,6 @@
 import { Eye } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 interface PreviewBannerProps {
   type: "recipe" | "article";

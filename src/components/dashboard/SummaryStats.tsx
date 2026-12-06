@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { ContentTabs } from "./ContentTabs";
 import { ArticlesSummary } from "./summary/ArticlesSummary";

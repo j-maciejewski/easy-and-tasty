@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 
-import { Card } from "@/components/ui";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 import { KpiTile } from "./KpiTile";
-import { TrendChart } from "./TrendChart";
+import { TrendChart } from "./LazyTrendChart";
 import {
   formatNumber,
   type Metric,

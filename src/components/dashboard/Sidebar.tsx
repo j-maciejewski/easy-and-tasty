@@ -28,8 +28,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   Sidebar as SidebarWrapper,
-} from "@/components/ui";
-import { Path } from "@/config";
+} from "@/components/ui/sidebar";
+import { Path } from "@/config/paths";
 
 import { LinkSpinner } from "./LinkSpinner";
 import { NavUser } from "./NavUser";

@@ -1,4 +1,4 @@
-import { FormLabel } from "@/components/ui";
+import { FormLabel } from "@/components/ui/form";
 
 import { MarkdownEditor, type MarkdownEditorMode } from "../../shared";
 import type { DraftEditorProps } from "../types";

@@ -1,17 +1,17 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { use } from "react";
 
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Checkbox,
-  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui";
-import { PaginationContext } from "@/context";
+} from "@/components/ui/table";
+import { PaginationContext } from "@/context/PaginationProvider";
 import { cn } from "@/lib/utils";
 
 import { Pagination } from "./Pagination";

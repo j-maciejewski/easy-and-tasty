@@ -1,14 +1,12 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 
-import {
-  Breadcrumbs,
-  EmptyState,
-  InfiniteArticleList,
-  PageHeading,
-} from "@/components/app";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { EmptyState } from "@/components/app/EmptyState";
+import { InfiniteArticleList } from "@/components/app/InfiniteArticleList";
+import { PageHeading } from "@/components/app/PageHeading";
 import { getSeo, getTotalArticlesCount } from "@/lib/data";
-import { parseMetadata } from "@/lib/utils";
+import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("articles");
