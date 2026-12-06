@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment } from "react";
 
-import { Path } from "@/config";
-import { getReturnTo } from "@/utils";
+import { Path } from "@/config/paths";
+import { getReturnTo } from "@/utils/dashboard/useReturnTo";
 
 const sectionLabels: Record<string, string> = {
   recipes: "Recipes",

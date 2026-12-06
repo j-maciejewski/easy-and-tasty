@@ -4,23 +4,23 @@ import { Eye, EyeOff, Globe, ImageOff, Tag, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use, useEffect } from "react";
 
-import { DataTable, ErrorCatcher } from "@/components/dashboard";
-import { getDashboardRecipePath, getDashboardRecipeStatsPath } from "@/config";
+import { DataTable } from "@/components/dashboard/DataTable";
+import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
 import {
-  CategoriesContext,
-  CuisinesContext,
-  PaginationContext,
-} from "@/context";
+  getDashboardRecipePath,
+  getDashboardRecipeStatsPath,
+} from "@/config/paths";
+import { CategoriesContext } from "@/context/CategoriesProvider";
+import { CuisinesContext } from "@/context/CuisinesProvider";
+import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
-import {
-  useColumnsToggler,
-  useDebouncedSearchQuery,
-  useModalAction,
-  useRecipesActions,
-  useRowSelection,
-  useStatusFilter,
-  useWithReturnTo,
-} from "@/utils";
+import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
+import { useModalAction } from "@/utils/dashboard/useModalAction";
+import { useRecipesActions } from "@/utils/dashboard/useRecipesActions";
+import { useWithReturnTo } from "@/utils/dashboard/useReturnTo";
+import { useRowSelection } from "@/utils/dashboard/useRowSelection";
+import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
+import { useStatusFilter } from "@/utils/dashboard/useStatusFilter";
 
 import {
   ActiveFilter,

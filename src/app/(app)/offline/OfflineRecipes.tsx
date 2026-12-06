@@ -3,8 +3,8 @@
 import { WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { EmptyState } from "@/components/app";
-import { Path } from "@/config";
+import { EmptyState } from "@/components/app/EmptyState";
+import { Path } from "@/config/paths";
 import { APP_NAME } from "@/consts";
 import { OFFLINE_PAGES_CACHE } from "@/lib/pwa";
 

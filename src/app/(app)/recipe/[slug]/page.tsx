@@ -3,21 +3,20 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ViewTransition } from "react";
 
-import {
-  AlsoViewedRecipes,
-  Breadcrumbs,
-  MarkdownContent,
-  PreviewBanner,
-  RateRecipe,
-  RecipeComments,
-  RecipeInformation,
-  RecipesList,
-  Tracker,
-} from "@/components/app";
+import { AlsoViewedRecipes } from "@/components/app/AlsoViewedRecipes";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { MarkdownContent } from "@/components/app/MarkdownComponent";
+import { PreviewBanner } from "@/components/app/PreviewBanner";
+import { RateRecipe } from "@/components/app/RateRecipe";
+import { RecipeComments } from "@/components/app/RecipeComments";
+import { RecipeInformation } from "@/components/app/RecipeInformation";
+import { RecipesList } from "@/components/app/RecipesList";
 import { RetryImage } from "@/components/app/RetryImage";
+import { Tracker } from "@/components/app/Tracker";
 import { getRecipe, getSuggestedRecipes } from "@/lib/data";
+import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
-import { getImageTransitionName, parseMetadata } from "@/lib/utils";
+import { getImageTransitionName } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
 type RecipePageProps = {

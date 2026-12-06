@@ -1,4 +1,5 @@
-import { NewPasswordForm, ResetPasswordForm } from "@/components/auth_forms";
+import { NewPasswordForm } from "@/components/auth_forms/NewPasswordForm";
+import { ResetPasswordForm } from "@/components/auth_forms/ResetPasswordForm";
 
 interface ResetPasswordPageProps {
   searchParams: Promise<{ token?: string }>;

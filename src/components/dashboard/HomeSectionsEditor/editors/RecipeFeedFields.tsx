@@ -1,13 +1,13 @@
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
-  Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
-import type { recipeFeedModeEnum } from "@/constants";
+} from "@/components/ui/select";
+import type { recipeFeedModeEnum } from "@/constants/homeSections";
 
 import { parseIds } from "../helpers";
 import type { DraftEditorProps } from "../types";

@@ -1,5 +1,5 @@
-import { DropdownActions as BaseDropdownActions } from "@/components/dashboard";
-import { DropdownMenuItem } from "@/components/ui";
+import { DropdownActions as BaseDropdownActions } from "@/components/dashboard/DropdownActions";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export interface TableAction {
   label: string;

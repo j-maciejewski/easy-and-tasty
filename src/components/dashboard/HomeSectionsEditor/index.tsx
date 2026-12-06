@@ -4,12 +4,12 @@ import { Plus, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import {
   defaultHomeSections,
   type HomeSection,
   homeSectionSchema,
-} from "@/constants";
+} from "@/constants/homeSections";
 import { api } from "@/trpc/react";
 
 import { SortableList } from "../SortableList";

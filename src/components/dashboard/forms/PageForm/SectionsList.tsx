@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
 
-import { Button } from "@/components/ui";
-import type { PageSection } from "@/constants";
+import { Button } from "@/components/ui/button";
+import type { PageSection } from "@/constants/pageSections";
 
 import { SortableList } from "../../SortableList";
 import { getSectionSummary, sectionLabels } from "./helpers";

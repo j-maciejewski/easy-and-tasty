@@ -2,7 +2,7 @@ import {
   getDashboardArticlePath,
   getDashboardRecipePath,
   Path,
-} from "@/config";
+} from "@/config/paths";
 import type { RouterOutputs } from "@/trpc/react";
 
 export type MediaItem =

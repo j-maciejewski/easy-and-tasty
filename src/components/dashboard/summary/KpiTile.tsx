@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { Area, AreaChart } from "recharts";
+import dynamic from "next/dynamic";
 
-import { Card, CardContent, ChartContainer } from "@/components/ui";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 import {
@@ -14,6 +14,12 @@ import {
   type TrendPoint,
   type WindowCounts,
 } from "./utils";
+
+// Sparklines pull in recharts; load them after the numbers render
+const KpiSparkline = dynamic(
+  () => import("./KpiSparkline").then((m) => m.KpiSparkline),
+  { ssr: false, loading: () => <div className="h-12 w-full" /> },
+);
 
 type KpiTileProps = {
   metric: Metric;
@@ -67,23 +73,7 @@ export const KpiTile = ({ metric, counts, trend }: KpiTileProps) => (
       </p>
       <Delta current={counts.last30d} previous={counts.prev30d} />
     </CardContent>
-    <ChartContainer
-      config={chartConfig}
-      className="aspect-auto h-12 w-full"
-      aria-hidden
-    >
-      <AreaChart data={trend} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-        <Area
-          type="monotone"
-          dataKey={metric}
-          stroke={`var(--color-${metric})`}
-          fill={`var(--color-${metric})`}
-          fillOpacity={0.15}
-          strokeWidth={1.5}
-          isAnimationActive={false}
-        />
-      </AreaChart>
-    </ChartContainer>
+    <KpiSparkline metric={metric} trend={trend} />
     <p className="text-muted-foreground px-5 text-xs tabular-nums">
       24h: {formatNumber(counts.last24h)} · 7d: {formatNumber(counts.last7d)}
     </p>

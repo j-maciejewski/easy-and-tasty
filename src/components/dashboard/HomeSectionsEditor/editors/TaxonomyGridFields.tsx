@@ -1,13 +1,13 @@
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
-  Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
-import type { taxonomyEnum } from "@/constants";
+} from "@/components/ui/select";
+import type { taxonomyEnum } from "@/constants/homeSections";
 
 import type { DraftEditorProps } from "../types";
 import { HeadingFields } from "./HeadingFields";

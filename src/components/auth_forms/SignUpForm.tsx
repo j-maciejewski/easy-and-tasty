@@ -6,15 +6,12 @@ import { signIn } from "next-auth/react";
 import { useActionState, useEffect, useState } from "react";
 
 import { register } from "@/actions/auth";
-import { Google } from "@/components/icons";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Label,
-  Separator,
-} from "@/components/ui";
-import { Path } from "@/config";
+import { Google } from "@/components/icons/Google";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Path } from "@/config/paths";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";

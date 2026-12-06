@@ -2,8 +2,8 @@ import { use } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { categoryFormSchema } from "@/constants";
-import { CategoriesContext } from "@/context";
+import { categoryFormSchema } from "@/constants/formSchemas";
+import { CategoriesContext } from "@/context/CategoriesProvider";
 import { api } from "@/trpc/react";
 
 export const useCategoriesActions = () => {

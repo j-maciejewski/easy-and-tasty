@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { recipeFormSchema } from "@/constants";
+import { recipeFormSchema } from "@/constants/formSchemas";
 import { api } from "@/trpc/react";
 
 type RecipePayload = z.infer<typeof recipeFormSchema>;

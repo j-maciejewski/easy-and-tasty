@@ -7,7 +7,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui";
+} from "@/components/ui/alert-dialog";
 
 export namespace GenericConfirmModal {
   export interface Props {

@@ -2,20 +2,16 @@
 
 import { use, useEffect } from "react";
 
-import {
-  DataTable,
-  ErrorCatcher,
-  GenericConfirmModal,
-} from "@/components/dashboard";
-import { Badge } from "@/components/ui";
-import { PaginationContext } from "@/context";
+import { DataTable } from "@/components/dashboard/DataTable";
+import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
+import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
+import { Badge } from "@/components/ui/badge";
+import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
-import {
-  useColumnsToggler,
-  useDebouncedSearchQuery,
-  useModalAction,
-  useUsersActions,
-} from "@/utils";
+import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
+import { useModalAction } from "@/utils/dashboard/useModalAction";
+import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
+import { useUsersActions } from "@/utils/dashboard/useUsersActions";
 
 import {
   ActiveFilter,

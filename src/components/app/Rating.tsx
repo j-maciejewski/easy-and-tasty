@@ -3,7 +3,11 @@
 import { Star } from "lucide-react";
 import { Fragment } from "react";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface RatingProps {
   rating: number;

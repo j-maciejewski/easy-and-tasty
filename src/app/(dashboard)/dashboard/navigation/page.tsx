@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { NavigationItemForm, SortableNavigation } from "@/components/dashboard";
+import { NavigationItemForm } from "@/components/dashboard/forms/NavigationItemForm";
+import { SortableNavigation } from "@/components/dashboard/SortableNavigation";
 import { AddButton } from "@/components/dashboard/tables/shared";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   Dialog,
   DialogClose,
   DialogContent,
@@ -14,7 +15,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui";
+} from "@/components/ui/dialog";
 import { api } from "@/trpc/react";
 
 type Navigation = {

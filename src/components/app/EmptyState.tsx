@@ -1,7 +1,7 @@
 import { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 interface EmptyStateProps {
   title: string;

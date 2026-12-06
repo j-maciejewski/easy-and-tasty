@@ -2,9 +2,10 @@ import { eq } from "drizzle-orm";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
-import { AuthFormWrapper } from "@/components/auth_forms";
-import { Alert, AlertDescription, Button } from "@/components/ui";
-import { Path } from "@/config";
+import { AuthFormWrapper } from "@/components/auth_forms/AuthFormWrapper";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Path } from "@/config/paths";
 import { consumeToken } from "@/server/auth/tokens";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";

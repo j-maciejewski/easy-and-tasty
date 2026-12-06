@@ -3,8 +3,10 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 
-import { Button, Separator, SidebarTrigger } from "@/components/ui";
-import { Path } from "@/config";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Path } from "@/config/paths";
 
 import { Breadcrumbs } from "./Breadcrumbs";
 import { ToggleThemeButton } from "./ToggleThemeButton";

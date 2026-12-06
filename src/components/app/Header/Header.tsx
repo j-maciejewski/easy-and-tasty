@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMobile } from "@/hooks";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 import { DesktopHeader } from "./DesktopHeader";
 import { MobileHeader } from "./MobileHeader";

@@ -1,7 +1,7 @@
 import { Plus, X } from "lucide-react";
 
 import { MultiSelect } from "@/components/dashboard/MultiSelect";
-import { Badge } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
 
 interface TaxonomyFieldProps
   extends Pick<

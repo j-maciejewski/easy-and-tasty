@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { pageFormSchema } from "@/constants";
+import { pageFormSchema } from "@/constants/formSchemas";
 import { api } from "@/trpc/react";
 
 export const useArticlesActions = () => {

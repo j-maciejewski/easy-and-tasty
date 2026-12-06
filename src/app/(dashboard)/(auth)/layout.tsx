@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
-import { ToggleThemeButton } from "@/components/dashboard";
-import { AuthDataProvider } from "@/context";
+import { ToggleThemeButton } from "@/components/dashboard/ToggleThemeButton";
+import { AuthDataProvider } from "@/context/AuthDataProvider";
 
 export default function ({ children }: React.PropsWithChildren) {
   return (

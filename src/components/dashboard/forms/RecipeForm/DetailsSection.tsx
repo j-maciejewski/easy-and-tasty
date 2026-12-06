@@ -6,13 +6,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui";
+} from "@/components/ui/select";
 
 import { FormSection } from "../shared";
 import type { RecipeFormValues } from "./types";

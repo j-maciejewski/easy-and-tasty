@@ -7,8 +7,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui";
-import { CategoriesContext, CuisinesContext } from "@/context";
+} from "@/components/ui/form";
+import { CategoriesContext } from "@/context/CategoriesProvider";
+import { CuisinesContext } from "@/context/CuisinesProvider";
 
 import { FormSection } from "../shared";
 import { TaxonomyField } from "./TaxonomyField";

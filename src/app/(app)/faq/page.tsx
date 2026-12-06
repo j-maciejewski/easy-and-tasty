@@ -1,16 +1,17 @@
 import { Metadata } from "next";
 import Link from "next/link";
 
-import { Breadcrumbs, PageHeading } from "@/components/app";
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { PageHeading } from "@/components/app/PageHeading";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui";
-import { Path } from "@/config";
+} from "@/components/ui/accordion";
+import { Path } from "@/config/paths";
 import { CONTACT_EMAIL } from "@/consts";
-import { parseMetadata } from "@/lib/utils";
+import { parseMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = parseMetadata(
   "FAQ",

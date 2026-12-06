@@ -1,3 +1,4 @@
 export * from "./EditorLayout";
 export * from "./FormSection";
-export * from "./MarkdownEditor";
+export { MarkdownEditor } from "./LazyMarkdownEditor";
+export type { MarkdownEditorMode } from "./MarkdownEditor";
