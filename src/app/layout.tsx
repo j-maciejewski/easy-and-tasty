@@ -1,5 +1,3 @@
-import { GeistSans } from "geist/font/sans";
-
 import { ServiceWorkerRegistration } from "@/components/app/ServiceWorkerRegistration";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/consts";
@@ -8,7 +6,7 @@ import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";
 
-import { bricolage } from "./fonts";
+import { bricolage, geistSans } from "./fonts";
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -33,7 +31,7 @@ export default function ({ children }: React.PropsWithChildren) {
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${bricolage.variable}`}
+      className={`${geistSans.variable} ${bricolage.variable}`}
       suppressHydrationWarning
     >
       <body className="overflow-x-hidden!">
