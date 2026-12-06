@@ -72,7 +72,8 @@ export const DesktopHeader = ({ navigation }: DesktopHeaderProps) => {
             alt="Easy and Tasty logo"
             height={32}
             className="h-8 w-auto"
-            priority
+            loading="eager"
+            sizes="160px"
           />
         </Link>
 

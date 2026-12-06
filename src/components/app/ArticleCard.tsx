@@ -36,6 +36,7 @@ export const ArticleCard = ({ article }: ArticleCard.Props) => {
               <RetryImage
                 src={article.image}
                 width={640}
+                sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                 height={360}
                 alt={article.title}
                 className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"

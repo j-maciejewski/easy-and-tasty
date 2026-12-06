@@ -25,6 +25,7 @@ export const RecipeCardFull = ({ recipe }: RecipeCardFullProps) => {
             <RetryImage
               src={recipe.image}
               width={800}
+              sizes="(min-width: 768px) 750px, 100vw"
               height={560}
               alt={recipe.title}
               loading="lazy"

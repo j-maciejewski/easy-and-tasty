@@ -74,7 +74,8 @@ export const MobileHeader = ({ navigation }: MobileHeaderProps) => {
               alt="Easy and Tasty logo"
               height={28}
               className="h-7 w-auto"
-              priority
+              loading="eager"
+              sizes="160px"
             />
           </Link>
           <div className="flex items-center gap-1">
