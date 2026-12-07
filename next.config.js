@@ -6,6 +6,10 @@ await import("./src/env.js");
 
 /** @type {import("next").NextConfig} */
 const config = {
+  env: {
+    // Unique per build; versions the service worker URL (see ServiceWorkerRegistration)
+    NEXT_PUBLIC_SW_VERSION: Date.now().toString(36),
+  },
   images: {
     remotePatterns: [
       {
