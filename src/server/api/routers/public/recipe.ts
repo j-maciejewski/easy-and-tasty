@@ -691,30 +691,4 @@ export const publicRecipeRouter = createTRPCRouter({
         )[0]?.count ?? 0
       );
     }),
-
-  isRecipeBookmarked: publicProcedure
-    .input(
-      z.object({
-        recipeId: z.number().positive(),
-        userId: z.string().optional(),
-      }),
-    )
-    .query(async ({ ctx, input }) => {
-      if (!input.userId) {
-        return false;
-      }
-
-      const bookmark = await ctx.db
-        .select()
-        .from(recipe_bookmarks)
-        .where(
-          and(
-            eq(recipe_bookmarks.recipeId, input.recipeId),
-            eq(recipe_bookmarks.userId, input.userId),
-          ),
-        )
-        .limit(1);
-
-      return bookmark.length > 0;
-    }),
 });
