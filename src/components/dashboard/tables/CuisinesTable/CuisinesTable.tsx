@@ -147,9 +147,11 @@ export const CuisinesTable = () => {
       debouncedQuery,
     );
 
-    sortItems(filteredCuisines, sort.key as keyof CuisineWithCount, sort.order);
-
-    return filteredCuisines;
+    return sortItems(
+      filteredCuisines,
+      sort.key as keyof CuisineWithCount,
+      sort.order,
+    );
   }, [debouncedQuery, status, cuisines, sort.key, sort.order]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
