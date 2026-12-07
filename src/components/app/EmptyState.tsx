@@ -8,6 +8,7 @@ interface EmptyStateProps {
   description?: string;
   icon?: LucideIcon;
   action?: { label: string; href: string };
+  children?: React.ReactNode;
 }
 
 export const EmptyState = ({
@@ -15,6 +16,7 @@ export const EmptyState = ({
   description,
   icon: Icon,
   action,
+  children,
 }: EmptyStateProps) => {
   return (
     <div className="bg-card flex flex-col items-start rounded-3xl p-8 md:p-12">
@@ -34,6 +36,7 @@ export const EmptyState = ({
           <Link href={action.href}>{action.label}</Link>
         </Button>
       )}
+      {children}
     </div>
   );
 };
