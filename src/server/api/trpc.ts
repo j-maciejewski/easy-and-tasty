@@ -11,6 +11,7 @@ import { getServerSession } from "next-auth";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
+import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/server/db";
 
@@ -43,6 +44,25 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
+    // Unexpected errors (e.g. Drizzle's "Failed query: <sql> params: <...>")
+    // can leak SQL, table names and bound parameters. In production, hide
+    // their details from clients; they are still logged server-side in the
+    // route handler's onError.
+    if (
+      error.code === "INTERNAL_SERVER_ERROR" &&
+      env.NODE_ENV === "production"
+    ) {
+      const { stack: _stack, ...data } = shape.data;
+      return {
+        ...shape,
+        message: "Something went wrong. Please try again later.",
+        data: {
+          ...data,
+          zodError: null,
+        },
+      };
+    }
+
     return {
       ...shape,
       data: {
