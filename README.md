@@ -99,7 +99,7 @@ Markdown editor, side by side with the rendered preview:
 
 ### Prerequisites
 
-- Node.js 20.9 or higher
+- Node.js 24 (see `.nvmrc`)
 - PostgreSQL database
 - Bun package manager (recommended)
 
