@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -9,14 +11,17 @@ import {
 } from "@/components/ui/select";
 import type { taxonomyEnum } from "@/constants/homeSections";
 
+import { HeadingFields } from "../../sections/editors";
 import type { DraftEditorProps } from "../types";
-import { HeadingFields } from "./HeadingFields";
 
 export const TaxonomyGridFields = ({ draft, setDraft }: DraftEditorProps) => {
+  const sourceId = useId();
+  const limitId = useId();
+
   return (
     <>
       <div className="space-y-2">
-        <Label>Source</Label>
+        <Label htmlFor={sourceId}>Source</Label>
         <Select
           value={draft.taxonomy ?? "categories"}
           onValueChange={(value) =>
@@ -26,7 +31,7 @@ export const TaxonomyGridFields = ({ draft, setDraft }: DraftEditorProps) => {
             }))
           }
         >
-          <SelectTrigger>
+          <SelectTrigger id={sourceId}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -36,8 +41,9 @@ export const TaxonomyGridFields = ({ draft, setDraft }: DraftEditorProps) => {
         </Select>
       </div>
       <div className="space-y-2">
-        <Label>Items count</Label>
+        <Label htmlFor={limitId}>Items count</Label>
         <Input
+          id={limitId}
           type="number"
           min={1}
           max={24}

@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -12,6 +14,8 @@ import { api } from "@/trpc/react";
 import type { DraftEditorProps } from "../types";
 
 export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
+  const sourceId = useId();
+  const slugId = useId();
   const { data: categories } = api.public.category.getCategories.useQuery();
   const { data: cuisines } = api.public.cuisine.getCuisines.useQuery();
   const taxonomyOptions =
@@ -20,7 +24,7 @@ export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
   return (
     <>
       <div className="space-y-2">
-        <Label>Source</Label>
+        <Label htmlFor={sourceId}>Source</Label>
         <Select
           value={draft.taxonomy ?? "categories"}
           onValueChange={(value) =>
@@ -31,7 +35,7 @@ export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
             }))
           }
         >
-          <SelectTrigger>
+          <SelectTrigger id={sourceId}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -41,7 +45,7 @@ export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
         </Select>
       </div>
       <div className="space-y-2">
-        <Label>
+        <Label htmlFor={slugId}>
           {draft.taxonomy === "categories" ? "Category" : "Cuisine"}
         </Label>
         <Select
@@ -53,7 +57,7 @@ export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
             }))
           }
         >
-          <SelectTrigger>
+          <SelectTrigger id={slugId}>
             <SelectValue placeholder="Select..." />
           </SelectTrigger>
           <SelectContent>
