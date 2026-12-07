@@ -3,7 +3,7 @@
 import { ExternalLink, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
 import { StatusBadge } from "@/components/dashboard/tables/shared/StatusBadge";
@@ -44,6 +44,22 @@ export const EditorLayout = ({
     setPendingLeave(() => () => router.push(href)),
   );
 
+  const formRef = useRef<HTMLFormElement>(null);
+  const canSubmitRef = useRef(false);
+  canSubmitRef.current = isDirty && !isSubmitting;
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "s")
+        return;
+      event.preventDefault();
+      if (canSubmitRef.current) formRef.current?.requestSubmit();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const handleCancel = () => {
     if (isDirty) setPendingLeave(() => onCancel);
     else onCancel();
@@ -51,7 +67,7 @@ export const EditorLayout = ({
 
   return (
     <>
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form ref={formRef} onSubmit={onSubmit} className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <h1 className="truncate text-2xl font-semibold">{title}</h1>
