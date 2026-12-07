@@ -141,7 +141,10 @@ export function CategoryForm({ categoryId, onSubmit }: CategoryForm.Props) {
           )}
         />
 
-        <Button type="submit" disabled={isSubmitting || (isEditMode && !isDirty)}>
+        <Button
+          type="submit"
+          disabled={isSubmitting || (isEditMode && !isDirty)}
+        >
           {isSubmitting && <LoaderCircle className="animate-spin" />}
           {isEditMode ? "Save changes" : "Create category"}
         </Button>
