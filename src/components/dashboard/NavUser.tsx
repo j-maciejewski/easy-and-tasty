@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Path } from "@/config/paths";
+import { clearOfflinePages } from "@/lib/pwa";
 import { api } from "@/trpc/react";
 
 const getInitials = (value: string) =>
@@ -103,7 +104,10 @@ export const NavUser = () => {
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="cursor-pointer"
-              onClick={() => signOut({ callbackUrl: Path.LOGIN })}
+              onClick={async () => {
+                await clearOfflinePages();
+                await signOut({ callbackUrl: Path.LOGIN });
+              }}
             >
               <LogOut />
               Log out
