@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { EmptyState } from "@/components/app/EmptyState";
 import { PageHeading } from "@/components/app/PageHeading";
 import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
+import { RecipeGridSkeleton } from "@/components/app/RecipeGridSkeleton";
 import { Path } from "@/config/paths";
 import { cachePagesForOffline } from "@/lib/pwa";
 import { api } from "@/trpc/react";
@@ -43,14 +44,7 @@ export function BookmarksList() {
     return (
       <div className="w-full">
         {heading}
-        <div className={recipeGridClassName}>
-          {[...Array(6)].map((_, i) => (
-            <div key={i}>
-              <div className="bg-muted aspect-4/3 animate-pulse rounded-2xl" />
-              <div className="bg-muted mt-3 h-5 w-3/4 animate-pulse rounded-full" />
-            </div>
-          ))}
-        </div>
+        <RecipeGridSkeleton className={recipeGridClassName} />
       </div>
     );
   }
