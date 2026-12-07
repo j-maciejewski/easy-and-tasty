@@ -99,6 +99,13 @@
       "when": 1793468320730,
       "tag": "0013_drop_legacy_views",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796602867528,
+      "tag": "0014_unique_user_email",
+      "breakpoints": true
     }
   ]
 }

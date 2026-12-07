@@ -15,6 +15,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core";
 
@@ -28,21 +29,28 @@ export const createTable = pgTableCreator((name) => `easy-and-tasty_${name}`);
 
 export const roleEnum = pgEnum("role", ["viewer", "editor"]);
 
-export const users = createTable("user", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  name: text("name"),
-  email: varchar("email", { length: 256 }).notNull(),
-  emailVerified: timestamp("emailVerified", { mode: "date" }),
-  password: varchar("password", { length: 256 }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }),
-  role: roleEnum("role").default("viewer").notNull(),
-  preferences: varchar("preferences", { length: 512 }),
-});
+export const users = createTable(
+  "user",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    name: text("name"),
+    email: varchar("email", { length: 256 }).notNull(),
+    emailVerified: timestamp("emailVerified", { mode: "date" }),
+    password: varchar("password", { length: 256 }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }),
+    role: roleEnum("role").default("viewer").notNull(),
+    preferences: varchar("preferences", { length: 512 }),
+  },
+  (table) => [
+    // Emails are compared case-insensitively, so uniqueness must be too
+    uniqueIndex("user_email_lower_idx").on(sql`lower(${table.email})`),
+  ],
+);
 
 export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
 
