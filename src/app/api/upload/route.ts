@@ -41,8 +41,6 @@ async function compressImage(file: File) {
 
 export async function POST(req: Request) {
   // The proxy matcher skips /api, so this route must authorize itself.
-  // Mirrors `authorizedProcedure`: the role is re-read from the DB in the
-  // jwt callback on every session read.
   const session = await getServerSession(authOptions);
 
   if (!session) return errorResponse("You must be logged in", 401);
