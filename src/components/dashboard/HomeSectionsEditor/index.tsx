@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, Save } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ export namespace HomeSectionsEditor {
 }
 
 export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
+  const utils = api.useUtils();
   const { data, isLoading } = api.authorized.home.getSections.useQuery();
   const updateSections = api.authorized.home.updateSections.useMutation();
 
@@ -38,8 +39,19 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
   const sectionsChanged =
     JSON.stringify(sourceSections) !== JSON.stringify(sections);
 
+  // Sync local state with the saved sections, but only when the local copy
+  // has no unsaved edits (it matches the previous or the new saved version),
+  // so edits made while a save or refetch is in flight are kept.
+  const previousSourceSections = useRef(sourceSections);
   useEffect(() => {
-    setSections(sourceSections);
+    const previous = JSON.stringify(previousSourceSections.current);
+    const next = JSON.stringify(sourceSections);
+    previousSourceSections.current = sourceSections;
+
+    setSections((current) => {
+      const local = JSON.stringify(current);
+      return local === previous || local === next ? sourceSections : current;
+    });
   }, [sourceSections]);
 
   function moveSection(index: number, direction: "up" | "down") {
@@ -101,7 +113,9 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
 
   async function handleSaveSections() {
     try {
-      await updateSections.mutateAsync(sections);
+      const savedSections = sections;
+      await updateSections.mutateAsync(savedSections);
+      utils.authorized.home.getSections.setData(undefined, savedSections);
       toast.success("Home sections saved.");
     } catch (error) {
       toast.error((error as Error).message ?? "Failed to save sections.");

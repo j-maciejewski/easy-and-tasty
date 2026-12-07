@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { NavigationItemForm } from "@/components/dashboard/forms/NavigationItemForm";
@@ -45,7 +45,24 @@ function parseNavigation(navigation: Navigation) {
   }));
 }
 
+// Serializes the user-visible content of the navigation (ignoring generated
+// ids and empty-vs-missing sublinks) so local edits can be compared with
+// the saved version.
+function serializeNavigation(navigation: NavigationItem[]) {
+  return JSON.stringify(
+    navigation.map(({ label, href, children }) => ({
+      label,
+      href,
+      sublinks: (children ?? []).map((child) => ({
+        label: child.label,
+        href: child.href,
+      })),
+    })),
+  );
+}
+
 export default function () {
+  const utils = api.useUtils();
   const { data: savedNavigation, isLoading } =
     api.authorized.navigation.getNavigation.useQuery();
   const updateNavigation =
@@ -82,6 +99,13 @@ export default function () {
         };
       });
       await updateNavigation.mutateAsync(navigationWithoutIds);
+      utils.authorized.navigation.getNavigation.setData(
+        undefined,
+        navigationWithoutIds.map((item) => ({
+          ...item,
+          sublinks: item.sublinks ?? [],
+        })),
+      );
 
       toast.success("Navigation was updated.");
     } catch (error) {
@@ -93,15 +117,27 @@ export default function () {
   }
 
   useEffect(() => {
-    if (JSON.stringify(parsedSavedNavigation) !== JSON.stringify(navigation)) {
-      setNavigationChanged(true);
-    } else {
-      setNavigationChanged(false);
-    }
+    setNavigationChanged(
+      serializeNavigation(parsedSavedNavigation) !==
+        serializeNavigation(navigation),
+    );
   }, [navigation, parsedSavedNavigation]);
 
+  // Sync local state with the saved navigation, but only when the local copy
+  // has no unsaved edits (it matches the previous or the new saved version),
+  // so edits made while a save or refetch is in flight are kept.
+  const previousSavedNavigation = useRef(parsedSavedNavigation);
   useEffect(() => {
-    setNavigation(parsedSavedNavigation);
+    const previous = serializeNavigation(previousSavedNavigation.current);
+    const next = serializeNavigation(parsedSavedNavigation);
+    previousSavedNavigation.current = parsedSavedNavigation;
+
+    setNavigation((current) => {
+      const local = serializeNavigation(current);
+      return local === previous || local === next
+        ? parsedSavedNavigation
+        : current;
+    });
   }, [parsedSavedNavigation]);
 
   if (isLoading) return "Loading...";
