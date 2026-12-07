@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # `next build` runs generateStaticParams (categories, cuisines, recipes,
+    # articles), which query Postgres at build time. Give it an empty,
+    # migrated database so those resolve to empty lists.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # src/env.js skips validation when this is set; next.config.js imports it,
+      # so typegen and build need it too.
+      SKIP_ENV_VALIDATION: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      APP_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ci-not-a-secret
+      UPLOADTHING_TOKEN: ci-not-a-token
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # next-env.d.ts is gitignored and references .next/types/routes.d.ts
+      - name: Generate Next.js types
+        run: bunx next typegen
+
+      - name: Typecheck
+        run: bunx tsc --noEmit
+
+      - name: Lint
+        run: bunx biome ci ./src
+
+      # The committed migrations don't replay on an empty DB (0000 alters
+      # tables that were originally created with db:push), so create the
+      # current schema from src/server/db/schema.ts instead.
+      - name: Create database schema
+        run: bunx drizzle-kit push --force
+
+      - name: Build
+        run: bun run build
