@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
 
   if (
     pathname.toLowerCase().startsWith("/dashboard") &&
-    (!token || token.role === "viewer")
+    token?.role !== "editor"
   ) {
     const redirectUrl =
       pathname.toLowerCase() === "/dashboard"
