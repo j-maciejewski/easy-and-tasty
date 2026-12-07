@@ -21,7 +21,12 @@ interface BulkActionBase {
 
 interface BulkButtonAction extends BulkActionBase {
   onClick: () => void | Promise<void>;
-  confirm?: { title: string; description?: string };
+  confirm?: {
+    title: string;
+    description?: string;
+    /** Defaults to "<label> N item(s)", e.g. "Delete 3 items". */
+    confirmText?: string;
+  };
 }
 
 interface BulkSelectAction extends BulkActionBase {
@@ -143,12 +148,13 @@ export const BulkActionsBar = ({
           open
           title={confirmAction.confirm.title}
           description={confirmAction.confirm.description}
+          confirmText={
+            confirmAction.confirm.confirmText ??
+            `${confirmAction.label} ${count} ${count === 1 ? "item" : "items"}`
+          }
+          confirmVariant={confirmAction.variant}
           handleClose={() => setConfirmAction(null)}
-          handleConfirm={() => {
-            const { onClick } = confirmAction;
-            setConfirmAction(null);
-            run(onClick);
-          }}
+          handleConfirm={() => run(confirmAction.onClick)}
         />
       )}
     </>

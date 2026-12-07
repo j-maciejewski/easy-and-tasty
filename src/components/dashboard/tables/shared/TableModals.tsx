@@ -18,9 +18,23 @@ interface FormConfig<TFormProps = any> {
 interface ConfirmConfig {
   title: string;
   description?: string;
+  /** Defaults to "Publish" / "Unpublish" / "Delete" based on the action. */
+  confirmText?: string;
+  /** Defaults to "destructive" for delete, "default" otherwise. */
+  confirmVariant?: "default" | "destructive";
+  /**
+   * Return a promise to keep the dialog open (with a pending state) until the
+   * action finishes; a rejected promise keeps it open and shows a toast.
+   */
   // biome-ignore lint/suspicious/noExplicitAny: explanation
-  onConfirm: (action: any) => void | Promise<void>;
+  onConfirm: (action: any) => unknown;
 }
+
+const confirmDefaults = {
+  publish: { confirmText: "Publish", confirmVariant: "default" },
+  unpublish: { confirmText: "Unpublish", confirmVariant: "default" },
+  delete: { confirmText: "Delete", confirmVariant: "destructive" },
+} as const;
 
 interface TableModalsConfig {
   form?: FormConfig;
@@ -75,12 +89,15 @@ export const TableModals = <TAction extends { type: string }>({
       <GenericConfirmModal
         title={confirmConfig.title}
         description={confirmConfig.description}
+        confirmText={
+          confirmConfig.confirmText ?? confirmDefaults[type].confirmText
+        }
+        confirmVariant={
+          confirmConfig.confirmVariant ?? confirmDefaults[type].confirmVariant
+        }
         open={true}
         handleClose={onClose}
-        handleConfirm={async () => {
-          await confirmConfig.onConfirm(action);
-          onClose();
-        }}
+        handleConfirm={() => confirmConfig.onConfirm(action)}
       />
     );
   }
