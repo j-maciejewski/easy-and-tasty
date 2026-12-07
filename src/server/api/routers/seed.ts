@@ -9,7 +9,7 @@ import {
 } from "drizzle/seed/data";
 import { sql } from "drizzle-orm";
 
-import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   articles,
   categories,
@@ -21,24 +21,24 @@ import {
 } from "@/server/db/schema";
 
 export const seedRouter = createTRPCRouter({
-  seedUsers: authenticatedProcedure.mutation(({ ctx }) => {
+  seedUsers: authorizedProcedure.mutation(({ ctx }) => {
     return ctx.db.insert(users).values(USERS);
   }),
 
-  seedCuisines: authenticatedProcedure.mutation(({ ctx }) => {
+  seedCuisines: authorizedProcedure.mutation(({ ctx }) => {
     return ctx.db.insert(cuisines).values(CUISINES);
   }),
 
-  seedCategories: authenticatedProcedure.mutation(({ ctx }) => {
+  seedCategories: authorizedProcedure.mutation(({ ctx }) => {
     return ctx.db.insert(categories).values(CATEGORIES);
   }),
 
-  seedRecipes: authenticatedProcedure.mutation(({ ctx }) => {
+  seedRecipes: authorizedProcedure.mutation(({ ctx }) => {
     // @ts-expect-error
     return ctx.db.insert(recipes).values(RECIPES);
   }),
 
-  seedRecipeCuisines: authenticatedProcedure.mutation(async ({ ctx }) => {
+  seedRecipeCuisines: authorizedProcedure.mutation(async ({ ctx }) => {
     await ctx.db
       .insert(recipe_cuisines)
       .values(RECIPE_CUISINES.map(({ id: _id, ...value }) => value));
@@ -52,7 +52,7 @@ export const seedRouter = createTRPCRouter({
     `);
   }),
 
-  seedRecipeCategories: authenticatedProcedure.mutation(async ({ ctx }) => {
+  seedRecipeCategories: authorizedProcedure.mutation(async ({ ctx }) => {
     await ctx.db
       .insert(recipe_categories)
       .values(RECIPE_CATEGORIES.map(({ id: _id, ...value }) => value));
@@ -66,7 +66,7 @@ export const seedRouter = createTRPCRouter({
     `);
   }),
 
-  seedArticles: authenticatedProcedure.mutation(({ ctx }) => {
+  seedArticles: authorizedProcedure.mutation(({ ctx }) => {
     return ctx.db.insert(articles).values(ARTICLES);
   }),
 });
