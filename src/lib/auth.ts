@@ -79,11 +79,10 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async session({ session, token }) {
       if (token) {
-        const dbUser = await db.query.users.findFirst({
-          where: eq(users.email, token.email!),
-        });
         session.user.id = token.sub!;
-        session.user.role = dbUser?.role;
+        // `token.role` is refreshed from the DB in the jwt callback, which
+        // always runs before this one.
+        session.user.role = token.role as string | undefined;
       }
       return session;
     },
@@ -92,6 +91,22 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.role = user.role;
         token.preferences = user.preferences;
+        return token;
+      }
+
+      // Re-read the role on every session read (/api/auth/session,
+      // getServerSession) so promotions/demotions take effect without a
+      // re-login. When this runs via /api/auth/session, next-auth re-encodes
+      // the session cookie, so the middleware's getToken() sees the new role.
+      // One primary-key lookup per call is acceptable at this app's scale.
+      const userId = token.sub ?? (token.id as string | undefined);
+      if (userId) {
+        const dbUser = await db.query.users.findFirst({
+          columns: { role: true },
+          where: eq(users.id, userId),
+        });
+        // Deleted user -> no role, which the middleware treats as no access.
+        token.role = dbUser?.role;
       }
       return token;
     },
