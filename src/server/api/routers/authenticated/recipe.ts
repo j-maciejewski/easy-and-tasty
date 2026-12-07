@@ -102,6 +102,23 @@ export const authenticatedRecipeRouter = createTRPCRouter({
       .orderBy(sql`${recipe_bookmarks.id} DESC`);
   }),
 
+  isRecipeBookmarked: authenticatedProcedure
+    .input(z.number().positive())
+    .query(async ({ ctx, input: recipeId }) => {
+      const bookmark = await ctx.db
+        .select({ id: recipe_bookmarks.id })
+        .from(recipe_bookmarks)
+        .where(
+          and(
+            eq(recipe_bookmarks.recipeId, recipeId),
+            eq(recipe_bookmarks.userId, ctx.user.id),
+          ),
+        )
+        .limit(1);
+
+      return bookmark.length > 0;
+    }),
+
   getUserRating: authenticatedProcedure
     .input(z.number().positive())
     .query(async ({ ctx, input: recipeId }) => {

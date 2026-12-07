@@ -25,9 +25,8 @@ export const BookmarkButton = ({
   const { data: session } = useSession();
 
   const { data: isBookmarked = false } =
-    api.public.recipe.isRecipeBookmarked.useQuery({
-      recipeId,
-      userId: session?.user?.id,
+    api.authenticated.recipe.isRecipeBookmarked.useQuery(recipeId, {
+      enabled: !!session,
     });
 
   const utils = api.useUtils();
@@ -35,10 +34,7 @@ export const BookmarkButton = ({
   const bookmarkRecipe = api.authenticated.recipe.bookmarkRecipe.useMutation({
     onSuccess: () => {
       toast.success("Recipe bookmarked!");
-      void utils.public.recipe.isRecipeBookmarked.invalidate({
-        recipeId,
-        userId: session?.user?.id,
-      });
+      void utils.authenticated.recipe.isRecipeBookmarked.invalidate(recipeId);
     },
     onError: (error) => {
       toast.error(error.message || "Failed to bookmark recipe");
@@ -49,10 +45,7 @@ export const BookmarkButton = ({
     api.authenticated.recipe.unbookmarkRecipe.useMutation({
       onSuccess: () => {
         toast.success("Bookmark removed");
-        void utils.public.recipe.isRecipeBookmarked.invalidate({
-          recipeId,
-          userId: session?.user?.id,
-        });
+        void utils.authenticated.recipe.isRecipeBookmarked.invalidate(recipeId);
       },
       onError: (error) => {
         toast.error(error.message || "Failed to remove bookmark");
