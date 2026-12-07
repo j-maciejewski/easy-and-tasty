@@ -6,13 +6,15 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { InfiniteRecipeList } from "@/components/app/InfiniteRecipeList";
 import { PageHeading } from "@/components/app/PageHeading";
 import { SortSelect } from "@/components/app/SortSelect";
+import { APP_DESCRIPTION } from "@/consts";
 import { getSeo, getTotalRecipesCount } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("recipes");
 
-  if (!seo) return {};
+  if (!seo)
+    return parseMetadata("All recipes", APP_DESCRIPTION, "/all-recipes");
 
   return parseMetadata(
     seo.title ?? "All recipes",

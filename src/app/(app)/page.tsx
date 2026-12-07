@@ -14,6 +14,7 @@ import { SectionHeading } from "@/components/app/SectionHeading";
 import { TaxonomyGrid } from "@/components/app/TaxonomyGrid";
 import { Separator } from "@/components/ui/separator";
 import { HomeSection } from "@/constants/homeSections";
+import { APP_DESCRIPTION } from "@/consts";
 import {
   getCategories,
   getCuisines,
@@ -26,7 +27,7 @@ import { api } from "@/trpc/server";
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("home");
 
-  if (!seo) return {};
+  if (!seo) return parseMetadata("Home", APP_DESCRIPTION, "");
 
   return parseMetadata(seo.title ?? "Home", seo.description, "", seo.image);
 }
