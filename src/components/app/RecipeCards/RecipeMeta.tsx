@@ -19,7 +19,13 @@ export const RecipeMeta = ({ recipe, className }: RecipeMetaProps) => {
       <span className="flex items-center gap-1.5">
         <Rating rating={recipe.avgRating} />
         {recipe.ratingsCount !== 0 && (
-          <span className="whitespace-nowrap">({recipe.ratingsCount})</span>
+          <span className="whitespace-nowrap">
+            ({recipe.ratingsCount}
+            <span className="sr-only">
+              {recipe.ratingsCount === 1 ? " rating" : " ratings"}
+            </span>
+            )
+          </span>
         )}
       </span>
       <span className="flex items-center gap-1 whitespace-nowrap">
