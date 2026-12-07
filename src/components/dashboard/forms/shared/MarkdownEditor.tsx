@@ -64,14 +64,18 @@ async function uploadImage(file: File) {
       method: "POST",
       body: formData,
     });
-    const message = (await response.json()) as UploadResponse;
+    const message = (await response
+      .json()
+      .catch(() => null)) as UploadResponse | null;
 
-    if (message.data) {
+    if (response.ok && message?.data) {
       toast.dismiss(toastId);
       return message.data;
     }
 
-    toast.error(message.error, { id: toastId });
+    toast.error(message?.error ?? `Couldn't upload ${file.name}`, {
+      id: toastId,
+    });
   } catch {
     toast.error(`Couldn't upload ${file.name}`, { id: toastId });
   }

@@ -1,16 +1,27 @@
+import { getServerSession } from "next-auth";
 import sharp from "sharp";
 import { UTApi } from "uploadthing/server";
 
+import { authOptions } from "@/lib/auth";
+
 const MAX_IMAGE_SIZE = 1600;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+// Caps decoded pixels so a small, highly compressed file can't make sharp
+// allocate gigabytes ("decompression bomb"). 40 MP covers any real photo.
+const MAX_INPUT_PIXELS = 40_000_000;
 const PASSTHROUGH_TYPES = ["image/gif", "image/svg+xml"];
+
+const errorResponse = (error: string, status: number) =>
+  Response.json({ data: null, error }, { status });
 
 // Large originals are slow to fetch from the CDN and can exceed the
 // Next.js image optimizer's 7s upstream timeout, so store them small.
 async function compressImage(file: File) {
-  if (!file.type.startsWith("image/") || PASSTHROUGH_TYPES.includes(file.type))
-    return file;
+  if (PASSTHROUGH_TYPES.includes(file.type)) return file;
 
-  const buffer = await sharp(Buffer.from(await file.arrayBuffer()))
+  const buffer = await sharp(Buffer.from(await file.arrayBuffer()), {
+    limitInputPixels: MAX_INPUT_PIXELS,
+  })
     .rotate()
     .resize({
       width: MAX_IMAGE_SIZE,
@@ -29,19 +40,48 @@ async function compressImage(file: File) {
 }
 
 export async function POST(req: Request) {
-  const utapi = new UTApi();
-  const formData = await req.formData();
-  const file = formData.get("file");
+  // The proxy matcher skips /api, so this route must authorize itself.
+  // Mirrors `authorizedProcedure`: the role is re-read from the DB in the
+  // jwt callback on every session read.
+  const session = await getServerSession(authOptions);
 
-  if (!(file instanceof File))
-    return Response.json(
-      { data: null, error: "No file provided" },
-      { status: 400 },
-    );
+  if (!session) return errorResponse("You must be logged in", 401);
+  if (session.user.role !== "editor")
+    return errorResponse("You don't have permission to upload files", 403);
 
-  const response = await utapi.uploadFiles(await compressImage(file));
+  // Reject obviously oversized bodies before buffering them.
+  const contentLength = Number(req.headers.get("content-length"));
+  if (contentLength > MAX_FILE_BYTES + 64 * 1024)
+    return errorResponse("File is larger than 10 MB", 413);
 
-  if (response.data) {
+  let file: FormDataEntryValue | null;
+  try {
+    file = (await req.formData()).get("file");
+  } catch {
+    return errorResponse("Invalid form data", 400);
+  }
+
+  if (!(file instanceof File)) return errorResponse("No file provided", 400);
+  if (!file.type.startsWith("image/"))
+    return errorResponse("Only image files can be uploaded", 415);
+  if (file.size > MAX_FILE_BYTES)
+    return errorResponse("File is larger than 10 MB", 413);
+
+  let upload: File;
+  try {
+    upload = await compressImage(file);
+  } catch {
+    return errorResponse("Image could not be processed", 422);
+  }
+
+  try {
+    const response = await new UTApi().uploadFiles(upload);
+
+    if (response.error) {
+      console.error("UploadThing upload failed", response.error);
+      return errorResponse("Upload failed, please try again", 502);
+    }
+
     // Fetch once so the CDN caches the file before the first page view asks for it
     await fetch(response.data.ufsUrl, {
       signal: AbortSignal.timeout(30_000),
@@ -51,10 +91,8 @@ export async function POST(req: Request) {
       data: { name: response.data.name, url: response.data.ufsUrl },
       error: null,
     });
+  } catch (error) {
+    console.error("UploadThing upload failed", error);
+    return errorResponse("Upload failed, please try again", 500);
   }
-
-  return Response.json(
-    { data: null, error: response.error.message },
-    { status: 201 },
-  );
 }
