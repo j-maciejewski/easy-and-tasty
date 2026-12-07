@@ -309,7 +309,10 @@ export const MarkdownEditor = ({
       </Tabs>
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="flex h-[calc(100dvh-2rem)] flex-col sm:max-w-[calc(100%-2rem)]">
+        <DialogContent
+          className="flex h-[calc(100dvh-2rem)] flex-col sm:max-w-[calc(100%-2rem)]"
+          aria-describedby={undefined}
+        >
           <div className="flex flex-wrap items-center gap-4 pr-8">
             <DialogTitle>Side by side</DialogTitle>
             {imageActions}

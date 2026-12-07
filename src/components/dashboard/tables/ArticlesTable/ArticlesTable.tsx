@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -336,6 +337,9 @@ export const ArticlesTable = () => {
           <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>Home Sections</DialogTitle>
+              <DialogDescription>
+                Manage the sections shown on the home page.
+              </DialogDescription>
             </DialogHeader>
             <HomeSectionsEditor inModal />
           </DialogContent>
@@ -345,6 +349,9 @@ export const ArticlesTable = () => {
           <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-3xl">
             <DialogHeader>
               <DialogTitle>Static Pages SEO</DialogTitle>
+              <DialogDescription>
+                Edit SEO metadata for static pages.
+              </DialogDescription>
             </DialogHeader>
             <SeoContent />
           </DialogContent>

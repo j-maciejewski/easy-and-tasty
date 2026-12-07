@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -95,6 +96,9 @@ export const SectionDialog = ({
           <DialogTitle>
             {isEditing ? "Edit section" : "Add section"}
           </DialogTitle>
+          <DialogDescription>
+            Choose a section type and fill in its content.
+          </DialogDescription>
         </DialogHeader>
 
         {draft && (
