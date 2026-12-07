@@ -13,6 +13,7 @@ import { RecipeInformation } from "@/components/app/RecipeInformation";
 import { RecipesList } from "@/components/app/RecipesList";
 import { RetryImage } from "@/components/app/RetryImage";
 import { Tracker } from "@/components/app/Tracker";
+import { env } from "@/env";
 import { getRecipe, getSuggestedRecipes } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
@@ -182,7 +183,7 @@ export default async function (props: RecipePageProps) {
         )}
         <p className="text-muted-foreground mt-8 hidden border-t pt-3 text-sm print:block">
           Find this recipe online at{" "}
-          {`${process.env.NEXT_PUBLIC_APP_URL}/recipe/${recipe.slug}`.replace(
+          {`${env.NEXT_PUBLIC_APP_URL}/recipe/${recipe.slug}`.replace(
             /^https?:\/\//,
             "",
           )}
