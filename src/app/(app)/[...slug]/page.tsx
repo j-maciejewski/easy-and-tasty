@@ -7,6 +7,7 @@ import { ArticlesList } from "@/components/app/ArticlesList";
 import { Banner } from "@/components/app/Banner";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { FullWidthWrapper } from "@/components/app/FullWidthWrapper";
+import { JsonLd } from "@/components/app/JsonLd";
 import { MarkdownContent } from "@/components/app/MarkdownComponent";
 import { PreviewBanner } from "@/components/app/PreviewBanner";
 import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
@@ -21,6 +22,7 @@ import { type PageSection, parsePageSections } from "@/constants/pageSections";
 import { getArticle } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
+import { getArticleStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName, parseSlug } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
@@ -259,12 +261,15 @@ export default async function (props: ArticlePageProps) {
             path={page.publishedAt ? `/${page.slug}` : "/"}
           />
         ) : (
-          <Tracker entityType="article" entityId={page.id} />
+          <>
+            <Tracker entityType="article" entityId={page.id} />
+            <JsonLd data={getArticleStructuredData(page)} />
+          </>
         )}
         <Breadcrumbs
           paths={[
             { label: "Articles", href: "/articles" },
-            { label: page.title, active: true },
+            { label: page.title, href: `/${page.slug}`, active: true },
           ]}
           shareConfig={{
             path: `/${page.slug}`,
@@ -272,6 +277,7 @@ export default async function (props: ArticlePageProps) {
             type: "article",
             id: page.id,
           }}
+          structuredData={!preview}
         />
         <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
           {page.title}

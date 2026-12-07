@@ -54,7 +54,11 @@ If we make significant changes, we'll update the date at the top of this page.
 export default function PrivacyPolicyPage() {
   return (
     <div className="w-full">
-      <Breadcrumbs paths={[{ label: "Privacy policy", active: true }]} />
+      <Breadcrumbs
+        paths={[
+          { label: "Privacy policy", href: "/privacy-policy", active: true },
+        ]}
+      />
       <PageHeading
         title="Privacy policy"
         description={`Last updated ${LAST_UPDATED}`}

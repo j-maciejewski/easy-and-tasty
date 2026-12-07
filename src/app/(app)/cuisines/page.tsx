@@ -24,7 +24,9 @@ export default async function () {
 
   return (
     <div className="w-full">
-      <Breadcrumbs paths={[{ label: "Cuisines", active: true }]} />
+      <Breadcrumbs
+        paths={[{ label: "Cuisines", href: "/cuisines", active: true }]}
+      />
       <PageHeading
         title="Cuisines"
         description="Cook your way around the world, one cuisine at a time."
