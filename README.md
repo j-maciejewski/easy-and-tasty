@@ -174,10 +174,11 @@ bun start
 ### Scripts
 
 - `bun dev` - Start development server with Turbopack
-- `bun build` - Create production build
+- `bun run build` - Create production build (`bun build` would run Bun's bundler instead)
 - `bun start` - Start production server
-- `bun lint` - Run Biome checks and apply fixes
-- `bun check` - Run Biome checks without writing changes
+- `bun lint` - Run Biome checks without writing changes
+- `bun lint:fix` - Run Biome checks and apply safe fixes
+- `bun typecheck` - Generate Next.js route types and type-check with `tsc --noEmit` (needs a `.env`, or `SKIP_ENV_VALIDATION=1`)
 - `bun tsc` - Run TypeScript compiler
 - `bun db:generate` - Generate database migrations
 - `bun db:push` - Push database changes
