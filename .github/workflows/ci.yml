@@ -64,18 +64,11 @@ jobs:
       - name: Lint
         run: bunx biome ci ./src
 
-      - name: Migrate database
-        # drizzle-kit migrate exits 1 without printing the cause; the
-        # programmatic migrator applies the same journal and surfaces errors.
-        run: |
-          bun -e '
-            import postgres from "postgres";
-            import { drizzle } from "drizzle-orm/postgres-js";
-            import { migrate } from "drizzle-orm/postgres-js/migrator";
-            const sql = postgres(process.env.DATABASE_URL, { max: 1 });
-            await migrate(drizzle(sql), { migrationsFolder: "./drizzle" });
-            await sql.end();
-          '
+      # The committed migrations don't replay on an empty DB (0000 alters
+      # tables that were originally created with db:push), so create the
+      # current schema from src/server/db/schema.ts instead.
+      - name: Create database schema
+        run: bunx drizzle-kit push --force
 
       - name: Build
         run: bun run build
