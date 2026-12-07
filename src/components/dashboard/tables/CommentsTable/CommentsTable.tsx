@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { use, useEffect } from "react";
@@ -51,15 +52,19 @@ export const CommentsTable = () => {
   const {
     data: comments,
     isLoading: commentsLoading,
+    isFetching: commentsFetching,
     error: commentsError,
-  } = api.authorized.comment.getComments.useQuery({
-    type,
-    query: debouncedQuery,
-    orderBy: sort.key ?? "createdAt",
-    orderDir: sort.key ? sort.order : "desc",
-    page: pagination.currentPage,
-    limit: pagination.itemsPerPage,
-  });
+  } = api.authorized.comment.getComments.useQuery(
+    {
+      type,
+      query: debouncedQuery,
+      orderBy: sort.key ?? "createdAt",
+      orderDir: sort.key ? sort.order : "desc",
+      page: pagination.currentPage,
+      limit: pagination.itemsPerPage,
+    },
+    { placeholderData: keepPreviousData },
+  );
 
   const { handleDeleteComment, handleDeleteCommentsByUser } =
     useCommentsActions();
@@ -208,6 +213,7 @@ export const CommentsTable = () => {
 
         <DataTable
           isLoading={commentsLoading}
+          isFetching={commentsFetching}
           hiddenColumns={hiddenColumns}
           columns={columns}
           data={comments?.results ?? []}

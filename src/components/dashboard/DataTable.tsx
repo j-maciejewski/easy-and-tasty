@@ -36,6 +36,7 @@ const getDefaultRowKey = (item: unknown, idx: number): React.Key => {
 export namespace DataTable {
   export interface Props<T, K extends React.Key = React.Key> {
     isLoading?: boolean;
+    isFetching?: boolean;
     hiddenColumns: string[];
     data: T[];
     columns: TableColumn<T>[];
@@ -49,6 +50,7 @@ export namespace DataTable {
 
 export const DataTable = <T, K extends React.Key = React.Key>({
   isLoading = false,
+  isFetching = false,
   hiddenColumns,
   columns,
   data,
@@ -61,6 +63,8 @@ export const DataTable = <T, K extends React.Key = React.Key>({
   const { pagination, sort, handleChangeSort } = use(PaginationContext)!;
 
   if (!isLoading && data.length === 0) return <EmptyState {...emptyState} />;
+
+  const isRefreshing = isFetching && !isLoading;
 
   const visibleColumns = columns.filter(
     (column) => !hiddenColumns.includes(column.label),
@@ -161,7 +165,13 @@ export const DataTable = <T, K extends React.Key = React.Key>({
             })}
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody
+          aria-busy={isRefreshing || undefined}
+          className={cn(
+            "transition-opacity",
+            isRefreshing && "pointer-events-none opacity-60",
+          )}
+        >
           {isLoading
             ? Array.from(Array(pagination.itemsPerPage).keys()).map((idx) => (
                 <TableRow key={idx}>
