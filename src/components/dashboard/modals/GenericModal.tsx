@@ -1,7 +1,7 @@
 import {
   Dialog,
-  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -9,6 +9,7 @@ import {
 export namespace GenericModal {
   export interface Props {
     title: string;
+    description?: React.ReactNode;
     content: React.ReactNode;
     open: boolean;
     handleClose: () => void;
@@ -18,6 +19,7 @@ export namespace GenericModal {
 
 export const GenericModal = ({
   title,
+  description,
   content,
   open,
   handleClose,
@@ -37,12 +39,13 @@ export const GenericModal = ({
         className={
           className ?? "max-h-[calc(100%-4rem)] overflow-auto sm:max-w-md"
         }
+        {...(description ? {} : { "aria-describedby": undefined })}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {content}
-        <DialogClose />
       </DialogContent>
     </Dialog>
   );

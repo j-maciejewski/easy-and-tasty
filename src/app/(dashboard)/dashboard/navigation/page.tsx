@@ -211,6 +211,9 @@ export default function () {
             <DialogTitle>
               {editingItem ? "Edit navigation item" : "Add navigation item"}
             </DialogTitle>
+            <DialogDescription>
+              Set the label, link and sublinks for this navigation item.
+            </DialogDescription>
           </DialogHeader>
           <NavigationItemForm
             data={editingItem!}
