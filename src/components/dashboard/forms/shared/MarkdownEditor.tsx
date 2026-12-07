@@ -290,7 +290,7 @@ export const MarkdownEditor = ({
             </TabsTrigger>
             <TabsTrigger value="split" className="px-3">
               <Columns2 />
-              Side by side
+              <span className="sr-only sm:not-sr-only">Side by side</span>
             </TabsTrigger>
           </TabsList>
           {!modalOpen && imageActions}

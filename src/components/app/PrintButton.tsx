@@ -18,7 +18,7 @@ export const PrintButton = ({ type }: PrintButtonProps) => (
     <TooltipTrigger asChild>
       <Button
         variant="ghost"
-        className="size-9"
+        className="size-10"
         aria-label={`Print ${type}`}
         onClick={() => window.print()}
       >

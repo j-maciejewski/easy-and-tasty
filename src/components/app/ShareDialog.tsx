@@ -109,7 +109,7 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
           <DialogTrigger asChild>
             <Button
               variant="ghost"
-              className="size-9"
+              className="size-10"
               aria-label={`Share ${label}`}
               onClick={handleTriggerClick}
             >

@@ -54,9 +54,16 @@ export const TrendChart = ({
     ...entry,
     label: formatDay(entry.day),
   }));
-  const hasActivity = data.some((entry) =>
-    metrics.some((metric) => (entry[metric] ?? 0) > 0),
+  const peak = Math.max(
+    0,
+    ...data.map((entry) => {
+      const values = metrics.map((metric) => entry[metric] ?? 0);
+      return variant === "bar"
+        ? values.reduce((sum, value) => sum + value, 0)
+        : Math.max(...values);
+    }),
   );
+  const hasActivity = peak > 0;
 
   const axes = [
     <CartesianGrid key="grid" vertical={false} />,
@@ -70,6 +77,8 @@ export const TrendChart = ({
     <YAxis
       key="y"
       allowDecimals={false}
+      // with integer ticks the default 5 ticks stretch a peak of 1 to a 0–4 axis
+      tickCount={Math.min(5, peak + 1)}
       tickLine={false}
       axisLine={false}
       width={40}

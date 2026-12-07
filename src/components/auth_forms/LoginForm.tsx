@@ -33,7 +33,7 @@ const getAuthErrorMessage = (code: string | null): string | null => {
   );
 };
 
-export const LoginForm = ({ setView, type }: AuthFormProps) => {
+export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultCallbackUrl = type === "page" ? Path.POST_LOGIN : Path.HOME;
@@ -119,8 +119,8 @@ export const LoginForm = ({ setView, type }: AuthFormProps) => {
   return (
     <AuthFormWrapper
       type={type}
+      notice={notice}
       title="Log in"
-      titleClassName="text-2xl"
       description="Enter your details to sign in to your account."
     >
       {registered && (

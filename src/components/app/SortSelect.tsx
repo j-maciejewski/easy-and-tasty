@@ -27,7 +27,7 @@ export const SortSelect = () => {
     <Select onValueChange={handleChange} value={sortBy}>
       <SelectTrigger
         aria-label="Sort recipes"
-        className="bg-card h-10 w-44 rounded-full border-transparent px-4"
+        className="bg-card w-44 rounded-full border-transparent px-4 data-[size=default]:h-10"
       >
         <span className="text-muted-foreground">Sort:</span>
         <SelectValue placeholder="Newest" />

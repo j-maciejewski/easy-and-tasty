@@ -94,7 +94,8 @@
     --sidebar: oklch(0.97 0.006 85);
   }
 
-  html.dark:not(.ignore-theme) [data-view="auth"] {
+  /* Only the dashboard's auth pages follow the theme; the public site is light-only */
+  html.dark [data-view="dashboard"] [data-view="auth"] {
     --background: oklch(0.18 0.005 49);
     --foreground: oklch(0.93 0.008 85);
     --card: oklch(0.22 0.006 49);
@@ -155,9 +156,9 @@
     --sidebar-accent-foreground: oklch(0.25 0.02 40);
     --sidebar-border: oklch(0.9 0.007 80);
     --sidebar-ring: oklch(0.56 0.17 35);
-    --font-sans: Plus Jakarta Sans, sans-serif;
-    --font-serif: Lora, serif;
-    --font-mono: Roboto Mono, monospace;
+    --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    --font-serif: ui-serif, Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --radius: 1.25rem;
     --shadow-x: 2px;
     --shadow-y: 2px;
@@ -225,9 +226,9 @@
     --sidebar-accent-foreground: oklch(0.94 0.008 80);
     --sidebar-border: oklch(0.32 0.008 60);
     --sidebar-ring: oklch(0.68 0.15 38);
-    --font-sans: Plus Jakarta Sans, sans-serif;
-    --font-serif: Lora, serif;
-    --font-mono: Roboto Mono, monospace;
+    --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    --font-serif: ui-serif, Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --radius: 1.25rem;
     --shadow-x: 2px;
     --shadow-y: 2px;

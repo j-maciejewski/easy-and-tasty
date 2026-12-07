@@ -64,7 +64,7 @@ export const Pagination = () => {
         </SelectContent>
       </Select>
       {totalPages > 1 && (
-        <PaginationRoot className="bg-card mx-0 h-9 w-fit rounded-lg border">
+        <PaginationRoot className="bg-card mx-0 h-9 w-fit rounded-lg border max-sm:ml-auto">
           <PaginationContent className="gap-0 [&>li:not(:first-child)]:border-l">
             <PaginationItem>
               <PaginationPrevious

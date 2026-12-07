@@ -1,27 +1,15 @@
 "use client";
 
 import { Star } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
-import { VisuallyHidden } from "radix-ui";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
-
-// Auth forms are only needed once a signed-out visitor opens the dialog
-const AuthModal = dynamic(
-  () => import("@/components/auth_forms/AuthModal").then((m) => m.AuthModal),
-  { ssr: false, loading: () => <div className="h-96 w-[22rem]" /> },
-);
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -172,12 +160,10 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
                 Sign in to rate
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-fit p-0 *:data-[slot=card]:border-none">
-              <VisuallyHidden.Root>
-                <DialogTitle>Sign in to rate this recipe</DialogTitle>
-              </VisuallyHidden.Root>
-              <AuthModal />
-            </DialogContent>
+            <AuthDialogContent
+              title="Sign in to rate this recipe"
+              notice="Log in or create an account to rate recipes."
+            />
           </Dialog>
         </div>
       </div>

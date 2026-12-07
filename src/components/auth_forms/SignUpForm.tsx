@@ -19,7 +19,7 @@ import { AuthInput } from "./AuthInput";
 import { AuthLink } from "./AuthLink";
 import { AuthFormProps, VIEWS } from "./types";
 
-export const SignUpForm = ({ setView, type }: AuthFormProps) => {
+export const SignUpForm = ({ setView, type, notice }: AuthFormProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultCallbackUrl = type === "page" ? Path.POST_LOGIN : Path.HOME;
@@ -51,8 +51,8 @@ export const SignUpForm = ({ setView, type }: AuthFormProps) => {
   return (
     <AuthFormWrapper
       type={type}
+      notice={notice}
       title="Sign up"
-      titleClassName="text-xl"
       description="Enter your details to create your account."
     >
       {formError && (

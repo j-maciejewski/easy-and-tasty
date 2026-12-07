@@ -34,10 +34,12 @@ export const SectionsList = ({
       className="min-w-0 space-y-2 rounded-lg border p-3"
       itemClassName="bg-card rounded-md border"
       renderItem={(section, index, dragHandle) => (
-        <div className="flex items-center gap-2 px-3 py-2">
+        <div className="flex items-center gap-1 px-3 py-2 sm:gap-2">
           {dragHandle}
           <div className="min-w-0 grow">
-            <p className="text-sm font-medium">{sectionLabels[section.type]}</p>
+            <p className="truncate text-sm font-medium">
+              {sectionLabels[section.type]}
+            </p>
             <p className="text-foreground/70 truncate text-xs">
               {getSectionSummary(section)}
             </p>

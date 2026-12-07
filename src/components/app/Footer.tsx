@@ -33,8 +33,8 @@ const socialLinks = [
 
 export const Footer = () => {
   return (
-    <footer className="bg-ink w-full px-4 pt-14 pb-8 text-white/70 print:hidden">
-      <div className="width-content mx-auto">
+    <footer className="bg-ink w-full pt-14 pb-8 text-white/70 print:hidden">
+      <div className="width-content mx-auto px-4">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-md">
             <p className="font-display text-2xl font-semibold tracking-tight text-white">
@@ -60,15 +60,15 @@ export const Footer = () => {
 
           {linkGroups.map((group) => (
             <div key={group.heading}>
-              <h3 className="mb-4 text-sm font-semibold text-white">
+              <h3 className="mb-2 text-sm font-semibold text-white md:mb-4">
                 {group.heading}
               </h3>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="text-sm md:space-y-2.5">
                 {group.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="underline-offset-4 hover:text-white hover:underline"
+                      className="inline-flex min-h-10 items-center underline-offset-4 hover:text-white hover:underline md:min-h-0"
                     >
                       {link.label}
                     </Link>

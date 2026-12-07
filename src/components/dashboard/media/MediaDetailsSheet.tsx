@@ -86,7 +86,12 @@ export const MediaDetailsSheet = ({
                 <dt className="text-muted-foreground">Size</dt>
                 <dd>{formatFileSize(item.size)}</dd>
                 <dt className="text-muted-foreground">Uploaded</dt>
-                <dd>{item.uploadedAt.toLocaleString()}</dd>
+                <dd>
+                  {item.uploadedAt.toLocaleString("en-GB", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </dd>
                 <dt className="text-muted-foreground">Key</dt>
                 <dd className="font-mono text-xs break-all">{item.key}</dd>
                 <dt className="text-muted-foreground">Status</dt>

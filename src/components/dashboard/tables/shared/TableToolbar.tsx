@@ -12,12 +12,12 @@ export const TableToolbar = ({
   filters,
 }: TableToolbarProps) => {
   return (
-    <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div className="flex flex-1 flex-wrap items-center gap-2">
+    <div className="mb-6 flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-between md:gap-3">
+      <div className="flex flex-1 flex-wrap items-center gap-2 max-md:contents">
         {search}
         {filters}
       </div>
-      <div className="flex flex-wrap items-center gap-2 md:justify-end">
+      <div className="flex flex-wrap items-center gap-2 max-md:ml-auto md:justify-end">
         {actions}
       </div>
     </div>
