@@ -71,16 +71,25 @@ export const recipes = createTable("recipe", {
   publishedAt: timestamp("publishedAt", { withTimezone: true }),
 });
 
-export const recipe_ratings = createTable("recipe_rating", {
-  id: serial("id").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  recipeId: integer("recipe_id")
-    .notNull()
-    .references(() => recipes.id),
-  score: smallint("score").notNull(),
-});
+export const recipe_ratings = createTable(
+  "recipe_rating",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    recipeId: integer("recipe_id")
+      .notNull()
+      .references(() => recipes.id),
+    score: smallint("score").notNull(),
+  },
+  (rating) => [
+    uniqueIndex("recipe_rating_user_recipe_idx").on(
+      rating.userId,
+      rating.recipeId,
+    ),
+  ],
+);
 
 export const comments = createTable("comment", {
   id: serial("id").primaryKey(),
@@ -97,15 +106,24 @@ export const comments = createTable("comment", {
   updatedAt: timestamp("updatedAt", { withTimezone: true }),
 });
 
-export const comment_likes = createTable("comment_like", {
-  id: serial("id").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  commentId: integer("comment_id")
-    .notNull()
-    .references(() => comments.id),
-});
+export const comment_likes = createTable(
+  "comment_like",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    commentId: integer("comment_id")
+      .notNull()
+      .references(() => comments.id),
+  },
+  (like) => [
+    uniqueIndex("comment_like_user_comment_idx").on(
+      like.userId,
+      like.commentId,
+    ),
+  ],
+);
 
 export const article_comments = createTable("article_comment", {
   id: serial("id").primaryKey(),
@@ -122,28 +140,46 @@ export const article_comments = createTable("article_comment", {
   updatedAt: timestamp("updatedAt", { withTimezone: true }),
 });
 
-export const article_comment_likes = createTable("article_comment_like", {
-  id: serial("id").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  articleCommentId: integer("article_comment_id")
-    .notNull()
-    .references(() => article_comments.id),
-});
+export const article_comment_likes = createTable(
+  "article_comment_like",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    articleCommentId: integer("article_comment_id")
+      .notNull()
+      .references(() => article_comments.id),
+  },
+  (like) => [
+    uniqueIndex("article_comment_like_user_comment_idx").on(
+      like.userId,
+      like.articleCommentId,
+    ),
+  ],
+);
 
-export const recipe_bookmarks = createTable("recipe_bookmark", {
-  id: serial("id").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  recipeId: integer("recipe_id")
-    .notNull()
-    .references(() => recipes.id),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-});
+export const recipe_bookmarks = createTable(
+  "recipe_bookmark",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    recipeId: integer("recipe_id")
+      .notNull()
+      .references(() => recipes.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (bookmark) => [
+    uniqueIndex("recipe_bookmark_user_recipe_idx").on(
+      bookmark.userId,
+      bookmark.recipeId,
+    ),
+  ],
+);
 
 export const eventTypeEnum = pgEnum("event_type", [
   "view",
