@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -72,6 +73,9 @@ export const SeoSection = ({ label, type, data }: SeoSection.Props) => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit {label}?</DialogTitle>
+            <DialogDescription>
+              Update the SEO title and description for this page.
+            </DialogDescription>
           </DialogHeader>
 
           <EditSeoForm

@@ -1,7 +1,7 @@
 "use client";
 
 import { ImagePlus, Upload } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isUploading, setUploading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleUpload(evt: React.ChangeEvent<HTMLInputElement>) {
     const file = evt.target.files?.[0];
@@ -92,19 +93,25 @@ export function ImageUploadField({
     <>
       <ImageUploadPreview value={value} alt={alt} inputId={inputId} />
       <Input
+        ref={inputRef}
         id={inputId}
         type="file"
         accept="image/png, image/jpeg"
-        className="hidden"
+        className="sr-only"
+        tabIndex={-1}
         disabled={isUploading}
         onChange={handleUpload}
       />
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" asChild>
-          <label htmlFor={inputId} className="cursor-pointer">
-            <Upload />
-            Upload
-          </label>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isUploading}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Upload />
+          Upload
         </Button>
         <Button
           type="button"
