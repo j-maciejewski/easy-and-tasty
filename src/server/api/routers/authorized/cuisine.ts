@@ -97,7 +97,13 @@ export const authorizedCuisineRouter = createTRPCRouter({
   deleteCuisine: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: cuisineId }) => {
-      await ctx.db.delete(cuisines).where(eq(cuisines.id, cuisineId));
+      // Unlink recipes first: the FK has no ON DELETE action. Recipes remain.
+      await ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(recipe_cuisines)
+          .where(eq(recipe_cuisines.cuisineId, cuisineId));
+        await tx.delete(cuisines).where(eq(cuisines.id, cuisineId));
+      });
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -122,6 +128,11 @@ export const authorizedCuisineRouter = createTRPCRouter({
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.delete(cuisines).where(inArray(cuisines.id, input.ids));
+      await ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(recipe_cuisines)
+          .where(inArray(recipe_cuisines.cuisineId, input.ids));
+        await tx.delete(cuisines).where(inArray(cuisines.id, input.ids));
+      });
     }),
 });
