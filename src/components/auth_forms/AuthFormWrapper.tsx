@@ -32,7 +32,7 @@ export const AuthFormWrapper = ({
 }: AuthFormWrapperProps) => {
   return (
     <Card
-      className="from-primary/20 mx-auto max-w-sm min-w-100 bg-linear-to-b"
+      className="from-primary/20 mx-auto w-full max-w-sm bg-linear-to-b sm:min-w-100"
       data-view="auth"
     >
       <CardHeader>
