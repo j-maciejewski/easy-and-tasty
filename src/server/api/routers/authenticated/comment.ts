@@ -2,6 +2,12 @@ import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
+import {
+  assertCommentOnPublishedArticle,
+  assertCommentOnPublishedRecipe,
+  assertPublishedArticle,
+  assertPublishedRecipe,
+} from "@/server/api/engagement";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   article_comment_likes,
@@ -19,6 +25,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertPublishedRecipe(ctx.db, input.recipeId);
       await ctx.db.insert(comments).values({
         text: input.text,
         recipeId: input.recipeId,
@@ -80,6 +87,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
   likeComment: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: commentId }) => {
+      await assertCommentOnPublishedRecipe(ctx.db, commentId);
       await ctx.db.insert(comment_likes).values({
         commentId,
         userId: ctx.user.id,
@@ -107,6 +115,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertPublishedArticle(ctx.db, input.articleId);
       await ctx.db.insert(article_comments).values({
         text: input.text,
         articleId: input.articleId,
@@ -168,6 +177,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
   likeArticleComment: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: commentId }) => {
+      await assertCommentOnPublishedArticle(ctx.db, commentId);
       await ctx.db.insert(article_comment_likes).values({
         articleCommentId: commentId,
         userId: ctx.user.id,
