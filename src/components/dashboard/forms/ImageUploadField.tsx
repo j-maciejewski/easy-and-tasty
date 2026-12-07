@@ -2,6 +2,7 @@
 
 import { ImagePlus, Upload } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,27 +36,49 @@ export function ImageUploadField({
   inputId,
 }: ImageUploadFieldProps) {
   const [isLibraryOpen, setLibraryOpen] = useState(false);
+  const [isUploading, setUploading] = useState(false);
 
   async function handleUpload(evt: React.ChangeEvent<HTMLInputElement>) {
     const file = evt.target.files?.[0];
+    // Clear the input so re-picking the same file after a failure fires onChange.
+    evt.target.value = "";
 
-    if (!file || !allowedTypes.includes(file.type)) return;
+    if (!file) return;
 
-    const formData = new FormData();
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Only PNG and JPEG images can be uploaded");
+      return;
+    }
 
-    formData.append("file", file);
+    setUploading(true);
+    const toastId = toast.loading(`Uploading ${file.name}...`);
 
-    const response = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
 
-    const message = (await response.json()) as UploadResponse;
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-    if (message.data) {
-      onChange(message.data.url);
-    } else {
-      console.log(message.error);
+      const message = (await response
+        .json()
+        .catch(() => null)) as UploadResponse | null;
+
+      if (response.ok && message?.data) {
+        onChange(message.data.url);
+        toast.dismiss(toastId);
+        return;
+      }
+
+      toast.error(message?.error ?? `Couldn't upload ${file.name}`, {
+        id: toastId,
+      });
+    } catch {
+      toast.error(`Couldn't upload ${file.name}`, { id: toastId });
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -67,6 +90,7 @@ export function ImageUploadField({
         type="file"
         accept="image/png, image/jpeg"
         className="hidden"
+        disabled={isUploading}
         onChange={handleUpload}
       />
       <div className="mt-2 flex flex-wrap gap-2">
