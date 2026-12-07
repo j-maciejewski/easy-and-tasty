@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { Eye, EyeOff, Globe, ImageOff, Tag, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use, useEffect } from "react";
@@ -73,16 +74,20 @@ export const RecipesTable = () => {
   const {
     data: recipes,
     isLoading: recipesLoading,
+    isFetching: recipesFetching,
     error: recipesError,
     refetch: refetchRecipes,
-  } = api.authorized.recipe.getRecipes.useQuery({
-    title: debouncedQuery,
-    orderBy: sort.key ?? "createdAt",
-    orderDir: sort.order,
-    page: pagination.currentPage,
-    limit: pagination.itemsPerPage,
-    status,
-  });
+  } = api.authorized.recipe.getRecipes.useQuery(
+    {
+      title: debouncedQuery,
+      orderBy: sort.key ?? "createdAt",
+      orderDir: sort.order,
+      page: pagination.currentPage,
+      limit: pagination.itemsPerPage,
+      status,
+    },
+    { placeholderData: keepPreviousData },
+  );
 
   const {
     handlePublishRecipe,
@@ -306,6 +311,7 @@ export const RecipesTable = () => {
 
         <DataTable
           isLoading={recipesLoading || cuisinesLoading || categoriesLoading}
+          isFetching={recipesFetching}
           hiddenColumns={hiddenColumns}
           columns={columns}
           data={recipes?.results ?? []}
