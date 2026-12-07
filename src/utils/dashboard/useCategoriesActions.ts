@@ -27,7 +27,7 @@ export const useCategoriesActions = () => {
     try {
       await addCategory.mutateAsync(values);
 
-      refreshCategories();
+      await refreshCategories();
 
       toast.success("Category was added.");
 
@@ -48,7 +48,7 @@ export const useCategoriesActions = () => {
     try {
       await editCategory.mutateAsync({ id: categoryId, ...values });
 
-      refreshCategories();
+      await refreshCategories();
       void utils.authorized.category.getCategory.invalidate(categoryId);
 
       toast.success("Category was modified.");
@@ -66,7 +66,7 @@ export const useCategoriesActions = () => {
     try {
       await deleteCategory.mutateAsync(id);
 
-      refreshCategories();
+      await refreshCategories();
 
       toast.success("Category was deleted.");
     } catch (error) {
@@ -81,7 +81,7 @@ export const useCategoriesActions = () => {
     try {
       await publishCategory.mutateAsync(id);
 
-      refreshCategories();
+      await refreshCategories();
       void utils.authorized.category.getCategory.invalidate(id);
 
       toast.success("Category was published.");
@@ -97,7 +97,7 @@ export const useCategoriesActions = () => {
     try {
       await unpublishCategory.mutateAsync(id);
 
-      refreshCategories();
+      await refreshCategories();
       void utils.authorized.category.getCategory.invalidate(id);
 
       toast.success("Category was unpublished.");
@@ -119,7 +119,7 @@ export const useCategoriesActions = () => {
   ) {
     try {
       await bulkSetPublished.mutateAsync({ ids, published });
-      refreshCategories();
+      await refreshCategories();
 
       toast.success(
         `${countCategories(ids.length)} ${published ? "published" : "unpublished"}.`,
@@ -139,7 +139,7 @@ export const useCategoriesActions = () => {
   ) {
     try {
       await bulkDelete.mutateAsync({ ids });
-      refreshCategories();
+      await refreshCategories();
 
       toast.success(`${countCategories(ids.length)} deleted.`);
       onSuccess?.();
