@@ -1,6 +1,7 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { assertPublishedRecipe } from "@/server/api/engagement";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   events,
@@ -55,6 +56,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   bookmarkRecipe: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
+      await assertPublishedRecipe(ctx.db, recipeId);
       await ctx.db.insert(recipe_bookmarks).values({
         recipeId: recipeId,
         userId: ctx.user.id,
@@ -139,11 +141,13 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   rateRecipe: authenticatedProcedure
     .input(
       z.object({
-        score: z.number().min(1).max(5),
+        score: z.number().int().min(1).max(5),
         recipeId: z.number().positive(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertPublishedRecipe(ctx.db, input.recipeId);
+
       // Check if user already rated this recipe
       const existingRating = await ctx.db
         .select()
