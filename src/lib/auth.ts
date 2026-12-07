@@ -12,6 +12,7 @@ import {
   users,
   verificationTokens,
 } from "@/server/db/schema";
+import { userEmailEquals } from "@/server/db/user-email";
 
 export const authOptions: NextAuthOptions = {
   adapter: DrizzleAdapter(db, {
@@ -38,7 +39,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         const user = await db.query.users.findFirst({
-          where: eq(users.email, credentials.email),
+          where: userEmailEquals(credentials.email),
         });
 
         if (!user?.password) {
