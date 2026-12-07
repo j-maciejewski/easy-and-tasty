@@ -148,13 +148,11 @@ export const CategoriesTable = () => {
       debouncedQuery,
     );
 
-    sortItems(
+    return sortItems(
       filteredCategories,
       sort.key as keyof CategoryWithCount,
       sort.order,
     );
-
-    return filteredCategories;
   }, [debouncedQuery, status, categories, sort.key, sort.order]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
