@@ -15,8 +15,14 @@ export const ServiceWorkerRegistration = () => {
       return;
     }
 
+    // The per-build version changes the script URL, so each deploy installs a
+    // new worker that precaches the current /offline page and its assets.
+    const version = process.env.NEXT_PUBLIC_SW_VERSION ?? "";
     navigator.serviceWorker
-      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .register(`/sw.js?v=${encodeURIComponent(version)}`, {
+        scope: "/",
+        updateViaCache: "none",
+      })
       .catch((error) =>
         console.error("Service worker registration failed", error),
       );
