@@ -30,7 +30,9 @@ export const SectionCard = ({
     <div className="flex items-center gap-3 p-4">
       {dragHandle}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{sectionLabels[section.type]}</p>
+        <p className="truncate text-sm font-medium">
+          {sectionLabels[section.type]}
+        </p>
         <p className="text-foreground/70 truncate text-xs">
           {getSectionSummary(section)}
         </p>

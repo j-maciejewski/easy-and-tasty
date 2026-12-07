@@ -164,7 +164,7 @@ export default async function (props: ArticlePageProps) {
         return (
           <div
             key={section.id}
-            className="prose prose-lg prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary max-w-[68ch]"
+            className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary max-w-[68ch]"
           >
             <MarkdownContent>{section.content}</MarkdownContent>
           </div>

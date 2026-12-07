@@ -75,8 +75,8 @@ export const Breadcrumbs = ({
           ))}
         </ol>
       </nav>
-      <div className="-ml-2 flex shrink-0 items-center gap-1 sm:ml-0">
-        {recipeId && <BookmarkButton recipeId={recipeId} className="size-9" />}
+      <div className="-ml-3 flex shrink-0 items-center gap-0.5 sm:-mr-3 sm:ml-0">
+        {recipeId && <BookmarkButton recipeId={recipeId} className="size-10" />}
         {printable && shareConfig && <PrintButton type={shareConfig.type} />}
         {shareConfig && <ShareDialog shareConfig={shareConfig} />}
       </div>

@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { APP_NAME } from "@/consts";
 
 import { RecentlyViewedList } from "./RecentlyViewedList";
@@ -10,5 +11,15 @@ export const metadata: Metadata = {
 };
 
 export default function RecentlyViewedPage() {
-  return <RecentlyViewedList />;
+  return (
+    <>
+      <Breadcrumbs
+        paths={[
+          { label: "Recently viewed", href: "/recently-viewed", active: true },
+        ]}
+        structuredData={false}
+      />
+      <RecentlyViewedList />
+    </>
+  );
 }

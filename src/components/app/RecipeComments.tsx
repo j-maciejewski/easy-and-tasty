@@ -234,7 +234,7 @@ export const RecipeComments = ({
           </div>
         </div>
       ) : (
-        <div className="bg-muted/50 mb-6 rounded-lg border p-4 text-center">
+        <div className="bg-card mb-6 rounded-2xl p-4 text-center">
           <p className="text-muted-foreground text-sm">
             Please sign in to leave a comment
           </p>
@@ -255,7 +255,7 @@ export const RecipeComments = ({
             const isLiked = comment.isLikedByUser;
 
             return (
-              <div key={comment.id} className="bg-card rounded-lg border p-4">
+              <div key={comment.id} className="bg-card rounded-2xl p-4">
                 <div className="mb-2 flex items-start justify-between">
                   <div>
                     <p className="font-medium">
@@ -271,7 +271,7 @@ export const RecipeComments = ({
                   <div className="flex items-center gap-2">
                     {isOwner ? (
                       comment.likesCount > 0 && (
-                        <div className="flex h-8 items-center gap-1 px-2 text-gray-500">
+                        <div className="text-muted-foreground flex h-8 items-center gap-1 px-2">
                           <Heart className="h-4 w-4" />
                           <span className="text-xs">{comment.likesCount}</span>
                         </div>
@@ -379,9 +379,7 @@ export const RecipeComments = ({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm wrap-break-word break-all">
-                    {comment.text}
-                  </p>
+                  <p className="text-sm wrap-break-word">{comment.text}</p>
                 )}
               </div>
             );

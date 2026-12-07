@@ -11,4 +11,5 @@ export type AuthFormType = "modal" | "page";
 export interface AuthFormProps {
   type: AuthFormType;
   setView?: Dispatch<SetStateAction<VIEWS>>;
+  notice?: string;
 }

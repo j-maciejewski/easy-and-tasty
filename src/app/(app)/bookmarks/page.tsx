@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { APP_NAME } from "@/consts";
 
 import { BookmarksList } from "./BookmarksList";
@@ -10,5 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default function BookmarksPage() {
-  return <BookmarksList />;
+  return (
+    <>
+      <Breadcrumbs
+        paths={[{ label: "Saved recipes", href: "/bookmarks", active: true }]}
+        structuredData={false}
+      />
+      <BookmarksList />
+    </>
+  );
 }

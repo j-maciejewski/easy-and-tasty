@@ -83,7 +83,7 @@ export const SectionsField = () => {
       description="Build the article body from reorderable blocks."
       action={
         <Button type="button" variant="outline" onClick={openAddDialog}>
-          <Plus className="mr-2 size-4" />
+          <Plus />
           Add section
         </Button>
       }

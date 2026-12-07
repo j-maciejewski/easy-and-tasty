@@ -79,6 +79,8 @@ const MediaTile = ({
     <div
       className={cn(
         "bg-card group relative overflow-hidden rounded-lg border transition-shadow hover:shadow-md",
+        // the thumbnail would paint over a ring on the button itself
+        "has-[>button:first-child:focus-visible]:ring-ring/50 has-[>button:first-child:focus-visible]:ring-[3px]",
         (isActive || isSelected) && "ring-primary ring-2",
       )}
     >

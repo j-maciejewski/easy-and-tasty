@@ -120,7 +120,9 @@ export const MobileNavigation = ({
                 href={link.href}
                 className={clsx(
                   linkClassName,
-                  pathname === link.href && "text-primary",
+                  (pathname === link.href ||
+                    pathname.startsWith(`${link.href}/`)) &&
+                    "text-primary",
                 )}
                 aria-current={pathname === link.href ? "page" : undefined}
                 onClick={handleClose}

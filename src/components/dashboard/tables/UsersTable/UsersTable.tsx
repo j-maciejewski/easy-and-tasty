@@ -116,7 +116,10 @@ export const UsersTable = () => {
     {
       label: "Actions",
       render: ({ id, name, role }) =>
-        !currentUser || id === currentUser.id ? null : (
+        !currentUser || id === currentUser.id ? (
+          // keeps the row as tall as rows that have the actions menu
+          <div aria-hidden className="size-8" />
+        ) : (
           <TableDropdownActions
             actions={[
               {

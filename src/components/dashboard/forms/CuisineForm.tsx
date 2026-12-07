@@ -86,7 +86,7 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
             ? handleUpdateCuisine(cuisineId, values, onSubmit)
             : handleCreateCuisine(values, onSubmit),
         )}
-        className="min-w-1 space-y-8"
+        className="min-w-1 space-y-6"
       >
         <FormField
           control={form.control}

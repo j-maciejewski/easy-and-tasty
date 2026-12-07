@@ -18,7 +18,7 @@ export const formatFileSize = (bytes: number) => {
 };
 
 export const formatUploadDate = (date: Date) =>
-  date.toLocaleDateString(undefined, {
+  date.toLocaleDateString("en-GB", {
     year: "numeric",
     month: "short",
     day: "numeric",

@@ -152,8 +152,8 @@ export default async function (props: RecipePageProps) {
             />
           </div>
         </ViewTransition>
-        <RecipeInformation recipe={recipe} className="mt-4" />
-        <article className="prose prose-lg prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
+        <RecipeInformation recipe={recipe} className="mt-4 print:border" />
+        <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
           {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
           <h2 className="sr-only">Recipe</h2>
           <MarkdownContent>{recipe.content}</MarkdownContent>

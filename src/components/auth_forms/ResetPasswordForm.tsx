@@ -14,7 +14,7 @@ import { AuthInput } from "./AuthInput";
 import { AuthLink } from "./AuthLink";
 import { AuthFormProps, VIEWS } from "./types";
 
-export const ResetPasswordForm = ({ setView, type }: AuthFormProps) => {
+export const ResetPasswordForm = ({ setView, type, notice }: AuthFormProps) => {
   const [state, formAction, isPending] = useActionState(
     requestPasswordReset,
     undefined,
@@ -24,8 +24,8 @@ export const ResetPasswordForm = ({ setView, type }: AuthFormProps) => {
   return (
     <AuthFormWrapper
       type={type}
+      notice={notice}
       title="Forgot your password?"
-      titleClassName="text-xl"
       description="Enter the email address linked to your account."
     >
       {state?.success && (

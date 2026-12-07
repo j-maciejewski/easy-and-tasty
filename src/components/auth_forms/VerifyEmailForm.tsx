@@ -34,7 +34,6 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
       <AuthFormWrapper
         type="page"
         title="Link expired"
-        titleClassName="text-xl"
         description="We couldn't confirm your email address."
       >
         <Alert variant="destructive" className="mb-4">
@@ -55,7 +54,6 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
     <AuthFormWrapper
       type="page"
       title="Confirm your email"
-      titleClassName="text-xl"
       description="Click the button below to confirm your email address."
     >
       <form action={formAction}>
