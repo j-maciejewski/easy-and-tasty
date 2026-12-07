@@ -44,6 +44,8 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
 
   const form = useForm<z.infer<typeof cuisineFormSchema>>({
     resolver: zodResolver(cuisineFormSchema),
+    // Keep unsaved edits when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true },
     values:
       isEditMode && data
         ? {

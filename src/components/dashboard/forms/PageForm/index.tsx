@@ -52,6 +52,8 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
 
   const form = useForm<PageFormValues>({
     resolver: zodResolver(pageFormSchema),
+    // Keep unsaved edits when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true },
     values:
       isEditMode && data
         ? {
