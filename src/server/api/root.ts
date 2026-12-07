@@ -3,7 +3,6 @@ import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 import {
   authenticatedCommentRouter,
   authenticatedRecipeRouter,
-  authenticatedUserRouter,
 } from "./routers/authenticated";
 import {
   authorizedAnalyticsRouter,
@@ -28,7 +27,6 @@ import {
   publicNavigationRouter,
   publicRecipeRouter,
   publicSeoRouter,
-  publicUserRouter,
 } from "./routers/public";
 import { seedRouter } from "./routers/seed";
 
@@ -40,7 +38,6 @@ import { seedRouter } from "./routers/seed";
 export const appRouter = createTRPCRouter({
   public: {
     recipe: publicRecipeRouter,
-    user: publicUserRouter,
     cuisine: publicCuisineRouter,
     category: publicCategoryRouter,
     comment: publicCommentRouter,
@@ -53,7 +50,6 @@ export const appRouter = createTRPCRouter({
   authenticated: {
     comment: authenticatedCommentRouter,
     recipe: authenticatedRecipeRouter,
-    user: authenticatedUserRouter,
   },
   authorized: {
     category: authorizedCategoryRouter,
