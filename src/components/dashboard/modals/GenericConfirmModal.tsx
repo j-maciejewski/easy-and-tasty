@@ -1,3 +1,9 @@
+"use client";
+
+import { LoaderCircle } from "lucide-react";
+import { type MouseEvent, useState } from "react";
+import { toast } from "sonner";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,9 +24,18 @@ export namespace GenericConfirmModal {
     confirmText?: string;
     confirmVariant?: "default" | "destructive";
     handleClose: () => void;
-    handleConfirm: () => void;
+    /**
+     * May return a promise. If it does, the dialog stays open with a pending
+     * state until it settles: it closes (via `handleClose`) on resolve, and
+     * stays open with an error toast on reject. A synchronous handler closes
+     * the dialog immediately, as before.
+     */
+    handleConfirm: () => unknown;
   }
 }
+
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof (value as PromiseLike<unknown> | null)?.then === "function";
 
 export const GenericConfirmModal = ({
   title,
@@ -32,11 +47,34 @@ export const GenericConfirmModal = ({
   confirmText = "Confirm",
   confirmVariant = "default",
 }: GenericConfirmModal.Props) => {
+  const [isPending, setIsPending] = useState(false);
+
+  const onConfirm = async (event: MouseEvent<HTMLButtonElement>) => {
+    const result = handleConfirm();
+    if (!isPromiseLike(result)) return;
+
+    // Keep the dialog open while the action runs.
+    event.preventDefault();
+    setIsPending(true);
+    try {
+      await result;
+      handleClose();
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsPending(false);
+    }
+  };
+
   return (
     <AlertDialog
       open={open}
       onOpenChange={(isOpen) => {
-        if (!isOpen) handleClose();
+        if (!isOpen && !isPending) handleClose();
       }}
       defaultOpen={open !== undefined ? undefined : true}
     >
@@ -48,10 +86,16 @@ export const GenericConfirmModal = ({
           )}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={handleClose}>
+          <AlertDialogCancel onClick={handleClose} disabled={isPending}>
             {closeText}
           </AlertDialogCancel>
-          <AlertDialogAction variant={confirmVariant} onClick={handleConfirm}>
+          <AlertDialogAction
+            variant={confirmVariant}
+            onClick={onConfirm}
+            disabled={isPending}
+            aria-busy={isPending}
+          >
+            {isPending && <LoaderCircle className="animate-spin" />}
             {confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>
