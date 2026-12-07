@@ -10,8 +10,10 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { cuisines, recipe_cuisines } from "@/server/db/schema";
+import { revalidateContent } from "@/server/revalidate";
 
 export const authorizedCuisineRouter = createTRPCRouter({
   getCuisine: authorizedProcedure.input(z.number()).query(({ ctx, input }) => {
@@ -49,6 +51,8 @@ export const authorizedCuisineRouter = createTRPCRouter({
         description: input.description,
         publishedAt: input.published ? new Date() : null,
       });
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 
   editCuisine: authorizedProcedure
@@ -73,6 +77,8 @@ export const authorizedCuisineRouter = createTRPCRouter({
             : null,
         })
         .where(eq(cuisines.id, input.id));
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 
   publishCuisine: authorizedProcedure
@@ -84,6 +90,8 @@ export const authorizedCuisineRouter = createTRPCRouter({
           publishedAt: sql`COALESCE(${cuisines.publishedAt}, now())`,
         })
         .where(eq(cuisines.id, input));
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 
   unpublishCuisine: authorizedProcedure
@@ -95,6 +103,8 @@ export const authorizedCuisineRouter = createTRPCRouter({
           publishedAt: null,
         })
         .where(eq(cuisines.id, input));
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 
   deleteCuisine: authorizedProcedure
@@ -107,6 +117,8 @@ export const authorizedCuisineRouter = createTRPCRouter({
           .where(eq(recipe_cuisines.cuisineId, cuisineId));
         await tx.delete(cuisines).where(eq(cuisines.id, cuisineId));
       });
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -126,6 +138,8 @@ export const authorizedCuisineRouter = createTRPCRouter({
             input.published ? isNull(cuisines.publishedAt) : undefined,
           ),
         );
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 
   bulkDelete: authorizedProcedure
@@ -137,5 +151,7 @@ export const authorizedCuisineRouter = createTRPCRouter({
           .where(inArray(recipe_cuisines.cuisineId, input.ids));
         await tx.delete(cuisines).where(inArray(cuisines.id, input.ids));
       });
+
+      revalidateContent(CACHE_TAGS.cuisines);
     }),
 });

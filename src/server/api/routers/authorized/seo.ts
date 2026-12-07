@@ -1,8 +1,9 @@
-import { revalidateTag } from "next/cache";
 import { z } from "zod";
 
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { seo, staticPageTypeEnum } from "@/server/db/schema";
+import { revalidateContent } from "@/server/revalidate";
 
 export const authorizedSeoRouter = createTRPCRouter({
   getSeoConfig: authorizedProcedure.query(async ({ ctx }) => {
@@ -39,7 +40,7 @@ export const authorizedSeoRouter = createTRPCRouter({
             set: { title, description, image },
           });
 
-        revalidateTag("seo", "max");
+        revalidateContent(CACHE_TAGS.seo);
 
         return result;
       },

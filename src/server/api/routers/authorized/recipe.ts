@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import {
   createPreviewToken,
   getPreviewPath,
@@ -31,6 +32,7 @@ import {
   recipes,
   users,
 } from "@/server/db/schema";
+import { revalidateContent } from "@/server/revalidate";
 import { parseSlug } from "@/utils/parseSlug";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -484,7 +486,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      return ctx.db.transaction(async (tx) => {
+      const created = await ctx.db.transaction(async (tx) => {
         const result = await tx
           .insert(recipes)
           .values({
@@ -536,6 +538,10 @@ export const authorizedRecipeRouter = createTRPCRouter({
 
         return { id: insertedRecipeId };
       });
+
+      revalidateContent(CACHE_TAGS.recipes);
+
+      return created;
     }),
 
   editRecipe: authorizedProcedure
@@ -660,6 +666,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
           }
         }
       });
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   publishRecipe: authorizedProcedure
@@ -671,6 +679,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
           publishedAt: sql`COALESCE(${recipes.publishedAt}, now())`,
         })
         .where(eq(recipes.id, input));
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   unpublishRecipe: authorizedProcedure
@@ -682,6 +692,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
           publishedAt: null,
         })
         .where(eq(recipes.id, input));
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   deleteRecipe: authorizedProcedure
@@ -690,6 +702,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
       await ctx.db.transaction((tx) =>
         deleteRecipesWithRelations(tx, [recipeId]),
       );
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -709,12 +723,16 @@ export const authorizedRecipeRouter = createTRPCRouter({
             input.published ? isNull(recipes.publishedAt) : undefined,
           ),
         );
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input: { ids } }) => {
       await ctx.db.transaction((tx) => deleteRecipesWithRelations(tx, ids));
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   bulkAddCategory: authorizedProcedure
@@ -755,6 +773,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
           })),
         );
       });
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 
   bulkAddCuisine: authorizedProcedure
@@ -795,5 +815,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
           })),
         );
       });
+
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 });
