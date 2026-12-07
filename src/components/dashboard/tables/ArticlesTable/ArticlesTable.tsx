@@ -193,9 +193,7 @@ export const ArticlesTable = () => {
       debouncedQuery,
     );
 
-    sortItems(filteredPages, sort.key as keyof PageItem, sort.order);
-
-    return filteredPages;
+    return sortItems(filteredPages, sort.key as keyof PageItem, sort.order);
   }, [debouncedQuery, status, pages, sort.key, sort.order]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
