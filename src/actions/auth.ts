@@ -199,3 +199,34 @@ export async function resetPassword(
     };
   }
 }
+
+export async function verifyEmail(
+  _: unknown,
+  formData: FormData,
+): Promise<FormState> {
+  const token = formData.get("token");
+  const invalid: FormState = {
+    errors: { _form: ["This confirmation link is invalid or has expired."] },
+  };
+
+  if (typeof token !== "string" || !token) return invalid;
+
+  try {
+    const email = await consumeToken("verify-email", token);
+    if (!email) return invalid;
+
+    await db
+      .update(users)
+      .set({ emailVerified: new Date(), updatedAt: new Date() })
+      .where(eq(users.email, email));
+
+    return { success: true };
+  } catch (error) {
+    console.error("Email verification error:", error);
+    return {
+      errors: {
+        _form: ["Couldn't confirm your email. Please try again."],
+      },
+    };
+  }
+}

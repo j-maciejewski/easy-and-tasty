@@ -33,6 +33,7 @@ export const LoginForm = ({ setView, type }: AuthFormProps) => {
   const [verificationResent, setVerificationResent] = useState(false);
   const registered = searchParams.get("registered") === "true";
   const passwordReset = searchParams.get("reset") === "true";
+  const emailVerified = searchParams.get("verified") === "true";
 
   const handleCredentialsLogIn = async (
     e: React.FormEvent<HTMLFormElement>,
@@ -119,6 +120,14 @@ export const LoginForm = ({ setView, type }: AuthFormProps) => {
           <CheckCircle2 className="h-4 w-4" />
           <AlertDescription>
             Your password has been updated. You can now sign in.
+          </AlertDescription>
+        </Alert>
+      )}
+      {emailVerified && (
+        <Alert className="mb-4 border-green-500 text-green-500">
+          <CheckCircle2 className="h-4 w-4" />
+          <AlertDescription>
+            Your email has been confirmed. You can now sign in.
           </AlertDescription>
         </Alert>
       )}
