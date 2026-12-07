@@ -13,10 +13,13 @@ export type FormState =
     }
   | undefined;
 
+// Trim before validating so autofilled trailing spaces pass, and lowercase so the
+// same address always maps to the same account
 const EmailSchema = z
   .string()
-  .email({ message: "Please enter a valid email." })
-  .trim();
+  .trim()
+  .toLowerCase()
+  .email({ message: "Please enter a valid email." });
 
 const PasswordSchema = z
   .string()

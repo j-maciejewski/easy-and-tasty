@@ -1,7 +1,6 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
 
 import {
   FormState,
@@ -9,6 +8,7 @@ import {
   RequestPasswordResetFormSchema,
   ResetPasswordFormSchema,
 } from "@/lib/definitions";
+import { normalizeEmail } from "@/lib/email";
 import {
   sendPasswordResetEmail,
   sendVerificationEmail,
@@ -16,6 +16,20 @@ import {
 import { consumeToken, createToken } from "@/server/auth/tokens";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
+import { userEmailEquals } from "@/server/db/user-email";
+
+const USER_EXISTS_ERROR: FormState = {
+  errors: {
+    _form: ["User with this email already exists"],
+  },
+};
+
+// Postgres unique_violation, raised when a concurrent registration wins the race
+const isUniqueViolation = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  error.code === "23505";
 
 export async function register(
   _: unknown,
@@ -40,26 +54,27 @@ export async function register(
   try {
     // Check if user already exists
     const existingUser = await db.query.users.findFirst({
-      where: eq(users.email, email),
+      where: userEmailEquals(email),
     });
 
     if (existingUser) {
-      return {
-        errors: {
-          _form: ["User with this email already exists"],
-        },
-      };
+      return USER_EXISTS_ERROR;
     }
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create the user
-    await db.insert(users).values({
-      name,
-      email,
-      password: hashedPassword,
-    });
+    // Create the user. The unique lower(email) index rejects a concurrent duplicate.
+    try {
+      await db.insert(users).values({
+        name,
+        email,
+        password: hashedPassword,
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) return USER_EXISTS_ERROR;
+      throw error;
+    }
 
     // The account exists at this point, so a failed email shouldn't fail the registration.
     // The user can request a new confirmation link from the login form.
@@ -82,11 +97,13 @@ export async function register(
 }
 
 export async function resendVerificationEmail(
-  email: string,
+  rawEmail: string,
 ): Promise<FormState> {
+  const email = normalizeEmail(rawEmail);
+
   try {
     const user = await db.query.users.findFirst({
-      where: eq(users.email, email),
+      where: userEmailEquals(email),
     });
 
     // Respond the same way whether or not the account exists to avoid leaking registered emails
@@ -124,7 +141,7 @@ export async function requestPasswordReset(
 
   try {
     const user = await db.query.users.findFirst({
-      where: eq(users.email, email),
+      where: userEmailEquals(email),
     });
 
     // Respond the same way whether or not the account exists to avoid leaking registered emails
@@ -185,7 +202,7 @@ export async function resetPassword(
         emailVerified: new Date(),
         updatedAt: new Date(),
       })
-      .where(eq(users.email, email));
+      .where(userEmailEquals(email));
 
     return { success: true };
   } catch (error) {
@@ -218,7 +235,7 @@ export async function verifyEmail(
     await db
       .update(users)
       .set({ emailVerified: new Date(), updatedAt: new Date() })
-      .where(eq(users.email, email));
+      .where(userEmailEquals(email));
 
     return { success: true };
   } catch (error) {
