@@ -65,7 +65,6 @@ export const ArticlesTable = () => {
     data: pages,
     isLoading,
     error,
-    refetch,
   } = api.authorized.article.getArticles.useQuery();
 
   const { action, setAction, clearAction } = useModalAction<ModalAction>();
@@ -90,11 +89,6 @@ export const ArticlesTable = () => {
     debouncedQuery,
     status,
   ]);
-
-  const onBulkSuccess = () => {
-    clearSelection();
-    refetch();
-  };
 
   type PageItem = NonNullable<typeof pages>[number];
 
@@ -291,7 +285,7 @@ export const ArticlesTable = () => {
                 handleBulkSetPublishedArticles(
                   selectedKeys,
                   true,
-                  onBulkSuccess,
+                  clearSelection,
                 ),
             },
             {
@@ -301,7 +295,7 @@ export const ArticlesTable = () => {
                 handleBulkSetPublishedArticles(
                   selectedKeys,
                   false,
-                  onBulkSuccess,
+                  clearSelection,
                 ),
             },
             {
@@ -313,7 +307,7 @@ export const ArticlesTable = () => {
                 description: "This action cannot be undone.",
               },
               onClick: () =>
-                handleBulkDeleteArticles(selectedKeys, onBulkSuccess),
+                handleBulkDeleteArticles(selectedKeys, clearSelection),
             },
           ]}
         />
@@ -324,25 +318,16 @@ export const ArticlesTable = () => {
           config={{
             publish: {
               title: "Publish article?",
-              onConfirm: async (action) => {
-                await handlePublishArticle(action.id);
-                await refetch();
-              },
+              onConfirm: (action) => handlePublishArticle(action.id),
             },
             unpublish: {
               title: "Unpublish article?",
-              onConfirm: async (action) => {
-                await handleUnpublishArticle(action.id);
-                await refetch();
-              },
+              onConfirm: (action) => handleUnpublishArticle(action.id),
             },
             delete: {
               title: "Delete article?",
               description: "This action cannot be undone.",
-              onConfirm: async (action) => {
-                await handleDeleteArticle(action.id);
-                await refetch();
-              },
+              onConfirm: (action) => handleDeleteArticle(action.id),
             },
           }}
         />

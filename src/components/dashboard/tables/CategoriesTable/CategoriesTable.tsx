@@ -43,8 +43,7 @@ export const CategoriesTable = () => {
   const { status, setStatus, clearStatus } = useStatusFilter();
   const { sort, pagination, setTotalItemsCount, handleChangePage } =
     use(PaginationContext)!;
-  const { categories, categoriesLoading, refreshCategories } =
-    use(CategoriesContext)!;
+  const { categories, categoriesLoading } = use(CategoriesContext)!;
 
   const { action, setAction, clearAction } = useModalAction<ModalAction>();
 
@@ -281,26 +280,17 @@ export const CategoriesTable = () => {
           },
           publish: {
             title: "Publish category?",
-            onConfirm: (action) => {
-              handlePublishCategory(action.id);
-              refreshCategories();
-            },
+            onConfirm: (action) => handlePublishCategory(action.id),
           },
           unpublish: {
             title: "Unpublish category?",
-            onConfirm: (action) => {
-              handleUnpublishCategory(action.id);
-              refreshCategories();
-            },
+            onConfirm: (action) => handleUnpublishCategory(action.id),
           },
           delete: {
             title: "Delete category?",
             description:
               "Recipes using it will be untagged, not deleted. This action cannot be undone.",
-            onConfirm: (action) => {
-              handleDeleteCategory(action.id);
-              refreshCategories();
-            },
+            onConfirm: (action) => handleDeleteCategory(action.id),
           },
         }}
       />

@@ -43,7 +43,7 @@ export const CuisinesTable = () => {
   const { status, setStatus, clearStatus } = useStatusFilter();
   const { sort, pagination, setTotalItemsCount, handleChangePage } =
     use(PaginationContext)!;
-  const { cuisines, cuisinesLoading, refreshCuisines } = use(CuisinesContext)!;
+  const { cuisines, cuisinesLoading } = use(CuisinesContext)!;
 
   const { action, setAction, clearAction } = useModalAction<ModalAction>();
 
@@ -279,26 +279,17 @@ export const CuisinesTable = () => {
           },
           publish: {
             title: "Publish cuisine?",
-            onConfirm: (action) => {
-              handlePublishCuisine(action.id);
-              refreshCuisines();
-            },
+            onConfirm: (action) => handlePublishCuisine(action.id),
           },
           unpublish: {
             title: "Unpublish cuisine?",
-            onConfirm: (action) => {
-              handleUnpublishCuisine(action.id);
-              refreshCuisines();
-            },
+            onConfirm: (action) => handleUnpublishCuisine(action.id),
           },
           delete: {
             title: "Delete cuisine?",
             description:
               "Recipes using it will be untagged, not deleted. This action cannot be undone.",
-            onConfirm: (action) => {
-              handleDeleteCuisine(action.id);
-              refreshCuisines();
-            },
+            onConfirm: (action) => handleDeleteCuisine(action.id),
           },
         }}
       />

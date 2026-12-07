@@ -14,7 +14,7 @@ import { useBroadcastChannel } from "@/utils/dashboard/useBroadcast";
 interface ICuisinesContext {
   cuisines: Map<number, CuisineWithCount>;
   cuisinesLoading: boolean;
-  refreshCuisines: () => void;
+  refreshCuisines: () => Promise<void>;
 }
 
 const CuisinesContext = createContext<ICuisinesContext | null>(null);
@@ -40,7 +40,6 @@ const CuisinesProvider = ({
   );
 
   const refreshCuisines = async () => {
-    console.log("Refreshing cuisines...");
     const result = await refetch();
 
     if (result.data) {

@@ -76,7 +76,6 @@ export const RecipesTable = () => {
     isLoading: recipesLoading,
     isFetching: recipesFetching,
     error: recipesError,
-    refetch: refetchRecipes,
   } = api.authorized.recipe.getRecipes.useQuery(
     {
       title: debouncedQuery,
@@ -98,11 +97,6 @@ export const RecipesTable = () => {
     handleBulkAddCategory,
     handleBulkAddCuisine,
   } = useRecipesActions();
-
-  const onBulkSuccess = () => {
-    clearSelection();
-    refetchRecipes();
-  };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
@@ -339,7 +333,7 @@ export const RecipesTable = () => {
                 handleBulkSetPublishedRecipes(
                   selectedKeys,
                   true,
-                  onBulkSuccess,
+                  clearSelection,
                 ),
             },
             {
@@ -349,7 +343,7 @@ export const RecipesTable = () => {
                 handleBulkSetPublishedRecipes(
                   selectedKeys,
                   false,
-                  onBulkSuccess,
+                  clearSelection,
                 ),
             },
             {
@@ -359,7 +353,7 @@ export const RecipesTable = () => {
                 ({ id, name }) => ({ value: id, label: name }),
               ),
               onSelect: (categoryId) =>
-                handleBulkAddCategory(selectedKeys, categoryId, onBulkSuccess),
+                handleBulkAddCategory(selectedKeys, categoryId, clearSelection),
             },
             {
               label: "Assign cuisine",
@@ -369,7 +363,7 @@ export const RecipesTable = () => {
                 label: name,
               })),
               onSelect: (cuisineId) =>
-                handleBulkAddCuisine(selectedKeys, cuisineId, onBulkSuccess),
+                handleBulkAddCuisine(selectedKeys, cuisineId, clearSelection),
             },
             {
               label: "Delete",
@@ -380,7 +374,7 @@ export const RecipesTable = () => {
                 description: "This action cannot be undone.",
               },
               onClick: () =>
-                handleBulkDeleteRecipes(selectedKeys, onBulkSuccess),
+                handleBulkDeleteRecipes(selectedKeys, clearSelection),
             },
           ]}
         />
@@ -391,22 +385,16 @@ export const RecipesTable = () => {
           config={{
             publish: {
               title: "Publish recipe?",
-              onConfirm: async (action) => {
-                await handlePublishRecipe(action.id, refetchRecipes);
-              },
+              onConfirm: (action) => handlePublishRecipe(action.id),
             },
             unpublish: {
               title: "Unpublish recipe?",
-              onConfirm: async (action) => {
-                await handleUnpublishRecipe(action.id, refetchRecipes);
-              },
+              onConfirm: (action) => handleUnpublishRecipe(action.id),
             },
             delete: {
               title: "Delete recipe?",
               description: "This action cannot be undone.",
-              onConfirm: async (action) => {
-                await handleDeleteRecipe(action.id, refetchRecipes);
-              },
+              onConfirm: (action) => handleDeleteRecipe(action.id),
             },
           }}
         />

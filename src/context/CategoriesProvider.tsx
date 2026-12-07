@@ -14,7 +14,7 @@ import { useBroadcastChannel } from "@/utils/dashboard/useBroadcast";
 interface ICategoriesContext {
   categories: Map<number, CategoryWithCount>;
   categoriesLoading: boolean;
-  refreshCategories: () => void;
+  refreshCategories: () => Promise<void>;
 }
 
 const CategoriesContext = createContext<ICategoriesContext | null>(null);
@@ -38,7 +38,6 @@ const CategoriesProvider = ({
   );
 
   const refreshCategories = async () => {
-    console.log("Refreshing categories...");
     const result = await refetch();
 
     if (result.data) {
