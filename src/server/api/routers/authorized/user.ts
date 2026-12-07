@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import type { db } from "@/server/db";
 import {
@@ -16,6 +17,7 @@ import {
   users,
   verificationTokens,
 } from "@/server/db/schema";
+import { revalidateContent } from "@/server/revalidate";
 
 const userColumns = {
   id: users.id,
@@ -225,5 +227,8 @@ export const authorizedUserRouter = createTRPCRouter({
           .where(eq(verificationTokens.identifier, user.email));
         await tx.delete(users).where(eq(users.id, id));
       });
+
+      // The user's ratings are gone, which changes cached recipe ratings.
+      revalidateContent(CACHE_TAGS.recipes);
     }),
 });

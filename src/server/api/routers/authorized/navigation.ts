@@ -1,8 +1,10 @@
 import { eq } from "drizzle-orm";
 import z from "zod";
 
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { config } from "@/server/db/schema";
+import { revalidateContent } from "@/server/revalidate";
 
 export const authorizedNavigationRouter = createTRPCRouter({
   getNavigation: authorizedProcedure.query(async ({ ctx }) => {
@@ -35,12 +37,16 @@ export const authorizedNavigationRouter = createTRPCRouter({
       ),
     )
     .mutation(async ({ ctx, input }) => {
-      return ctx.db
+      const result = await ctx.db
         .insert(config)
         .values({ configType: "header_navigation", data: input })
         .onConflictDoUpdate({
           target: config.configType,
           set: { data: input },
         });
+
+      revalidateContent(CACHE_TAGS.navigation);
+
+      return result;
     }),
 });

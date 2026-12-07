@@ -3,12 +3,23 @@ import { z } from "zod";
 
 import { assertPublishedRecipe } from "@/server/api/engagement";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { db as database } from "@/server/db";
 import {
   events,
   recipe_bookmarks,
   recipe_ratings,
   recipes,
 } from "@/server/db/schema";
+import { revalidateRecipeRating } from "@/server/revalidate";
+
+const revalidateRatedRecipe = async (db: typeof database, recipeId: number) => {
+  const recipe = await db.query.recipes.findFirst({
+    columns: { slug: true },
+    where: eq(recipes.id, recipeId),
+  });
+
+  if (recipe) revalidateRecipeRating(recipe.slug);
+};
 
 const lastViewedAt = sql<Date>`MAX(${events.createdAt})`;
 
@@ -179,6 +190,8 @@ export const authenticatedRecipeRouter = createTRPCRouter({
           userId: ctx.user.id,
         });
       }
+
+      await revalidateRatedRecipe(ctx.db, input.recipeId);
     }),
 
   unrateRecipe: authenticatedProcedure
@@ -192,5 +205,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
             eq(recipe_ratings.userId, ctx.user.id),
           ),
         );
+
+      await revalidateRatedRecipe(ctx.db, recipeId);
     }),
 });
