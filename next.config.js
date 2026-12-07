@@ -4,8 +4,13 @@
  */
 await import("./src/env.js");
 
+// NEXT_PUBLIC_APP_URL falls back to APP_URL so it doesn't have to be set on
+// every Vercel target. `env` inlines it into the client bundle.
+const publicAppUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL;
+
 /** @type {import("next").NextConfig} */
 const config = {
+  env: publicAppUrl ? { NEXT_PUBLIC_APP_URL: publicAppUrl } : {},
   images: {
     remotePatterns: [
       {
