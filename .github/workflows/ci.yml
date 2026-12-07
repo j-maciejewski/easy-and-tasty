@@ -65,7 +65,17 @@ jobs:
         run: bunx biome ci ./src
 
       - name: Migrate database
-        run: bunx drizzle-kit migrate
+        # drizzle-kit migrate exits 1 without printing the cause; the
+        # programmatic migrator applies the same journal and surfaces errors.
+        run: |
+          bun -e '
+            import postgres from "postgres";
+            import { drizzle } from "drizzle-orm/postgres-js";
+            import { migrate } from "drizzle-orm/postgres-js/migrator";
+            const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+            await migrate(drizzle(sql), { migrationsFolder: "./drizzle" });
+            await sql.end();
+          '
 
       - name: Build
         run: bun run build
