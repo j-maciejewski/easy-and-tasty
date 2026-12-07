@@ -2,14 +2,18 @@ import { z } from "zod";
 
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { difficultyEnum } from "@/server/db/schema";
+import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE } from "@/utils/slugify";
+
+export const slugSchema = z
+  .string()
+  .min(2, { message: "Slug must be at least 2 characters." })
+  .regex(SLUG_PATTERN, { message: SLUG_PATTERN_MESSAGE });
 
 export const categoryFormSchema = z.object({
   name: z.string().min(2, {
     message: "Name must be at least 2 characters.",
   }),
-  slug: z.string().min(2, {
-    message: "Slug must be at least 2 characters.",
-  }),
+  slug: slugSchema,
   description: z.string().min(2, {
     message: "Description must be at least 2 characters.",
   }),
@@ -20,9 +24,7 @@ export const cuisineFormSchema = z.object({
   name: z.string().min(2, {
     message: "Name must be at least 2 characters.",
   }),
-  slug: z.string().min(2, {
-    message: "Slug must be at least 2 characters.",
-  }),
+  slug: slugSchema,
   description: z.string().min(2, {
     message: "Description must be at least 2 characters.",
   }),
@@ -60,9 +62,7 @@ export const pageFormSchema = z.object({
   title: z.string().min(2, {
     message: "Title must be at least 2 characters.",
   }),
-  slug: z.string().min(2, {
-    message: "Slug must be at least 2 characters.",
-  }),
+  slug: slugSchema,
   image: z.string(),
   description: z.string().min(2, {
     message: "Description must be at least 2 characters.",

@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import { slugSchema } from "@/constants/formSchemas";
 import {
   pageSectionsSchema,
   stringifyPageSections,
@@ -240,7 +241,7 @@ export const authorizedArticleRouter = createTRPCRouter({
       z.object({
         title: z.string().min(1),
         image: z.string(),
-        slug: z.string().min(1),
+        slug: slugSchema,
         description: z.string().min(1),
         sections: pageSectionsSchema,
         published: z.boolean(),
@@ -270,7 +271,7 @@ export const authorizedArticleRouter = createTRPCRouter({
         id: z.number(),
         title: z.string().min(1),
         image: z.string(),
-        slug: z.string().min(1),
+        slug: slugSchema,
         description: z.string().min(1),
         sections: pageSectionsSchema,
         published: z.boolean(),
