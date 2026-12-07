@@ -1,4 +1,7 @@
+"use client";
+
 import { Pencil } from "lucide-react";
+import { useState } from "react";
 
 import { EditSeoForm } from "@/components/dashboard/forms/EditSeoForm";
 import { Button } from "@/components/ui/button";
@@ -20,8 +23,10 @@ export namespace SeoSection {
 }
 
 export const SeoSection = ({ label, type, data }: SeoSection.Props) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <h2 className="text-xl font-semibold">{label}</h2>
@@ -69,7 +74,11 @@ export const SeoSection = ({ label, type, data }: SeoSection.Props) => {
             <DialogTitle>Edit {label}?</DialogTitle>
           </DialogHeader>
 
-          <EditSeoForm data={data} pageType={type} />
+          <EditSeoForm
+            data={data}
+            pageType={type}
+            onSubmit={() => setOpen(false)}
+          />
         </DialogContent>
       </div>
     </Dialog>
