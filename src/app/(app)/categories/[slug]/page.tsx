@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { EmptyState } from "@/components/app/EmptyState";
 import { InfiniteRecipeList } from "@/components/app/InfiniteRecipeList";
 import { PageHeading } from "@/components/app/PageHeading";
+import { RecipeGridSkeleton } from "@/components/app/RecipeGridSkeleton";
 import { SortSelect } from "@/components/app/SortSelect";
 import { getCategory, getCategoryRecipesCount } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
@@ -69,7 +70,7 @@ export default async function ({
           <p className="text-muted-foreground mb-6 text-sm">
             {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
           </p>
-          <Suspense>
+          <Suspense fallback={<RecipeGridSkeleton />}>
             <InfiniteRecipeList slug={categorySlug} type="category" />
           </Suspense>
         </>

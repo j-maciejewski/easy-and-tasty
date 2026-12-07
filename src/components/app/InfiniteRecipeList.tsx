@@ -7,6 +7,10 @@ import { useEffect, useRef } from "react";
 import { api } from "@/trpc/react";
 
 import { RecipeCard } from "./RecipeCards/RecipeCard";
+import {
+  RecipeGridSkeleton,
+  recipeListGridClassName,
+} from "./RecipeGridSkeleton";
 
 export type InfiniteRecipeListProps =
   | {
@@ -76,9 +80,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   if (isLoading) {
-    return (
-      <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
-    );
+    return <RecipeGridSkeleton />;
   }
 
   if (error) {
@@ -96,7 +98,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
 
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10">
+      <div className={recipeListGridClassName}>
         {recipes.pages
           .flatMap((page) => page.recipes)
           .map((recipe) => (
