@@ -127,13 +127,6 @@ export function createDefaultSection(type: HomeSection["type"]): HomeSection {
   }
 }
 
-export function parseIds(value: string) {
-  return value
-    .split(",")
-    .map((id) => Number(id.trim()))
-    .filter((id) => Number.isInteger(id) && id > 0);
-}
-
 export function getSectionSummary(section: HomeSection) {
   switch (section.type) {
     case "banner":

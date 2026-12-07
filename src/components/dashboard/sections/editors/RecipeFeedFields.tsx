@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -9,14 +11,21 @@ import {
 } from "@/components/ui/select";
 import type { recipeFeedModeEnum } from "@/constants/homeSections";
 
-import { parseIds } from "../helpers";
-import type { DraftEditorProps } from "../types";
+import { parseIds } from "./helpers";
+import type { SectionEditorProps, SharedSectionDraft } from "./types";
 
-export const RecipeFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
+export const RecipeFeedFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const sourceId = useId();
+  const recipeIdsId = useId();
+  const limitId = useId();
+
   return (
     <>
       <div className="space-y-2">
-        <Label>Recipe source</Label>
+        <Label htmlFor={sourceId}>Recipe source</Label>
         <Select
           value={draft.recipeFeed?.mode ?? "random"}
           onValueChange={(value) =>
@@ -30,7 +39,7 @@ export const RecipeFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
             }))
           }
         >
-          <SelectTrigger>
+          <SelectTrigger id={sourceId}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -46,8 +55,9 @@ export const RecipeFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
       </div>
       {draft.recipeFeed?.mode === "specific" ? (
         <div className="space-y-2">
-          <Label>Recipe IDs (comma-separated)</Label>
+          <Label htmlFor={recipeIdsId}>Recipe IDs (comma-separated)</Label>
           <Input
+            id={recipeIdsId}
             value={(draft.recipeFeed.recipeIds ?? []).join(", ")}
             onChange={(evt) =>
               setDraft((prev) => ({
@@ -63,8 +73,9 @@ export const RecipeFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
         </div>
       ) : (
         <div className="space-y-2">
-          <Label>Fetched recipes count</Label>
+          <Label htmlFor={limitId}>Fetched recipes count</Label>
           <Input
+            id={limitId}
             type="number"
             min={1}
             max={24}

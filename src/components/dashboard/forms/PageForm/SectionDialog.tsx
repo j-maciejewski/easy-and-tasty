@@ -1,4 +1,10 @@
-import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
+import {
+  type Dispatch,
+  type SetStateAction,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FormLabel } from "@/components/ui/form";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -26,10 +32,10 @@ import {
   ArticleFeedFields,
   BannerFields,
   HeadingFields,
-  MarkdownFields,
   RecipeFeedFields,
   RecipeGridFields,
-} from "./editors";
+} from "../../sections/editors";
+import { MarkdownFields } from "./editors";
 import { sectionLabels } from "./helpers";
 import type { SectionDraft } from "./types";
 
@@ -67,6 +73,7 @@ export const SectionDialog = ({
   onSave,
 }: SectionDialogProps) => {
   const [isSplit, setIsSplit] = useState(false);
+  const typeId = useId();
   const isMarkdown = draft?.type === "markdown";
 
   // The editor remounts in write mode when the dialog reopens or the type
@@ -93,14 +100,14 @@ export const SectionDialog = ({
         {draft && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <FormLabel>Section type</FormLabel>
+              <Label htmlFor={typeId}>Section type</Label>
               <Select
                 value={draft.type}
                 onValueChange={(value) =>
                   onTypeChange(value as PageSection["type"])
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id={typeId}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

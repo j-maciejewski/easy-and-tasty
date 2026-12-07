@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,13 +24,11 @@ import {
 import {
   ArticleFeedFields,
   BannerFields,
-  CtaFields,
   HeadingFields,
   RecipeFeedFields,
   RecipeGridFields,
-  RecipesGroupFields,
-  TaxonomyGridFields,
-} from "./editors";
+} from "../sections/editors";
+import { CtaFields, RecipesGroupFields, TaxonomyGridFields } from "./editors";
 import { sectionLabels } from "./helpers";
 import type { SectionDraft } from "./types";
 
@@ -67,6 +65,8 @@ export const SectionDialog = ({
   onTypeChange,
   onSave,
 }: SectionDialogProps) => {
+  const typeId = useId();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-xl">
@@ -79,14 +79,14 @@ export const SectionDialog = ({
         {draft && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Section type</Label>
+              <Label htmlFor={typeId}>Section type</Label>
               <Select
                 value={draft.type}
                 onValueChange={(value) =>
                   onTypeChange(value as HomeSection["type"])
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id={typeId}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -103,7 +103,11 @@ export const SectionDialog = ({
               <BannerFields draft={draft} setDraft={setDraft} />
             )}
             {draft.type === "recipe_grid" && (
-              <RecipeGridFields draft={draft} setDraft={setDraft} />
+              <RecipeGridFields
+                draft={draft}
+                setDraft={setDraft}
+                defaultOffset={1}
+              />
             )}
             {recipeFeedTypes.includes(draft.type) && (
               <RecipeFeedFields draft={draft} setDraft={setDraft} />

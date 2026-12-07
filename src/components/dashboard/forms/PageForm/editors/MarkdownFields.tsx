@@ -1,4 +1,6 @@
-import { FormLabel } from "@/components/ui/form";
+import { useId } from "react";
+
+import { Label } from "@/components/ui/label";
 
 import { MarkdownEditor, type MarkdownEditorMode } from "../../shared";
 import type { DraftEditorProps } from "../types";
@@ -12,10 +14,13 @@ export const MarkdownFields = ({
   setDraft,
   onModeChange,
 }: MarkdownFieldsProps) => {
+  const contentId = useId();
+
   return (
     <div className="space-y-2">
-      <FormLabel>Content</FormLabel>
+      <Label htmlFor={contentId}>Content</Label>
       <MarkdownEditor
+        id={contentId}
         height="360px"
         onModeChange={onModeChange}
         value={draft.content ?? ""}
