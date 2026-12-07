@@ -10,6 +10,9 @@ import {
   users,
 } from "@/server/db/schema";
 
+// Hard cap until the comment lists get pagination.
+const MAX_COMMENTS = 200;
+
 export const publicCommentRouter = createTRPCRouter({
   getCommentsByRecipeId: publicProcedure
     .input(
@@ -39,7 +42,8 @@ export const publicCommentRouter = createTRPCRouter({
         .leftJoin(users, eq(users.id, comments.userId))
         .leftJoin(comment_likes, eq(comment_likes.commentId, comments.id))
         .groupBy(comments.id, users.id, users.name)
-        .orderBy(desc(comments.createdAt));
+        .orderBy(desc(comments.createdAt))
+        .limit(MAX_COMMENTS);
     }),
 
   getCommentsByArticleId: publicProcedure
@@ -73,6 +77,7 @@ export const publicCommentRouter = createTRPCRouter({
           eq(article_comment_likes.articleCommentId, article_comments.id),
         )
         .groupBy(article_comments.id, users.id, users.name)
-        .orderBy(desc(article_comments.createdAt));
+        .orderBy(desc(article_comments.createdAt))
+        .limit(MAX_COMMENTS);
     }),
 });
