@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { Path } from "@/config/paths";
+import { env } from "@/env";
 import { api } from "@/trpc/server";
 
 // Regenerate hourly so newly published content shows up without a rebuild.
@@ -15,7 +16,7 @@ const lastModifiedOf = ({
 }) => updatedAt ?? publishedAt ?? undefined;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const baseUrl = env.NEXT_PUBLIC_APP_URL;
 
   const [recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs] =
     await Promise.all([

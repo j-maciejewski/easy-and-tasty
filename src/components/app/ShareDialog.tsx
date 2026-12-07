@@ -19,6 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { env } from "@/env";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 
 export interface ShareDialogProps {
@@ -32,7 +33,7 @@ export interface ShareDialogProps {
 
 export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
   const { path, type, text, id } = shareConfig;
-  const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL}${path}`;
+  const shareUrl = `${env.NEXT_PUBLIC_APP_URL}${path}`;
   const track = useTrackEvent();
   const trackShare = (channel: "copy_link" | "facebook" | "twitter") =>
     track({ type: "share", entityType: type, entityId: id, channel });

@@ -128,14 +128,17 @@ cp .env.example .env
 
 | Variable | Description |
 | --- | --- |
-| `APP_URL`, `NEXT_PUBLIC_APP_URL` | Public URL of the app, e.g. `http://localhost:3000` |
+| `APP_URL`, `NEXT_PUBLIC_APP_URL` | Public URL of the app, e.g. `http://localhost:3000` (both required; `NEXT_PUBLIC_APP_URL` is inlined into the client bundle at build time) |
 | `DATABASE_URL` | PostgreSQL connection string |
 | `UPLOADTHING_TOKEN` | UploadThing API token for image uploads |
-| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | NextAuth.js settings (the secret is required in production) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | NextAuth.js settings (`NEXTAUTH_URL` is optional; the secret is required in production) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials (required) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | SMTP settings for confirmation and password reset emails (required in production) |
+| `CRON_SECRET` | Bearer token for `/api/cron/anonymize-events` (optional; the endpoint rejects requests when unset) |
 
 In development you can leave `SMTP_HOST` empty and emails are printed to the console instead.
+
+All variables are validated at startup and build time by `src/env.js`. Set `SKIP_ENV_VALIDATION=1` to bypass this (for example in Docker builds).
 
 5. Set up the database:
 
