@@ -3,13 +3,14 @@ import { Metadata } from "next";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { PageHeading } from "@/components/app/PageHeading";
 import { TaxonomyGrid } from "@/components/app/TaxonomyGrid";
+import { APP_DESCRIPTION } from "@/consts";
 import { getCuisines, getSeo } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("cuisines");
 
-  if (!seo) return {};
+  if (!seo) return parseMetadata("Cuisines", APP_DESCRIPTION, "/cuisines");
 
   return parseMetadata(
     seo.title ?? "Cuisines",
