@@ -75,9 +75,15 @@ const getEntityTitles = async (
 const getEntityPath = (entityType: EntityType, slug: string) =>
   entityType === "recipe" ? `/recipe/${slug}` : `/${slug}`;
 
+// Strings starting with these are evaluated as formulas by Excel/Sheets.
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
 const csvCell = (value: string | number) => {
-  const text = String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const text =
+    typeof value === "string" && FORMULA_PREFIX.test(value)
+      ? `'${value}`
+      : String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 export const authorizedAnalyticsRouter = createTRPCRouter({
@@ -407,6 +413,7 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
         ];
       });
 
-      return [header.join(","), ...lines].join("\n");
+      // UTF-8 BOM so Excel detects the encoding of non-ASCII titles.
+      return `\uFEFF${[header.join(","), ...lines].join("\n")}`;
     }),
 });
