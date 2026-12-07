@@ -5,13 +5,14 @@ import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { EmptyState } from "@/components/app/EmptyState";
 import { InfiniteArticleList } from "@/components/app/InfiniteArticleList";
 import { PageHeading } from "@/components/app/PageHeading";
+import { APP_DESCRIPTION } from "@/consts";
 import { getSeo, getTotalArticlesCount } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("articles");
 
-  if (!seo) return {};
+  if (!seo) return parseMetadata("Articles", APP_DESCRIPTION, "/articles");
 
   return parseMetadata(
     seo.title ?? "Articles",

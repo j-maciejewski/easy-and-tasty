@@ -2,6 +2,8 @@ import { ServiceWorkerRegistration } from "@/components/app/ServiceWorkerRegistr
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/consts";
 import { NextAuthProvider } from "@/context/NextAuthProvider";
+import { env } from "@/env";
+import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";
@@ -9,6 +11,7 @@ import { Metadata, Viewport } from "next";
 import { bricolage, geistSans } from "./fonts";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.APP_URL),
   title: APP_NAME,
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
@@ -20,6 +23,17 @@ export const metadata: Metadata = {
     capable: true,
     title: APP_NAME,
     statusBarStyle: "default",
+  },
+  openGraph: {
+    type: "website",
+    siteName: APP_NAME,
+    title: APP_NAME,
+    description: APP_DESCRIPTION,
+    images: { url: DEFAULT_OG_IMAGE },
+  },
+  twitter: {
+    card: "summary",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
