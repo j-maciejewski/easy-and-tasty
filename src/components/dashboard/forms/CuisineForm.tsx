@@ -141,7 +141,10 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
           )}
         />
 
-        <Button type="submit" disabled={isSubmitting || (isEditMode && !isDirty)}>
+        <Button
+          type="submit"
+          disabled={isSubmitting || (isEditMode && !isDirty)}
+        >
           {isSubmitting && <LoaderCircle className="animate-spin" />}
           {isEditMode ? "Save changes" : "Create cuisine"}
         </Button>
