@@ -66,6 +66,9 @@ jobs:
       - name: Lint
         run: bunx biome ci ./src
 
+      - name: Unit tests
+        run: bun run test
+
       # The committed migrations don't replay on an empty DB (0000 alters
       # tables that were originally created with db:push), so create the
       # current schema from src/server/db/schema.ts instead.
