@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -71,6 +72,8 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
         },
   });
 
+  const { isDirty, isSubmitting } = form.formState;
+
   return (
     <Form {...form}>
       <form
@@ -122,7 +125,10 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
           )}
         />
 
-        <Button type="submit">Submit</Button>
+        <Button type="submit" disabled={isSubmitting || !isDirty}>
+          {isSubmitting && <LoaderCircle className="animate-spin" />}
+          Save changes
+        </Button>
       </form>
     </Form>
   );

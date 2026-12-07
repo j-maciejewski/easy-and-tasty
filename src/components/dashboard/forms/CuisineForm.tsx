@@ -61,6 +61,8 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
     },
   });
 
+  const { isDirty, isSubmitting } = form.formState;
+
   if (isEditMode && isLoading) {
     return (
       <LoaderCircle className="text-muted-foreground mx-auto my-2 animate-spin" />
@@ -137,7 +139,10 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
           )}
         />
 
-        <Button type="submit">Submit</Button>
+        <Button type="submit" disabled={isSubmitting || (isEditMode && !isDirty)}>
+          {isSubmitting && <LoaderCircle className="animate-spin" />}
+          {isEditMode ? "Save changes" : "Create cuisine"}
+        </Button>
       </form>
     </Form>
   );
