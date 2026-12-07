@@ -27,10 +27,11 @@ export const SignUpForm = ({ setView, type }: AuthFormProps) => {
     searchParams.get("from") || searchParams.get("callbackUrl"),
     defaultCallbackUrl,
   );
-  const [state, formAction] = useActionState(register, undefined);
+  const [state, formAction, isPending] = useActionState(register, undefined);
+  const formError = state?.errors?._form?.[0];
+  const fieldErrors = state?.errors;
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [error, _setError] = useState<string | null>(null);
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -54,16 +55,21 @@ export const SignUpForm = ({ setView, type }: AuthFormProps) => {
       titleClassName="text-xl"
       description="Enter your details to create your account."
     >
-      {error && (
+      {formError && (
         <Alert variant="destructive" className="mb-4">
           <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{formError}</AlertDescription>
         </Alert>
       )}
       <form className="grid gap-4" action={formAction}>
         <div className="grid gap-2">
           <Label htmlFor="name">Name</Label>
           <AuthInput name="name" placeholder="Max" required />
+          {fieldErrors?.name?.map((message) => (
+            <p key={message} className="text-destructive text-sm">
+              {message}
+            </p>
+          ))}
         </div>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
@@ -73,12 +79,26 @@ export const SignUpForm = ({ setView, type }: AuthFormProps) => {
             placeholder="max@example.com"
             required
           />
+          {fieldErrors?.email?.map((message) => (
+            <p key={message} className="text-destructive text-sm">
+              {message}
+            </p>
+          ))}
         </div>
         <div className="grid gap-2">
           <Label htmlFor="password">Password</Label>
           <AuthInput name="password" type="password" />
+          {fieldErrors?.password?.map((message) => (
+            <p key={message} className="text-destructive text-sm">
+              {message}
+            </p>
+          ))}
         </div>
-        <Button type="submit" className="w-full font-semibold">
+        <Button
+          type="submit"
+          className="w-full font-semibold"
+          disabled={isPending}
+        >
           Create an account
         </Button>
       </form>
