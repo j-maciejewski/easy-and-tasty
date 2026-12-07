@@ -1,19 +1,27 @@
 import {
   and,
+  asc,
   count,
   desc,
   eq,
-  gt,
   ilike,
   inArray,
   isNotNull,
-  lt,
+  sql,
 } from "drizzle-orm";
 import { z } from "zod";
 
 import { verifyPreviewToken } from "@/lib/preview";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { articles } from "@/server/db/schema";
+
+// Cursor pagination needs a unique sort key, so articles sharing a createdAt
+// or title are tie-broken by id. createdAt is passed around as Postgres text
+// to keep its microsecond precision.
+const articleCursorSchema = z.object({
+  value: z.string(),
+  id: z.number(),
+});
 
 export const publicArticleRouter = createTRPCRouter({
   getArticle: publicProcedure
@@ -108,50 +116,54 @@ export const publicArticleRouter = createTRPCRouter({
     .input(
       z.object({
         limit: z.number().default(12),
-        cursor: z.string().optional(),
+        cursor: articleCursorSchema.optional(),
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),
     )
     .query(async ({ ctx, input }) => {
-      const query = ctx.db.query.articles.findMany({
-        columns: {
-          id: true,
-          title: true,
-          description: true,
-          image: true,
-          slug: true,
-          createdAt: true,
-          publishedAt: true,
-        },
-        where: and(
-          isNotNull(articles.publishedAt),
-          input.cursor
-            ? input.sortBy === "createdAt"
-              ? lt(articles[input.sortBy], new Date(input.cursor))
-              : input.sortBy === "title"
-                ? gt(articles.title, input.cursor)
-                : undefined
-            : undefined,
-        ),
-        orderBy:
-          input.sortBy === "createdAt"
-            ? (articles, { desc }) => [desc(articles.createdAt)]
-            : (articles, { asc }) => [asc(articles.title)],
-        limit: input.limit,
-      });
+      const { cursor, sortBy } = input;
 
-      const results = await query;
+      const results = await ctx.db
+        .select({
+          id: articles.id,
+          title: articles.title,
+          description: articles.description,
+          image: articles.image,
+          slug: articles.slug,
+          createdAt: articles.createdAt,
+          publishedAt: articles.publishedAt,
+          createdAtCursor: sql<string>`${articles.createdAt}::text`,
+        })
+        .from(articles)
+        .where(
+          and(
+            isNotNull(articles.publishedAt),
+            cursor
+              ? sortBy === "createdAt"
+                ? sql`(${articles.createdAt}, ${articles.id}) < (${cursor.value}::timestamptz, ${cursor.id})`
+                : sql`(${articles.title}, ${articles.id}) > (${cursor.value}, ${cursor.id})`
+              : undefined,
+          ),
+        )
+        .orderBy(
+          ...(sortBy === "createdAt"
+            ? [desc(articles.createdAt), desc(articles.id)]
+            : [asc(articles.title), asc(articles.id)]),
+        )
+        .limit(input.limit);
 
-      const lastResult =
-        results.length > 0
-          ? (results[results.length - 1] as (typeof results)[number])
+      const lastResult = results[results.length - 1];
+
+      const nextCursor =
+        lastResult && results.length >= input.limit
+          ? {
+              value:
+                sortBy === "createdAt"
+                  ? lastResult.createdAtCursor
+                  : lastResult.title,
+              id: lastResult.id,
+            }
           : null;
-
-      const nextCursor = lastResult
-        ? input.sortBy === "createdAt"
-          ? (lastResult.createdAt?.toISOString() ?? null)
-          : lastResult.title
-        : null;
 
       return {
         articles: results,
