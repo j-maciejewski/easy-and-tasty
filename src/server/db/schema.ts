@@ -54,22 +54,30 @@ export const users = createTable(
 
 export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
 
-export const recipes = createTable("recipe", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 256 }).notNull().unique(),
-  description: varchar("description", { length: 1024 }).notNull(),
-  difficulty: difficultyEnum("difficulty").notNull(),
-  image: varchar("image", { length: 1024 }).notNull(),
-  content: varchar("content", { length: 8192 }).notNull(),
-  servings: integer("servings").notNull(), // 1, 2, 3 and so
-  slug: varchar("slug", { length: 256 }).notNull().unique(),
-  time: integer("time").notNull(), // in minutes
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }),
-  publishedAt: timestamp("publishedAt", { withTimezone: true }),
-});
+export const recipes = createTable(
+  "recipe",
+  {
+    id: serial("id").primaryKey(),
+    title: varchar("title", { length: 256 }).notNull().unique(),
+    description: varchar("description", { length: 1024 }).notNull(),
+    difficulty: difficultyEnum("difficulty").notNull(),
+    image: varchar("image", { length: 1024 }).notNull(),
+    content: varchar("content", { length: 8192 }).notNull(),
+    servings: integer("servings").notNull(), // 1, 2, 3 and so
+    slug: varchar("slug", { length: 256 }).notNull().unique(),
+    time: integer("time").notNull(), // in minutes
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }),
+    publishedAt: timestamp("publishedAt", { withTimezone: true }),
+  },
+  (recipe) => [
+    index("recipe_published_created_at_idx")
+      .on(recipe.createdAt)
+      .where(sql`"publishedAt" IS NOT NULL`),
+  ],
+);
 
 export const recipe_ratings = createTable(
   "recipe_rating",
@@ -88,23 +96,30 @@ export const recipe_ratings = createTable(
       rating.userId,
       rating.recipeId,
     ),
+    index("recipe_rating_recipe_idx").on(rating.recipeId),
   ],
 );
 
-export const comments = createTable("comment", {
-  id: serial("id").primaryKey(),
-  text: varchar("text", { length: 256 }).notNull(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  recipeId: integer("recipe_id")
-    .notNull()
-    .references(() => recipes.id),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }),
-});
+export const comments = createTable(
+  "comment",
+  {
+    id: serial("id").primaryKey(),
+    text: varchar("text", { length: 256 }).notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    recipeId: integer("recipe_id")
+      .notNull()
+      .references(() => recipes.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }),
+  },
+  (comment) => [
+    index("comment_recipe_idx").on(comment.recipeId, comment.createdAt),
+  ],
+);
 
 export const comment_likes = createTable(
   "comment_like",
@@ -122,23 +137,33 @@ export const comment_likes = createTable(
       like.userId,
       like.commentId,
     ),
+    index("comment_like_comment_idx").on(like.commentId),
   ],
 );
 
-export const article_comments = createTable("article_comment", {
-  id: serial("id").primaryKey(),
-  text: varchar("text", { length: 256 }).notNull(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id),
-  articleId: integer("article_id")
-    .notNull()
-    .references(() => articles.id),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }),
-});
+export const article_comments = createTable(
+  "article_comment",
+  {
+    id: serial("id").primaryKey(),
+    text: varchar("text", { length: 256 }).notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    articleId: integer("article_id")
+      .notNull()
+      .references(() => articles.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }),
+  },
+  (comment) => [
+    index("article_comment_article_idx").on(
+      comment.articleId,
+      comment.createdAt,
+    ),
+  ],
+);
 
 export const article_comment_likes = createTable(
   "article_comment_like",
@@ -156,6 +181,7 @@ export const article_comment_likes = createTable(
       like.userId,
       like.articleCommentId,
     ),
+    index("article_comment_like_comment_idx").on(like.articleCommentId),
   ],
 );
 
@@ -178,6 +204,7 @@ export const recipe_bookmarks = createTable(
       bookmark.userId,
       bookmark.recipeId,
     ),
+    index("recipe_bookmark_recipe_idx").on(bookmark.recipeId),
   ],
 );
 
@@ -222,6 +249,7 @@ export const events = createTable(
     ),
     index("event_type_created_at_idx").on(event.type, event.createdAt),
     index("event_user_idx").on(event.userId, event.createdAt),
+    index("event_visitor_idx").on(event.visitorHash, event.createdAt),
   ],
 );
 
@@ -233,25 +261,45 @@ export type EventMeta = {
   utmCampaign?: string;
 };
 
-export const recipe_categories = createTable("recipe_category", {
-  id: serial("id").primaryKey(),
-  categoryId: integer("category_id")
-    .notNull()
-    .references(() => categories.id),
-  recipeId: integer("recipe_id")
-    .notNull()
-    .references(() => recipes.id),
-});
+export const recipe_categories = createTable(
+  "recipe_category",
+  {
+    id: serial("id").primaryKey(),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id),
+    recipeId: integer("recipe_id")
+      .notNull()
+      .references(() => recipes.id),
+  },
+  (link) => [
+    index("recipe_category_category_recipe_idx").on(
+      link.categoryId,
+      link.recipeId,
+    ),
+    index("recipe_category_recipe_idx").on(link.recipeId),
+  ],
+);
 
-export const recipe_cuisines = createTable("recipe_cuisine", {
-  id: serial("id").primaryKey(),
-  cuisineId: integer("cuisine_id")
-    .notNull()
-    .references(() => cuisines.id),
-  recipeId: integer("recipe_id")
-    .notNull()
-    .references(() => recipes.id),
-});
+export const recipe_cuisines = createTable(
+  "recipe_cuisine",
+  {
+    id: serial("id").primaryKey(),
+    cuisineId: integer("cuisine_id")
+      .notNull()
+      .references(() => cuisines.id),
+    recipeId: integer("recipe_id")
+      .notNull()
+      .references(() => recipes.id),
+  },
+  (link) => [
+    index("recipe_cuisine_cuisine_recipe_idx").on(
+      link.cuisineId,
+      link.recipeId,
+    ),
+    index("recipe_cuisine_recipe_idx").on(link.recipeId),
+  ],
+);
 
 export const categories = createTable("category", {
   id: serial("id").primaryKey(),
@@ -269,19 +317,27 @@ export const cuisines = createTable("cuisine", {
   publishedAt: timestamp("publishedAt", { withTimezone: true }),
 });
 
-export const articles = createTable("article", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 256 }).notNull().unique(),
-  image: varchar("image", { length: 1024 }),
-  slug: varchar("slug", { length: 256 }).notNull().unique(),
-  description: varchar("description", { length: 1024 }).notNull(),
-  content: varchar("content", { length: 8192 }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }),
-  publishedAt: timestamp("publishedAt", { withTimezone: true }),
-});
+export const articles = createTable(
+  "article",
+  {
+    id: serial("id").primaryKey(),
+    title: varchar("title", { length: 256 }).notNull().unique(),
+    image: varchar("image", { length: 1024 }),
+    slug: varchar("slug", { length: 256 }).notNull().unique(),
+    description: varchar("description", { length: 1024 }).notNull(),
+    content: varchar("content", { length: 8192 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }),
+    publishedAt: timestamp("publishedAt", { withTimezone: true }),
+  },
+  (article) => [
+    index("article_published_created_at_idx")
+      .on(article.createdAt)
+      .where(sql`"publishedAt" IS NOT NULL`),
+  ],
+);
 
 export const staticPageTypeEnum = pgEnum("staticPageType", [
   "home",
