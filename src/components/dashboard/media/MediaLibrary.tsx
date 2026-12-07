@@ -19,6 +19,7 @@ import {
   type MediaFilter,
   useMediaFilter,
 } from "@/utils/dashboard/useMediaFilter";
+import { useRowSelection } from "@/utils/dashboard/useRowSelection";
 import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
 
 import { ErrorCatcher } from "../ErrorCatcher";
@@ -53,7 +54,17 @@ export const MediaLibrary = () => {
     use(PaginationContext)!;
 
   const [activeKey, setActiveKey] = useState<string | null>(null);
-  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
+  const {
+    selectedKeys: selectedKeyList,
+    setSelectedKeys,
+    clearSelection,
+  } = useRowSelection<string>([
+    pagination.currentPage,
+    pagination.itemsPerPage,
+    filter,
+    debouncedQuery,
+  ]);
+  const selectedKeys = new Set(selectedKeyList);
   const [deleteAction, setDeleteAction] = useState<DeleteAction | null>(null);
 
   const utils = api.useUtils();
@@ -86,12 +97,11 @@ export const MediaLibrary = () => {
   }, [data?.total]);
 
   const toggleSelect = ({ key }: MediaItem) =>
-    setSelectedKeys((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setSelectedKeys(
+      selectedKeys.has(key)
+        ? selectedKeyList.filter((k) => k !== key)
+        : [...selectedKeyList, key],
+    );
 
   const clearFilters = () => {
     clearQuery();
@@ -113,8 +123,11 @@ export const MediaLibrary = () => {
             },
       );
 
-      if (action.type === "single") setActiveKey(null);
-      if (action.type !== "single") setSelectedKeys(new Set());
+      if (action.type === "single") {
+        setActiveKey(null);
+        if (selectedKeys.has(action.item.key))
+          setSelectedKeys(selectedKeyList.filter((k) => k !== action.item.key));
+      } else clearSelection();
 
       await utils.authorized.media.getMedia.invalidate();
 
@@ -200,10 +213,7 @@ export const MediaLibrary = () => {
             <>
               {selectedKeys.size > 0 && (
                 <>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setSelectedKeys(new Set())}
-                  >
+                  <Button variant="ghost" onClick={clearSelection}>
                     Clear selection
                   </Button>
                   <Button
