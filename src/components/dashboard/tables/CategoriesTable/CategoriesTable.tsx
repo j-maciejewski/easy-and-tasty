@@ -262,7 +262,8 @@ export const CategoriesTable = () => {
             variant: "destructive",
             confirm: {
               title: `Delete ${selectedKeys.length} ${selectedKeys.length === 1 ? "category" : "categories"}?`,
-              description: "This action cannot be undone.",
+              description:
+                "Recipes using them will be untagged, not deleted. This action cannot be undone.",
             },
             onClick: () =>
               handleBulkDeleteCategories(selectedKeys, clearSelection),
@@ -296,7 +297,8 @@ export const CategoriesTable = () => {
           },
           delete: {
             title: "Delete category?",
-            description: "This action cannot be undone.",
+            description:
+              "Recipes using it will be untagged, not deleted. This action cannot be undone.",
             onConfirm: (action) => {
               handleDeleteCategory(action.id);
               refreshCategories();
