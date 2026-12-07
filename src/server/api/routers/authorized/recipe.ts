@@ -568,7 +568,10 @@ export const authorizedRecipeRouter = createTRPCRouter({
             difficulty: input.difficulty,
             servings: input.servings,
             time: input.time,
-            publishedAt: input.published ? new Date() : null,
+            publishedAt: input.published
+              ? sql`COALESCE(${recipes.publishedAt}, now())`
+              : null,
+            updatedAt: new Date(),
           })
           .where(eq(recipes.id, input.id))
           .returning({ insertedId: recipes.id });
@@ -666,7 +669,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       await ctx.db
         .update(recipes)
         .set({
-          publishedAt: new Date(),
+          publishedAt: sql`COALESCE(${recipes.publishedAt}, now())`,
         })
         .where(eq(recipes.id, input));
     }),
