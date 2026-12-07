@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getDashboardArticlePath, Path } from "@/config/paths";
 import { pageFormSchema } from "@/constants/formSchemas";
 import { parsePageSections } from "@/constants/pageSections";
+import { useSlugAutofill } from "@/hooks/useSlugAutofill";
 import { api } from "@/trpc/react";
 import { useArticlesActions } from "@/utils/dashboard/useArticlesActions";
 import { useReturnTo, withReturnTo } from "@/utils/dashboard/useReturnTo";
@@ -93,6 +94,8 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
       });
     }
   }
+
+  const handleSlugChange = useSlugAutofill(form, "title", !isEditMode);
 
   if (isEditMode && isLoading) {
     return (
@@ -191,7 +194,12 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
                   <FormItem>
                     <FormLabel>Slug</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input
+                        {...field}
+                        onChange={(event) =>
+                          handleSlugChange(event, field.onChange)
+                        }
+                      />
                     </FormControl>
                     <FormDescription>
                       The article is served at /{field.value || "…"}

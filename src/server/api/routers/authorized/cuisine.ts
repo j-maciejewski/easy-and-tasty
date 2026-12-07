@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import { slugSchema } from "@/constants/formSchemas";
 import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { cuisines, recipe_cuisines } from "@/server/db/schema";
@@ -39,7 +40,7 @@ export const authorizedCuisineRouter = createTRPCRouter({
     .input(
       z.object({
         name: z.string().min(1),
-        slug: z.string().min(1),
+        slug: slugSchema,
         description: z.string().min(1),
         published: z.boolean().default(false),
       }),
@@ -60,7 +61,7 @@ export const authorizedCuisineRouter = createTRPCRouter({
       z.object({
         id: z.number().positive(),
         name: z.string().min(1),
-        slug: z.string().min(1),
+        slug: slugSchema,
         description: z.string().min(1),
         published: z.boolean().default(false),
       }),

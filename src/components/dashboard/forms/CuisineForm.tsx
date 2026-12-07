@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Path } from "@/config/paths";
 import { cuisineFormSchema } from "@/constants/formSchemas";
+import { useSlugAutofill } from "@/hooks/useSlugAutofill";
 import { api } from "@/trpc/react";
 import { useCuisinesActions } from "@/utils/dashboard/useCuisinesActions";
 
@@ -65,6 +66,8 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
 
   const { isDirty, isSubmitting } = form.formState;
 
+  const handleSlugChange = useSlugAutofill(form, "name", !isEditMode);
+
   if (isEditMode && isLoading) {
     return (
       <LoaderCircle className="text-muted-foreground mx-auto my-2 animate-spin" />
@@ -105,7 +108,10 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input {...field} />
+                <Input
+                  {...field}
+                  onChange={(event) => handleSlugChange(event, field.onChange)}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -141,7 +147,10 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
           )}
         />
 
-        <Button type="submit" disabled={isSubmitting || (isEditMode && !isDirty)}>
+        <Button
+          type="submit"
+          disabled={isSubmitting || (isEditMode && !isDirty)}
+        >
           {isSubmitting && <LoaderCircle className="animate-spin" />}
           {isEditMode ? "Save changes" : "Create cuisine"}
         </Button>
