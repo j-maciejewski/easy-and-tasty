@@ -187,12 +187,15 @@ export default function () {
                     }
 
                     if (item.children) {
-                      item.children = item.children.map((child) => {
-                        if (child.id === editingItem?.id) {
-                          return { ...child, ...values };
-                        }
-                        return child;
-                      });
+                      return {
+                        ...item,
+                        children: item.children.map((child) => {
+                          if (child.id === editingItem?.id) {
+                            return { ...child, ...values };
+                          }
+                          return child;
+                        }),
+                      };
                     }
 
                     return item;
