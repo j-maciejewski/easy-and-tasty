@@ -88,10 +88,10 @@ export const authenticatedCommentRouter = createTRPCRouter({
     .input(z.number().positive())
     .mutation(async ({ ctx, input: commentId }) => {
       await assertCommentOnPublishedRecipe(ctx.db, commentId);
-      await ctx.db.insert(comment_likes).values({
-        commentId,
-        userId: ctx.user.id,
-      });
+      await ctx.db
+        .insert(comment_likes)
+        .values({ commentId, userId: ctx.user.id })
+        .onConflictDoNothing();
     }),
 
   unlikeComment: authenticatedProcedure
@@ -178,10 +178,10 @@ export const authenticatedCommentRouter = createTRPCRouter({
     .input(z.number().positive())
     .mutation(async ({ ctx, input: commentId }) => {
       await assertCommentOnPublishedArticle(ctx.db, commentId);
-      await ctx.db.insert(article_comment_likes).values({
-        articleCommentId: commentId,
-        userId: ctx.user.id,
-      });
+      await ctx.db
+        .insert(article_comment_likes)
+        .values({ articleCommentId: commentId, userId: ctx.user.id })
+        .onConflictDoNothing();
     }),
 
   unlikeArticleComment: authenticatedProcedure
