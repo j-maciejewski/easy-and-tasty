@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Path } from "@/config/paths";
+import { safeCallbackUrl } from "@/lib/utils";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
@@ -22,10 +23,10 @@ export const SignUpForm = ({ setView, type }: AuthFormProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultCallbackUrl = type === "page" ? Path.POST_LOGIN : Path.HOME;
-  const callbackUrl =
-    searchParams.get("from") ||
-    searchParams.get("callbackUrl") ||
-    defaultCallbackUrl;
+  const callbackUrl = safeCallbackUrl(
+    searchParams.get("from") || searchParams.get("callbackUrl"),
+    defaultCallbackUrl,
+  );
   const [state, formAction] = useActionState(register, undefined);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
