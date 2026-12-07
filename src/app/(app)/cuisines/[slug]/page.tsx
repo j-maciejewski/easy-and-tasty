@@ -50,7 +50,11 @@ export default async function ({
       <Breadcrumbs
         paths={[
           { label: "Cuisines", href: "/cuisines" },
-          { label: cuisine.name, active: true },
+          {
+            label: cuisine.name,
+            href: `/cuisines/${cuisine.slug}`,
+            active: true,
+          },
         ]}
       />
       <PageHeading title={cuisine.name} description={cuisine.description}>

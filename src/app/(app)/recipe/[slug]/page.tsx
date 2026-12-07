@@ -5,6 +5,7 @@ import { ViewTransition } from "react";
 
 import { AlsoViewedRecipes } from "@/components/app/AlsoViewedRecipes";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { JsonLd } from "@/components/app/JsonLd";
 import { MarkdownContent } from "@/components/app/MarkdownComponent";
 import { PreviewBanner } from "@/components/app/PreviewBanner";
 import { RateRecipe } from "@/components/app/RateRecipe";
@@ -17,6 +18,7 @@ import { env } from "@/env";
 import { getRecipe, getSuggestedRecipes } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
+import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
@@ -91,13 +93,20 @@ export default async function (props: RecipePageProps) {
           path={recipe.publishedAt ? `/recipe/${recipe.slug}` : "/"}
         />
       ) : (
-        <Tracker entityType="recipe" entityId={recipe.id} />
+        <>
+          <Tracker entityType="recipe" entityId={recipe.id} />
+          <JsonLd data={getRecipeStructuredData(recipe)} />
+        </>
       )}
       <div className="min-w-0">
         <Breadcrumbs
           paths={[
             { label: "All recipes", href: "/all-recipes" },
-            { label: recipe.title, active: true },
+            {
+              label: recipe.title,
+              href: `/recipe/${recipe.slug}`,
+              active: true,
+            },
           ]}
           shareConfig={{
             path: `/recipe/${recipe.slug}`,
@@ -107,6 +116,7 @@ export default async function (props: RecipePageProps) {
           }}
           recipeId={recipe.id}
           printable
+          structuredData={!preview}
         />
         <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
           {recipe.title}
