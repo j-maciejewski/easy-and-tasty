@@ -107,13 +107,6 @@ export function createDefaultSection(type: PageSection["type"]): PageSection {
   }
 }
 
-export function parseIds(value: string) {
-  return value
-    .split(",")
-    .map((id) => Number(id.trim()))
-    .filter((id) => Number.isInteger(id) && id > 0);
-}
-
 export function getSectionSummary(section: PageSection) {
   switch (section.type) {
     case "markdown":

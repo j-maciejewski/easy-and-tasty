@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -9,14 +11,21 @@ import {
 } from "@/components/ui/select";
 import type { articleFeedModeEnum } from "@/constants/homeSections";
 
-import { parseIds } from "../helpers";
-import type { DraftEditorProps } from "../types";
+import { parseIds } from "./helpers";
+import type { SectionEditorProps, SharedSectionDraft } from "./types";
 
-export const ArticleFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
+export const ArticleFeedFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const sourceId = useId();
+  const articleIdsId = useId();
+  const limitId = useId();
+
   return (
     <>
       <div className="space-y-2">
-        <Label>Article source</Label>
+        <Label htmlFor={sourceId}>Article source</Label>
         <Select
           value={draft.articleFeed?.mode ?? "most_recent"}
           onValueChange={(value) =>
@@ -30,7 +39,7 @@ export const ArticleFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
             }))
           }
         >
-          <SelectTrigger>
+          <SelectTrigger id={sourceId}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -41,8 +50,9 @@ export const ArticleFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
       </div>
       {draft.articleFeed?.mode === "specific" ? (
         <div className="space-y-2">
-          <Label>Article IDs (comma-separated)</Label>
+          <Label htmlFor={articleIdsId}>Article IDs (comma-separated)</Label>
           <Input
+            id={articleIdsId}
             value={(draft.articleFeed.articleIds ?? []).join(", ")}
             onChange={(evt) =>
               setDraft((prev) => ({
@@ -58,8 +68,9 @@ export const ArticleFeedFields = ({ draft, setDraft }: DraftEditorProps) => {
         </div>
       ) : (
         <div className="space-y-2">
-          <Label>Fetched articles count</Label>
+          <Label htmlFor={limitId}>Fetched articles count</Label>
           <Input
+            id={limitId}
             type="number"
             min={1}
             max={24}

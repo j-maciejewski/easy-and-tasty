@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -11,11 +13,16 @@ import {
 import type { DraftEditorProps } from "../types";
 
 export const CtaFields = ({ draft, setDraft }: DraftEditorProps) => {
+  const titleId = useId();
+  const subtitleId = useId();
+  const toneId = useId();
+
   return (
     <>
       <div className="space-y-2">
-        <Label>Title</Label>
+        <Label htmlFor={titleId}>Title</Label>
         <Input
+          id={titleId}
           value={draft.title ?? ""}
           onChange={(evt) =>
             setDraft((prev) => ({
@@ -26,8 +33,9 @@ export const CtaFields = ({ draft, setDraft }: DraftEditorProps) => {
         />
       </div>
       <div className="space-y-2">
-        <Label>Subtitle</Label>
+        <Label htmlFor={subtitleId}>Subtitle</Label>
         <Input
+          id={subtitleId}
           value={draft.subtitle ?? ""}
           onChange={(evt) =>
             setDraft((prev) => ({
@@ -38,7 +46,7 @@ export const CtaFields = ({ draft, setDraft }: DraftEditorProps) => {
         />
       </div>
       <div className="space-y-2">
-        <Label>Tone</Label>
+        <Label htmlFor={toneId}>Tone</Label>
         <Select
           value={draft.tone ?? "tomato"}
           onValueChange={(value) =>
@@ -48,7 +56,7 @@ export const CtaFields = ({ draft, setDraft }: DraftEditorProps) => {
             }))
           }
         >
-          <SelectTrigger>
+          <SelectTrigger id={toneId}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
