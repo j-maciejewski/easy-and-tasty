@@ -27,7 +27,7 @@ export const useCuisinesActions = () => {
     try {
       await addCuisine.mutateAsync(values);
 
-      refreshCuisines();
+      await refreshCuisines();
 
       toast.success("Cuisine was added.");
 
@@ -48,7 +48,7 @@ export const useCuisinesActions = () => {
     try {
       await editCuisine.mutateAsync({ id: cuisineId, ...values });
 
-      refreshCuisines();
+      await refreshCuisines();
       void utils.authorized.cuisine.getCuisine.invalidate(cuisineId);
 
       toast.success("Cuisine was modified.");
@@ -66,7 +66,7 @@ export const useCuisinesActions = () => {
     try {
       await deleteCuisine.mutateAsync(id);
 
-      refreshCuisines();
+      await refreshCuisines();
 
       toast.success("Cuisine was deleted.");
     } catch (error) {
@@ -81,7 +81,7 @@ export const useCuisinesActions = () => {
     try {
       await publishCuisine.mutateAsync(id);
 
-      refreshCuisines();
+      await refreshCuisines();
       void utils.authorized.cuisine.getCuisine.invalidate(id);
 
       toast.success("Cuisine was published.");
@@ -97,7 +97,7 @@ export const useCuisinesActions = () => {
     try {
       await unpublishCuisine.mutateAsync(id);
 
-      refreshCuisines();
+      await refreshCuisines();
       void utils.authorized.cuisine.getCuisine.invalidate(id);
 
       toast.success("Cuisine was unpublished.");
@@ -119,7 +119,7 @@ export const useCuisinesActions = () => {
   ) {
     try {
       await bulkSetPublished.mutateAsync({ ids, published });
-      refreshCuisines();
+      await refreshCuisines();
 
       toast.success(
         `${countCuisines(ids.length)} ${published ? "published" : "unpublished"}.`,
@@ -139,7 +139,7 @@ export const useCuisinesActions = () => {
   ) {
     try {
       await bulkDelete.mutateAsync({ ids });
-      refreshCuisines();
+      await refreshCuisines();
 
       toast.success(`${countCuisines(ids.length)} deleted.`);
       onSuccess?.();
