@@ -18,6 +18,20 @@ import { AuthInput } from "./AuthInput";
 import { AuthLink } from "./AuthLink";
 import { AuthFormProps, VIEWS } from "./types";
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  OAuthAccountNotLinked:
+    "This email is already registered with a password. Log in with your password, or reset it.",
+  AccessDenied: "Access was denied. Please try again.",
+};
+
+const getAuthErrorMessage = (code: string | null): string | null => {
+  if (!code) return null;
+  return (
+    OAUTH_ERROR_MESSAGES[code] ??
+    "We couldn't sign you in. Please try again or use another sign-in method."
+  );
+};
+
 export const LoginForm = ({ setView, type }: AuthFormProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -28,7 +42,9 @@ export const LoginForm = ({ setView, type }: AuthFormProps) => {
     defaultCallbackUrl;
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() =>
+    getAuthErrorMessage(searchParams.get("error")),
+  );
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [verificationResent, setVerificationResent] = useState(false);
   const registered = searchParams.get("registered") === "true";
