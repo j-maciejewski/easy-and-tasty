@@ -6,6 +6,7 @@ import {
   getTableColumns,
   inArray,
   isNull,
+  sql,
 } from "drizzle-orm";
 import { z } from "zod";
 
@@ -70,7 +71,9 @@ export const authorizedCategoryRouter = createTRPCRouter({
           name: input.name,
           slug: input.slug,
           description: input.description,
-          publishedAt: input.published ? new Date() : null,
+          publishedAt: input.published
+            ? sql`COALESCE(${categories.publishedAt}, now())`
+            : null,
         })
         .where(eq(categories.id, input.id));
     }),
@@ -81,7 +84,7 @@ export const authorizedCategoryRouter = createTRPCRouter({
       await ctx.db
         .update(categories)
         .set({
-          publishedAt: new Date(),
+          publishedAt: sql`COALESCE(${categories.publishedAt}, now())`,
         })
         .where(eq(categories.id, input));
     }),
