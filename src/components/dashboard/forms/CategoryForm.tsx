@@ -44,6 +44,8 @@ export function CategoryForm({ categoryId, onSubmit }: CategoryForm.Props) {
 
   const form = useForm<z.infer<typeof categoryFormSchema>>({
     resolver: zodResolver(categoryFormSchema),
+    // Keep unsaved edits when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true },
     values:
       isEditMode && data
         ? {

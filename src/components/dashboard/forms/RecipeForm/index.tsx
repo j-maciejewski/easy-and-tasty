@@ -70,6 +70,8 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeFormSchema) as Resolver<RecipeFormValues>,
+    // Keep unsaved edits when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true },
     ...(isEditMode
       ? {
           values: data

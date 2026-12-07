@@ -8,6 +8,7 @@ import { api } from "@/trpc/react";
 
 export const useCategoriesActions = () => {
   const { refreshCategories } = use(CategoriesContext)!;
+  const utils = api.useUtils();
 
   const addCategory = api.authorized.category.addCategory.useMutation();
   const editCategory = api.authorized.category.editCategory.useMutation();
@@ -48,6 +49,7 @@ export const useCategoriesActions = () => {
       await editCategory.mutateAsync({ id: categoryId, ...values });
 
       refreshCategories();
+      void utils.authorized.category.getCategory.invalidate(categoryId);
 
       toast.success("Category was modified.");
 
@@ -80,6 +82,7 @@ export const useCategoriesActions = () => {
       await publishCategory.mutateAsync(id);
 
       refreshCategories();
+      void utils.authorized.category.getCategory.invalidate(id);
 
       toast.success("Category was published.");
     } catch (error) {
@@ -95,6 +98,7 @@ export const useCategoriesActions = () => {
       await unpublishCategory.mutateAsync(id);
 
       refreshCategories();
+      void utils.authorized.category.getCategory.invalidate(id);
 
       toast.success("Category was unpublished.");
     } catch (error) {
