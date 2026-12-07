@@ -3,13 +3,20 @@
 // - Next.js build assets: cache first (their URLs are content hashed).
 // - Optimized images: cache first, successful responses only.
 // - Dashboard, auth and API requests are never cached.
+// - /offline and the build assets it references are precached per deploy.
 // Bump VERSION to drop every cache on the next activation.
 
 const VERSION = "v1";
+// Set per build by ServiceWorkerRegistration (/sw.js?v=<build>). A new value
+// changes the script URL, so the worker reinstalls on every deploy and
+// precaches the current /offline page with chunks that still exist.
+const BUILD = new URL(self.location.href).searchParams.get("v") || "dev";
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const IMAGES_CACHE = `images-${VERSION}`;
-const CACHES = [PAGES_CACHE, STATIC_CACHE, IMAGES_CACHE];
+// Never trimmed, so the offline page and its assets can't be evicted.
+const OFFLINE_CACHE = `offline-${BUILD}`;
+const CACHES = [PAGES_CACHE, STATIC_CACHE, IMAGES_CACHE, OFFLINE_CACHE];
 
 const OFFLINE_URL = "/offline";
 const MAX_PAGES = 80;
@@ -55,13 +62,39 @@ const putInCache = async (cacheName, request, response, maxEntries) => {
   await trimCache(cacheName, maxEntries);
 };
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(PAGES_CACHE)
-      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" })))
-      .then(() => self.skipWaiting()),
+// Build asset URLs referenced by a page, from script/link tags and from the
+// RSC payload (client component chunks appear there as "static/chunks/...").
+const ASSET_PATTERN =
+  /(?:\/_next\/)?static\/(?:chunks|css|media)\/[^"'\\\s)]+/g;
+
+const findAssetUrls = (html) => [
+  ...new Set(
+    (html.match(ASSET_PATTERN) ?? []).map((match) =>
+      match.startsWith("/_next/") ? match : `/_next/${match}`,
+    ),
+  ),
+];
+
+// Caches /offline together with the JS and CSS it needs, so its saved-recipe
+// list renders offline even if /offline was never opened online.
+const precacheOfflinePage = async () => {
+  const cache = await caches.open(OFFLINE_CACHE);
+  const response = await fetch(new Request(OFFLINE_URL, { cache: "reload" }));
+  if (!isCacheableResponse(response)) {
+    throw new Error(`Failed to fetch ${OFFLINE_URL}: ${response.status}`);
+  }
+  const html = await response.clone().text();
+  await cache.put(OFFLINE_URL, response);
+  await Promise.all(
+    findAssetUrls(html).map((url) =>
+      // Best effort: a stray match must not block the install.
+      cache.add(url).catch(() => undefined),
+    ),
   );
+};
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(precacheOfflinePage().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -97,13 +130,14 @@ const handleNavigation = async (event) => {
   } catch {
     const cache = await caches.open(PAGES_CACHE);
     const cached = cacheable && (await cache.match(request));
-    return cached || (await cache.match(OFFLINE_URL)) || Response.error();
+    const offline = await caches.open(OFFLINE_CACHE);
+    return cached || (await offline.match(OFFLINE_URL)) || Response.error();
   }
 };
 
 const cacheFirst = async (event, cacheName, maxEntries) => {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(event.request);
+  // Searches every cache, so assets precached for /offline are found too.
+  const cached = await caches.match(event.request);
   if (cached) return cached;
 
   const response = await fetch(event.request);

@@ -39,7 +39,8 @@ const getCommentTargetPath = (type: CommentType, slug: string) =>
   type === "recipe" ? `${Path.RECIPE}/${slug}` : `/${slug}`;
 
 export const CommentsTable = () => {
-  const { pagination, sort, setTotalItemsCount } = use(PaginationContext)!;
+  const { pagination, sort, setTotalItemsCount, handleChangePage } =
+    use(PaginationContext)!;
   const { query, setQuery, debouncedQuery, clearQuery } =
     useDebouncedSearchQuery();
   const { type, setType } = useCommentTypeFilter();
@@ -67,7 +68,18 @@ export const CommentsTable = () => {
   useEffect(() => {
     if (!comments?.pagination) return;
 
-    setTotalItemsCount(comments.pagination.hitsCount);
+    const { hitsCount } = comments.pagination;
+    setTotalItemsCount(hitsCount);
+
+    // Deleting the last row(s) of the last page leaves the current page empty;
+    // jump to the last page that still has data.
+    if (
+      pagination.currentPage > 1 &&
+      (pagination.currentPage - 1) * pagination.itemsPerPage >= hitsCount
+    )
+      handleChangePage(
+        Math.max(1, Math.ceil(hitsCount / pagination.itemsPerPage)),
+      );
   }, [comments]);
 
   type CommentItem = NonNullable<typeof comments>["results"][number];

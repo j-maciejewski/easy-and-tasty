@@ -27,8 +27,7 @@ const PasswordSchema = z
   .regex(/[0-9]/, { message: "Password must contain at least one number." })
   .regex(/[^a-zA-Z0-9]/, {
     message: "Password must contain at least one special character.",
-  })
-  .trim();
+  });
 
 export const RegisterFormSchema = z.object({
   name: z

@@ -384,20 +384,22 @@ export const authorizedRecipeRouter = createTRPCRouter({
           createdAt: recipes.createdAt,
           updatedAt: recipes.updatedAt,
           publishedAt: recipes.publishedAt,
+          // Correlated subqueries: aggregating over the joined rows would fan
+          // out (ratings x comments x bookmarks x categories x cuisines).
           avgRating:
-            sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`.as(
+            sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as float)`.as(
               "avg_rating",
             ),
           ratingsCount:
-            sql<number>`CAST(COUNT(${recipe_ratings.id}) as int)`.as(
+            sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as int)`.as(
               "ratings_count",
             ),
           commentsCount:
-            sql<number>`CAST(COUNT(DISTINCT ${comments.id}) as int)`.as(
+            sql<number>`CAST((SELECT COUNT(*) FROM ${comments} WHERE ${comments.recipeId} = ${recipes.id}) as int)`.as(
               "comments_count",
             ),
           bookmarksCount:
-            sql<number>`CAST(COUNT(DISTINCT ${recipe_bookmarks.userId}) as int)`.as(
+            sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_bookmarks} WHERE ${recipe_bookmarks.recipeId} = ${recipes.id}) as int)`.as(
               "bookmarks_count",
             ),
           categoryIds: sql<
@@ -413,9 +415,6 @@ export const authorizedRecipeRouter = createTRPCRouter({
         })
         .from(recipes)
         .where(where)
-        .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
-        .leftJoin(comments, eq(comments.recipeId, recipes.id))
-        .leftJoin(recipe_bookmarks, eq(recipe_bookmarks.recipeId, recipes.id))
         .leftJoin(recipe_categories, eq(recipe_categories.recipeId, recipes.id))
         .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
         .groupBy(recipes.id)
@@ -568,7 +567,10 @@ export const authorizedRecipeRouter = createTRPCRouter({
             difficulty: input.difficulty,
             servings: input.servings,
             time: input.time,
-            publishedAt: input.published ? new Date() : null,
+            publishedAt: input.published
+              ? sql`COALESCE(${recipes.publishedAt}, now())`
+              : null,
+            updatedAt: new Date(),
           })
           .where(eq(recipes.id, input.id))
           .returning({ insertedId: recipes.id });
@@ -666,7 +668,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       await ctx.db
         .update(recipes)
         .set({
-          publishedAt: new Date(),
+          publishedAt: sql`COALESCE(${recipes.publishedAt}, now())`,
         })
         .where(eq(recipes.id, input));
     }),

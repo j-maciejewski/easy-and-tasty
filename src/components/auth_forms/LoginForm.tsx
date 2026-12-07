@@ -12,27 +12,45 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Path } from "@/config/paths";
+import { safeCallbackUrl } from "@/lib/utils";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
 import { AuthLink } from "./AuthLink";
 import { AuthFormProps, VIEWS } from "./types";
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  OAuthAccountNotLinked:
+    "This email is already registered with a password. Log in with your password, or reset it.",
+  AccessDenied: "Access was denied. Please try again.",
+};
+
+const getAuthErrorMessage = (code: string | null): string | null => {
+  if (!code) return null;
+  return (
+    OAUTH_ERROR_MESSAGES[code] ??
+    "We couldn't sign you in. Please try again or use another sign-in method."
+  );
+};
+
 export const LoginForm = ({ setView, type }: AuthFormProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultCallbackUrl = type === "page" ? Path.POST_LOGIN : Path.HOME;
-  const callbackUrl =
-    searchParams.get("from") ||
-    searchParams.get("callbackUrl") ||
-    defaultCallbackUrl;
+  const callbackUrl = safeCallbackUrl(
+    searchParams.get("from") || searchParams.get("callbackUrl"),
+    defaultCallbackUrl,
+  );
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() =>
+    getAuthErrorMessage(searchParams.get("error")),
+  );
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [verificationResent, setVerificationResent] = useState(false);
   const registered = searchParams.get("registered") === "true";
   const passwordReset = searchParams.get("reset") === "true";
+  const emailVerified = searchParams.get("verified") === "true";
 
   const handleCredentialsLogIn = async (
     e: React.FormEvent<HTMLFormElement>,
@@ -119,6 +137,14 @@ export const LoginForm = ({ setView, type }: AuthFormProps) => {
           <CheckCircle2 className="h-4 w-4" />
           <AlertDescription>
             Your password has been updated. You can now sign in.
+          </AlertDescription>
+        </Alert>
+      )}
+      {emailVerified && (
+        <Alert className="mb-4 border-green-500 text-green-500">
+          <CheckCircle2 className="h-4 w-4" />
+          <AlertDescription>
+            Your email has been confirmed. You can now sign in.
           </AlertDescription>
         </Alert>
       )}

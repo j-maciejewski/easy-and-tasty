@@ -39,11 +39,13 @@ export namespace EditSeoForm {
 }
 
 export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
+  const utils = api.useUtils();
   const updateSeoConfig = api.authorized.seo.updateSeoConfig.useMutation();
 
   async function handleSubmit(values: z.infer<typeof formSchema>) {
     try {
       await updateSeoConfig.mutateAsync({ ...values, pageType });
+      await utils.authorized.seo.getSeoConfig.invalidate();
 
       toast.success("Config was modified.");
 

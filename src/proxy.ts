@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
 
   if (
     pathname.toLowerCase().startsWith("/dashboard") &&
-    (!token || token.role === "viewer")
+    token?.role !== "editor"
   ) {
     const redirectUrl =
       pathname.toLowerCase() === "/dashboard"
@@ -32,10 +32,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
+  const lowerPath = pathname.toLowerCase();
+  // A reset link (/reset-password?token=…) must stay usable while signed in.
+  const isResetLink =
+    lowerPath === Path.RESET_PASSWORD && searchParams.has("token");
+
   if (
     [Path.LOGIN, Path.SIGN_UP, Path.RESET_PASSWORD].includes(
-      pathname.toLowerCase() as Path,
+      lowerPath as Path,
     ) &&
+    !isResetLink &&
     token
   ) {
     return NextResponse.redirect(new URL("/", request.url));

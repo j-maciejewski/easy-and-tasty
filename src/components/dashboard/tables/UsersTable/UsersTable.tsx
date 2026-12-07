@@ -54,7 +54,18 @@ export const UsersTable = () => {
   useEffect(() => {
     if (!users?.pagination) return;
 
-    setTotalItemsCount(users.pagination.hitsCount);
+    const { hitsCount } = users.pagination;
+    setTotalItemsCount(hitsCount);
+
+    // Deleting the last row(s) of the last page leaves the current page empty;
+    // jump to the last page that still has data.
+    if (
+      pagination.currentPage > 1 &&
+      (pagination.currentPage - 1) * pagination.itemsPerPage >= hitsCount
+    )
+      handleChangePage(
+        Math.max(1, Math.ceil(hitsCount / pagination.itemsPerPage)),
+      );
   }, [users]);
 
   type UserItem = NonNullable<typeof users>["results"][number];

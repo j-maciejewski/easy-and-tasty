@@ -281,7 +281,10 @@ export const authorizedArticleRouter = createTRPCRouter({
           slug: input.slug,
           description: input.description,
           content: stringifyPageSections(input.sections),
-          publishedAt: input.published ? new Date() : null,
+          publishedAt: input.published
+            ? sql`COALESCE(${articles.publishedAt}, now())`
+            : null,
+          updatedAt: new Date(),
         })
         .where(eq(articles.id, input.id));
     }),
@@ -292,7 +295,7 @@ export const authorizedArticleRouter = createTRPCRouter({
       await ctx.db
         .update(articles)
         .set({
-          publishedAt: new Date(),
+          publishedAt: sql`COALESCE(${articles.publishedAt}, now())`,
         })
         .where(eq(articles.id, input));
     }),

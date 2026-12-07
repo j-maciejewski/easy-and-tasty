@@ -2,7 +2,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { api } from "@/trpc/react";
 
@@ -10,35 +10,47 @@ import { ArticlesList } from "./ArticlesList";
 
 export const InfiniteArticleList = () => {
   const searchParams = useSearchParams();
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const sortBy = searchParams.get("sortBy") || "createdAt";
 
-  const { data, error, isLoading, isFetching, fetchNextPage, hasNextPage } =
-    api.public.article.getInfiniteArticles.useInfiniteQuery(
-      {
-        sortBy: sortBy as "title" | "createdAt",
-      },
-      {
-        getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
-      },
-    );
+  const {
+    data,
+    error,
+    isLoading,
+    isFetching,
+    isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+  } = api.public.article.getInfiniteArticles.useInfiniteQuery(
+    {
+      sortBy: sortBy as "title" | "createdAt",
+    },
+    {
+      getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
+    },
+  );
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY >= document.body.offsetHeight &&
-        hasNextPage &&
-        !isFetching
-      ) {
-        fetchNextPage();
-      }
-    };
+    const loadMore = loadMoreRef.current;
 
-    window.addEventListener("scroll", handleScroll);
+    if (!loadMore || !hasNextPage || isFetchingNextPage) {
+      return;
+    }
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+
+    observer.observe(loadMore);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      observer.disconnect();
     };
-  }, [hasNextPage, isFetching, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   if (isLoading) {
     return (
@@ -65,6 +77,7 @@ export const InfiniteArticleList = () => {
         articles={data.pages.flatMap((page) => page.articles)}
         variant="cards"
       />
+      <div ref={loadMoreRef} />
       {isFetching && (
         <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
       )}

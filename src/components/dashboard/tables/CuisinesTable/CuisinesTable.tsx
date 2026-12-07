@@ -147,9 +147,11 @@ export const CuisinesTable = () => {
       debouncedQuery,
     );
 
-    sortItems(filteredCuisines, sort.key as keyof CuisineWithCount, sort.order);
-
-    return filteredCuisines;
+    return sortItems(
+      filteredCuisines,
+      sort.key as keyof CuisineWithCount,
+      sort.order,
+    );
   }, [debouncedQuery, status, cuisines, sort.key, sort.order]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
@@ -256,7 +258,8 @@ export const CuisinesTable = () => {
             variant: "destructive",
             confirm: {
               title: `Delete ${selectedKeys.length} ${selectedKeys.length === 1 ? "cuisine" : "cuisines"}?`,
-              description: "This action cannot be undone.",
+              description:
+                "Recipes using them will be untagged, not deleted. This action cannot be undone.",
             },
             onClick: () =>
               handleBulkDeleteCuisines(selectedKeys, clearSelection),
@@ -290,7 +293,8 @@ export const CuisinesTable = () => {
           },
           delete: {
             title: "Delete cuisine?",
-            description: "This action cannot be undone.",
+            description:
+              "Recipes using it will be untagged, not deleted. This action cannot be undone.",
             onConfirm: (action) => {
               handleDeleteCuisine(action.id);
               refreshCuisines();

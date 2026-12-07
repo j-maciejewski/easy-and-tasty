@@ -6,6 +6,7 @@ import {
   getTableColumns,
   inArray,
   isNull,
+  sql,
 } from "drizzle-orm";
 import { z } from "zod";
 
@@ -67,7 +68,9 @@ export const authorizedCuisineRouter = createTRPCRouter({
           name: input.name,
           slug: input.slug,
           description: input.description,
-          publishedAt: input.published ? new Date() : null,
+          publishedAt: input.published
+            ? sql`COALESCE(${cuisines.publishedAt}, now())`
+            : null,
         })
         .where(eq(cuisines.id, input.id));
     }),
@@ -78,7 +81,7 @@ export const authorizedCuisineRouter = createTRPCRouter({
       await ctx.db
         .update(cuisines)
         .set({
-          publishedAt: new Date(),
+          publishedAt: sql`COALESCE(${cuisines.publishedAt}, now())`,
         })
         .where(eq(cuisines.id, input));
     }),
@@ -97,7 +100,13 @@ export const authorizedCuisineRouter = createTRPCRouter({
   deleteCuisine: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: cuisineId }) => {
-      await ctx.db.delete(cuisines).where(eq(cuisines.id, cuisineId));
+      // Unlink recipes first: the FK has no ON DELETE action. Recipes remain.
+      await ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(recipe_cuisines)
+          .where(eq(recipe_cuisines.cuisineId, cuisineId));
+        await tx.delete(cuisines).where(eq(cuisines.id, cuisineId));
+      });
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -122,6 +131,11 @@ export const authorizedCuisineRouter = createTRPCRouter({
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.delete(cuisines).where(inArray(cuisines.id, input.ids));
+      await ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(recipe_cuisines)
+          .where(inArray(recipe_cuisines.cuisineId, input.ids));
+        await tx.delete(cuisines).where(inArray(cuisines.id, input.ids));
+      });
     }),
 });

@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -50,11 +51,30 @@ export const authenticatedCommentRouter = createTRPCRouter({
   deleteComment: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: commentId }) => {
-      await ctx.db
-        .delete(comments)
-        .where(
-          and(eq(comments.id, commentId), eq(comments.userId, ctx.user.id)),
+      await ctx.db.transaction(async (tx) => {
+        const ownComment = and(
+          eq(comments.id, commentId),
+          eq(comments.userId, ctx.user.id),
         );
+
+        const [comment] = await tx
+          .select({ id: comments.id })
+          .from(comments)
+          .where(ownComment);
+
+        if (!comment) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Comment not found",
+          });
+        }
+
+        await tx
+          .delete(comment_likes)
+          .where(eq(comment_likes.commentId, comment.id));
+
+        await tx.delete(comments).where(ownComment);
+      });
     }),
 
   likeComment: authenticatedProcedure
@@ -119,14 +139,30 @@ export const authenticatedCommentRouter = createTRPCRouter({
   deleteArticleComment: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: commentId }) => {
-      await ctx.db
-        .delete(article_comments)
-        .where(
-          and(
-            eq(article_comments.id, commentId),
-            eq(article_comments.userId, ctx.user.id),
-          ),
+      await ctx.db.transaction(async (tx) => {
+        const ownComment = and(
+          eq(article_comments.id, commentId),
+          eq(article_comments.userId, ctx.user.id),
         );
+
+        const [comment] = await tx
+          .select({ id: article_comments.id })
+          .from(article_comments)
+          .where(ownComment);
+
+        if (!comment) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Comment not found",
+          });
+        }
+
+        await tx
+          .delete(article_comment_likes)
+          .where(eq(article_comment_likes.articleCommentId, comment.id));
+
+        await tx.delete(article_comments).where(ownComment);
+      });
     }),
 
   likeArticleComment: authenticatedProcedure

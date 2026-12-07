@@ -1,6 +1,12 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createContext, ReactNode, useMemo, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
 
 interface IPaginationContext {
   pagination: {
@@ -35,52 +41,60 @@ const PaginationProvider = ({ children }: { children: ReactNode }) => {
   const sortKey = searchParams.get("sortKey") ?? null;
   const sortOrder = (searchParams.get("sortOrder") as "asc" | "desc") ?? "asc";
 
-  const handleChangePage = (page: number) => {
-    if (page === currentPage) return;
+  const handleChangePage = useCallback(
+    (page: number) => {
+      if (page === currentPage) return;
 
-    const newParams = new URLSearchParams(searchParams);
-    if (page === 1) {
-      newParams.delete("page");
-    } else {
-      newParams.set("page", page.toString());
-    }
-
-    router.push(`?${newParams.toString()}`);
-  };
-
-  const handleChangeLimit = (limit: number) => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete("page");
-
-    if (limit === 10) {
-      newParams.delete("limit");
-    } else {
-      newParams.set("limit", limit.toString());
-    }
-
-    router.push(`?${newParams.toString()}`);
-  };
-
-  const handleChangeSort = (key: string) => {
-    const newParams = new URLSearchParams(searchParams);
-
-    newParams.delete("page");
-
-    if (sortKey === key) {
-      if (sortOrder === "asc") {
-        newParams.set("sortOrder", "desc");
+      const newParams = new URLSearchParams(searchParams);
+      if (page === 1) {
+        newParams.delete("page");
       } else {
-        newParams.delete("sortKey");
-        newParams.delete("sortOrder");
+        newParams.set("page", page.toString());
       }
-    } else {
-      newParams.set("sortKey", key);
-    }
 
-    router.push(`?${newParams.toString()}`);
-  };
+      router.push(`?${newParams.toString()}`);
+    },
+    [currentPage, searchParams, router],
+  );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
+  const handleChangeLimit = useCallback(
+    (limit: number) => {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete("page");
+
+      if (limit === 10) {
+        newParams.delete("limit");
+      } else {
+        newParams.set("limit", limit.toString());
+      }
+
+      router.push(`?${newParams.toString()}`);
+    },
+    [searchParams, router],
+  );
+
+  const handleChangeSort = useCallback(
+    (key: string) => {
+      const newParams = new URLSearchParams(searchParams);
+
+      newParams.delete("page");
+
+      if (sortKey === key) {
+        if (sortOrder === "asc") {
+          newParams.set("sortOrder", "desc");
+        } else {
+          newParams.delete("sortKey");
+          newParams.delete("sortOrder");
+        }
+      } else {
+        newParams.set("sortKey", key);
+      }
+
+      router.push(`?${newParams.toString()}`);
+    },
+    [sortKey, sortOrder, searchParams, router],
+  );
+
   const context: IPaginationContext = useMemo(
     () => ({
       pagination: {
@@ -97,7 +111,16 @@ const PaginationProvider = ({ children }: { children: ReactNode }) => {
       handleChangeSort,
       setTotalItemsCount,
     }),
-    [itemsPerPage, currentPage, totalItemsCount, sortKey, sortOrder],
+    [
+      itemsPerPage,
+      currentPage,
+      totalItemsCount,
+      sortKey,
+      sortOrder,
+      handleChangePage,
+      handleChangeLimit,
+      handleChangeSort,
+    ],
   );
 
   return <PaginationContext value={context}>{children}</PaginationContext>;

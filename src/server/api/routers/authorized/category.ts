@@ -6,6 +6,7 @@ import {
   getTableColumns,
   inArray,
   isNull,
+  sql,
 } from "drizzle-orm";
 import { z } from "zod";
 
@@ -70,7 +71,9 @@ export const authorizedCategoryRouter = createTRPCRouter({
           name: input.name,
           slug: input.slug,
           description: input.description,
-          publishedAt: input.published ? new Date() : null,
+          publishedAt: input.published
+            ? sql`COALESCE(${categories.publishedAt}, now())`
+            : null,
         })
         .where(eq(categories.id, input.id));
     }),
@@ -81,7 +84,7 @@ export const authorizedCategoryRouter = createTRPCRouter({
       await ctx.db
         .update(categories)
         .set({
-          publishedAt: new Date(),
+          publishedAt: sql`COALESCE(${categories.publishedAt}, now())`,
         })
         .where(eq(categories.id, input));
     }),
@@ -100,7 +103,13 @@ export const authorizedCategoryRouter = createTRPCRouter({
   deleteCategory: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: categoryId }) => {
-      await ctx.db.delete(categories).where(eq(categories.id, categoryId));
+      // Unlink recipes first: the FK has no ON DELETE action. Recipes remain.
+      await ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(recipe_categories)
+          .where(eq(recipe_categories.categoryId, categoryId));
+        await tx.delete(categories).where(eq(categories.id, categoryId));
+      });
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -125,6 +134,11 @@ export const authorizedCategoryRouter = createTRPCRouter({
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.delete(categories).where(inArray(categories.id, input.ids));
+      await ctx.db.transaction(async (tx) => {
+        await tx
+          .delete(recipe_categories)
+          .where(inArray(recipe_categories.categoryId, input.ids));
+        await tx.delete(categories).where(inArray(categories.id, input.ids));
+      });
     }),
 });

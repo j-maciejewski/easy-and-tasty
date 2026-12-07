@@ -1,9 +1,9 @@
+import { env } from "@/env";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 import {
   authenticatedCommentRouter,
   authenticatedRecipeRouter,
-  authenticatedUserRouter,
 } from "./routers/authenticated";
 import {
   authorizedAnalyticsRouter,
@@ -28,7 +28,6 @@ import {
   publicNavigationRouter,
   publicRecipeRouter,
   publicSeoRouter,
-  publicUserRouter,
 } from "./routers/public";
 import { seedRouter } from "./routers/seed";
 
@@ -40,7 +39,6 @@ import { seedRouter } from "./routers/seed";
 export const appRouter = createTRPCRouter({
   public: {
     recipe: publicRecipeRouter,
-    user: publicUserRouter,
     cuisine: publicCuisineRouter,
     category: publicCategoryRouter,
     comment: publicCommentRouter,
@@ -53,7 +51,6 @@ export const appRouter = createTRPCRouter({
   authenticated: {
     comment: authenticatedCommentRouter,
     recipe: authenticatedRecipeRouter,
-    user: authenticatedUserRouter,
   },
   authorized: {
     category: authorizedCategoryRouter,
@@ -68,7 +65,9 @@ export const appRouter = createTRPCRouter({
     media: authorizedMediaRouter,
     analytics: authorizedAnalyticsRouter,
   },
-  seeder: seedRouter,
+  // Seed mutations write fixture data straight into the DB. Only expose them
+  // in local development, never in production/test deployments.
+  ...(env.NODE_ENV === "development" ? { seeder: seedRouter } : {}),
 });
 
 // export type definition of API

@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { clearOfflinePages } from "@/lib/pwa";
 
 const itemClassName =
   "focus:bg-muted focus:text-foreground gap-3 rounded-xl px-3 py-2.5 font-medium";
@@ -90,7 +91,10 @@ export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
         <DropdownMenuItem
           variant="destructive"
           className={itemClassName}
-          onClick={() => signOut()}
+          onClick={async () => {
+            await clearOfflinePages();
+            await signOut();
+          }}
         >
           <LogOut />
           Log out

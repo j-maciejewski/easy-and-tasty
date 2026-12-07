@@ -10,7 +10,11 @@ const publicAppUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL;
 
 /** @type {import("next").NextConfig} */
 const config = {
-  env: publicAppUrl ? { NEXT_PUBLIC_APP_URL: publicAppUrl } : {},
+  env: {
+    // Unique per build; versions the service worker URL (see ServiceWorkerRegistration)
+    NEXT_PUBLIC_SW_VERSION: Date.now().toString(36),
+    ...(publicAppUrl ? { NEXT_PUBLIC_APP_URL: publicAppUrl } : {}),
+  },
   images: {
     remotePatterns: [
       {
