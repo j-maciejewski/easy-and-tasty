@@ -11,6 +11,7 @@ import { MediaPickerDialog } from "../media/MediaPickerDialog";
 import { ImageUploadPreview } from "./ImageUploadPreview";
 
 const allowedTypes = ["image/png", "image/jpeg"];
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 type UploadResponse =
   | {
@@ -47,6 +48,11 @@ export function ImageUploadField({
 
     if (!allowedTypes.includes(file.type)) {
       toast.error("Only PNG and JPEG images can be uploaded");
+      return;
+    }
+
+    if (file.size > MAX_FILE_BYTES) {
+      toast.error("File is larger than 10 MB");
       return;
     }
 
