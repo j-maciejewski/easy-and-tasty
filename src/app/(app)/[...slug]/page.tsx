@@ -119,7 +119,7 @@ export default async function (props: ArticlePageProps) {
 
       const sectionRecipes = await api.public.recipe.getRecipesForSection({
         mode: section.recipeFeed?.mode ?? "random",
-        recipeIds: section.recipeFeed?.recipeIds ?? [],
+        recipeIds: (section.recipeFeed?.recipeIds ?? []).slice(0, 24),
         limit: requestedLimit,
       });
 
@@ -135,7 +135,7 @@ export default async function (props: ArticlePageProps) {
 
       const sectionArticles = await api.public.article.getArticlesForSection({
         mode: section.articleFeed?.mode ?? "most_recent",
-        articleIds: section.articleFeed?.articleIds ?? [],
+        articleIds: (section.articleFeed?.articleIds ?? []).slice(0, 24),
         limit: section.articleFeed?.limit ?? 6,
       });
 

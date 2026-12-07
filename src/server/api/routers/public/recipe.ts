@@ -37,6 +37,10 @@ const recipeViewsCount = (since?: Date) =>
       ${since ? sql`AND ${events.createdAt} >= ${since.toISOString()}::timestamptz` : sql``}
   )`;
 
+const MAX_LIST_LIMIT = 48;
+const MAX_SECTION_IDS = 24;
+const MAX_SEARCH_LENGTH = 100;
+
 // Cursor pagination needs a unique sort key, so recipes sharing a createdAt
 // or title (e.g. seeded in one insert) are tie-broken by id. createdAt is
 // passed around as Postgres text to keep its microsecond precision.
@@ -230,7 +234,7 @@ export const publicRecipeRouter = createTRPCRouter({
   }),
 
   getRandomRecipes: publicProcedure
-    .input(z.number())
+    .input(z.number().int().min(1).max(MAX_LIST_LIMIT))
     .query(({ ctx, input: recipesCount }) => {
       return ctx.db
         .select({
@@ -266,7 +270,10 @@ export const publicRecipeRouter = createTRPCRouter({
           "trending",
           "specific",
         ]),
-        recipeIds: z.array(z.number().int().positive()).default([]),
+        recipeIds: z
+          .array(z.number().int().positive())
+          .max(MAX_SECTION_IDS)
+          .default([]),
         limit: z.number().int().min(1).max(24).default(6),
       }),
     )
@@ -354,7 +361,7 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getRecipesByQuery: publicProcedure
-    .input(z.string().min(3))
+    .input(z.string().min(3).max(MAX_SEARCH_LENGTH))
     .query(({ ctx, input: searchQuery }) => {
       return ctx.db.query.recipes.findMany({
         columns: {
@@ -377,7 +384,7 @@ export const publicRecipeRouter = createTRPCRouter({
   getInfiniteAllRecipes: publicProcedure
     .input(
       z.object({
-        limit: z.number().default(12),
+        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
         cursor: recipeCursorSchema.optional(),
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),
@@ -447,8 +454,8 @@ export const publicRecipeRouter = createTRPCRouter({
     .input(
       z.object({
         slug: z.string(),
-        limit: z.number().default(12),
-        offset: z.number().default(0),
+        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
+        offset: z.number().int().min(0).default(0),
       }),
     )
     .query(({ ctx, input }) => {
@@ -489,7 +496,7 @@ export const publicRecipeRouter = createTRPCRouter({
     .input(
       z.object({
         slug: z.string(),
-        limit: z.number().default(12),
+        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
         cursor: recipeCursorSchema.optional(),
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),
@@ -576,8 +583,8 @@ export const publicRecipeRouter = createTRPCRouter({
     .input(
       z.object({
         slug: z.string(),
-        limit: z.number().default(12),
-        offset: z.number().default(0),
+        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
+        offset: z.number().int().min(0).default(0),
       }),
     )
     .query(({ ctx, input }) => {
@@ -615,7 +622,7 @@ export const publicRecipeRouter = createTRPCRouter({
     .input(
       z.object({
         slug: z.string(),
-        limit: z.number().default(12),
+        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
         cursor: recipeCursorSchema.optional(),
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),

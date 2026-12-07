@@ -72,7 +72,7 @@ export const publicArticleRouter = createTRPCRouter({
     .input(
       z.object({
         mode: z.enum(["most_recent", "specific"]).default("most_recent"),
-        articleIds: z.array(z.number().int().positive()).default([]),
+        articleIds: z.array(z.number().int().positive()).max(24).default([]),
         limit: z.number().int().min(1).max(24).default(6),
       }),
     )
@@ -115,7 +115,7 @@ export const publicArticleRouter = createTRPCRouter({
   getInfiniteArticles: publicProcedure
     .input(
       z.object({
-        limit: z.number().default(12),
+        limit: z.number().int().min(1).max(48).default(12),
         cursor: articleCursorSchema.optional(),
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),
