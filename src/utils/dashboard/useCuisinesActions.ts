@@ -8,6 +8,7 @@ import { api } from "@/trpc/react";
 
 export const useCuisinesActions = () => {
   const { refreshCuisines } = use(CuisinesContext)!;
+  const utils = api.useUtils();
 
   const addCuisine = api.authorized.cuisine.addCuisine.useMutation();
   const editCuisine = api.authorized.cuisine.editCuisine.useMutation();
@@ -48,6 +49,7 @@ export const useCuisinesActions = () => {
       await editCuisine.mutateAsync({ id: cuisineId, ...values });
 
       refreshCuisines();
+      void utils.authorized.cuisine.getCuisine.invalidate(cuisineId);
 
       toast.success("Cuisine was modified.");
 
@@ -80,6 +82,7 @@ export const useCuisinesActions = () => {
       await publishCuisine.mutateAsync(id);
 
       refreshCuisines();
+      void utils.authorized.cuisine.getCuisine.invalidate(id);
 
       toast.success("Cuisine was published.");
     } catch (error) {
@@ -95,6 +98,7 @@ export const useCuisinesActions = () => {
       await unpublishCuisine.mutateAsync(id);
 
       refreshCuisines();
+      void utils.authorized.cuisine.getCuisine.invalidate(id);
 
       toast.success("Cuisine was unpublished.");
     } catch (error) {
