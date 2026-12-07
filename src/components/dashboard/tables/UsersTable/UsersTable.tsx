@@ -1,5 +1,6 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { use, useEffect } from "react";
 
 import { DataTable } from "@/components/dashboard/DataTable";
@@ -37,14 +38,18 @@ export const UsersTable = () => {
   const {
     data: users,
     isLoading: usersLoading,
+    isFetching: usersFetching,
     error: usersError,
-  } = api.authorized.user.getUsers.useQuery({
-    query: debouncedQuery,
-    orderBy: sort.key ?? "createdAt",
-    orderDir: sort.key ? sort.order : "desc",
-    page: pagination.currentPage,
-    limit: pagination.itemsPerPage,
-  });
+  } = api.authorized.user.getUsers.useQuery(
+    {
+      query: debouncedQuery,
+      orderBy: sort.key ?? "createdAt",
+      orderDir: sort.key ? sort.order : "desc",
+      page: pagination.currentPage,
+      limit: pagination.itemsPerPage,
+    },
+    { placeholderData: keepPreviousData },
+  );
 
   const { data: currentUser } = api.authorized.user.getCurrentUser.useQuery();
   const { action, setAction, clearAction } = useModalAction<UserModalAction>();
@@ -169,6 +174,7 @@ export const UsersTable = () => {
 
         <DataTable
           isLoading={usersLoading}
+          isFetching={usersFetching}
           hiddenColumns={hiddenColumns}
           columns={columns}
           data={users?.results ?? []}
