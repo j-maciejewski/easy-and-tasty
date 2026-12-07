@@ -16,6 +16,7 @@ import {
   pageSectionsSchema,
   stringifyPageSections,
 } from "@/constants/pageSections";
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import {
   createPreviewToken,
   getPreviewPath,
@@ -30,6 +31,7 @@ import {
   events,
   users,
 } from "@/server/db/schema";
+import { revalidateContent } from "@/server/revalidate";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -257,6 +259,8 @@ export const authorizedArticleRouter = createTRPCRouter({
         })
         .returning({ id: articles.id });
 
+      revalidateContent(CACHE_TAGS.articles);
+
       return { id: inserted?.id };
     }),
 
@@ -287,6 +291,8 @@ export const authorizedArticleRouter = createTRPCRouter({
           updatedAt: new Date(),
         })
         .where(eq(articles.id, input.id));
+
+      revalidateContent(CACHE_TAGS.articles);
     }),
 
   publishArticle: authorizedProcedure
@@ -298,6 +304,8 @@ export const authorizedArticleRouter = createTRPCRouter({
           publishedAt: sql`COALESCE(${articles.publishedAt}, now())`,
         })
         .where(eq(articles.id, input));
+
+      revalidateContent(CACHE_TAGS.articles);
     }),
 
   unpublishArticle: authorizedProcedure
@@ -309,6 +317,8 @@ export const authorizedArticleRouter = createTRPCRouter({
           publishedAt: null,
         })
         .where(eq(articles.id, input));
+
+      revalidateContent(CACHE_TAGS.articles);
     }),
 
   deleteArticle: authorizedProcedure
@@ -317,6 +327,8 @@ export const authorizedArticleRouter = createTRPCRouter({
       await ctx.db.transaction((tx) =>
         deleteArticlesWithRelations(tx, [input]),
       );
+
+      revalidateContent(CACHE_TAGS.articles);
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -336,6 +348,8 @@ export const authorizedArticleRouter = createTRPCRouter({
             input.published ? isNull(articles.publishedAt) : undefined,
           ),
         );
+
+      revalidateContent(CACHE_TAGS.articles);
     }),
 
   bulkDelete: authorizedProcedure
@@ -344,5 +358,7 @@ export const authorizedArticleRouter = createTRPCRouter({
       await ctx.db.transaction((tx) =>
         deleteArticlesWithRelations(tx, input.ids),
       );
+
+      revalidateContent(CACHE_TAGS.articles);
     }),
 });
