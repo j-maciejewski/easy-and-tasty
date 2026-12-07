@@ -28,7 +28,6 @@ export const publicCommentRouter = createTRPCRouter({
           user: {
             id: users.id,
             name: users.name,
-            email: users.email,
           },
           likesCount: sql<number>`CAST(COUNT(DISTINCT ${comment_likes.id}) as int)`,
           isLikedByUser: input.userId
@@ -39,7 +38,7 @@ export const publicCommentRouter = createTRPCRouter({
         .where(eq(comments.recipeId, input.recipeId))
         .leftJoin(users, eq(users.id, comments.userId))
         .leftJoin(comment_likes, eq(comment_likes.commentId, comments.id))
-        .groupBy(comments.id, users.id, users.name, users.email)
+        .groupBy(comments.id, users.id, users.name)
         .orderBy(desc(comments.createdAt));
     }),
 
@@ -60,7 +59,6 @@ export const publicCommentRouter = createTRPCRouter({
           user: {
             id: users.id,
             name: users.name,
-            email: users.email,
           },
           likesCount: sql<number>`CAST(COUNT(DISTINCT ${article_comment_likes.id}) as int)`,
           isLikedByUser: input.userId
@@ -74,7 +72,7 @@ export const publicCommentRouter = createTRPCRouter({
           article_comment_likes,
           eq(article_comment_likes.articleCommentId, article_comments.id),
         )
-        .groupBy(article_comments.id, users.id, users.name, users.email)
+        .groupBy(article_comments.id, users.id, users.name)
         .orderBy(desc(article_comments.createdAt));
     }),
 });
