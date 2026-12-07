@@ -68,10 +68,10 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
       await assertPublishedRecipe(ctx.db, recipeId);
-      await ctx.db.insert(recipe_bookmarks).values({
-        recipeId: recipeId,
-        userId: ctx.user.id,
-      });
+      await ctx.db
+        .insert(recipe_bookmarks)
+        .values({ recipeId, userId: ctx.user.id })
+        .onConflictDoNothing();
     }),
 
   unbookmarkRecipe: authenticatedProcedure
@@ -159,37 +159,17 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       await assertPublishedRecipe(ctx.db, input.recipeId);
 
-      // Check if user already rated this recipe
-      const existingRating = await ctx.db
-        .select()
-        .from(recipe_ratings)
-        .where(
-          and(
-            eq(recipe_ratings.recipeId, input.recipeId),
-            eq(recipe_ratings.userId, ctx.user.id),
-          ),
-        )
-        .limit(1);
-
-      if (existingRating.length > 0) {
-        // Update existing rating
-        await ctx.db
-          .update(recipe_ratings)
-          .set({ score: input.score })
-          .where(
-            and(
-              eq(recipe_ratings.recipeId, input.recipeId),
-              eq(recipe_ratings.userId, ctx.user.id),
-            ),
-          );
-      } else {
-        // Insert new rating
-        await ctx.db.insert(recipe_ratings).values({
+      await ctx.db
+        .insert(recipe_ratings)
+        .values({
           score: input.score,
           recipeId: input.recipeId,
           userId: ctx.user.id,
+        })
+        .onConflictDoUpdate({
+          target: [recipe_ratings.userId, recipe_ratings.recipeId],
+          set: { score: input.score },
         });
-      }
 
       await revalidateRatedRecipe(ctx.db, input.recipeId);
     }),
