@@ -226,11 +226,16 @@ export const ArticlesTable = () => {
               />
               <Button
                 variant="outline"
+                className="bg-card"
                 onClick={() => setHomeSectionsOpen(true)}
               >
                 Home sections
               </Button>
-              <Button variant="outline" onClick={() => setSeoOpen(true)}>
+              <Button
+                variant="outline"
+                className="bg-card"
+                onClick={() => setSeoOpen(true)}
+              >
                 Static pages SEO
               </Button>
               <AddButton onClick={() => openEditor("new")} />

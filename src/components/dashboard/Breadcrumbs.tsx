@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment } from "react";
 
 import { Path } from "@/config/paths";
+import { cn } from "@/lib/utils";
 import { getReturnTo } from "@/utils/dashboard/useReturnTo";
 
 const sectionLabels: Record<string, string> = {
@@ -51,6 +52,8 @@ export const Breadcrumbs = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const crumbs = getCrumbs(pathname, searchParams);
+  // On phones only the parent and current crumb fit without truncating every label.
+  const isCollapsed = (index: number) => index < crumbs.length - 2;
 
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
@@ -61,11 +64,20 @@ export const Breadcrumbs = () => {
           return (
             <Fragment key={href}>
               {index > 0 && (
-                <li role="presentation" aria-hidden="true">
+                <li
+                  role="presentation"
+                  aria-hidden="true"
+                  className={cn(isCollapsed(index - 1) && "hidden sm:block")}
+                >
                   <ChevronRight className="text-muted-foreground size-4" />
                 </li>
               )}
-              <li className="truncate">
+              <li
+                className={cn(
+                  "truncate",
+                  isCollapsed(index) && "hidden sm:block",
+                )}
+              >
                 {isLast ? (
                   <span aria-current="page" className="text-foreground">
                     {label}

@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 import { MediaPickerDialog } from "../media/MediaPickerDialog";
 import { ImageUploadPreview } from "./ImageUploadPreview";
@@ -92,7 +91,8 @@ export function ImageUploadField({
   return (
     <>
       <ImageUploadPreview value={value} alt={alt} inputId={inputId} />
-      <Input
+      {/* Not <Input>: its w-full/h-9 override sr-only and leave an invisible full-width box that widens the page */}
+      <input
         ref={inputRef}
         id={inputId}
         type="file"

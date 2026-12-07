@@ -3,22 +3,11 @@
 import { User } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
-import { VisuallyHidden } from "radix-ui";
 
+import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
-// Auth forms (zod + react-hook-form) are only needed once the dialog opens
-const AuthModal = dynamic(
-  () => import("@/components/auth_forms/AuthModal").then((m) => m.AuthModal),
-  { ssr: false, loading: () => <div className="h-96 w-[22rem]" /> },
-);
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
 // The dropdown (radix menu + floating-ui) is only shown to signed-in users
 const AvatarDropdown = dynamic(
@@ -48,7 +37,7 @@ export const AccountMenu = () => {
         <Button
           variant="ghost"
           className="hover:ring-primary/20 data-[state=open]:ring-primary/30 relative size-10 rounded-full p-0 ring-0 transition-shadow hover:ring-4 data-[state=open]:ring-4"
-          aria-label="Open authentication dialog"
+          aria-label="Log in or sign up"
         >
           <Avatar className="size-10">
             <AvatarFallback>
@@ -57,12 +46,7 @@ export const AccountMenu = () => {
           </Avatar>
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-fit p-0 *:data-[slot=card]:border-none">
-        <VisuallyHidden.Root>
-          <DialogTitle>Authentication Modal</DialogTitle>
-        </VisuallyHidden.Root>
-        <AuthModal />
-      </DialogContent>
+      <AuthDialogContent title="Log in or sign up" />
     </Dialog>
   );
 };

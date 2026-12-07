@@ -232,7 +232,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
                 <button
                   type="button"
                   onClick={clearRecentSearches}
-                  className="text-primary -mr-2 h-8 rounded-full px-2 text-sm font-medium"
+                  className="text-primary focus-visible:ring-ring/50 -my-1 -mr-2 h-10 rounded-full px-2 text-sm font-medium outline-none focus-visible:ring-[3px]"
                 >
                   Clear
                 </button>
@@ -347,7 +347,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
       <form
         role="search"
         onSubmit={handleSubmit}
-        className="border-border/70 flex h-16 min-h-16 items-center gap-1 border-b px-2"
+        className="border-border/70 flex h-16 min-h-16 items-center gap-1 border-b pr-3 pl-2"
       >
         <Button
           onClick={handleClose}

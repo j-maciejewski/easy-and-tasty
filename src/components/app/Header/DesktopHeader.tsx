@@ -23,7 +23,7 @@ import { Searchbar } from "./Searchbar";
 // Overrides the shadcn link/trigger fills with a text link and an underline
 // that grows from the centre on hover and stays put for the current page.
 const navItemClassName =
-  "font-display text-foreground/75 relative flex h-10 flex-row items-center rounded-lg bg-transparent px-3 py-0 text-[0.9375rem] font-medium hover:bg-transparent hover:text-foreground focus:bg-transparent focus:text-foreground data-[active=true]:bg-transparent data-[active=true]:text-primary data-[active=true]:hover:bg-transparent data-[active=true]:focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-foreground data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent after:bg-primary after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 hover:after:scale-x-100 data-[active=true]:after:scale-x-100 data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none";
+  "font-display text-foreground/75 relative flex h-10 flex-row items-center rounded-lg bg-transparent px-3 py-0 text-[0.9375rem] font-medium hover:bg-transparent hover:text-foreground focus:bg-transparent focus:text-foreground data-active:bg-transparent data-active:text-primary data-active:hover:bg-transparent data-active:focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-foreground data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent after:bg-primary after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 hover:after:scale-x-100 data-active:after:scale-x-100 data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none";
 
 interface DesktopHeaderProps {
   navigation: HeaderNavigation;
@@ -96,9 +96,11 @@ export const DesktopHeader = ({ navigation }: DesktopHeaderProps) => {
                   ) : (
                     <>
                       <NavigationMenuTrigger
-                        data-active={link.sublinks?.some((sublink) =>
-                          isActive(sublink.href),
-                        )}
+                        data-active={
+                          link.sublinks?.some((sublink) =>
+                            isActive(sublink.href),
+                          ) || undefined
+                        }
                         className={navItemClassName}
                       >
                         {link.label}
@@ -109,7 +111,7 @@ export const DesktopHeader = ({ navigation }: DesktopHeaderProps) => {
                             asChild
                             key={_idx}
                             active={isActive(sublink.href)}
-                            className="hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground data-[active=true]:bg-primary/10 data-[active=true]:text-primary data-[active=true]:hover:bg-primary/10 data-[active=true]:focus:bg-primary/10 rounded-xl px-3 py-2.5 font-medium"
+                            className="hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground data-active:bg-primary/10 data-active:text-primary data-active:hover:bg-primary/10 data-active:focus:bg-primary/10 rounded-xl px-3 py-2.5 font-medium"
                           >
                             <Link href={sublink.href}>{sublink.label}</Link>
                           </NavigationMenuLink>

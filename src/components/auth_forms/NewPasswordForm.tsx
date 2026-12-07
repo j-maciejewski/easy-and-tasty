@@ -35,7 +35,6 @@ export const NewPasswordForm = ({ token }: NewPasswordFormProps) => {
     <AuthFormWrapper
       type="page"
       title="Set a new password"
-      titleClassName="text-xl"
       description="Choose a new password for your account."
     >
       {formError && (

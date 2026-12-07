@@ -64,7 +64,11 @@ export const SeoSection = ({ label, type, data }: SeoSection.Props) => {
             <h6 className="text-base font-semibold">Image</h6>
             {data?.image ? (
               // biome-ignore lint/performance/noImgElement: explanation
-              <img src={data.image} alt={data.title} className="max-w-100" />
+              <img
+                src={data.image}
+                alt={data.title}
+                className="bg-muted w-full max-w-100 rounded-md border"
+              />
             ) : (
               <p className="text-foreground/75 text-sm italic">No image</p>
             )}

@@ -122,10 +122,11 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
     }
   }
 
-  if (isLoading) return "Loading...";
+  if (isLoading)
+    return <p className="text-muted-foreground text-sm">Loading...</p>;
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {!inModal && (
         <div className="flex items-center justify-between">
           <div>
@@ -136,7 +137,7 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
             </p>
           </div>
           <Button variant="outline" onClick={openAddDialog}>
-            <Plus className="mr-2 size-4" />
+            <Plus />
             Add section
           </Button>
         </div>
@@ -145,7 +146,7 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
       {inModal && (
         <div className="flex justify-end">
           <Button variant="outline" onClick={openAddDialog}>
-            <Plus className="mr-2 size-4" />
+            <Plus />
             Add section
           </Button>
         </div>
@@ -181,7 +182,7 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
       )}
 
       <Button disabled={!sectionsChanged} onClick={handleSaveSections}>
-        <Save className="mr-2 size-4" />
+        <Save />
         Save sections
       </Button>
 

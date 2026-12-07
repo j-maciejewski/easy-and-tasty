@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
         title="Privacy policy"
         description={`Last updated ${LAST_UPDATED}`}
       />
-      <div className="prose prose-lg prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary max-w-[68ch]">
+      <div className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary max-w-[68ch]">
         <MarkdownContent>{content}</MarkdownContent>
       </div>
     </div>

@@ -51,7 +51,7 @@ export const RecipeInformation = ({
       {items.map((item) => (
         <div key={item.label} className="bg-card flex flex-col gap-1 p-4">
           <dt className="text-muted-foreground text-xs">{item.label}</dt>
-          <dd className="font-display flex items-center gap-2 text-lg font-semibold">
+          <dd className="font-display flex min-h-7 items-center gap-2 text-lg font-semibold">
             <span className="text-primary">{item.icon}</span>
             {item.value}
           </dd>

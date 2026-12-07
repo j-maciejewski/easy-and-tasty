@@ -1,3 +1,5 @@
+import { Toaster } from "sonner";
+
 import { Footer } from "@/components/app/Footer";
 import { Header } from "@/components/app/Header/Header";
 import { AuthDataProvider } from "@/context/AuthDataProvider";
@@ -31,6 +33,7 @@ export default async function ({ children }: React.PropsWithChildren) {
 
         <Footer />
       </AuthDataProvider>
+      <Toaster position="bottom-center" richColors />
     </div>
   );
 }

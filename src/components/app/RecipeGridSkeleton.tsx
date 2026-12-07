@@ -16,7 +16,8 @@ export const RecipeGridSkeleton = ({
     {Array.from({ length: count }, (_, i) => (
       <div key={i}>
         <div className="bg-muted aspect-4/3 animate-pulse rounded-2xl" />
-        <div className="bg-muted mt-3 h-5 w-3/4 animate-pulse rounded-full" />
+        <div className="bg-muted mt-3.5 h-5 w-3/4 animate-pulse rounded-full" />
+        <div className="bg-muted mt-2.5 h-4 w-1/2 animate-pulse rounded-full" />
       </div>
     ))}
   </div>

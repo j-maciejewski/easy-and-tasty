@@ -228,7 +228,7 @@ export const MediaLibrary = () => {
               )}
               <Button
                 variant="outline"
-                className="text-destructive hover:text-destructive"
+                className="bg-card text-destructive hover:text-destructive"
                 disabled={!unusedCount || deleteMedia.isPending}
                 onClick={() => setDeleteAction({ type: "allUnused" })}
               >

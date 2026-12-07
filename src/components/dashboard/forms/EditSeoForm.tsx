@@ -80,7 +80,7 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="min-w-1 space-y-8"
+        className="min-w-1 space-y-6"
       >
         <FormField
           control={form.control}

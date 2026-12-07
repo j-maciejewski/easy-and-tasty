@@ -86,7 +86,7 @@ export function CategoryForm({ categoryId, onSubmit }: CategoryForm.Props) {
             ? handleUpdateCategory(categoryId, values, onSubmit)
             : handleCreateCategory(values, onSubmit),
         )}
-        className="min-w-1 space-y-8"
+        className="min-w-1 space-y-6"
       >
         <FormField
           control={form.control}

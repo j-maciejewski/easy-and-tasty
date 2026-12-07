@@ -5,7 +5,9 @@ import { Bookmark } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
+import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   Tooltip,
   TooltipContent,
@@ -92,11 +94,6 @@ export const BookmarkButton = ({
     });
 
   const handleBookmarkToggle = () => {
-    if (!session) {
-      toast.error("Please sign in to bookmark recipes");
-      return;
-    }
-
     // Read from the cache rather than the render value so a second click
     // before re-render still toggles from the latest optimistic state.
     const current =
@@ -109,11 +106,38 @@ export const BookmarkButton = ({
     }
   };
 
-  const label = session
-    ? isBookmarked
-      ? "Remove recipe bookmark"
-      : "Bookmark recipe"
-    : "Sign in to bookmark recipe";
+  const icon = (
+    <Bookmark
+      className={cn("absolute size-4", isBookmarked && "fill-current")}
+    />
+  );
+
+  if (!session) {
+    return (
+      <Dialog>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DialogTrigger asChild>
+              <Button
+                variant="ghost"
+                className={cn("size-6", className)}
+                aria-label="Sign in to bookmark recipe"
+              >
+                {icon}
+              </Button>
+            </DialogTrigger>
+          </TooltipTrigger>
+          <TooltipContent>Sign in to bookmark</TooltipContent>
+        </Tooltip>
+        <AuthDialogContent
+          title="Sign in to bookmark this recipe"
+          notice="Log in or create an account to save recipes to your bookmarks."
+        />
+      </Dialog>
+    );
+  }
+
+  const label = isBookmarked ? "Remove recipe bookmark" : "Bookmark recipe";
 
   return (
     <Tooltip>
@@ -122,21 +146,13 @@ export const BookmarkButton = ({
           variant="ghost"
           className={cn("size-6", className)}
           onClick={handleBookmarkToggle}
-          aria-pressed={session ? isBookmarked : undefined}
+          aria-pressed={isBookmarked}
           aria-label={label}
         >
-          <Bookmark
-            className={cn("absolute size-4", isBookmarked && "fill-current")}
-          />
+          {icon}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>
-        {session
-          ? isBookmarked
-            ? "Remove recipe bookmark"
-            : "Bookmark recipe"
-          : "Sign in to bookmark"}
-      </TooltipContent>
+      <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
 };
