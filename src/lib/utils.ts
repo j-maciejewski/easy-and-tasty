@@ -22,3 +22,25 @@ export function parseId(value: string) {
 
   return id > 0 && id <= MAX_SERIAL_ID ? id : null;
 }
+
+/**
+ * Returns `value` only if it is a same-origin relative path (e.g. "/recipes/1"),
+ * otherwise `fallback`. Guards post-login redirects against open redirects such
+ * as "https://evil.example", "//evil.example" or "/\evil.example".
+ */
+export function safeCallbackUrl(
+  value: string | null | undefined,
+  fallback: string,
+) {
+  if (!value?.startsWith("/")) return fallback;
+  if (value.startsWith("//") || value.startsWith("/\\")) return fallback;
+
+  const origin =
+    typeof window === "undefined" ? "http://localhost" : window.location.origin;
+
+  try {
+    return new URL(value, origin).origin === origin ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
