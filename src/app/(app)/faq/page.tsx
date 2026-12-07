@@ -123,7 +123,7 @@ const faqs = [
 export default function FaqPage() {
   return (
     <div className="w-full">
-      <Breadcrumbs paths={[{ label: "FAQ", active: true }]} />
+      <Breadcrumbs paths={[{ label: "FAQ", href: "/faq", active: true }]} />
       <PageHeading
         title="Frequently asked questions"
         description="Quick answers about accounts, saving recipes and using the site."
