@@ -1,12 +1,16 @@
 import { TRPCError } from "@trpc/server";
 import {
   and,
+  asc,
   type Column,
   desc,
   eq,
   gte,
+  ilike,
   inArray,
+  isNotNull,
   isNull,
+  or,
   sql,
 } from "drizzle-orm";
 import { z } from "zod";
@@ -32,6 +36,25 @@ import {
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
+
+const articleListColumns = {
+  id: articles.id,
+  title: articles.title,
+  slug: articles.slug,
+  description: articles.description,
+  createdAt: articles.createdAt,
+  updatedAt: articles.updatedAt,
+  publishedAt: articles.publishedAt,
+};
+
+const sortableColumns = {
+  title: sql`lower(${articles.title})`,
+  slug: articles.slug,
+  description: sql`lower(${articles.description})`,
+  createdAt: articles.createdAt,
+  updatedAt: articles.updatedAt,
+  publishedAt: articles.publishedAt,
+};
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -189,11 +212,69 @@ export const authorizedArticleRouter = createTRPCRouter({
     };
   }),
 
-  getArticles: authorizedProcedure.query(({ ctx }) => {
-    return ctx.db.query.articles.findMany({
-      orderBy: (articles, { desc }) => [desc(articles.createdAt)],
-    });
-  }),
+  getArticles: authorizedProcedure
+    .input(
+      z.object({
+        query: z.string().optional(),
+        orderBy: z.string().optional().default("createdAt"),
+        orderDir: z.enum(["desc", "asc"]).optional().default("desc"),
+        page: z.number().int().min(1).optional().default(1),
+        limit: z.number().int().min(1).max(100).optional().default(10),
+        status: z.enum(["published", "draft"]).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const pattern = `%${input.query ?? ""}%`;
+      const where = and(
+        input.query
+          ? or(
+              ilike(articles.title, pattern),
+              ilike(articles.slug, pattern),
+              ilike(articles.description, pattern),
+            )
+          : undefined,
+        input.status === "published"
+          ? isNotNull(articles.publishedAt)
+          : input.status === "draft"
+            ? isNull(articles.publishedAt)
+            : undefined,
+      );
+
+      const sortColumn =
+        sortableColumns[input.orderBy as keyof typeof sortableColumns] ??
+        articles.createdAt;
+
+      const [results, totalResults] = await Promise.all([
+        ctx.db
+          .select(articleListColumns)
+          .from(articles)
+          .where(where)
+          .orderBy(
+            // Unset dates (e.g. drafts' publishedAt) sort last in both directions.
+            input.orderDir === "desc"
+              ? sql`${sortColumn} DESC NULLS LAST`
+              : sql`${sortColumn} ASC NULLS LAST`,
+            asc(articles.id),
+          )
+          .offset((input.page - 1) * input.limit)
+          .limit(input.limit),
+        ctx.db
+          .select({ total: sql<number>`CAST(COUNT(*) as int)` })
+          .from(articles)
+          .where(where),
+      ]);
+
+      const total = totalResults[0]?.total ?? 0;
+
+      return {
+        results,
+        pagination: {
+          hitsCount: total,
+          currentPage: input.page,
+          pagesCount: Math.ceil(total / input.limit),
+        },
+      };
+    }),
 
   getPreviewLink: authorizedProcedure
     .input(z.object({ id: z.number().int().positive() }))
