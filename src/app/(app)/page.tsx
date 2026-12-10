@@ -16,13 +16,14 @@ import { Separator } from "@/components/ui/separator";
 import { HomeSection } from "@/constants/homeSections";
 import { APP_DESCRIPTION } from "@/consts";
 import {
+  getArticlesForSection,
   getCategories,
   getCuisines,
   getHomeSections,
+  getRecipesForSection,
   getSeo,
 } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
-import { api } from "@/trpc/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeo("home");
@@ -37,12 +38,12 @@ export default async function () {
 
   const recipesBySection = new Map<
     string,
-    Awaited<ReturnType<typeof api.public.recipe.getRecipesForSection>>
+    Awaited<ReturnType<typeof getRecipesForSection>>
   >();
 
   const articlesBySection = new Map<
     string,
-    Awaited<ReturnType<typeof api.public.article.getArticlesForSection>>
+    Awaited<ReturnType<typeof getArticlesForSection>>
   >();
 
   await Promise.all(
@@ -65,7 +66,7 @@ export default async function () {
             )
           : (section.recipeFeed?.limit ?? 6);
 
-      const recipes = await api.public.recipe.getRecipesForSection({
+      const recipes = await getRecipesForSection(section.id, {
         mode: section.recipeFeed?.mode ?? "random",
         recipeIds: (section.recipeFeed?.recipeIds ?? []).slice(0, 24),
         limit: requestedLimit,
@@ -83,7 +84,7 @@ export default async function () {
         return;
       }
 
-      const articles = await api.public.article.getArticlesForSection({
+      const articles = await getArticlesForSection(section.id, {
         mode: section.articleFeed?.mode ?? "most_recent",
         articleIds: (section.articleFeed?.articleIds ?? []).slice(0, 24),
         limit: section.articleFeed?.limit ?? 6,

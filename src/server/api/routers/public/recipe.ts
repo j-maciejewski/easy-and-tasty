@@ -356,6 +356,17 @@ export const publicRecipeRouter = createTRPCRouter({
       }),
     )
     .query(({ ctx, input }) => {
+      const ratings = ctx.db
+        .select({
+          avg: sql<number | null>`AVG(${recipe_ratings.score})`.as(
+            "rating_avg",
+          ),
+          count: sql<number>`CAST(COUNT(*) as int)`.as("rating_count"),
+        })
+        .from(recipe_ratings)
+        .where(eq(recipe_ratings.recipeId, recipes.id))
+        .as("ratings");
+
       const baseQuery = ctx.db
         .select({
           id: recipes.id,
@@ -367,14 +378,11 @@ export const publicRecipeRouter = createTRPCRouter({
           slug: recipes.slug,
           time: recipes.time,
           publishedAt: recipes.publishedAt,
-          avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-          ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
-          viewsCount: recipeViewsCount(),
-          bookmarksCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_bookmarks.id}) as int)`,
+          avgRating: sql<number>`CAST(ROUND(COALESCE(${ratings.avg}, 0), 2) as float)`,
+          ratingsCount: ratings.count,
         })
         .from(recipes)
-        .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
-        .leftJoin(recipe_bookmarks, eq(recipe_bookmarks.recipeId, recipes.id))
+        .leftJoinLateral(ratings, sql`true`)
         .where(
           and(
             isNotNull(recipes.publishedAt),
@@ -384,8 +392,7 @@ export const publicRecipeRouter = createTRPCRouter({
                 : sql`1 = 0`
               : undefined,
           ),
-        )
-        .groupBy(recipes.id);
+        );
 
       if (input.mode === "specific") {
         if (!input.recipeIds.length) return [];
@@ -405,8 +412,8 @@ export const publicRecipeRouter = createTRPCRouter({
       if (input.mode === "most_liked") {
         return baseQuery
           .orderBy(
-            desc(sql`COALESCE(AVG(${recipe_ratings.score}), 0)`),
-            desc(sql`COUNT(DISTINCT ${recipe_ratings.id})`),
+            desc(sql`COALESCE(${ratings.avg}, 0)`),
+            desc(ratings.count),
             desc(recipes.createdAt),
           )
           .limit(input.limit);
@@ -429,7 +436,9 @@ export const publicRecipeRouter = createTRPCRouter({
       if (input.mode === "most_bookmarked") {
         return baseQuery
           .orderBy(
-            desc(sql`COUNT(DISTINCT ${recipe_bookmarks.id})`),
+            desc(
+              sql`(SELECT COUNT(*) FROM ${recipe_bookmarks} WHERE ${recipe_bookmarks.recipeId} = ${recipes.id})`,
+            ),
             desc(recipes.createdAt),
           )
           .limit(input.limit);

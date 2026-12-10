@@ -19,7 +19,12 @@ import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
 import { Tracker } from "@/components/app/Tracker";
 import { Separator } from "@/components/ui/separator";
 import { type PageSection, parsePageSections } from "@/constants/pageSections";
-import { getArticle, getLatestArticles } from "@/lib/data";
+import {
+  getArticle,
+  getArticlesForSection,
+  getLatestArticles,
+  getRecipesForSection,
+} from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getArticleStructuredData } from "@/lib/structuredData";
@@ -90,11 +95,11 @@ export default async function (props: ArticlePageProps) {
 
   const sectionRecipesMap = new Map<
     string,
-    Awaited<ReturnType<typeof api.public.recipe.getRecipesForSection>>
+    Awaited<ReturnType<typeof getRecipesForSection>>
   >();
   const sectionArticlesMap = new Map<
     string,
-    Awaited<ReturnType<typeof api.public.article.getArticlesForSection>>
+    Awaited<ReturnType<typeof getArticlesForSection>>
   >();
 
   await Promise.all(
@@ -117,7 +122,7 @@ export default async function (props: ArticlePageProps) {
             )
           : (section.recipeFeed?.limit ?? 6);
 
-      const sectionRecipes = await api.public.recipe.getRecipesForSection({
+      const sectionRecipes = await getRecipesForSection(section.id, {
         mode: section.recipeFeed?.mode ?? "random",
         recipeIds: (section.recipeFeed?.recipeIds ?? []).slice(0, 24),
         limit: requestedLimit,
@@ -133,7 +138,7 @@ export default async function (props: ArticlePageProps) {
         return;
       }
 
-      const sectionArticles = await api.public.article.getArticlesForSection({
+      const sectionArticles = await getArticlesForSection(section.id, {
         mode: section.articleFeed?.mode ?? "most_recent",
         articleIds: (section.articleFeed?.articleIds ?? []).slice(0, 24),
         limit: section.articleFeed?.limit ?? 6,
