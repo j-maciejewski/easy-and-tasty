@@ -33,6 +33,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
+import { diffIds } from "@/utils/diffIds";
 import { parseSlug } from "@/utils/parseSlug";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -505,22 +506,6 @@ export const authorizedRecipeRouter = createTRPCRouter({
         const insertedRecipeId = result[0]?.insertedId;
 
         if (insertedRecipeId) {
-          await tx.execute(sql`
-            SELECT setval(
-              pg_get_serial_sequence('"easy-and-tasty_recipe_cuisine"', 'id'),
-              COALESCE((SELECT MAX(id) FROM "easy-and-tasty_recipe_cuisine"), 0) + 1,
-              false
-            )
-          `);
-
-          await tx.execute(sql`
-            SELECT setval(
-              pg_get_serial_sequence('"easy-and-tasty_recipe_category"', 'id'),
-              COALESCE((SELECT MAX(id) FROM "easy-and-tasty_recipe_category"), 0) + 1,
-              false
-            )
-          `);
-
           await tx.insert(recipe_cuisines).values(
             input.cuisines.map((cuisineId) => ({
               recipeId: insertedRecipeId,
@@ -605,64 +590,47 @@ export const authorizedRecipeRouter = createTRPCRouter({
           .groupBy(recipes.id);
 
         if (results[0]) {
-          await tx.execute(sql`
-            SELECT setval(
-              pg_get_serial_sequence('"easy-and-tasty_recipe_cuisine"', 'id'),
-              COALESCE((SELECT MAX(id) FROM "easy-and-tasty_recipe_cuisine"), 0) + 1,
-              false
-            )
-          `);
+          const categories = diffIds(results[0].categoryIds, input.categories);
+          const cuisines = diffIds(results[0].cuisineIds, input.cuisines);
 
-          await tx.execute(sql`
-            SELECT setval(
-              pg_get_serial_sequence('"easy-and-tasty_recipe_category"', 'id'),
-              COALESCE((SELECT MAX(id) FROM "easy-and-tasty_recipe_category"), 0) + 1,
-              false
-            )
-          `);
-
-          for (const categoryId of input.categories) {
-            if (!results[0].categoryIds.includes(categoryId)) {
-              await tx.insert(recipe_categories).values({
+          if (categories.added.length > 0) {
+            await tx.insert(recipe_categories).values(
+              categories.added.map((categoryId) => ({
                 recipeId: input.id,
                 categoryId,
-              });
-            }
+              })),
+            );
           }
 
-          for (const categoryId of results[0].categoryIds) {
-            if (!input.categories.includes(categoryId)) {
-              await tx
-                .delete(recipe_categories)
-                .where(
-                  and(
-                    eq(recipe_categories.recipeId, input.id),
-                    eq(recipe_categories.categoryId, categoryId),
-                  ),
-                );
-            }
+          if (categories.removed.length > 0) {
+            await tx
+              .delete(recipe_categories)
+              .where(
+                and(
+                  eq(recipe_categories.recipeId, input.id),
+                  inArray(recipe_categories.categoryId, categories.removed),
+                ),
+              );
           }
 
-          for (const cuisineId of input.cuisines) {
-            if (!results[0].cuisineIds.includes(cuisineId)) {
-              await tx.insert(recipe_cuisines).values({
+          if (cuisines.added.length > 0) {
+            await tx.insert(recipe_cuisines).values(
+              cuisines.added.map((cuisineId) => ({
                 recipeId: input.id,
                 cuisineId,
-              });
-            }
+              })),
+            );
           }
 
-          for (const cuisineId of results[0].cuisineIds) {
-            if (!input.cuisines.includes(cuisineId)) {
-              await tx
-                .delete(recipe_cuisines)
-                .where(
-                  and(
-                    eq(recipe_cuisines.recipeId, input.id),
-                    eq(recipe_cuisines.cuisineId, cuisineId),
-                  ),
-                );
-            }
+          if (cuisines.removed.length > 0) {
+            await tx
+              .delete(recipe_cuisines)
+              .where(
+                and(
+                  eq(recipe_cuisines.recipeId, input.id),
+                  inArray(recipe_cuisines.cuisineId, cuisines.removed),
+                ),
+              );
           }
         }
       });
