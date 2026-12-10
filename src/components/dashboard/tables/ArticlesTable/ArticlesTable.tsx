@@ -23,6 +23,7 @@ import {
 } from "@/config/paths";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
+import { getArticlesTableInput } from "@/utils/dashboard/tableParams";
 import { useArticlesActions } from "@/utils/dashboard/useArticlesActions";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
 import { useModalAction } from "@/utils/dashboard/useModalAction";
@@ -64,14 +65,7 @@ export const ArticlesTable = () => {
     isFetching,
     error,
   } = api.authorized.article.getArticles.useQuery(
-    {
-      query: debouncedQuery,
-      orderBy: sort.key ?? "createdAt",
-      orderDir: sort.key ? sort.order : "desc",
-      page: pagination.currentPage,
-      limit: pagination.itemsPerPage,
-      status,
-    },
+    getArticlesTableInput({ query: debouncedQuery, sort, pagination, status }),
     { placeholderData: keepPreviousData },
   );
 

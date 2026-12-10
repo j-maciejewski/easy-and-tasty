@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 
+import { parseTableParams } from "@/utils/dashboard/tableParams";
+
 interface IPaginationContext {
   pagination: {
     itemsPerPage: number;
@@ -31,15 +33,8 @@ const PaginationProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const itemsPerPage = searchParams.get("limit")
-    ? Number(searchParams.get("limit"))
-    : 10;
-  const currentPage = searchParams.get("page")
-    ? Number(searchParams.get("page"))
-    : 1;
-
-  const sortKey = searchParams.get("sortKey") ?? null;
-  const sortOrder = (searchParams.get("sortOrder") as "asc" | "desc") ?? "asc";
+  const { itemsPerPage, currentPage, sortKey, sortOrder } =
+    parseTableParams(searchParams);
 
   const handleChangePage = useCallback(
     (page: number) => {

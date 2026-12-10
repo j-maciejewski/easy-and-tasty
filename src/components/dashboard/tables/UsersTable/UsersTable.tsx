@@ -9,6 +9,7 @@ import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfir
 import { Badge } from "@/components/ui/badge";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
+import { getUsersTableInput } from "@/utils/dashboard/tableParams";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
 import { useModalAction } from "@/utils/dashboard/useModalAction";
 import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
@@ -41,13 +42,7 @@ export const UsersTable = () => {
     isFetching: usersFetching,
     error: usersError,
   } = api.authorized.user.getUsers.useQuery(
-    {
-      query: debouncedQuery,
-      orderBy: sort.key ?? "createdAt",
-      orderDir: sort.key ? sort.order : "desc",
-      page: pagination.currentPage,
-      limit: pagination.itemsPerPage,
-    },
+    getUsersTableInput({ query: debouncedQuery, sort, pagination }),
     { placeholderData: keepPreviousData },
   );
 

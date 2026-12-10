@@ -2,14 +2,12 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { type PublishStatus, parseStatus } from "./tableParams";
 import { useReplaceSearchParams } from "./useReplaceSearchParams";
 
-export type PublishStatus = "published" | "draft";
+export type { PublishStatus };
 
 const STATUS_PARAM = "status";
-
-const parseStatus = (value: string | null): PublishStatus | undefined =>
-  value === "published" || value === "draft" ? value : undefined;
 
 export const matchesStatus = (
   publishedAt: Date | string | null | undefined,
