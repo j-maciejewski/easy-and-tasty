@@ -5,10 +5,14 @@ import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { EmptyState } from "@/components/app/EmptyState";
 import { InfiniteRecipeList } from "@/components/app/InfiniteRecipeList";
 import { PageHeading } from "@/components/app/PageHeading";
-import { RecipeGridSkeleton } from "@/components/app/RecipeGridSkeleton";
+import { RecipeGrid } from "@/components/app/RecipeGrid";
 import { SortSelect } from "@/components/app/SortSelect";
 import { APP_DESCRIPTION } from "@/consts";
-import { getSeo, getTotalRecipesCount } from "@/lib/data";
+import {
+  getFirstAllRecipesPage,
+  getSeo,
+  getTotalRecipesCount,
+} from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function () {
-  const recipesCount = await getTotalRecipesCount();
+  const [recipesCount, firstPage] = await Promise.all([
+    getTotalRecipesCount(),
+    getFirstAllRecipesPage(),
+  ]);
 
   return (
     <div className="w-full">
@@ -50,8 +57,8 @@ export default async function () {
           <p className="text-muted-foreground mb-6 text-sm">
             {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
           </p>
-          <Suspense fallback={<RecipeGridSkeleton />}>
-            <InfiniteRecipeList type="all" />
+          <Suspense fallback={<RecipeGrid recipes={firstPage.recipes} />}>
+            <InfiniteRecipeList type="all" initialPage={firstPage} />
           </Suspense>
         </>
       ) : (

@@ -172,3 +172,57 @@ export const getAlsoViewedRecipes = cache((recipeId: number, slug: string) =>
     },
   )(),
 );
+
+type RecipesPage = Awaited<
+  ReturnType<typeof api.public.recipe.getInfiniteAllRecipes>
+>;
+
+// `unstable_cache` round-trips through JSON, which turns `createdAt` into a string
+const reviveRecipesPage = (page: RecipesPage): RecipesPage => ({
+  ...page,
+  recipes: page.recipes.map((recipe) => ({
+    ...recipe,
+    createdAt: new Date(recipe.createdAt),
+  })),
+});
+
+export const getFirstAllRecipesPage = cache(() =>
+  next_cache(
+    () => api.public.recipe.getInfiniteAllRecipes({ sortBy: "createdAt" }),
+    ["all-recipes-first-page"],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [recipes, categories],
+    },
+  )().then(reviveRecipesPage),
+);
+
+export const getFirstCategoryRecipesPage = cache((slug: string) =>
+  next_cache(
+    () =>
+      api.public.recipe.getInfiniteRecipesByCategory({
+        slug,
+        sortBy: "createdAt",
+      }),
+    [`${slug}-category-recipes-first-page`],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [recipes, categories],
+    },
+  )().then(reviveRecipesPage),
+);
+
+export const getFirstCuisineRecipesPage = cache((slug: string) =>
+  next_cache(
+    () =>
+      api.public.recipe.getInfiniteRecipesByCuisine({
+        slug,
+        sortBy: "createdAt",
+      }),
+    [`${slug}-cuisine-recipes-first-page`],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [recipes, cuisines],
+    },
+  )().then(reviveRecipesPage),
+);
