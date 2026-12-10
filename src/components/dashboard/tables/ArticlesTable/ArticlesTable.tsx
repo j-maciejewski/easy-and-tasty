@@ -1,8 +1,9 @@
 "use client";
 
+import { keepPreviousData } from "@tanstack/react-query";
 import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 import { DataTable } from "@/components/dashboard/DataTable";
 import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
@@ -28,12 +29,7 @@ import { useModalAction } from "@/utils/dashboard/useModalAction";
 import { useWithReturnTo } from "@/utils/dashboard/useReturnTo";
 import { useRowSelection } from "@/utils/dashboard/useRowSelection";
 import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
-import {
-  matchesStatus,
-  useStatusFilter,
-} from "@/utils/dashboard/useStatusFilter";
-import { searchItems } from "@/utils/searchItems";
-import { sortItems } from "@/utils/sortItems";
+import { useStatusFilter } from "@/utils/dashboard/useStatusFilter";
 
 import {
   ActiveFilter,
@@ -63,10 +59,21 @@ export const ArticlesTable = () => {
     use(PaginationContext)!;
 
   const {
-    data: pages,
+    data: articles,
     isLoading,
+    isFetching,
     error,
-  } = api.authorized.article.getArticles.useQuery();
+  } = api.authorized.article.getArticles.useQuery(
+    {
+      query: debouncedQuery,
+      orderBy: sort.key ?? "createdAt",
+      orderDir: sort.key ? sort.order : "desc",
+      page: pagination.currentPage,
+      limit: pagination.itemsPerPage,
+      status,
+    },
+    { placeholderData: keepPreviousData },
+  );
 
   const { action, setAction, clearAction } = useModalAction<ModalAction>();
   const router = useRouter();
@@ -91,7 +98,7 @@ export const ArticlesTable = () => {
     status,
   ]);
 
-  type PageItem = NonNullable<typeof pages>[number];
+  type PageItem = NonNullable<typeof articles>["results"][number];
 
   const columns: TableColumn<PageItem>[] = [
     {
@@ -179,31 +186,23 @@ export const ArticlesTable = () => {
     clearStatus();
   };
 
-  const filteredPages = useMemo(() => {
-    if (!pages) return [];
-
-    const filteredPages = searchItems(
-      pages.filter(({ publishedAt }) => matchesStatus(publishedAt, status)),
-      ["title", "slug", "description"],
-      debouncedQuery,
-    );
-
-    return sortItems(filteredPages, sort.key as keyof PageItem, sort.order);
-  }, [debouncedQuery, status, pages, sort.key, sort.order]);
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
-    if (!pages) return;
+    if (!articles) return;
 
-    setTotalItemsCount(filteredPages.length);
+    const { hitsCount } = articles.pagination;
+    setTotalItemsCount(hitsCount);
 
+    // Deleting the last row(s) of the last page leaves the current page empty;
+    // jump to the last page that still has data.
     if (
       pagination.currentPage > 1 &&
-      (pagination.currentPage - 1) * pagination.itemsPerPage >=
-        filteredPages.length
+      (pagination.currentPage - 1) * pagination.itemsPerPage >= hitsCount
     )
-      handleChangePage(1);
-  }, [filteredPages.length, pages]);
+      handleChangePage(
+        Math.max(1, Math.ceil(hitsCount / pagination.itemsPerPage)),
+      );
+  }, [articles]);
 
   return (
     <ErrorCatcher errors={[error] as (Error | null)[]}>
@@ -261,12 +260,10 @@ export const ArticlesTable = () => {
 
         <DataTable
           isLoading={isLoading}
+          isFetching={isFetching}
           hiddenColumns={hiddenColumns}
           columns={columns}
-          data={filteredPages.slice(
-            (pagination.currentPage - 1) * pagination.itemsPerPage,
-            pagination.currentPage * pagination.itemsPerPage,
-          )}
+          data={articles?.results ?? []}
           getRowKey={({ id }) => id}
           selectable
           selectedKeys={selectedKeys}
