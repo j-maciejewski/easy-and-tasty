@@ -359,7 +359,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
         orderBy: z.string().optional().default("createdAt"),
         orderDir: z.enum(["desc", "asc"]).optional().default("desc"),
         page: z.number().optional().default(1),
-        limit: z.number().optional().default(10),
+        limit: z.number().max(100).optional().default(10),
         status: z.enum(["published", "draft"]).optional(),
       }),
     )
@@ -373,92 +373,95 @@ export const authorizedRecipeRouter = createTRPCRouter({
             : undefined,
       );
 
-      const results = await ctx.db
-        .select({
-          id: recipes.id,
-          title: recipes.title,
-          description: recipes.description,
-          image: recipes.image,
-          difficulty: recipes.difficulty,
-          content: recipes.content,
-          servings: recipes.servings,
-          slug: recipes.slug,
-          time: recipes.time,
-          createdAt: recipes.createdAt,
-          updatedAt: recipes.updatedAt,
-          publishedAt: recipes.publishedAt,
-          // Correlated subqueries: aggregating over the joined rows would fan
-          // out (ratings x comments x bookmarks x categories x cuisines).
-          avgRating:
-            sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as float)`.as(
-              "avg_rating",
+      const [results, totalResults] = await Promise.all([
+        ctx.db
+          .select({
+            id: recipes.id,
+            title: recipes.title,
+            description: recipes.description,
+            image: recipes.image,
+            difficulty: recipes.difficulty,
+            servings: recipes.servings,
+            slug: recipes.slug,
+            time: recipes.time,
+            createdAt: recipes.createdAt,
+            updatedAt: recipes.updatedAt,
+            publishedAt: recipes.publishedAt,
+            // Correlated subqueries: aggregating over the joined rows would fan
+            // out (ratings x comments x bookmarks x categories x cuisines).
+            avgRating:
+              sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as float)`.as(
+                "avg_rating",
+              ),
+            ratingsCount:
+              sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as int)`.as(
+                "ratings_count",
+              ),
+            commentsCount:
+              sql<number>`CAST((SELECT COUNT(*) FROM ${comments} WHERE ${comments.recipeId} = ${recipes.id}) as int)`.as(
+                "comments_count",
+              ),
+            bookmarksCount:
+              sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_bookmarks} WHERE ${recipe_bookmarks.recipeId} = ${recipes.id}) as int)`.as(
+                "bookmarks_count",
+              ),
+            categoryIds: sql<
+              number[]
+            >`COALESCE(json_agg(DISTINCT ${recipe_categories.categoryId} ORDER BY ${recipe_categories.categoryId} NULLS LAST) FILTER (WHERE ${recipe_categories.categoryId} IS NOT NULL), '[]')`.as(
+              "category_ids",
             ),
-          ratingsCount:
-            sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as int)`.as(
-              "ratings_count",
+            cuisineIds: sql<
+              number[]
+            >`COALESCE(json_agg(DISTINCT ${recipe_cuisines.cuisineId} ORDER BY ${recipe_cuisines.cuisineId} NULLS LAST) FILTER (WHERE ${recipe_cuisines.cuisineId} IS NOT NULL), '[]')`.as(
+              "cuisine_ids",
             ),
-          commentsCount:
-            sql<number>`CAST((SELECT COUNT(*) FROM ${comments} WHERE ${comments.recipeId} = ${recipes.id}) as int)`.as(
-              "comments_count",
-            ),
-          bookmarksCount:
-            sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_bookmarks} WHERE ${recipe_bookmarks.recipeId} = ${recipes.id}) as int)`.as(
-              "bookmarks_count",
-            ),
-          categoryIds: sql<
-            number[]
-          >`COALESCE(json_agg(DISTINCT ${recipe_categories.categoryId} ORDER BY ${recipe_categories.categoryId} NULLS LAST) FILTER (WHERE ${recipe_categories.categoryId} IS NOT NULL), '[]')`.as(
-            "category_ids",
-          ),
-          cuisineIds: sql<
-            number[]
-          >`COALESCE(json_agg(DISTINCT ${recipe_cuisines.cuisineId} ORDER BY ${recipe_cuisines.cuisineId} NULLS LAST) FILTER (WHERE ${recipe_cuisines.cuisineId} IS NOT NULL), '[]')`.as(
-            "cuisine_ids",
-          ),
-        })
-        .from(recipes)
-        .where(where)
-        .leftJoin(recipe_categories, eq(recipe_categories.recipeId, recipes.id))
-        .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
-        .groupBy(recipes.id)
-        .orderBy(
-          (() => {
-            if (input.orderBy === "avg_rating") {
-              if (input.orderDir === "desc") return sql`avg_rating DESC`;
-              return sql`avg_rating ASC`;
-            }
+          })
+          .from(recipes)
+          .where(where)
+          .leftJoin(
+            recipe_categories,
+            eq(recipe_categories.recipeId, recipes.id),
+          )
+          .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
+          .groupBy(recipes.id)
+          .orderBy(
+            (() => {
+              if (input.orderBy === "avg_rating") {
+                if (input.orderDir === "desc") return sql`avg_rating DESC`;
+                return sql`avg_rating ASC`;
+              }
 
-            if (input.orderBy === "ratings_count") {
-              if (input.orderDir === "desc") return sql`ratings_count DESC`;
-              return sql`ratings_count ASC`;
-            }
+              if (input.orderBy === "ratings_count") {
+                if (input.orderDir === "desc") return sql`ratings_count DESC`;
+                return sql`ratings_count ASC`;
+              }
 
-            if (input.orderBy === "comments_count") {
-              if (input.orderDir === "desc") return sql`comments_count DESC`;
-              return sql`comments_count ASC`;
-            }
+              if (input.orderBy === "comments_count") {
+                if (input.orderDir === "desc") return sql`comments_count DESC`;
+                return sql`comments_count ASC`;
+              }
 
-            if (input.orderBy === "bookmarks_count") {
-              if (input.orderDir === "desc") return sql`bookmarks_count DESC`;
-              return sql`bookmarks_count ASC`;
-            }
+              if (input.orderBy === "bookmarks_count") {
+                if (input.orderDir === "desc") return sql`bookmarks_count DESC`;
+                return sql`bookmarks_count ASC`;
+              }
 
-            return input.orderDir === "desc"
-              ? // @ts-ignore
-                desc(recipes[input.orderBy])
-              : // @ts-ignore
-                recipes[input.orderBy];
-          })(),
-        )
-        .offset((input.page - 1) * input.limit)
-        .limit(input.limit);
-
-      const totalResults = await ctx.db
-        .select({
-          total: sql<number>`CAST(COUNT(*) as float)`,
-        })
-        .from(recipes)
-        .where(where);
+              return input.orderDir === "desc"
+                ? // @ts-ignore
+                  desc(recipes[input.orderBy])
+                : // @ts-ignore
+                  recipes[input.orderBy];
+            })(),
+          )
+          .offset((input.page - 1) * input.limit)
+          .limit(input.limit),
+        ctx.db
+          .select({
+            total: sql<number>`CAST(COUNT(*) as float)`,
+          })
+          .from(recipes)
+          .where(where),
+      ]);
 
       const pagination = totalResults?.[0]?.total
         ? {
