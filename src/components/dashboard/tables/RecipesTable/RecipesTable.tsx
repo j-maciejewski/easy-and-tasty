@@ -12,8 +12,8 @@ import {
   getDashboardRecipePath,
   getDashboardRecipeStatsPath,
 } from "@/config/paths";
-import { CategoriesContext } from "@/context/CategoriesProvider";
-import { CuisinesContext } from "@/context/CuisinesProvider";
+import { useCategories } from "@/context/CategoriesProvider";
+import { useCuisines } from "@/context/CuisinesProvider";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
@@ -44,8 +44,8 @@ import {
 } from "../shared";
 
 export const RecipesTable = () => {
-  const { categories, categoriesLoading } = use(CategoriesContext)!;
-  const { cuisines, cuisinesLoading } = use(CuisinesContext)!;
+  const { categories, categoriesLoading } = useCategories();
+  const { cuisines, cuisinesLoading } = useCuisines();
 
   const { pagination, sort, setTotalItemsCount, handleChangePage } =
     use(PaginationContext)!;

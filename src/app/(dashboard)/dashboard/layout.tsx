@@ -24,13 +24,12 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ({ children }: React.PropsWithChildren) {
-  const [session, categories, cuisines] = await Promise.all([
-    getServerSession(authOptions),
-    api.authorized.category.getCategories(),
-    api.authorized.cuisine.getCuisines(),
-  ]);
+  const session = await getServerSession(authOptions);
 
   if (!session) redirect(Path.LOGIN);
+
+  const categories = api.authorized.category.getCategories();
+  const cuisines = api.authorized.cuisine.getCuisines();
 
   return (
     <NextAuthProvider session={session}>

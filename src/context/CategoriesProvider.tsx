@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, ReactNode, use, useMemo, useState } from "react";
 
 import { api } from "@/trpc/react";
 import { useBroadcastChannel } from "@/utils/dashboard/useBroadcast";
 
 interface ICategoriesContext {
-  categories: Map<number, CategoryWithCount>;
+  initialCategories: Promise<CategoryWithCount[]>;
+  refreshedCategories: CategoryWithCount[] | null;
   categoriesLoading: boolean;
   refreshCategories: () => Promise<void>;
 }
@@ -21,12 +16,14 @@ const CategoriesContext = createContext<ICategoriesContext | null>(null);
 
 const CategoriesProvider = ({
   categories: initialCategories,
-  ...rest
+  children,
 }: {
   children: ReactNode;
-  categories: CategoryWithCount[];
+  categories: Promise<CategoryWithCount[]>;
 }) => {
-  const [categories, setCategories] = useState(initialCategories);
+  const [refreshedCategories, setRefreshedCategories] = useState<
+    CategoryWithCount[] | null
+  >(null);
   const { isFetching, refetch } =
     api.authorized.category.getCategories.useQuery(undefined, {
       enabled: false,
@@ -34,38 +31,42 @@ const CategoriesProvider = ({
 
   const broadcast = useBroadcastChannel<CategoryWithCount>(
     "categories-sync",
-    setCategories,
+    setRefreshedCategories,
   );
 
   const refreshCategories = async () => {
     const result = await refetch();
 
     if (result.data) {
-      handleUpdateCategories(result.data);
+      setRefreshedCategories(result.data);
+      broadcast(result.data);
     }
   };
 
-  const handleUpdateCategories = useCallback(
-    (categories: CategoryWithCount[]) => {
-      setCategories(categories);
-      broadcast(categories);
-    },
-    [broadcast],
+  return (
+    <CategoriesContext
+      value={{
+        initialCategories,
+        refreshedCategories,
+        categoriesLoading: isFetching,
+        refreshCategories,
+      }}
+    >
+      {children}
+    </CategoriesContext>
   );
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
-  const value = useMemo(
-    () => ({
-      categories: new Map(
-        categories.map((category) => [category.id, category]),
-      ),
-      categoriesLoading: isFetching,
-      refreshCategories,
-    }),
-    [categories, isFetching],
-  );
-
-  return <CategoriesContext value={value} {...rest} />;
 };
 
-export { CategoriesContext, CategoriesProvider };
+const useCategories = () => {
+  const { initialCategories, refreshedCategories, categoriesLoading } =
+    use(CategoriesContext)!;
+  const list = refreshedCategories ?? use(initialCategories);
+  const categories = useMemo(
+    () => new Map(list.map((category) => [category.id, category])),
+    [list],
+  );
+
+  return { categories, categoriesLoading };
+};
+
+export { CategoriesContext, CategoriesProvider, useCategories };
