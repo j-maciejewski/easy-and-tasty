@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, ExternalLink, Trash2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -74,11 +75,12 @@ export const MediaDetailsSheet = ({
                 rel="noreferrer"
                 className="bg-muted block overflow-hidden rounded-lg border"
               >
-                {/** biome-ignore lint/performance/noImgElement: explanation */}
-                <img
+                <Image
                   src={item.url}
                   alt={item.name}
-                  className="mx-auto max-h-96 object-contain"
+                  width={448}
+                  height={384}
+                  className="mx-auto h-auto max-h-96 w-auto object-contain"
                 />
               </a>
 

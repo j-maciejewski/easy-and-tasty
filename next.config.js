@@ -52,6 +52,7 @@ const config = {
     ...(publicAppUrl ? { NEXT_PUBLIC_APP_URL: publicAppUrl } : {}),
   },
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
