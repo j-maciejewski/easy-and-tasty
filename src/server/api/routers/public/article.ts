@@ -6,6 +6,7 @@ import {
   eq,
   inArray,
   isNotNull,
+  ne,
   sql,
 } from "drizzle-orm";
 import { z } from "zod";
@@ -55,6 +56,35 @@ export const publicArticleRouter = createTRPCRouter({
       where: isNotNull(articles.publishedAt),
     });
   }),
+
+  getLatestArticles: publicProcedure
+    .input(
+      z.object({
+        limit: z.number().int().min(1).max(24).default(6),
+        excludeSlug: z.string().optional(),
+      }),
+    )
+    .query(({ ctx, input }) => {
+      return ctx.db
+        .select({
+          id: articles.id,
+          slug: articles.slug,
+          title: articles.title,
+          image: articles.image,
+          createdAt: articles.createdAt,
+        })
+        .from(articles)
+        .where(
+          and(
+            isNotNull(articles.publishedAt),
+            input.excludeSlug !== undefined
+              ? ne(articles.slug, input.excludeSlug)
+              : undefined,
+          ),
+        )
+        .orderBy(desc(articles.createdAt))
+        .limit(input.limit);
+    }),
 
   getArticlesSlugs: publicProcedure.query(({ ctx }) => {
     return ctx.db.query.articles.findMany({
