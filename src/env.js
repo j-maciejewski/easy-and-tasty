@@ -8,6 +8,11 @@ export const env = createEnv({
    */
   server: {
     DATABASE_URL: z.string().url(),
+    // Set to "false" behind a transaction-mode pooler (PgBouncer, Supavisor :6543)
+    DATABASE_PREPARE: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
     APP_URL: z.string().url(),
     UPLOADTHING_TOKEN: z.string(),
     NEXTAUTH_SECRET:
@@ -57,6 +62,7 @@ export const env = createEnv({
    */
   runtimeEnv: {
     DATABASE_URL: process.env.DATABASE_URL,
+    DATABASE_PREPARE: process.env.DATABASE_PREPARE,
     APP_URL: process.env.APP_URL,
     NODE_ENV: process.env.NODE_ENV,
     UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
