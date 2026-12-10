@@ -63,8 +63,10 @@ export async function generateStaticParams() {
 }
 
 export default async function (props: RecipePageProps) {
-  const { recipe, preview } = await loadRecipe(props);
-  const recipes = await getSuggestedRecipes("recipe-page");
+  const [{ recipe, preview }, recipes] = await Promise.all([
+    loadRecipe(props),
+    getSuggestedRecipes("recipe-page"),
+  ]);
 
   if (!recipe) {
     notFound();

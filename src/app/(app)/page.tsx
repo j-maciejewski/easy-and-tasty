@@ -46,7 +46,7 @@ export default async function () {
     Awaited<ReturnType<typeof getArticlesForSection>>
   >();
 
-  await Promise.all(
+  const recipeSectionsLoaded = Promise.all(
     homeSections.map(async (section) => {
       if (
         section.type !== "recipe_full_card" &&
@@ -78,7 +78,7 @@ export default async function () {
     }),
   );
 
-  await Promise.all(
+  const articleSectionsLoaded = Promise.all(
     homeSections.map(async (section) => {
       if (section.type !== "articles_list") {
         return;
@@ -105,6 +105,8 @@ export default async function () {
   const [categories, cuisines] = await Promise.all([
     usesTaxonomy("categories") ? getCategories() : [],
     usesTaxonomy("cuisines") ? getCuisines() : [],
+    recipeSectionsLoaded,
+    articleSectionsLoaded,
   ]);
 
   const taxonomyItems = { categories, cuisines };
