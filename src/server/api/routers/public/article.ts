@@ -106,12 +106,21 @@ export const publicArticleRouter = createTRPCRouter({
       }),
     )
     .query(({ ctx, input }) => {
+      const columns = {
+        id: true,
+        slug: true,
+        title: true,
+        image: true,
+        createdAt: true,
+      } as const;
+
       if (input.mode === "specific") {
         if (!input.articleIds.length) {
           return [];
         }
 
         return ctx.db.query.articles.findMany({
+          columns,
           where: and(
             isNotNull(articles.publishedAt),
             inArray(articles.id, input.articleIds),
@@ -122,6 +131,7 @@ export const publicArticleRouter = createTRPCRouter({
       }
 
       return ctx.db.query.articles.findMany({
+        columns,
         where: isNotNull(articles.publishedAt),
         orderBy: [desc(articles.createdAt)],
         limit: input.limit,

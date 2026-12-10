@@ -243,3 +243,46 @@ export const getFirstCuisineRecipesPage = cache((slug: string) =>
     },
   )().then(reviveRecipesPage),
 );
+
+type RecipesForSectionInput = Parameters<
+  typeof api.public.recipe.getRecipesForSection
+>[0];
+
+// Keyed per section so two "random" sections with the same input don't share one cached pick
+export const getRecipesForSection = cache(
+  (sectionId: string, input: RecipesForSectionInput) =>
+    next_cache(
+      () => api.public.recipe.getRecipesForSection(input),
+      [`${sectionId}-recipes-section`, JSON.stringify(input)],
+      {
+        revalidate: REVALIDATE_TIME,
+        tags: [recipes],
+      },
+    )().then((sectionRecipes) =>
+      sectionRecipes.map((recipe) => ({
+        ...recipe,
+        publishedAt: recipe.publishedAt && new Date(recipe.publishedAt),
+      })),
+    ),
+);
+
+type ArticlesForSectionInput = Parameters<
+  typeof api.public.article.getArticlesForSection
+>[0];
+
+export const getArticlesForSection = cache(
+  (sectionId: string, input: ArticlesForSectionInput) =>
+    next_cache(
+      () => api.public.article.getArticlesForSection(input),
+      [`${sectionId}-articles-section`, JSON.stringify(input)],
+      {
+        revalidate: REVALIDATE_TIME,
+        tags: [articles],
+      },
+    )().then((sectionArticles) =>
+      sectionArticles.map((article) => ({
+        ...article,
+        createdAt: new Date(article.createdAt),
+      })),
+    ),
+);
