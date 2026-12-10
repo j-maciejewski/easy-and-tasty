@@ -1,4 +1,4 @@
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -8,8 +8,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { CategoriesContext } from "@/context/CategoriesProvider";
-import { CuisinesContext } from "@/context/CuisinesProvider";
+import { useCategories } from "@/context/CategoriesProvider";
+import { useCuisines } from "@/context/CuisinesProvider";
 
 import { FormSection } from "../shared";
 import { TaxonomyField } from "./TaxonomyField";
@@ -17,8 +17,8 @@ import type { RecipeFormValues } from "./types";
 
 export const TaxonomySection = () => {
   const form = useFormContext<RecipeFormValues>();
-  const { categories } = use(CategoriesContext)!;
-  const { cuisines } = use(CuisinesContext)!;
+  const { categories } = useCategories();
+  const { cuisines } = useCuisines();
 
   const categoryOptions = useMemo(
     () =>
