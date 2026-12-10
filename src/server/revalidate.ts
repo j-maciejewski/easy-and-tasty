@@ -15,7 +15,8 @@ import { CACHE_TAGS } from "@/lib/cacheTags";
  * regenerated lazily on their next visit.
  */
 export function revalidateContent(...tags: string[]) {
-  for (const tag of new Set(tags)) {
+  // Content can reference uploaded files, so the media library's usage index may change too.
+  for (const tag of new Set([...tags, CACHE_TAGS.media])) {
     revalidateTag(tag, { expire: 0 });
   }
 
@@ -29,4 +30,9 @@ export function revalidateContent(...tags: string[]) {
  */
 export function revalidateRecipeRating(slug: string) {
   revalidateTag(CACHE_TAGS.recipe(slug), "max");
+}
+
+/** Expire the media library listing after files are uploaded, deleted or renamed. */
+export function revalidateMedia() {
+  revalidateTag(CACHE_TAGS.media, { expire: 0 });
 }
