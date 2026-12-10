@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Path } from "@/config/paths";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
+import { getCommentsTableInput } from "@/utils/dashboard/tableParams";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
 import { useCommentsActions } from "@/utils/dashboard/useCommentsActions";
 import {
@@ -55,14 +56,7 @@ export const CommentsTable = () => {
     isFetching: commentsFetching,
     error: commentsError,
   } = api.authorized.comment.getComments.useQuery(
-    {
-      type,
-      query: debouncedQuery,
-      orderBy: sort.key ?? "createdAt",
-      orderDir: sort.key ? sort.order : "desc",
-      page: pagination.currentPage,
-      limit: pagination.itemsPerPage,
-    },
+    getCommentsTableInput({ query: debouncedQuery, sort, pagination, type }),
     { placeholderData: keepPreviousData },
   );
 

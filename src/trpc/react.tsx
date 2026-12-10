@@ -1,6 +1,6 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchStreamLink, loggerLink } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
@@ -9,16 +9,7 @@ import SuperJSON from "superjson";
 
 import type { AppRouter } from "@/server/api/root";
 
-const createQueryClient = () =>
-  new QueryClient({
-    defaultOptions: {
-      queries: {
-        // Safe because mutations invalidate the queries they affect.
-        staleTime: 30 * 1000,
-        refetchOnWindowFocus: false,
-      },
-    },
-  });
+import { createQueryClient } from "./query-client";
 
 let clientQueryClientSingleton: QueryClient | undefined;
 const getQueryClient = () => {

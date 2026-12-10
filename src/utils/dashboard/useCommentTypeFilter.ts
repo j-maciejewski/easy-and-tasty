@@ -2,14 +2,12 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { type CommentType, parseCommentType } from "./tableParams";
 import { useReplaceSearchParams } from "./useReplaceSearchParams";
 
-export type CommentType = "recipe" | "article";
+export type { CommentType };
 
 const TYPE_PARAM = "type";
-
-const parseCommentType = (value: string | null): CommentType =>
-  value === "article" ? "article" : "recipe";
 
 export const useCommentTypeFilter = () => {
   const searchParams = useSearchParams();

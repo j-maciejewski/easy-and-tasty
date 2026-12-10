@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { RecipeForm } from "@/components/dashboard/forms/RecipeForm";
 import { parseId } from "@/lib/utils";
-import { api } from "@/trpc/server";
+import { api, getQueryClient, getQueryKey, HydrateClient } from "@/trpc/server";
 
 export default async function ({
   params,
@@ -12,8 +12,15 @@ export default async function ({
   const id = parseId((await params).id);
   if (!id) notFound();
 
-  const recipe = await api.authorized.recipe.getRecipe(id);
+  const recipe = await getQueryClient().fetchQuery({
+    queryKey: getQueryKey("authorized.recipe.getRecipe", id),
+    queryFn: () => api.authorized.recipe.getRecipe(id),
+  });
   if (!recipe) notFound();
 
-  return <RecipeForm recipeId={id} />;
+  return (
+    <HydrateClient>
+      <RecipeForm recipeId={id} />
+    </HydrateClient>
+  );
 }

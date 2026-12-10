@@ -16,6 +16,7 @@ import { useCategories } from "@/context/CategoriesProvider";
 import { useCuisines } from "@/context/CuisinesProvider";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { api } from "@/trpc/react";
+import { getRecipesTableInput } from "@/utils/dashboard/tableParams";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
 import { useModalAction } from "@/utils/dashboard/useModalAction";
 import { useRecipesActions } from "@/utils/dashboard/useRecipesActions";
@@ -78,14 +79,7 @@ export const RecipesTable = () => {
     isFetching: recipesFetching,
     error: recipesError,
   } = api.authorized.recipe.getRecipes.useQuery(
-    {
-      title: debouncedQuery,
-      orderBy: sort.key ?? "createdAt",
-      orderDir: sort.order,
-      page: pagination.currentPage,
-      limit: pagination.itemsPerPage,
-      status,
-    },
+    getRecipesTableInput({ query: debouncedQuery, sort, pagination, status }),
     { placeholderData: keepPreviousData },
   );
 

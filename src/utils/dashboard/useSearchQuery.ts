@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { parseTableParams } from "./tableParams";
 import { useReplaceSearchParams } from "./useReplaceSearchParams";
 
 const QUERY_PARAM = "q";
@@ -11,7 +12,7 @@ export const useDebouncedSearchQuery = (onChange?: () => void) => {
   const searchParams = useSearchParams();
   const replaceSearchParams = useReplaceSearchParams();
 
-  const debouncedQuery = searchParams.get(QUERY_PARAM) ?? "";
+  const debouncedQuery = parseTableParams(searchParams).query;
   const [query, setQuery] = useState(debouncedQuery);
   const lastSyncedQuery = useRef(debouncedQuery);
 
