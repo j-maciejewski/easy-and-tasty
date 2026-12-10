@@ -49,7 +49,7 @@ export default function ({ children }: React.PropsWithChildren) {
       suppressHydrationWarning
     >
       <body className="overflow-x-hidden!">
-        <NextAuthProvider>
+        <NextAuthProvider refetchOnWindowFocus={false}>
           <TRPCReactProvider>
             <TooltipProvider delayDuration={300} disableHoverableContent>
               {children}
