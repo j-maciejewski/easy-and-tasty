@@ -5,7 +5,7 @@ import { use, useEffect, useMemo } from "react";
 
 import { DataTable } from "@/components/dashboard/DataTable";
 import { CuisineForm } from "@/components/dashboard/forms/CuisineForm";
-import { CuisinesContext } from "@/context/CuisinesProvider";
+import { useCuisines } from "@/context/CuisinesProvider";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
 import { useCuisinesActions } from "@/utils/dashboard/useCuisinesActions";
@@ -43,7 +43,7 @@ export const CuisinesTable = () => {
   const { status, setStatus, clearStatus } = useStatusFilter();
   const { sort, pagination, setTotalItemsCount, handleChangePage } =
     use(PaginationContext)!;
-  const { cuisines, cuisinesLoading } = use(CuisinesContext)!;
+  const { cuisines, cuisinesLoading } = useCuisines();
 
   const { action, setAction, clearAction } = useModalAction<ModalAction>();
 

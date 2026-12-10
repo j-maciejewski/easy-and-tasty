@@ -5,7 +5,7 @@ import { use, useEffect, useMemo } from "react";
 
 import { DataTable } from "@/components/dashboard/DataTable";
 import { CategoryForm } from "@/components/dashboard/forms/CategoryForm";
-import { CategoriesContext } from "@/context/CategoriesProvider";
+import { useCategories } from "@/context/CategoriesProvider";
 import { PaginationContext } from "@/context/PaginationProvider";
 import { useCategoriesActions } from "@/utils/dashboard/useCategoriesActions";
 import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
@@ -43,7 +43,7 @@ export const CategoriesTable = () => {
   const { status, setStatus, clearStatus } = useStatusFilter();
   const { sort, pagination, setTotalItemsCount, handleChangePage } =
     use(PaginationContext)!;
-  const { categories, categoriesLoading } = use(CategoriesContext)!;
+  const { categories, categoriesLoading } = useCategories();
 
   const { action, setAction, clearAction } = useModalAction<ModalAction>();
 

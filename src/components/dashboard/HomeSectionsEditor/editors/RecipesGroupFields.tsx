@@ -9,17 +9,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { taxonomyEnum } from "@/constants/homeSections";
-import { api } from "@/trpc/react";
+import { useCategories } from "@/context/CategoriesProvider";
+import { useCuisines } from "@/context/CuisinesProvider";
 
 import type { DraftEditorProps } from "../types";
 
 export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
   const sourceId = useId();
   const slugId = useId();
-  const { data: categories } = api.public.category.getCategories.useQuery();
-  const { data: cuisines } = api.public.cuisine.getCuisines.useQuery();
-  const taxonomyOptions =
-    draft.taxonomy === "categories" ? categories : cuisines;
+  const { categories } = useCategories();
+  const { cuisines } = useCuisines();
+  const taxonomyOptions = [
+    ...(draft.taxonomy === "categories" ? categories : cuisines).values(),
+  ].filter(({ publishedAt }) => publishedAt !== null);
 
   return (
     <>
@@ -61,7 +63,7 @@ export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
             <SelectValue placeholder="Select..." />
           </SelectTrigger>
           <SelectContent>
-            {taxonomyOptions?.map(({ name, slug }) => (
+            {taxonomyOptions.map(({ name, slug }) => (
               <SelectItem key={slug} value={slug}>
                 {name}
               </SelectItem>
