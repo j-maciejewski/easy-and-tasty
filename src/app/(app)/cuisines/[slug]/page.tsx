@@ -6,9 +6,13 @@ import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { EmptyState } from "@/components/app/EmptyState";
 import { InfiniteRecipeList } from "@/components/app/InfiniteRecipeList";
 import { PageHeading } from "@/components/app/PageHeading";
-import { RecipeGridSkeleton } from "@/components/app/RecipeGridSkeleton";
+import { RecipeGrid } from "@/components/app/RecipeGrid";
 import { SortSelect } from "@/components/app/SortSelect";
-import { getCuisine, getCuisineRecipesCount } from "@/lib/data";
+import {
+  getCuisine,
+  getCuisineRecipesCount,
+  getFirstCuisineRecipesPage,
+} from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { api } from "@/trpc/server";
 
@@ -39,9 +43,10 @@ export default async function ({
 }) {
   const cuisineSlug = (await params).slug;
 
-  const [cuisine, recipesCount] = await Promise.all([
+  const [cuisine, recipesCount, firstPage] = await Promise.all([
     getCuisine(cuisineSlug),
     getCuisineRecipesCount(cuisineSlug),
+    getFirstCuisineRecipesPage(cuisineSlug),
   ]);
 
   if (!cuisine) notFound();
@@ -70,8 +75,12 @@ export default async function ({
           <p className="text-muted-foreground mb-6 text-sm">
             {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
           </p>
-          <Suspense fallback={<RecipeGridSkeleton />}>
-            <InfiniteRecipeList slug={cuisineSlug} type="cuisine" />
+          <Suspense fallback={<RecipeGrid recipes={firstPage.recipes} />}>
+            <InfiniteRecipeList
+              slug={cuisineSlug}
+              type="cuisine"
+              initialPage={firstPage}
+            />
           </Suspense>
         </>
       ) : (
