@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function useScrollDirection() {
   const [scrollDirection, setScrollDirection] = useState("up");
-  const [prevOffset, setPrevOffset] = useState(0);
+  const prevOffset = useRef(0);
 
   useEffect(() => {
     const toggleScrollDirection = () => {
@@ -10,22 +10,19 @@ export function useScrollDirection() {
       if (scrollY < 0) {
         setScrollDirection("up");
       }
-      if (Math.abs(scrollY - prevOffset) < 10) {
+      if (Math.abs(scrollY - prevOffset.current) < 10) {
         return;
       }
-      const direction = scrollY > prevOffset ? "down" : "up";
-      if (direction !== scrollDirection) {
-        setScrollDirection(direction);
-      }
-      setPrevOffset(scrollY);
+      setScrollDirection(scrollY > prevOffset.current ? "down" : "up");
+      prevOffset.current = scrollY;
     };
 
-    window.addEventListener("scroll", toggleScrollDirection);
+    window.addEventListener("scroll", toggleScrollDirection, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", toggleScrollDirection);
     };
-  }, [scrollDirection, prevOffset]);
+  }, []);
 
   return scrollDirection;
 }
