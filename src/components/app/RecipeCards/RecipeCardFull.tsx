@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getImageTransitionName } from "@/lib/utils";
 
 import { RetryImage } from "../RetryImage";
-import { SharedImage, SharedImageScope } from "../SharedImage";
+import { SharedImage } from "../SharedImage";
 import { RecipeMeta } from "./RecipeMeta";
 
 interface RecipeCardFullProps {
@@ -13,7 +13,7 @@ interface RecipeCardFullProps {
 }
 export const RecipeCardFull = ({ recipe }: RecipeCardFullProps) => {
   return (
-    <SharedImageScope>
+    <div data-shared-image-scope className="contents">
       <div className="bg-card grid overflow-hidden rounded-3xl md:grid-cols-[3fr_2fr]">
         <Link
           href={`/recipe/${recipe.slug}`}
@@ -48,6 +48,6 @@ export const RecipeCardFull = ({ recipe }: RecipeCardFullProps) => {
           </Button>
         </div>
       </div>
-    </SharedImageScope>
+    </div>
   );
 };
