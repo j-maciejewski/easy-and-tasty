@@ -120,6 +120,13 @@
       "when": 1796622154336,
       "tag": "0016_db_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796934890299,
+      "tag": "0017_listing_query_indexes",
+      "breakpoints": true
     }
   ]
 }

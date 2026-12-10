@@ -1,0 +1,2 @@
+DROP INDEX "recipe_published_created_at_idx";--> statement-breakpoint
+CREATE INDEX "recipe_published_created_at_id_idx" ON "easy-and-tasty_recipe" USING btree ("created_at" DESC NULLS FIRST,"id" DESC NULLS FIRST) WHERE "publishedAt" IS NOT NULL;
