@@ -2,6 +2,7 @@
 
 import { keepPreviousData } from "@tanstack/react-query";
 import { Eye, EyeOff, Globe, ImageOff, Tag, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { use, useEffect } from "react";
 
@@ -123,11 +124,11 @@ export const RecipesTable = () => {
       label: "Image",
       render: ({ image, title }) =>
         image ? (
-          // biome-ignore lint/performance/noImgElement: explanation
-          <img
+          <Image
             src={image}
             alt={title}
-            loading="lazy"
+            width={40}
+            height={40}
             className="bg-muted size-10 rounded-md border object-cover"
           />
         ) : (

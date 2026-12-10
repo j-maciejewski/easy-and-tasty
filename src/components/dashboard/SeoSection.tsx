@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 import { EditSeoForm } from "@/components/dashboard/forms/EditSeoForm";
@@ -63,10 +64,11 @@ export const SeoSection = ({ label, type, data }: SeoSection.Props) => {
           <div className="space-y-2">
             <h6 className="text-base font-semibold">Image</h6>
             {data?.image ? (
-              // biome-ignore lint/performance/noImgElement: explanation
-              <img
+              <Image
                 src={data.image}
                 alt={data.title}
+                width={400}
+                height={210}
                 className="bg-muted w-full max-w-100 rounded-md border"
               />
             ) : (
