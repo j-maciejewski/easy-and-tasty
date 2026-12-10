@@ -1,15 +1,19 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
 import { Suspense } from "react";
 
 import { Header } from "@/components/dashboard/Header";
-import { SessionWrapper } from "@/components/dashboard/SessionWrapper";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
+import { Path } from "@/config/paths";
 import { APP_NAME } from "@/consts";
 import { CategoriesProvider } from "@/context/CategoriesProvider";
 import { CuisinesProvider } from "@/context/CuisinesProvider";
+import { NextAuthProvider } from "@/context/NextAuthProvider";
 import { PaginationProvider } from "@/context/PaginationProvider";
+import { authOptions } from "@/lib/auth";
 import { api } from "@/trpc/server";
 
 export const metadata: Metadata = {
@@ -20,13 +24,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ({ children }: React.PropsWithChildren) {
-  const [categories, cuisines] = await Promise.all([
+  const [session, categories, cuisines] = await Promise.all([
+    getServerSession(authOptions),
     api.authorized.category.getCategories(),
     api.authorized.cuisine.getCuisines(),
   ]);
 
+  if (!session) redirect(Path.LOGIN);
+
   return (
-    <SessionWrapper>
+    <NextAuthProvider session={session}>
       <SidebarProvider>
         <div className="flex h-screen w-full overflow-hidden">
           <Sidebar />
@@ -45,6 +52,6 @@ export default async function ({ children }: React.PropsWithChildren) {
         </div>
         <Toaster richColors />
       </SidebarProvider>
-    </SessionWrapper>
+    </NextAuthProvider>
   );
 }
