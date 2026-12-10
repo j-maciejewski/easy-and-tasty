@@ -1,12 +1,16 @@
+import { unstable_cache } from "next/cache";
 import { UTApi } from "uploadthing/server";
 import { z } from "zod";
 
 import { env } from "@/env";
+import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
-import type { db as database } from "@/server/db";
+import { db as database } from "@/server/db";
 import { articles, config, recipes, seo as seoTable } from "@/server/db/schema";
+import { revalidateMedia } from "@/server/revalidate";
 
 const LIST_FILES_PAGE_SIZE = 500;
+const MEDIA_REVALIDATE_TIME = 300;
 
 type MediaUsage =
   | { type: "recipe" | "article"; id: number; title: string }
@@ -110,6 +114,31 @@ const getUsageSources = async (db: typeof database) => {
       : [];
 };
 
+// Listing every UploadThing file and scanning all content for usages is too slow to repeat on
+// every list request and search keystroke. Mutations that can change the result expire the tag.
+const getMediaIndex = unstable_cache(
+  async () => {
+    const [files, findUsages] = await Promise.all([
+      listAllFiles(new UTApi()),
+      getUsageSources(database),
+    ]);
+    const appId = getAppId();
+
+    return files
+      .map(({ key, name, size, uploadedAt }) => ({
+        key,
+        name,
+        size,
+        uploadedAt,
+        url: getFileUrl(key, appId),
+        usages: findUsages(key),
+      }))
+      .sort((a, b) => b.uploadedAt - a.uploadedAt);
+  },
+  ["media-index"],
+  { revalidate: MEDIA_REVALIDATE_TIME, tags: [CACHE_TAGS.media] },
+);
+
 const deleteMediaInput = z.union([
   z.object({ keys: z.array(z.string().min(1)).min(1) }),
   z.object({ allUnused: z.literal(true) }),
@@ -125,24 +154,8 @@ export const authorizedMediaRouter = createTRPCRouter({
         query: z.string().optional(),
       }),
     )
-    .query(async ({ ctx, input: { page, limit, filter, query } }) => {
-      const utapi = new UTApi();
-      const [files, findUsages] = await Promise.all([
-        listAllFiles(utapi),
-        getUsageSources(ctx.db),
-      ]);
-      const appId = getAppId();
-
-      const media = files
-        .map(({ key, name, size, uploadedAt }) => ({
-          key,
-          name,
-          size,
-          uploadedAt: new Date(uploadedAt),
-          url: getFileUrl(key, appId),
-          usages: findUsages(key),
-        }))
-        .sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
+    .query(async ({ input: { page, limit, filter, query } }) => {
+      const media = await getMediaIndex();
 
       const usedCount = media.filter(({ usages }) => usages.length).length;
       const normalizedQuery = query?.trim().toLowerCase();
@@ -154,7 +167,9 @@ export const authorizedMediaRouter = createTRPCRouter({
       );
 
       return {
-        items: filtered.slice((page - 1) * limit, page * limit),
+        items: filtered
+          .slice((page - 1) * limit, page * limit)
+          .map((item) => ({ ...item, uploadedAt: new Date(item.uploadedAt) })),
         total: filtered.length,
         counts: {
           all: media.length,
@@ -188,6 +203,7 @@ export const authorizedMediaRouter = createTRPCRouter({
       if (!deletableKeys.length) return { deleted: 0, skipped };
 
       const { deletedCount } = await utapi.deleteFiles(deletableKeys);
+      revalidateMedia();
 
       return {
         deleted: deletedCount,
