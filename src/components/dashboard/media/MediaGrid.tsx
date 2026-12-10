@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -43,12 +44,11 @@ const MediaThumbnail = ({ src, alt }: { src: string; alt: string }) => {
   return (
     <div className="bg-muted relative aspect-square overflow-hidden">
       {isLoading && <Skeleton className="absolute inset-0 rounded-none" />}
-      {/** biome-ignore lint/performance/noImgElement: explanation */}
-      <img
+      <Image
         src={src}
         alt={alt}
-        loading="lazy"
-        decoding="async"
+        fill
+        sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
         className={cn(
           "size-full object-cover transition-opacity duration-200",
           isLoading ? "opacity-0" : "opacity-100",

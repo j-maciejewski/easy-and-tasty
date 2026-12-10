@@ -1,6 +1,7 @@
 "use client";
 
 import { Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,10 +28,11 @@ export function ImageUploadPreview({
       {value ? (
         <div className="relative mt-2 flex max-h-80 cursor-pointer overflow-hidden rounded-lg border">
           {isLoading && <Skeleton className="absolute inset-0 rounded-none" />}
-          {/** biome-ignore lint/performance/noImgElement: explanation */}
-          <img
+          <Image
             src={value}
-            className={`mx-auto max-h-80 object-cover transition-opacity duration-200 ${
+            width={640}
+            height={320}
+            className={`mx-auto h-auto max-h-80 w-auto object-cover transition-opacity duration-200 ${
               isLoading ? "opacity-0" : "opacity-100"
             }`}
             alt={alt}
