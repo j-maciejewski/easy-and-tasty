@@ -13,7 +13,15 @@ const globalForDb = globalThis as unknown as {
   conn: postgres.Sql | undefined;
 };
 
-const conn = globalForDb.conn ?? postgres(env.DATABASE_URL);
+// Low per-instance cap: each serverless instance holds its own pool.
+const conn =
+  globalForDb.conn ??
+  postgres(env.DATABASE_URL, {
+    max: 5,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    prepare: env.DATABASE_PREPARE,
+  });
 if (env.NODE_ENV !== "production") globalForDb.conn = conn;
 
 export const db = drizzle(conn, { schema });
