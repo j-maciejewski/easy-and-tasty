@@ -64,6 +64,23 @@ export const getTotalArticlesCount = cache(
   ),
 );
 
+// `unstable_cache` round-trips through JSON, which turns `createdAt` into a string
+export const getLatestArticles = cache((limit: number, excludeSlug?: string) =>
+  next_cache(
+    () => api.public.article.getLatestArticles({ limit, excludeSlug }),
+    [`latest-articles-${limit}`, excludeSlug ?? ""],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [articles],
+    },
+  )().then((latest) =>
+    latest.map((article) => ({
+      ...article,
+      createdAt: new Date(article.createdAt),
+    })),
+  ),
+);
+
 export const getSuggestedRecipes = cache((key: string) =>
   next_cache(() => api.public.recipe.getRandomRecipes(6), [key], {
     revalidate: REVALIDATE_TIME,
