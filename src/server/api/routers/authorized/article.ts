@@ -5,7 +5,6 @@ import {
   desc,
   eq,
   gte,
-  ilike,
   inArray,
   isNull,
   sql,
@@ -224,7 +223,7 @@ export const authorizedArticleRouter = createTRPCRouter({
     .query(({ ctx, input: articleSlug }) => {
       return ctx.db.query.articles.findFirst({
         orderBy: (articles, { desc }) => [desc(articles.createdAt)],
-        where: ilike(articles.slug, articleSlug),
+        where: eq(articles.slug, articleSlug.toLowerCase()),
       });
     }),
 
