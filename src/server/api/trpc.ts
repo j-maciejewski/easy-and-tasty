@@ -7,7 +7,7 @@
  * need to use are documented accordingly near the end.
  */
 import { initTRPC, TRPCError } from "@trpc/server";
-import { getServerSession } from "next-auth";
+import { getServerSession, type Session } from "next-auth";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
@@ -28,8 +28,16 @@ import { db } from "@/server/db";
  * @see https://trpc.io/docs/server/context
  */
 export const createTRPCContext = async (opts: { headers: Headers }) => {
+  // Every getServerSession call runs the jwt callback, which queries the
+  // user's role, so resolve it lazily and at most once per request.
+  let session: Promise<Session | null> | undefined;
+
   return {
     db,
+    getSession: () => {
+      session ??= getServerSession(authOptions);
+      return session;
+    },
     ...opts,
   };
 };
@@ -98,7 +106,7 @@ export const createCallerFactory = t.createCallerFactory;
 export const createTRPCRouter = t.router;
 
 const isAuthenticated = middleware(async ({ ctx, next }) => {
-  const session = await getServerSession(authOptions);
+  const session = await ctx.getSession();
 
   if (!session) {
     throw new TRPCError({
@@ -115,10 +123,8 @@ const isAuthenticated = middleware(async ({ ctx, next }) => {
   });
 });
 
-const isAuthorized = middleware(async ({ ctx, next }) => {
-  const session = await getServerSession(authOptions);
-
-  if (session?.user.role !== "editor") {
+const isAuthorized = isAuthenticated.unstable_pipe(({ ctx, next }) => {
+  if (ctx.user.role !== "editor") {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "You don't have permission to access this resource",
@@ -140,6 +146,4 @@ const isAuthorized = middleware(async ({ ctx, next }) => {
 export const publicProcedure = t.procedure;
 
 export const authenticatedProcedure = t.procedure.use(isAuthenticated);
-export const authorizedProcedure = t.procedure
-  .use(isAuthenticated)
-  .use(isAuthorized);
+export const authorizedProcedure = t.procedure.use(isAuthorized);
