@@ -1,8 +1,8 @@
-import { and, eq, gte, isNotNull, sql } from "drizzle-orm";
-import { getServerSession } from "next-auth";
+import { and, eq, exists, gte, isNotNull, notExists, sql } from "drizzle-orm";
+import { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
 import { z } from "zod";
 
-import { authOptions } from "@/lib/auth";
 import {
   EVENT_DEDUPE_WINDOW_MINUTES,
   getReferrerHost,
@@ -10,7 +10,14 @@ import {
   isBot,
 } from "@/server/analytics";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { articles, type EventMeta, events, recipes } from "@/server/db/schema";
+import {
+  articles,
+  type EventMeta,
+  eventEntityTypeEnum,
+  events,
+  eventTypeEnum,
+  recipes,
+} from "@/server/db/schema";
 
 const entitySchema = z.object({
   entityType: z.enum(["recipe", "article"]),
@@ -55,21 +62,13 @@ export const publicEventRouter = createTRPCRouter({
           ? null
           : { entityType: input.entityType, entityId: input.entityId };
 
-      if (entity) {
-        const table = entity.entityType === "recipe" ? recipes : articles;
-        const [published] = await ctx.db
-          .select({ id: table.id })
-          .from(table)
-          .where(
-            and(eq(table.id, entity.entityId), isNotNull(table.publishedAt)),
-          )
-          .limit(1);
-
-        if (!published) return;
-      }
-
-      const session = await getServerSession(authOptions);
-      const userId = session?.user.id ?? null;
+      // Only the user id is needed, so decode the JWT directly: the jwt
+      // callback behind getServerSession re-reads the role from the DB.
+      // getToken only reads the session cookie, so the URL is irrelevant.
+      const token = await getToken({
+        req: new NextRequest("http://localhost", { headers: ctx.headers }),
+      });
+      const userId = token?.sub ?? null;
       const visitorHash = getVisitorHash(ctx.headers);
 
       let source: string | null = null;
@@ -100,7 +99,7 @@ export const publicEventRouter = createTRPCRouter({
             ? sql`${events.meta}->>'term' = ${input.term}`
             : undefined;
 
-      const [recentEvent] = await ctx.db
+      const recentEvent = ctx.db
         .select({ id: events.id })
         .from(events)
         .where(
@@ -114,19 +113,45 @@ export const publicEventRouter = createTRPCRouter({
             gte(events.createdAt, dedupeSince),
             dedupeMeta,
           ),
+        );
+
+      const table = entity?.entityType === "article" ? articles : recipes;
+      const isPublished = entity
+        ? exists(
+            ctx.db
+              .select({ id: table.id })
+              .from(table)
+              .where(
+                and(
+                  eq(table.id, entity.entityId),
+                  isNotNull(table.publishedAt),
+                ),
+              ),
+          )
+        : undefined;
+
+      // Single round trip: the published check and dedupe run inside the
+      // INSERT. Params are cast because INSERT ... SELECT doesn't infer
+      // their types from the target columns.
+      await ctx.db.execute(sql`
+        INSERT INTO ${events} (
+          ${sql.identifier(events.type.name)},
+          ${sql.identifier(events.entityType.name)},
+          ${sql.identifier(events.entityId.name)},
+          ${sql.identifier(events.userId.name)},
+          ${sql.identifier(events.visitorHash.name)},
+          ${sql.identifier(events.source.name)},
+          ${sql.identifier(events.meta.name)}
         )
-        .limit(1);
-
-      if (recentEvent) return;
-
-      await ctx.db.insert(events).values({
-        type: input.type,
-        entityType: entity?.entityType ?? null,
-        entityId: entity?.entityId ?? null,
-        userId,
-        visitorHash,
-        source,
-        meta,
-      });
+        SELECT
+          ${input.type}::${sql.identifier(eventTypeEnum.enumName)},
+          ${entity?.entityType ?? null}::${sql.identifier(eventEntityTypeEnum.enumName)},
+          ${entity?.entityId ?? null}::integer,
+          ${userId}::text,
+          ${visitorHash}::varchar,
+          ${source}::varchar,
+          ${meta === null ? null : JSON.stringify(meta)}::jsonb
+        WHERE ${and(isPublished, notExists(recentEvent))}
+      `);
     }),
 });
