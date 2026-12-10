@@ -1,8 +1,10 @@
+import { after } from "next/server";
 import { getServerSession } from "next-auth";
 import sharp from "sharp";
 import { UTApi } from "uploadthing/server";
 
 import { authOptions } from "@/lib/auth";
+import { revalidateMedia } from "@/server/revalidate";
 
 const MAX_IMAGE_SIZE = 1600;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -80,10 +82,13 @@ export async function POST(req: Request) {
       return errorResponse("Upload failed, please try again", 502);
     }
 
+    revalidateMedia();
+
     // Fetch once so the CDN caches the file before the first page view asks for it
-    await fetch(response.data.ufsUrl, {
-      signal: AbortSignal.timeout(30_000),
-    }).catch(() => null);
+    const { ufsUrl } = response.data;
+    after(() =>
+      fetch(ufsUrl, { signal: AbortSignal.timeout(30_000) }).catch(() => null),
+    );
 
     return Response.json({
       data: { name: response.data.name, url: response.data.ufsUrl },
