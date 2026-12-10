@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import { AlsoViewedRecipes } from "@/components/app/AlsoViewedRecipes";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
@@ -202,7 +202,13 @@ export default async function (props: RecipePageProps) {
       <aside className="lg:sticky lg:top-28 lg:self-start print:hidden">
         <RecipesList heading="Cook this next" recipes={recipes} />
         {!preview && (
-          <AlsoViewedRecipes recipeId={recipe.id} className="mt-12" />
+          <Suspense>
+            <AlsoViewedRecipes
+              recipeId={recipe.id}
+              slug={recipe.slug}
+              className="mt-12"
+            />
+          </Suspense>
         )}
       </aside>
     </div>

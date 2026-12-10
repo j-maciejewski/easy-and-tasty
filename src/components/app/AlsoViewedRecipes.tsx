@@ -1,21 +1,21 @@
-"use client";
-
-import { api } from "@/trpc/react";
+import { getAlsoViewedRecipes } from "@/lib/data";
 
 import { RecipesList } from "./RecipesList";
 
 interface AlsoViewedRecipesProps {
   recipeId: number;
+  slug: string;
   className?: string;
 }
 
-export const AlsoViewedRecipes = ({
+export const AlsoViewedRecipes = async ({
   recipeId,
+  slug,
   className,
 }: AlsoViewedRecipesProps) => {
-  const { data: recipes } = api.public.recipe.getAlsoViewed.useQuery(recipeId);
+  const recipes = await getAlsoViewedRecipes(recipeId, slug);
 
-  if (!recipes?.length) return null;
+  if (!recipes.length) return null;
 
   return (
     <RecipesList
