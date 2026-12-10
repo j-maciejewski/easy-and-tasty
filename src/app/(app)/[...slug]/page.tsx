@@ -19,7 +19,7 @@ import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
 import { Tracker } from "@/components/app/Tracker";
 import { Separator } from "@/components/ui/separator";
 import { type PageSection, parsePageSections } from "@/constants/pageSections";
-import { getArticle } from "@/lib/data";
+import { getArticle, getLatestArticles } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getArticleStructuredData } from "@/lib/structuredData";
@@ -66,7 +66,7 @@ export async function generateMetadata(
 }
 
 export async function generateStaticParams() {
-  const pages = await api.public.article.getArticles();
+  const pages = await api.public.article.getArticlesSlugs();
 
   return pages.map((page) => ({
     slug: page.slug.split("/"),
@@ -86,9 +86,7 @@ export default async function (props: ArticlePageProps) {
   }
 
   const sections = parsePageSections(page?.content);
-  const latestArticles = (await api.public.article.getArticles()).filter(
-    (article) => article.slug !== page?.slug,
-  );
+  const latestArticles = await getLatestArticles(6, page?.slug);
 
   const sectionRecipesMap = new Map<
     string,
@@ -314,10 +312,7 @@ export default async function (props: ArticlePageProps) {
         {!preview && <ArticleComments articleId={page.id} />}
       </div>
       <aside className="lg:sticky lg:top-28 lg:self-start">
-        <ArticlesList
-          heading="More to read"
-          articles={latestArticles.slice(0, 6)}
-        />
+        <ArticlesList heading="More to read" articles={latestArticles} />
       </aside>
     </div>
   );
