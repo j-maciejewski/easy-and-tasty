@@ -73,8 +73,8 @@ export const recipes = createTable(
     publishedAt: timestamp("publishedAt", { withTimezone: true }),
   },
   (recipe) => [
-    index("recipe_published_created_at_idx")
-      .on(recipe.createdAt)
+    index("recipe_published_created_at_id_idx")
+      .on(recipe.createdAt.desc().nullsFirst(), recipe.id.desc().nullsFirst())
       .where(sql`"publishedAt" IS NOT NULL`),
   ],
 );

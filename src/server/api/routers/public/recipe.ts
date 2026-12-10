@@ -4,6 +4,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   gte,
   ilike,
   inArray,
@@ -84,6 +85,65 @@ const getNextRecipeCursor = (
     value:
       sortBy === "createdAt" ? lastResult.createdAtCursor : lastResult.title,
     id: lastResult.id,
+  };
+};
+
+const infiniteRecipesInput = z.object({
+  limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
+  cursor: recipeCursorSchema.optional(),
+  sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
+});
+
+// Filters are EXISTS checks and ratings are aggregated per row in a LATERAL
+// subquery (rather than joins + GROUP BY) so Postgres can walk the sort index
+// and stop at the limit instead of aggregating every published recipe first.
+const getInfiniteRecipes = async (
+  db: typeof database,
+  input: z.infer<typeof infiniteRecipesInput>,
+  filter: SQL,
+) => {
+  const ratings = db
+    .select({
+      avgRating:
+        sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`.as(
+          "avg_rating",
+        ),
+      ratingsCount: sql<number>`CAST(COUNT(*) as int)`.as("ratings_count"),
+    })
+    .from(recipe_ratings)
+    .where(eq(recipe_ratings.recipeId, recipes.id))
+    .as("ratings");
+
+  const results = await db
+    .select({
+      id: recipes.id,
+      title: recipes.title,
+      description: recipes.description,
+      image: recipes.image,
+      createdAt: recipes.createdAt,
+      slug: recipes.slug,
+      time: recipes.time,
+      difficulty: recipes.difficulty,
+      servings: recipes.servings,
+      createdAtCursor: sql<string>`${recipes.createdAt}::text`,
+      avgRating: ratings.avgRating,
+      ratingsCount: ratings.ratingsCount,
+    })
+    .from(recipes)
+    .innerJoinLateral(ratings, sql`true`)
+    .where(
+      and(
+        isNotNull(recipes.publishedAt),
+        filter,
+        getRecipeCursorCondition(input.sortBy, input.cursor),
+      ),
+    )
+    .orderBy(...getRecipeCursorOrder(input.sortBy))
+    .limit(input.limit);
+
+  return {
+    recipes: results,
+    nextCursor: getNextRecipeCursor(input.sortBy, results, input.limit),
   };
 };
 
@@ -400,60 +460,28 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getInfiniteAllRecipes: publicProcedure
-    .input(
-      z.object({
-        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
-        cursor: recipeCursorSchema.optional(),
-        sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
-      }),
-    )
-    .query(async ({ ctx, input }) => {
-      const query = ctx.db
-        .select({
-          id: recipes.id,
-          title: recipes.title,
-          description: recipes.description,
-          image: recipes.image,
-          createdAt: recipes.createdAt,
-          slug: recipes.slug,
-          time: recipes.time,
-          difficulty: recipes.difficulty,
-          servings: recipes.servings,
-          createdAtCursor: sql<string>`${recipes.createdAt}::text`,
-          avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-          ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
-        })
-        .from(recipes)
-        .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
-        .innerJoin(
-          recipe_categories,
-          eq(recipes.id, recipe_categories.recipeId),
-        )
-        .innerJoin(categories, eq(recipe_categories.categoryId, categories.id))
-        .where(
-          and(
-            isNotNull(recipes.publishedAt),
-            isNotNull(categories.publishedAt),
-            getRecipeCursorCondition(input.sortBy, input.cursor),
-          ),
-        )
-        .groupBy(recipes.id)
-        .orderBy(...getRecipeCursorOrder(input.sortBy))
-        .limit(input.limit);
-
-      const results = await query.execute();
-
-      const nextCursor = getNextRecipeCursor(
-        input.sortBy,
-        results,
-        input.limit,
-      );
-
-      return {
-        recipes: results,
-        nextCursor,
-      };
-    }),
+    .input(infiniteRecipesInput)
+    .query(({ ctx, input }) =>
+      getInfiniteRecipes(
+        ctx.db,
+        input,
+        exists(
+          ctx.db
+            .select({ one: sql`1` })
+            .from(recipe_categories)
+            .innerJoin(
+              categories,
+              eq(recipe_categories.categoryId, categories.id),
+            )
+            .where(
+              and(
+                eq(recipe_categories.recipeId, recipes.id),
+                isNotNull(categories.publishedAt),
+              ),
+            ),
+        ),
+      ),
+    ),
 
   getTotalRecipesCount: publicProcedure.query(async ({ ctx }) => {
     return (
@@ -511,62 +539,29 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getInfiniteRecipesByCategory: publicProcedure
-    .input(
-      z.object({
-        slug: z.string(),
-        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
-        cursor: recipeCursorSchema.optional(),
-        sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
-      }),
-    )
-    .query(async ({ ctx, input }) => {
-      const query = ctx.db
-        .select({
-          id: recipes.id,
-          title: recipes.title,
-          description: recipes.description,
-          image: recipes.image,
-          createdAt: recipes.createdAt,
-          slug: recipes.slug,
-          time: recipes.time,
-          difficulty: recipes.difficulty,
-          servings: recipes.servings,
-          createdAtCursor: sql<string>`${recipes.createdAt}::text`,
-          avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-          ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
-        })
-        .from(recipes)
-        .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
-        .innerJoin(
-          recipe_categories,
-          eq(recipes.id, recipe_categories.recipeId),
-        )
-        .innerJoin(categories, eq(recipe_categories.categoryId, categories.id))
-        .where(
-          and(
-            eq(categories.slug, input.slug),
-            isNotNull(recipes.publishedAt),
-            isNotNull(categories.publishedAt),
-            getRecipeCursorCondition(input.sortBy, input.cursor),
-          ),
-        )
-        .groupBy(recipes.id)
-        .orderBy(...getRecipeCursorOrder(input.sortBy))
-        .limit(input.limit);
-
-      const results = await query.execute();
-
-      const nextCursor = getNextRecipeCursor(
-        input.sortBy,
-        results,
-        input.limit,
-      );
-
-      return {
-        recipes: results,
-        nextCursor,
-      };
-    }),
+    .input(infiniteRecipesInput.extend({ slug: z.string() }))
+    .query(({ ctx, input }) =>
+      getInfiniteRecipes(
+        ctx.db,
+        input,
+        exists(
+          ctx.db
+            .select({ one: sql`1` })
+            .from(recipe_categories)
+            .innerJoin(
+              categories,
+              eq(recipe_categories.categoryId, categories.id),
+            )
+            .where(
+              and(
+                eq(recipe_categories.recipeId, recipes.id),
+                eq(categories.slug, input.slug),
+                isNotNull(categories.publishedAt),
+              ),
+            ),
+        ),
+      ),
+    ),
 
   getRecipesByCategoryCount: publicProcedure
     .input(z.string())
@@ -637,59 +632,26 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getInfiniteRecipesByCuisine: publicProcedure
-    .input(
-      z.object({
-        slug: z.string(),
-        limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
-        cursor: recipeCursorSchema.optional(),
-        sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
-      }),
-    )
-    .query(async ({ ctx, input }) => {
-      const query = ctx.db
-        .select({
-          id: recipes.id,
-          title: recipes.title,
-          description: recipes.description,
-          image: recipes.image,
-          createdAt: recipes.createdAt,
-          slug: recipes.slug,
-          time: recipes.time,
-          difficulty: recipes.difficulty,
-          servings: recipes.servings,
-          createdAtCursor: sql<string>`${recipes.createdAt}::text`,
-          avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-          ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
-        })
-        .from(recipes)
-        .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
-        .innerJoin(recipe_cuisines, eq(recipes.id, recipe_cuisines.recipeId))
-        .innerJoin(cuisines, eq(recipe_cuisines.cuisineId, cuisines.id))
-        .where(
-          and(
-            eq(cuisines.slug, input.slug),
-            isNotNull(recipes.publishedAt),
-            isNotNull(cuisines.publishedAt),
-            getRecipeCursorCondition(input.sortBy, input.cursor),
-          ),
-        )
-        .groupBy(recipes.id)
-        .orderBy(...getRecipeCursorOrder(input.sortBy))
-        .limit(input.limit);
-
-      const results = await query.execute();
-
-      const nextCursor = getNextRecipeCursor(
-        input.sortBy,
-        results,
-        input.limit,
-      );
-
-      return {
-        recipes: results,
-        nextCursor,
-      };
-    }),
+    .input(infiniteRecipesInput.extend({ slug: z.string() }))
+    .query(({ ctx, input }) =>
+      getInfiniteRecipes(
+        ctx.db,
+        input,
+        exists(
+          ctx.db
+            .select({ one: sql`1` })
+            .from(recipe_cuisines)
+            .innerJoin(cuisines, eq(recipe_cuisines.cuisineId, cuisines.id))
+            .where(
+              and(
+                eq(recipe_cuisines.recipeId, recipes.id),
+                eq(cuisines.slug, input.slug),
+                isNotNull(cuisines.publishedAt),
+              ),
+            ),
+        ),
+      ),
+    ),
 
   getRecipesByCuisineCount: publicProcedure
     .input(z.string())
