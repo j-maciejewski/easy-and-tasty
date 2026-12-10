@@ -161,3 +161,14 @@ export const getCuisines = cache(
     tags: [cuisines],
   }),
 );
+
+export const getAlsoViewedRecipes = cache((recipeId: number, slug: string) =>
+  next_cache(
+    () => api.public.recipe.getAlsoViewed(recipeId),
+    [`${recipeId}-also-viewed`],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [recipes, CACHE_TAGS.recipe(slug)],
+    },
+  )(),
+);

@@ -11,7 +11,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { alias, unionAll } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import { verifyPreviewToken } from "@/lib/preview";
@@ -139,30 +139,48 @@ export const publicRecipeRouter = createTRPCRouter({
     .query(async ({ ctx, input: recipeId }) => {
       const thisView = alias(events, "this_view");
       const otherView = alias(events, "other_view");
-      const viewers = sql<number>`COUNT(DISTINCT COALESCE(${otherView.userId}, ${otherView.visitorHash}))`;
       const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
 
+      // One join per identity instead of `visitorHash = … OR userId = …`, so
+      // each side can use its own index
+      const coViews = (sameViewer: SQL) =>
+        ctx.db
+          .select({
+            entityId: sql<number>`${otherView.entityId}`.as("entity_id"),
+            viewer:
+              sql<string>`COALESCE(${otherView.userId}, ${otherView.visitorHash})`.as(
+                "viewer",
+              ),
+          })
+          .from(thisView)
+          .innerJoin(
+            otherView,
+            and(
+              eq(otherView.type, "view"),
+              eq(otherView.entityType, "recipe"),
+              sql`${otherView.entityId} <> ${thisView.entityId}`,
+              sameViewer,
+            ),
+          )
+          .where(
+            and(
+              eq(thisView.type, "view"),
+              eq(thisView.entityType, "recipe"),
+              eq(thisView.entityId, recipeId),
+              gte(thisView.createdAt, since),
+            ),
+          );
+
+      const matches = unionAll(
+        coViews(eq(otherView.visitorHash, thisView.visitorHash)),
+        coViews(eq(otherView.userId, thisView.userId)),
+      ).as("matches");
+      const viewers = sql<number>`COUNT(DISTINCT ${matches.viewer})`;
+
       const ranked = await ctx.db
-        .select({ id: sql<number>`${otherView.entityId}`, viewers })
-        .from(thisView)
-        .innerJoin(
-          otherView,
-          and(
-            eq(otherView.type, "view"),
-            eq(otherView.entityType, "recipe"),
-            sql`${otherView.entityId} <> ${thisView.entityId}`,
-            sql`(${otherView.visitorHash} = ${thisView.visitorHash} OR ${otherView.userId} = ${thisView.userId})`,
-          ),
-        )
-        .where(
-          and(
-            eq(thisView.type, "view"),
-            eq(thisView.entityType, "recipe"),
-            eq(thisView.entityId, recipeId),
-            gte(thisView.createdAt, since),
-          ),
-        )
-        .groupBy(otherView.entityId)
+        .select({ id: matches.entityId, viewers })
+        .from(matches)
+        .groupBy(matches.entityId)
         .orderBy(desc(viewers))
         .limit(4);
 
