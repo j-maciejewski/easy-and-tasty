@@ -4,27 +4,35 @@ import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import type { RouterOutputs } from "@/trpc/react";
 import { api } from "@/trpc/react";
 
-import { RecipeCard } from "./RecipeCards/RecipeCard";
-import {
-  RecipeGridSkeleton,
-  recipeListGridClassName,
-} from "./RecipeGridSkeleton";
+import { RecipeGrid } from "./RecipeGrid";
+import { RecipeGridSkeleton } from "./RecipeGridSkeleton";
 
-export type InfiniteRecipeListProps =
+type RecipesPage = RouterOutputs["public"]["recipe"]["getInfiniteAllRecipes"];
+
+export type InfiniteRecipeListProps = (
   | {
       type: "all";
     }
   | {
       slug: string;
       type: "cuisine" | "category";
-    };
+    }
+) & {
+  /** Server-fetched first page for the default sort */
+  initialPage?: RecipesPage;
+};
 
 export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   const searchParams = useSearchParams();
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const sortBy = searchParams.get("sortBy") || "createdAt";
+  const initialData =
+    props.initialPage && sortBy === "createdAt"
+      ? { pages: [props.initialPage], pageParams: [undefined] }
+      : undefined;
 
   const {
     data: recipes,
@@ -41,6 +49,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
         },
         {
           getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+          initialData,
         },
       )
     : api.public.recipe[
@@ -54,6 +63,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
         },
         {
           getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+          initialData,
         },
       );
 
@@ -98,13 +108,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
 
   return (
     <>
-      <div className={recipeListGridClassName}>
-        {recipes.pages
-          .flatMap((page) => page.recipes)
-          .map((recipe) => (
-            <RecipeCard key={recipe.id} recipe={recipe} />
-          ))}
-      </div>
+      <RecipeGrid recipes={recipes.pages.flatMap((page) => page.recipes)} />
       <div ref={loadMoreRef} />
       {isFetching && (
         <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
