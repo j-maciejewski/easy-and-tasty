@@ -1,26 +1,22 @@
 import "server-only";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 import { CACHE_TAGS } from "@/lib/cacheTags";
 
 /**
- * Expire cached data for the given tags and the statically generated public pages after a content
- * mutation.
+ * Expire cached data for the given tags after a content mutation.
  *
  * Mutations run inside the tRPC route handler, where `updateTag` is unavailable, so tags are expired
  * with `{ expire: 0 }`: the next request renders fresh data instead of one more stale response.
  *
- * Many public pages are prerendered and also read uncached data (home/article sections, article
- * lists, taxonomy previews), so the whole `(app)` route tree is revalidated as well. Pages are
- * regenerated lazily on their next visit.
+ * Every public page reads through the tagged loaders in `@/lib/data`, and their tags are attached to
+ * the prerendered pages too, so expiring a tag regenerates exactly the pages that show that data.
  */
 export function revalidateContent(...tags: string[]) {
   // Content can reference uploaded files, so the media library's usage index may change too.
   for (const tag of new Set([...tags, CACHE_TAGS.media])) {
     revalidateTag(tag, { expire: 0 });
   }
-
-  revalidatePath("/", "layout");
 }
 
 /**

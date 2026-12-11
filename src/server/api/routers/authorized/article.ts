@@ -20,7 +20,7 @@ import {
   pageSectionsSchema,
   stringifyPageSections,
 } from "@/constants/pageSections";
-import { CACHE_TAGS } from "@/lib/cacheTags";
+import { articleCacheTags } from "@/lib/cacheTags";
 import {
   createPreviewToken,
   getPreviewPath,
@@ -57,6 +57,14 @@ const sortableColumns = {
 };
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const getArticleSlugs = async (database: typeof db, ids: number[]) =>
+  (
+    await database
+      .select({ slug: articles.slug })
+      .from(articles)
+      .where(inArray(articles.id, ids))
+  ).map(({ slug }) => slug);
 
 const deleteArticlesWithRelations = async (tx: Transaction, ids: number[]) => {
   await tx
@@ -340,7 +348,7 @@ export const authorizedArticleRouter = createTRPCRouter({
         })
         .returning({ id: articles.id });
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags([input.slug]));
 
       return { id: inserted?.id };
     }),
@@ -358,6 +366,9 @@ export const authorizedArticleRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      // Read before updating: the slug can change.
+      const previousSlugs = await getArticleSlugs(ctx.db, [input.id]);
+
       await ctx.db
         .update(articles)
         .set({
@@ -373,43 +384,47 @@ export const authorizedArticleRouter = createTRPCRouter({
         })
         .where(eq(articles.id, input.id));
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags([...previousSlugs, input.slug]));
     }),
 
   publishArticle: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      const updated = await ctx.db
         .update(articles)
         .set({
           publishedAt: sql`COALESCE(${articles.publishedAt}, now())`,
         })
-        .where(eq(articles.id, input));
+        .where(eq(articles.id, input))
+        .returning({ slug: articles.slug });
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags(updated.map(({ slug }) => slug)));
     }),
 
   unpublishArticle: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      const updated = await ctx.db
         .update(articles)
         .set({
           publishedAt: null,
         })
-        .where(eq(articles.id, input));
+        .where(eq(articles.id, input))
+        .returning({ slug: articles.slug });
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags(updated.map(({ slug }) => slug)));
     }),
 
   deleteArticle: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
+      const slugs = await getArticleSlugs(ctx.db, [input]);
+
       await ctx.db.transaction((tx) =>
         deleteArticlesWithRelations(tx, [input]),
       );
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags(slugs));
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -420,7 +435,7 @@ export const authorizedArticleRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      const updated = await ctx.db
         .update(articles)
         .set({ publishedAt: input.published ? new Date() : null })
         .where(
@@ -428,18 +443,21 @@ export const authorizedArticleRouter = createTRPCRouter({
             inArray(articles.id, input.ids),
             input.published ? isNull(articles.publishedAt) : undefined,
           ),
-        );
+        )
+        .returning({ slug: articles.slug });
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags(updated.map(({ slug }) => slug)));
     }),
 
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input }) => {
+      const slugs = await getArticleSlugs(ctx.db, input.ids);
+
       await ctx.db.transaction((tx) =>
         deleteArticlesWithRelations(tx, input.ids),
       );
 
-      revalidateContent(CACHE_TAGS.articles);
+      revalidateContent(...articleCacheTags(slugs));
     }),
 });

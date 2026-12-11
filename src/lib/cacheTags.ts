@@ -1,6 +1,9 @@
 /**
  * Tags attached to the `unstable_cache` entries in `@/lib/data`. Mutations invalidate them through
  * `@/server/revalidate` so published changes show up immediately instead of after `REVALIDATE_TIME`.
+ *
+ * List entries carry the plural tag (`recipes`, `categories`, ...); single-entity entries carry only
+ * their per-slug tag, so editing one item doesn't drop every other item's cached page.
  */
 export const CACHE_TAGS = {
   seo: "seo",
@@ -13,4 +16,44 @@ export const CACHE_TAGS = {
   media: "media",
   recipe: (slug: string) => `recipe:${slug}`,
   article: (slug: string) => `article:${slug}`,
+  category: (slug: string) => `category:${slug}`,
+  cuisine: (slug: string) => `cuisine:${slug}`,
 } as const;
+
+/** Tags to expire when the given recipes change. Pass both old and new slugs on a rename. */
+export const recipeCacheTags = (slugs: string[]) => [
+  CACHE_TAGS.recipes,
+  ...slugs.map(CACHE_TAGS.recipe),
+];
+
+/** Tags to expire when the given articles change. Pass both old and new slugs on a rename. */
+export const articleCacheTags = (slugs: string[]) => [
+  CACHE_TAGS.articles,
+  ...slugs.map(CACHE_TAGS.article),
+];
+
+/**
+ * Tags to expire when the given categories change. Recipe detail entries list their categories, so
+ * the recipes linked to those categories are expired too.
+ */
+export const categoryCacheTags = (
+  categorySlugs: string[],
+  linkedRecipeSlugs: string[],
+) => [
+  CACHE_TAGS.categories,
+  ...categorySlugs.map(CACHE_TAGS.category),
+  ...linkedRecipeSlugs.map(CACHE_TAGS.recipe),
+];
+
+/**
+ * Tags to expire when the given cuisines change. Recipe detail entries list their cuisines, so the
+ * recipes linked to those cuisines are expired too.
+ */
+export const cuisineCacheTags = (
+  cuisineSlugs: string[],
+  linkedRecipeSlugs: string[],
+) => [
+  CACHE_TAGS.cuisines,
+  ...cuisineSlugs.map(CACHE_TAGS.cuisine),
+  ...linkedRecipeSlugs.map(CACHE_TAGS.recipe),
+];

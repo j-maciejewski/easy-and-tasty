@@ -41,7 +41,7 @@ export const getRecipe = cache((slug: string) =>
     [`${slug}-recipe`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, CACHE_TAGS.recipe(slug), categories, cuisines],
+      tags: [CACHE_TAGS.recipe(slug)],
     },
   )(),
 );
@@ -49,7 +49,7 @@ export const getRecipe = cache((slug: string) =>
 export const getArticle = cache((slug: string) =>
   next_cache(() => api.public.article.getArticle(slug), [`${slug}-article`], {
     revalidate: REVALIDATE_TIME,
-    tags: [articles, CACHE_TAGS.article(slug)],
+    tags: [CACHE_TAGS.article(slug)],
   })(),
 );
 
@@ -94,7 +94,7 @@ export const getRecipesByCuisine = cache((slug: string) =>
     [`${slug}-recipes`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, cuisines],
+      tags: [recipes, CACHE_TAGS.cuisine(slug)],
     },
   )(),
 );
@@ -105,7 +105,7 @@ export const getRecipesByCategory = cache((slug: string) =>
     [`${slug}-recipes`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, categories],
+      tags: [recipes, CACHE_TAGS.category(slug)],
     },
   )(),
 );
@@ -116,7 +116,7 @@ export const getCategory = cache((slug: string) =>
     [`${slug}-category`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [categories],
+      tags: [CACHE_TAGS.category(slug)],
     },
   )(),
 );
@@ -127,7 +127,7 @@ export const getCuisine = cache((slug: string) =>
     [`${slug}-cuisine`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [cuisines],
+      tags: [CACHE_TAGS.cuisine(slug)],
     },
   )(),
 );
@@ -149,7 +149,7 @@ export const getCategoryRecipesCount = cache((slug: string) =>
     [`${slug}-category-recipes-count`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, categories],
+      tags: [recipes, CACHE_TAGS.category(slug)],
     },
   )(),
 );
@@ -160,7 +160,7 @@ export const getCuisineRecipesCount = cache((slug: string) =>
     [`${slug}-cuisine-recipes-count`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, cuisines],
+      tags: [recipes, CACHE_TAGS.cuisine(slug)],
     },
   )(),
 );
@@ -224,7 +224,7 @@ export const getFirstCategoryRecipesPage = cache((slug: string) =>
     [`${slug}-category-recipes-first-page`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, categories],
+      tags: [recipes, CACHE_TAGS.category(slug)],
     },
   )().then(reviveRecipesPage),
 );
@@ -239,7 +239,7 @@ export const getFirstCuisineRecipesPage = cache((slug: string) =>
     [`${slug}-cuisine-recipes-first-page`],
     {
       revalidate: REVALIDATE_TIME,
-      tags: [recipes, cuisines],
+      tags: [recipes, CACHE_TAGS.cuisine(slug)],
     },
   )().then(reviveRecipesPage),
 );
@@ -285,4 +285,41 @@ export const getArticlesForSection = cache(
         createdAt: new Date(article.createdAt),
       })),
     ),
+);
+
+type DatedSlug = {
+  slug: string;
+  updatedAt: Date | null;
+  publishedAt: Date | null;
+};
+
+const reviveDatedSlug = (item: DatedSlug): DatedSlug => ({
+  slug: item.slug,
+  updatedAt: item.updatedAt && new Date(item.updatedAt),
+  publishedAt: item.publishedAt && new Date(item.publishedAt),
+});
+
+export const getSitemapSlugs = cache(() =>
+  next_cache(
+    async () => {
+      const [recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs] =
+        await Promise.all([
+          api.public.recipe.getRecipesSlugs(),
+          api.public.category.getCategoriesSlugs(),
+          api.public.cuisine.getCuisinesSlugs(),
+          api.public.article.getArticlesSlugs(),
+        ]);
+
+      return { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs };
+    },
+    ["sitemap-slugs"],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [recipes, categories, cuisines, articles],
+    },
+  )().then((slugs) => ({
+    ...slugs,
+    recipesSlugs: slugs.recipesSlugs.map(reviveDatedSlug),
+    articlesSlugs: slugs.articlesSlugs.map(reviveDatedSlug),
+  })),
 );
