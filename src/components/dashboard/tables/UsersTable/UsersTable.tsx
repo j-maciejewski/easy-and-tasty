@@ -148,7 +148,7 @@ export const UsersTable = () => {
         <TableToolbar
           search={
             <SearchBar
-              placeholder="Search users..."
+              placeholder="Search users"
               value={query}
               onChange={setQuery}
             />

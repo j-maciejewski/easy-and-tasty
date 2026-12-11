@@ -27,7 +27,8 @@ export const RecipesSummary = () => {
         engagementMetrics={["comments", "bookmarks"]}
       >
         <TopContentList
-          title="Top recipes (last 30 days)"
+          title="Top recipes"
+          description="By views, last 30 days"
           items={data.topViewed.map((recipe) => ({
             ...recipe,
             href: `/recipe/${recipe.slug}`,
@@ -36,7 +37,8 @@ export const RecipesSummary = () => {
         />
         <ActivityList
           title="Latest comments"
-          emptyText="No recent comments."
+          description="Newest first"
+          emptyText="No recent comments"
           items={data.recentComments.map((comment) => ({
             id: comment.id,
             title: comment.recipe.title,
@@ -48,7 +50,8 @@ export const RecipesSummary = () => {
         />
         <ActivityList
           title="Latest bookmarks"
-          emptyText="No recent bookmarks."
+          description="Newest first"
+          emptyText="No recent bookmarks"
           items={data.recentBookmarks.map((bookmark) => ({
             id: bookmark.id,
             title: bookmark.recipe.title,

@@ -173,7 +173,7 @@ export const CategoriesTable = () => {
       <TableToolbar
         search={
           <SearchBar
-            placeholder="Search categories..."
+            placeholder="Search categories"
             value={query}
             onChange={setQuery}
           />

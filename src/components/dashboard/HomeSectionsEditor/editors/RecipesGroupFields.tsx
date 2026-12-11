@@ -60,7 +60,7 @@ export const RecipesGroupFields = ({ draft, setDraft }: DraftEditorProps) => {
           }
         >
           <SelectTrigger id={slugId}>
-            <SelectValue placeholder="Select..." />
+            <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
             {taxonomyOptions.map(({ name, slug }) => (

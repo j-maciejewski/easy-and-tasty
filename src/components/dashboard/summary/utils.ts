@@ -11,34 +11,20 @@ export type WindowCounts = {
 
 export type TrendPoint = { day: string } & Partial<Record<Metric, number>>;
 
+const accent = { light: "oklch(0.56 0.17 35)", dark: "oklch(0.68 0.15 38)" };
+
+// One accent per chart: the metric that leads gets the tomato, the one it is
+// compared with sits in the neutral ramp
 export const chartConfig = {
-  views: {
-    label: "Views",
-    theme: {
-      light: "oklch(0.7 0.14 205)",
-      dark: "oklch(0.76 0.12 210)",
-    },
-  },
+  views: { label: "Views", theme: accent },
   engaged: {
     label: "Engaged",
-    theme: {
-      light: "oklch(0.65 0.15 150)",
-      dark: "oklch(0.72 0.13 150)",
-    },
+    theme: { light: "oklch(0.42 0.008 60)", dark: "oklch(0.82 0.004 70)" },
   },
-  comments: {
-    label: "Comments",
-    theme: {
-      light: "oklch(0.68 0.19 28)",
-      dark: "oklch(0.72 0.16 24)",
-    },
-  },
+  comments: { label: "Comments", theme: accent },
   bookmarks: {
     label: "Bookmarks",
-    theme: {
-      light: "oklch(0.6 0.2 305)",
-      dark: "oklch(0.69 0.16 304)",
-    },
+    theme: { light: "oklch(0.74 0.006 65)", dark: "oklch(0.5 0.005 65)" },
   },
 } satisfies ChartConfig;
 

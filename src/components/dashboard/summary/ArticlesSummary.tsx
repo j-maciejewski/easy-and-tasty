@@ -25,7 +25,8 @@ export const ArticlesSummary = () => {
       engagementMetrics={["comments"]}
     >
       <TopContentList
-        title="Top articles (last 30 days)"
+        title="Top articles"
+        description="By views, last 30 days"
         items={data.topViewed.map((article) => ({
           ...article,
           href: `/articles/${article.slug}`,
@@ -34,7 +35,8 @@ export const ArticlesSummary = () => {
       />
       <ActivityList
         title="Latest comments"
-        emptyText="No recent comments."
+        description="Newest first"
+        emptyText="No recent comments"
         items={data.recentComments.map((comment) => ({
           id: comment.id,
           title: comment.article.title,

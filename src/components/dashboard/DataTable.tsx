@@ -128,8 +128,8 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                 <TableHead
                   key={column.label}
                   className={cn(
-                    "text-foreground/50 select-none",
-                    isRight && "text-right",
+                    "text-muted-foreground font-normal select-none",
+                    isRight && "pr-5 text-right last:pr-5",
                   )}
                   aria-sort={
                     column.sortKey
@@ -146,15 +146,19 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                       type="button"
                       onClick={() => handleChangeSort(column.sortKey as string)}
                       className={cn(
-                        "hover:text-foreground focus-visible:ring-ring/50 -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 outline-none focus-visible:ring-[3px]",
-                        isRight && "flex-row-reverse",
+                        "hover:text-foreground focus-visible:ring-ring/50 relative -mx-1 inline-flex items-center rounded-sm px-1 py-0.5 outline-none focus-visible:ring-[3px]",
                         isActive && "text-foreground",
                       )}
                     >
                       {column.label}
+                      {/* Out of the flow so sortable headers don't widen columns past the viewport */}
                       <SortIcon
                         aria-hidden
-                        className={cn("size-3.5", !isActive && "opacity-40")}
+                        className={cn(
+                          "absolute top-1/2 size-3.5 -translate-y-1/2",
+                          "-right-3.5",
+                          !isActive && "opacity-40",
+                        )}
                       />
                     </button>
                   ) : (
@@ -202,7 +206,7 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                   <TableRow
                     key={key}
                     className={cn(
-                      isSelected && "bg-primary/5 hover:bg-primary/10",
+                      isSelected && "bg-primary/5 hover:bg-primary/8",
                     )}
                   >
                     {selectable && (
@@ -218,8 +222,8 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                       <TableCell
                         key={column.label}
                         className={cn(
-                          "font-medium",
-                          column.align === "right" && "text-right tabular-nums",
+                          column.align === "right" &&
+                            "pr-5 text-right tabular-nums last:pr-5",
                         )}
                       >
                         {column.render(item)}

@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 
-import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-import { KpiTile } from "./KpiTile";
+import { KpiTile, StatCard } from "./KpiTile";
 import { TrendChart } from "./LazyTrendChart";
 import {
   formatNumber,
@@ -23,9 +22,10 @@ type SummarySectionProps = {
   children: ReactNode;
 };
 
+// One column for the content counts plus one per metric
 const kpiGridCols: Record<number, string> = {
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-3",
+  2: "lg:grid-cols-3",
+  3: "lg:grid-cols-4",
 };
 
 export const SummarySection = ({
@@ -42,30 +42,29 @@ export const SummarySection = ({
       return counts ? [{ metric, counts }] : [];
     },
   );
-  const contentTiles = [
-    { label: `Total ${noun}`, value: content.total },
-    { label: "Published", value: content.published },
-    { label: "Drafts", value: content.drafts },
-  ];
+  const label = noun.charAt(0).toUpperCase() + noun.slice(1);
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-3 gap-4">
-        {contentTiles.map((tile) => (
-          <Card key={tile.label} className="gap-1 px-5 py-4">
-            <p className="text-muted-foreground text-xs font-medium">
-              {tile.label}
-            </p>
-            <p className="text-xl font-semibold tabular-nums">
-              {formatNumber(tile.value)}
-            </p>
-          </Card>
-        ))}
-      </div>
-
-      <div className={cn("grid gap-4", kpiGridCols[kpis.length])}>
+    <div className="space-y-4">
+      <div
+        className={cn("grid gap-4 sm:grid-cols-2", kpiGridCols[kpis.length])}
+      >
+        <StatCard
+          label={label}
+          period="all time"
+          value={content.total}
+          change={
+            <span className="text-muted-foreground">
+              <span className="text-foreground tabular-nums">
+                {formatNumber(content.published)}
+              </span>{" "}
+              published
+            </span>
+          }
+          meta={`${formatNumber(content.drafts)} ${content.drafts === 1 ? "draft" : "drafts"}`}
+        />
         {kpis.map(({ metric, counts }) => (
-          <KpiTile key={metric} metric={metric} counts={counts} trend={trend} />
+          <KpiTile key={metric} metric={metric} counts={counts} />
         ))}
       </div>
 

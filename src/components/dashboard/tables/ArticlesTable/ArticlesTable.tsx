@@ -204,7 +204,7 @@ export const ArticlesTable = () => {
         <TableToolbar
           search={
             <SearchBar
-              placeholder="Search articles..."
+              placeholder="Search articles"
               value={query}
               onChange={setQuery}
             />

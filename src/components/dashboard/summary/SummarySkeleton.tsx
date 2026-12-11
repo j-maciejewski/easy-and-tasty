@@ -5,27 +5,22 @@ export const SummarySkeleton = ({ columns = 3 }: { columns?: 2 | 3 }) => {
   const gridCols = columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-3 gap-4">
-        {Array.from({ length: 3 }, (_, idx) => (
-          <Skeleton key={idx} className="h-18 rounded-xl" />
-        ))}
-      </div>
+    <div className="space-y-4">
       <div
         className={cn(
-          "grid gap-4",
-          columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2",
+          "grid gap-4 sm:grid-cols-2",
+          columns === 3 ? "lg:grid-cols-4" : "lg:grid-cols-3",
         )}
       >
-        {Array.from({ length: columns }, (_, idx) => (
-          <Skeleton key={idx} className="h-48 rounded-xl" />
+        {Array.from({ length: columns + 1 }, (_, idx) => (
+          <Skeleton key={idx} className="h-38 rounded-xl" />
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-4 lg:grid-cols-5">
         <Skeleton className="h-96 rounded-xl lg:col-span-3" />
         <Skeleton className="h-96 rounded-xl lg:col-span-2" />
       </div>
-      <div className={cn("grid gap-6", gridCols)}>
+      <div className={cn("grid gap-4", gridCols)}>
         {Array.from({ length: columns }, (_, idx) => (
           <Skeleton key={idx} className="h-80 rounded-xl" />
         ))}
