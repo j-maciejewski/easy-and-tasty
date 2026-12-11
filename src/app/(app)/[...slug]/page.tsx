@@ -91,7 +91,6 @@ export default async function (props: ArticlePageProps) {
   }
 
   const sections = parsePageSections(page?.content);
-  const latestArticles = await getLatestArticles(6, page?.slug);
 
   const sectionRecipesMap = new Map<
     string,
@@ -102,7 +101,7 @@ export default async function (props: ArticlePageProps) {
     Awaited<ReturnType<typeof getArticlesForSection>>
   >();
 
-  await Promise.all(
+  const recipeSectionsLoaded = Promise.all(
     sections.map(async (section) => {
       if (
         section.type !== "recipe_full_card" &&
@@ -132,7 +131,7 @@ export default async function (props: ArticlePageProps) {
     }),
   );
 
-  await Promise.all(
+  const articleSectionsLoaded = Promise.all(
     sections.map(async (section) => {
       if (section.type !== "articles_list") {
         return;
@@ -150,6 +149,12 @@ export default async function (props: ArticlePageProps) {
       );
     }),
   );
+
+  const [latestArticles] = await Promise.all([
+    getLatestArticles(6, page?.slug),
+    recipeSectionsLoaded,
+    articleSectionsLoaded,
+  ]);
 
   if (!page) {
     notFound();
