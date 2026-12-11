@@ -1,12 +1,17 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ArticlesList } from "@/components/app/ArticlesList";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
 import { EmptyState } from "@/components/app/EmptyState";
 import { InfiniteArticleList } from "@/components/app/InfiniteArticleList";
 import { PageHeading } from "@/components/app/PageHeading";
 import { APP_DESCRIPTION } from "@/consts";
-import { getSeo, getTotalArticlesCount } from "@/lib/data";
+import {
+  getFirstArticlesPage,
+  getSeo,
+  getTotalArticlesCount,
+} from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function () {
-  const articlesCount = await getTotalArticlesCount();
+  const [articlesCount, firstPage] = await Promise.all([
+    getTotalArticlesCount(),
+    getFirstArticlesPage(),
+  ]);
 
   return (
     <div className="w-full">
@@ -35,8 +43,12 @@ export default async function () {
         description="Kitchen know-how, ingredient guides and the stories behind our recipes."
       />
       {articlesCount !== 0 ? (
-        <Suspense>
-          <InfiniteArticleList />
+        <Suspense
+          fallback={
+            <ArticlesList articles={firstPage.articles} variant="cards" />
+          }
+        >
+          <InfiniteArticleList initialPage={firstPage} />
         </Suspense>
       ) : (
         <EmptyState

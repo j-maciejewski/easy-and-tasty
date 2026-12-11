@@ -4,14 +4,26 @@ import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import type { RouterOutputs } from "@/trpc/react";
 import { api } from "@/trpc/react";
 
 import { ArticlesList } from "./ArticlesList";
 
-export const InfiniteArticleList = () => {
+type ArticlesPage = RouterOutputs["public"]["article"]["getInfiniteArticles"];
+
+export const InfiniteArticleList = ({
+  initialPage,
+}: {
+  /** Server-fetched first page for the default sort */
+  initialPage?: ArticlesPage;
+}) => {
   const searchParams = useSearchParams();
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const sortBy = searchParams.get("sortBy") || "createdAt";
+  const initialData =
+    initialPage && sortBy === "createdAt"
+      ? { pages: [initialPage], pageParams: [undefined] }
+      : undefined;
 
   const {
     data,
@@ -27,6 +39,7 @@ export const InfiniteArticleList = () => {
     },
     {
       getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
+      initialData,
     },
   );
 
