@@ -16,9 +16,9 @@ export function ToggleThemeButton({ className }: { className?: string }) {
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-sm"
       onClick={() => setTheme(resolvedTheme === "light" ? "dark" : "light")}
-      className={clsx("[&>svg]:size-5", className)}
+      className={clsx("text-muted-foreground hover:text-foreground", className)}
     >
       {resolvedTheme === "dark" ? <Moon /> : <Sun />}
       <span className="sr-only">Toggle theme</span>

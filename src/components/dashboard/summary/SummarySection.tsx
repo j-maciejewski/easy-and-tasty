@@ -69,7 +69,7 @@ export const SummarySection = ({
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-4 lg:grid-cols-5">
         <TrendChart
           className="lg:col-span-3"
           title="Views"
@@ -90,7 +90,7 @@ export const SummarySection = ({
 
       <div
         className={cn(
-          "grid gap-6",
+          "grid gap-4",
           engagementMetrics.length > 1 ? "lg:grid-cols-3" : "lg:grid-cols-2",
         )}
       >

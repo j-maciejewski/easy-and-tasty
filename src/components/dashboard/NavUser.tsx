@@ -42,7 +42,7 @@ export const NavUser = () => {
   const userInfo = (
     <>
       <Avatar className="size-8 rounded-lg">
-        <AvatarFallback className="bg-primary text-primary-foreground rounded-lg text-xs font-semibold">
+        <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border rounded-lg border text-xs font-medium">
           {getInitials(displayName)}
         </AvatarFallback>
       </Avatar>
@@ -75,7 +75,7 @@ export const NavUser = () => {
               ) : (
                 userInfo
               )}
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="text-muted-foreground ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

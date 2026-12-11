@@ -70,7 +70,9 @@ export const EditorLayout = ({
       <form ref={formRef} onSubmit={onSubmit} className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <h1 className="truncate text-2xl font-semibold">{title}</h1>
+            <h1 className="font-display truncate text-2xl font-medium">
+              {title}
+            </h1>
             {isPublished !== undefined && (
               <StatusBadge isPublished={isPublished} />
             )}

@@ -13,6 +13,7 @@ import {
   Navigation,
   Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FC } from "react";
@@ -30,6 +31,7 @@ import {
   Sidebar as SidebarWrapper,
 } from "@/components/ui/sidebar";
 import { Path } from "@/config/paths";
+import logo from "@/public/logo.png";
 
 import { LinkSpinner } from "./LinkSpinner";
 import { NavUser } from "./NavUser";
@@ -98,11 +100,18 @@ export const Sidebar = () => {
               asChild
               size="lg"
               tooltip="Go to site"
-              className="text-2xl font-semibold"
+              className="h-10 hover:bg-transparent"
             >
               <Link href={Path.HOME}>
-                <ChefHat className="ml-1 size-6!" />
-                <span>easy and tasty</span>
+                <ChefHat className="text-sidebar-primary hidden size-4! group-data-[collapsible=icon]:block" />
+                <Image
+                  src={logo}
+                  alt="Easy and Tasty"
+                  height={24}
+                  className="h-6 w-auto group-data-[collapsible=icon]:hidden"
+                  sizes="145px"
+                  priority
+                />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -120,6 +129,7 @@ export const Sidebar = () => {
                       asChild
                       tooltip={item.label}
                       isActive={isItemActive(pathname, item)}
+                      className="[&>svg]:text-sidebar-foreground/60 data-[active=true]:[&>svg]:text-sidebar-primary"
                     >
                       <Link href={item.url}>
                         <item.icon />
