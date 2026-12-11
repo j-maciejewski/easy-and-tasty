@@ -45,7 +45,7 @@ export const EntityStats = ({
         <Skeleton className="h-8 w-80 rounded-lg" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, idx) => (
-            <Skeleton key={idx} className="h-18 rounded-xl" />
+            <Skeleton key={idx} className="h-24 rounded-xl" />
           ))}
         </div>
         <Skeleton className="h-96 rounded-xl" />
@@ -55,19 +55,35 @@ export const EntityStats = ({
 
   const isRecipe = entityType === "recipe";
   const tiles = [
-    { label: "Views · all time", value: formatNumber(data.allTime.views) },
-    { label: "Views · last 30 days", value: formatNumber(data.recent.views) },
-    { label: "Comments · all time", value: formatNumber(data.comments) },
+    {
+      label: "Views",
+      period: "all time",
+      value: formatNumber(data.allTime.views),
+    },
+    {
+      label: "Views",
+      period: "30 days",
+      value: formatNumber(data.recent.views),
+    },
+    {
+      label: "Comments",
+      period: "all time",
+      value: formatNumber(data.comments),
+    },
     ...(isRecipe
       ? [
           {
-            label: "Bookmarks · all time",
+            label: "Bookmarks",
+            period: "all time",
             value: formatNumber(data.bookmarks),
           },
           {
             label: "Rating",
+            period: data.ratings.count
+              ? `${formatNumber(data.ratings.count)} votes`
+              : "no votes",
             value: data.ratings.count
-              ? `${averageFormat.format(data.ratings.average)}★ (${formatNumber(data.ratings.count)})`
+              ? `${averageFormat.format(data.ratings.average)} / 5`
               : "—",
           },
         ]
@@ -77,7 +93,9 @@ export const EntityStats = ({
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2">
-        <h2 className="truncate text-xl font-semibold">{data.title}</h2>
+        <h2 className="font-display truncate text-2xl font-medium">
+          {data.title}
+        </h2>
         <Link
           href={data.href}
           target="_blank"
@@ -91,11 +109,14 @@ export const EntityStats = ({
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         {tiles.map((tile) => (
-          <Card key={tile.label} className="gap-1 px-5 py-4">
-            <p className="text-muted-foreground text-xs font-medium">
-              {tile.label}
+          <Card key={`${tile.label}-${tile.period}`} className="gap-0 p-5">
+            <p className="text-muted-foreground text-sm">
+              <span className="text-foreground">{tile.label}</span> ·{" "}
+              {tile.period}
             </p>
-            <p className="text-xl font-semibold tabular-nums">{tile.value}</p>
+            <p className="mt-3 text-2xl font-medium tabular-nums">
+              {tile.value}
+            </p>
           </Card>
         ))}
       </div>
@@ -108,12 +129,12 @@ export const EntityStats = ({
         data={data.trend}
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <EngagementFunnel totals={data.recent} conversions={[]} />
         <BarList
           title="Traffic sources"
           description="Last 30 days"
-          emptyText="No views in the last 30 days."
+          emptyText="No views in the last 30 days"
           items={data.sources.map((source) => ({
             key: source.source,
             label: source.source,
@@ -123,7 +144,7 @@ export const EntityStats = ({
         <BarList
           title="Shares by channel"
           description="Last 30 days"
-          emptyText="No shares in the last 30 days."
+          emptyText="No shares in the last 30 days"
           items={data.shareChannels.map((share) => ({
             key: share.channel,
             label: shareChannelLabels[share.channel] ?? share.channel,

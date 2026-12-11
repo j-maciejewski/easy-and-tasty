@@ -4,7 +4,6 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -27,15 +26,16 @@ const gridClassName =
   "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
 export const UsageBadge = ({ count }: { count: number }) => (
-  <Badge
-    className={
-      count
-        ? "border-success/30 bg-success/10 text-success"
-        : "border-warning/30 bg-warning/10 text-warning"
-    }
-  >
+  <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
+    <span
+      aria-hidden
+      className={cn(
+        "size-1.5 rounded-full",
+        count ? "bg-success" : "bg-warning",
+      )}
+    />
     {count ? `Used in ${count}` : "Unused"}
-  </Badge>
+  </span>
 );
 
 const MediaThumbnail = ({ src, alt }: { src: string; alt: string }) => {
@@ -92,10 +92,10 @@ const MediaTile = ({
       >
         <MediaThumbnail src={item.url} alt={item.name} />
         <div className="space-y-1.5 p-3">
-          <p className="truncate text-sm font-medium" title={item.name}>
+          <p className="truncate text-sm" title={item.name}>
             {item.name}
           </p>
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground font-mono text-xs tabular-nums">
             {formatFileSize(item.size)} · {formatUploadDate(item.uploadedAt)}
           </p>
           <UsageBadge count={item.usages.length} />
@@ -142,7 +142,7 @@ export const MediaGrid = ({
             <div className="space-y-2 p-3">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />
-              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-4 w-16" />
             </div>
           </div>
         ))}

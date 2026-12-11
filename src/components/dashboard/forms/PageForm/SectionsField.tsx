@@ -80,7 +80,7 @@ export const SectionsField = () => {
   return (
     <FormSection
       title="Sections"
-      description="Build the article body from reorderable blocks."
+      description="Build the article body from reorderable blocks"
       action={
         <Button type="button" variant="outline" onClick={openAddDialog}>
           <Plus />

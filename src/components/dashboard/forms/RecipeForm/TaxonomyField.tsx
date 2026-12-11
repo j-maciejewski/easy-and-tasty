@@ -33,13 +33,13 @@ export const TaxonomyField = ({
             key={option.label}
             variant="outline"
             tabIndex={0}
-            className="bg-input cursor-pointer text-nowrap"
+            className="bg-input hover:bg-accent h-7 cursor-pointer gap-1.5 rounded-md px-2 text-sm font-normal text-nowrap transition-colors"
             onClick={() => {
               onChange(value.filter((_value) => option.value !== _value));
             }}
           >
             {option.label}
-            <X className="text-destructive ml-2 size-4" />
+            <X className="text-muted-foreground size-3.5!" />
           </Badge>
         ))}
       <MultiSelect
@@ -57,8 +57,11 @@ export const TaxonomyField = ({
         }}
       >
         <div>
-          <Badge variant="outline" className="bg-input h-full cursor-pointer">
-            <Plus className="size-3" />
+          <Badge
+            variant="outline"
+            className="bg-input hover:bg-accent text-muted-foreground size-7 cursor-pointer rounded-md transition-colors"
+          >
+            <Plus className="size-3.5!" />
           </Badge>
         </div>
       </MultiSelect>

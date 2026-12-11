@@ -203,7 +203,7 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
           <div className="min-w-0 space-y-6 lg:col-span-2">
             <FormSection
               title="Basics"
-              description="The title and short description shown on cards."
+              description="The title and short description shown on cards"
             >
               <FormField
                 control={form.control}
