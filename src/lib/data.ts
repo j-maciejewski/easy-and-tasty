@@ -81,11 +81,16 @@ export const getLatestArticles = cache((limit: number, excludeSlug?: string) =>
   ),
 );
 
+export const SUGGESTED_RECIPES_COUNT = 6;
+
+// The cached random set is shared by every recipe page, so it carries one spare
+// for the page to drop its own recipe and still show a full list.
 export const getSuggestedRecipes = cache((key: string) =>
-  next_cache(() => api.public.recipe.getRandomRecipes(6), [key], {
-    revalidate: REVALIDATE_TIME,
-    tags: [recipes],
-  })(),
+  next_cache(
+    () => api.public.recipe.getRandomRecipes(SUGGESTED_RECIPES_COUNT + 1),
+    [key],
+    { revalidate: REVALIDATE_TIME, tags: [recipes] },
+  )(),
 );
 
 export const getRecipesByCuisine = cache((slug: string) =>
