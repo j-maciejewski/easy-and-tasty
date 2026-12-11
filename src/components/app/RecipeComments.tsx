@@ -49,7 +49,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
   const addComment = api.authenticated.comment.addComment.useMutation({
     onSuccess: () => {
       setCommentText("");
-      toast.success("Comment added successfully!");
+      toast.success("Comment posted");
       void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
@@ -61,7 +61,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
     onSuccess: () => {
       setEditingCommentId(null);
       setEditText("");
-      toast.success("Comment updated successfully!");
+      toast.success("Comment updated");
       void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
@@ -71,7 +71,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
 
   const deleteComment = api.authenticated.comment.deleteComment.useMutation({
     onSuccess: () => {
-      toast.success("Comment deleted successfully!");
+      toast.success("Comment deleted");
       void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
@@ -99,7 +99,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
 
   const handleSubmitComment = () => {
     if (!session) {
-      toast.error("Please sign in to comment");
+      toast.error("Sign in to comment");
       return;
     }
 
@@ -162,7 +162,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
 
   const handleLikeToggle = (commentId: number, isLiked: boolean) => {
     if (!session) {
-      toast.error("Please sign in to like comments");
+      toast.error("Sign in to like comments");
       return;
     }
 
@@ -193,7 +193,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
       {session ? (
         <div className="mb-6">
           <Textarea
-            placeholder="Share your thoughts about this recipe..."
+            placeholder="Add a comment"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             className="mb-2 min-h-25"
@@ -207,14 +207,14 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
               onClick={handleSubmitComment}
               disabled={addComment.isPending || !commentText.trim()}
             >
-              {addComment.isPending ? "Posting..." : "Post Comment"}
+              {addComment.isPending ? "Posting…" : "Post comment"}
             </Button>
           </div>
         </div>
       ) : (
         <div className="bg-card mb-6 rounded-2xl p-4 text-center">
           <p className="text-muted-foreground text-sm">
-            Please sign in to leave a comment
+            Sign in to leave a comment
           </p>
         </div>
       )}
@@ -226,7 +226,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
         <CommentListSkeleton />
       ) : comments.length === 0 ? (
         <div className="text-muted-foreground py-8 text-center">
-          No comments yet. Be the first to share your thoughts!
+          No comments yet
         </div>
       ) : (
         <div className="space-y-4">
@@ -353,7 +353,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
                           onClick={() => handleSaveEdit(comment.id)}
                           disabled={editComment.isPending || !editText.trim()}
                         >
-                          {editComment.isPending ? "Saving..." : "Save"}
+                          {editComment.isPending ? "Saving…" : "Save"}
                         </Button>
                       </div>
                     </div>

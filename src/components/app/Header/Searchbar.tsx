@@ -77,7 +77,7 @@ export const Searchbar = () => {
         type="search"
         aria-label="Search recipes"
         placeholder="Search recipes"
-        className="peer/input bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-56 rounded-full border-transparent pl-10 shadow-none transition-[width,background-color] duration-300 focus-visible:w-72 motion-reduce:transition-none xl:w-64 xl:focus-visible:w-80"
+        className="peer/input bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-60 rounded-full border-transparent pl-10 shadow-none transition-colors duration-150 xl:w-72"
         value={query}
         onChange={handleChange}
       />

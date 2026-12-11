@@ -280,13 +280,13 @@ export default async function (props: ArticlePageProps) {
           ]}
           shareConfig={{
             path: `/${page.slug}`,
-            text: "Check out this awesome article!",
+            text: "An article from Easy and Tasty",
             type: "article",
             id: page.id,
           }}
           structuredData={!preview}
         />
-        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
+        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight md:text-6xl">
           {page.title}
         </h1>
         <time

@@ -52,7 +52,7 @@ const NavigationGroup = ({
       </button>
       <ul
         className={clsx(
-          "border-border ml-8 flex flex-col overflow-hidden border-l transition-all duration-300 motion-reduce:transition-none",
+          "border-border ml-8 flex flex-col overflow-hidden border-l transition-[height,margin] duration-300 motion-reduce:transition-none",
           isOpen ? "my-1 h-[calc-size(auto,size)]" : "h-0",
         )}
       >

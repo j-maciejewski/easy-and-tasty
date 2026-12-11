@@ -188,7 +188,7 @@ export default async function () {
             className={clsx("py-14 md:py-20", ctaToneClasses[section.tone])}
           >
             <div className="width-content mx-auto px-4">
-              <p className="font-display max-w-3xl text-3xl leading-tight font-bold tracking-tight md:text-5xl">
+              <p className="font-display max-w-3xl text-3xl leading-tight font-semibold tracking-tight md:text-5xl">
                 {section.title}
               </p>
               {section.subtitle && (

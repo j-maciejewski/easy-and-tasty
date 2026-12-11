@@ -102,7 +102,7 @@ export const SignUpForm = ({ setView, type, notice }: AuthFormProps) => {
           Create an account
         </Button>
       </form>
-      <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs tracking-wide">
+      <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs">
         <Separator className="flex-1" />
         <span>or</span>
         <Separator className="flex-1" />

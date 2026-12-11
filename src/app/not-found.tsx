@@ -13,7 +13,7 @@ export default function () {
         className="mb-6 max-md:size-40 md:size-60"
       />
 
-      <h1 className="font-display text-primary mb-4 text-center text-5xl font-bold tracking-tight md:text-6xl">
+      <h1 className="font-display text-primary mb-4 text-center text-5xl font-semibold tracking-tight md:text-6xl">
         Page not found
       </h1>
       <p className="text-muted-foreground mb-8 max-w-md text-center text-lg">

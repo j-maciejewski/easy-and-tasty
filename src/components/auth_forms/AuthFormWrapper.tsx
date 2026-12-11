@@ -46,7 +46,7 @@ export const AuthFormWrapper = ({
       className={cn(
         "w-full",
         type === "page"
-          ? "from-primary/20 mx-auto max-w-md bg-linear-to-b"
+          ? "mx-auto max-w-md"
           : "border-none bg-transparent shadow-none",
       )}
       data-view="auth"

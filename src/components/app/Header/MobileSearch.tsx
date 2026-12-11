@@ -68,9 +68,7 @@ interface SectionProps {
 const Section = ({ title, action, children }: SectionProps) => (
   <section className="px-4 pt-5">
     <div className="mb-2 flex min-h-8 items-center justify-between">
-      <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-        {title}
-      </h2>
+      <h2 className="text-muted-foreground text-sm font-medium">{title}</h2>
       {action}
     </div>
     {children}
@@ -291,7 +289,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
     return (
       <>
         <p
-          className="text-muted-foreground px-4 pt-4 pb-1 text-xs font-semibold tracking-wider uppercase"
+          className="text-muted-foreground px-4 pt-4 pb-1 text-sm font-medium"
           aria-live="polite"
         >
           {data.length === 1 ? "1 recipe" : `${data.length} recipes`}

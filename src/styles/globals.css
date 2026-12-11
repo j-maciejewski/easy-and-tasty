@@ -78,7 +78,7 @@
     --card-foreground: oklch(0.09 0.005 49);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.09 0.005 49);
-    --primary: oklch(0.75 0.23 25);
+    --primary: oklch(0.56 0.17 35);
     --primary-foreground: oklch(0.98 0.013 85);
     --secondary: oklch(0.96 0.014 85);
     --secondary-foreground: oklch(0.14 0.025 49);
@@ -90,7 +90,7 @@
     --destructive-foreground: oklch(0.98 0.013 85);
     --border: oklch(0.9 0.012 85);
     --input: oklch(0.97 0 0);
-    --ring: oklch(0.75 0.23 25);
+    --ring: oklch(0.56 0.17 35);
     --sidebar: oklch(0.97 0.006 85);
   }
 

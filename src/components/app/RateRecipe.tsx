@@ -79,7 +79,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
   const rateRecipe = api.authenticated.recipe.rateRecipe.useMutation({
     onMutate: ({ score }) => applyOptimistic(score),
     onSuccess: () => {
-      toast.success("Rating submitted!");
+      toast.success("Rating saved");
     },
     onError: (error, _vars, context) => {
       rollback(context);

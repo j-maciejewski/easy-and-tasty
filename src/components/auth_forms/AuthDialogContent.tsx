@@ -35,7 +35,7 @@ export const AuthDialogContent = ({
   <DialogContent
     data-view="auth"
     aria-describedby={undefined}
-    className="from-primary/20 bg-card max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto bg-linear-to-b p-0 sm:max-w-md"
+    className="bg-card max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-md"
   >
     <VisuallyHidden.Root>
       <DialogTitle>{title}</DialogTitle>

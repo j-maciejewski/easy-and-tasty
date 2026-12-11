@@ -120,7 +120,7 @@ export default async function (props: RecipePageProps) {
           ]}
           shareConfig={{
             path: `/recipe/${recipe.slug}`,
-            text: "Check out this awesome recipe!",
+            text: "A recipe from Easy and Tasty",
             type: "recipe",
             id: recipe.id,
           }}
@@ -128,7 +128,7 @@ export default async function (props: RecipePageProps) {
           printable
           structuredData={!preview}
         />
-        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
+        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight md:text-6xl">
           {recipe.title}
         </h1>
         {recipe.description && (
