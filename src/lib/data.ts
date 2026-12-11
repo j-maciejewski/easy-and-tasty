@@ -203,10 +203,12 @@ const reviveRecipesPage = (page: RecipesPage): RecipesPage => ({
   })),
 });
 
-export const getFirstAllRecipesPage = cache(() =>
+export type RecipeSortBy = "createdAt" | "title";
+
+export const getFirstAllRecipesPage = cache((sortBy: RecipeSortBy) =>
   next_cache(
-    () => api.public.recipe.getInfiniteAllRecipes({ sortBy: "createdAt" }),
-    ["all-recipes-first-page"],
+    () => api.public.recipe.getInfiniteAllRecipes({ sortBy }),
+    [`all-recipes-first-page-${sortBy}`],
     {
       revalidate: REVALIDATE_TIME,
       tags: [recipes, categories],
@@ -214,34 +216,28 @@ export const getFirstAllRecipesPage = cache(() =>
   )().then(reviveRecipesPage),
 );
 
-export const getFirstCategoryRecipesPage = cache((slug: string) =>
-  next_cache(
-    () =>
-      api.public.recipe.getInfiniteRecipesByCategory({
-        slug,
-        sortBy: "createdAt",
-      }),
-    [`${slug}-category-recipes-first-page`],
-    {
-      revalidate: REVALIDATE_TIME,
-      tags: [recipes, CACHE_TAGS.category(slug)],
-    },
-  )().then(reviveRecipesPage),
+export const getFirstCategoryRecipesPage = cache(
+  (slug: string, sortBy: RecipeSortBy) =>
+    next_cache(
+      () => api.public.recipe.getInfiniteRecipesByCategory({ slug, sortBy }),
+      [`${slug}-category-recipes-first-page-${sortBy}`],
+      {
+        revalidate: REVALIDATE_TIME,
+        tags: [recipes, CACHE_TAGS.category(slug)],
+      },
+    )().then(reviveRecipesPage),
 );
 
-export const getFirstCuisineRecipesPage = cache((slug: string) =>
-  next_cache(
-    () =>
-      api.public.recipe.getInfiniteRecipesByCuisine({
-        slug,
-        sortBy: "createdAt",
-      }),
-    [`${slug}-cuisine-recipes-first-page`],
-    {
-      revalidate: REVALIDATE_TIME,
-      tags: [recipes, CACHE_TAGS.cuisine(slug)],
-    },
-  )().then(reviveRecipesPage),
+export const getFirstCuisineRecipesPage = cache(
+  (slug: string, sortBy: RecipeSortBy) =>
+    next_cache(
+      () => api.public.recipe.getInfiniteRecipesByCuisine({ slug, sortBy }),
+      [`${slug}-cuisine-recipes-first-page-${sortBy}`],
+      {
+        revalidate: REVALIDATE_TIME,
+        tags: [recipes, CACHE_TAGS.cuisine(slug)],
+      },
+    )().then(reviveRecipesPage),
 );
 
 type ArticlesPage = Awaited<
