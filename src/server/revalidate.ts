@@ -20,12 +20,12 @@ export function revalidateContent(...tags: string[]) {
 }
 
 /**
- * Refresh a single recipe's cached detail after a user rates it, so its rating summary updates.
- * Uses stale-while-revalidate, since ratings are frequent and a slightly stale average is harmless.
- * Listings that show ratings catch up within `REVALIDATE_TIME`.
+ * Expire a single recipe's cached detail after a user rates it. Expired immediately rather than
+ * stale-while-revalidate, because the rater refreshes the page right away and expects their rating
+ * reflected in the average. Listings that show ratings catch up within `REVALIDATE_TIME`.
  */
 export function revalidateRecipeRating(slug: string) {
-  revalidateTag(CACHE_TAGS.recipe(slug), "max");
+  revalidateTag(CACHE_TAGS.recipe(slug), { expire: 0 });
 }
 
 /** Expire the media library listing after files are uploaded, deleted or renamed. */
