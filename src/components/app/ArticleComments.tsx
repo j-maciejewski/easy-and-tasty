@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { CommentListSkeleton } from "@/components/app/CommentListSkeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,20 +25,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { api, type RouterOutputs } from "@/trpc/react";
-
-type Comment =
-  RouterOutputs["public"]["comment"]["getCommentsByArticleId"][number];
+import { api } from "@/trpc/react";
 
 interface ArticleCommentsProps {
   articleId: number;
-  initialComments?: Comment[];
 }
 
-export const ArticleComments = ({
-  articleId,
-  initialComments = [],
-}: ArticleCommentsProps) => {
+export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   const { data: session } = useSession();
   const [commentText, setCommentText] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
@@ -47,10 +41,9 @@ export const ArticleComments = ({
 
   const utils = api.useUtils();
 
-  const { data: comments = initialComments } =
+  const { data: comments = [], isPending } =
     api.public.comment.getCommentsByArticleId.useQuery({
       articleId,
-      userId: session?.user?.id,
     });
 
   const addComment = api.authenticated.comment.addArticleComment.useMutation({
@@ -59,7 +52,6 @@ export const ArticleComments = ({
       toast.success("Comment added successfully!");
       void utils.public.comment.getCommentsByArticleId.invalidate({
         articleId,
-        userId: session?.user?.id,
       });
     },
     onError: (error) => {
@@ -74,7 +66,6 @@ export const ArticleComments = ({
       toast.success("Comment updated successfully!");
       void utils.public.comment.getCommentsByArticleId.invalidate({
         articleId,
-        userId: session?.user?.id,
       });
     },
     onError: (error) => {
@@ -88,7 +79,6 @@ export const ArticleComments = ({
         toast.success("Comment deleted successfully!");
         void utils.public.comment.getCommentsByArticleId.invalidate({
           articleId,
-          userId: session?.user?.id,
         });
       },
       onError: (error) => {
@@ -100,7 +90,6 @@ export const ArticleComments = ({
     onSuccess: () => {
       void utils.public.comment.getCommentsByArticleId.invalidate({
         articleId,
-        userId: session?.user?.id,
       });
     },
     onError: (error) => {
@@ -113,7 +102,6 @@ export const ArticleComments = ({
       onSuccess: () => {
         void utils.public.comment.getCommentsByArticleId.invalidate({
           articleId,
-          userId: session?.user?.id,
         });
       },
       onError: (error) => {
@@ -210,7 +198,7 @@ export const ArticleComments = ({
   return (
     <div className="mt-12 border-t pt-10">
       <h3 className="font-display mb-5 text-2xl font-semibold tracking-tight">
-        Comments ({comments.length})
+        Comments{!isPending && ` (${comments.length})`}
       </h3>
 
       {session ? (
@@ -244,7 +232,9 @@ export const ArticleComments = ({
 
       <Separator className="mb-6" />
 
-      {comments.length === 0 ? (
+      {isPending ? (
+        <CommentListSkeleton />
+      ) : comments.length === 0 ? (
         <div className="text-muted-foreground py-8 text-center">
           No comments yet. Be the first to share your thoughts!
         </div>

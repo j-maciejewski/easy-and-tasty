@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { CommentListSkeleton } from "@/components/app/CommentListSkeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,20 +25,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { api, type RouterOutputs } from "@/trpc/react";
-
-type Comment =
-  RouterOutputs["public"]["comment"]["getCommentsByRecipeId"][number];
+import { api } from "@/trpc/react";
 
 interface RecipeCommentsProps {
   recipeId: number;
-  initialComments?: Comment[];
 }
 
-export const RecipeComments = ({
-  recipeId,
-  initialComments = [],
-}: RecipeCommentsProps) => {
+export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
   const { data: session } = useSession();
   const [commentText, setCommentText] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
@@ -47,20 +41,16 @@ export const RecipeComments = ({
 
   const utils = api.useUtils();
 
-  const { data: comments = initialComments } =
+  const { data: comments = [], isPending } =
     api.public.comment.getCommentsByRecipeId.useQuery({
       recipeId,
-      userId: session?.user?.id,
     });
 
   const addComment = api.authenticated.comment.addComment.useMutation({
     onSuccess: () => {
       setCommentText("");
       toast.success("Comment added successfully!");
-      void utils.public.comment.getCommentsByRecipeId.invalidate({
-        recipeId,
-        userId: session?.user?.id,
-      });
+      void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
       toast.error(error.message || "Failed to add comment");
@@ -72,10 +62,7 @@ export const RecipeComments = ({
       setEditingCommentId(null);
       setEditText("");
       toast.success("Comment updated successfully!");
-      void utils.public.comment.getCommentsByRecipeId.invalidate({
-        recipeId,
-        userId: session?.user?.id,
-      });
+      void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
       toast.error(error.message || "Failed to update comment");
@@ -85,10 +72,7 @@ export const RecipeComments = ({
   const deleteComment = api.authenticated.comment.deleteComment.useMutation({
     onSuccess: () => {
       toast.success("Comment deleted successfully!");
-      void utils.public.comment.getCommentsByRecipeId.invalidate({
-        recipeId,
-        userId: session?.user?.id,
-      });
+      void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
       toast.error(error.message || "Failed to delete comment");
@@ -97,10 +81,7 @@ export const RecipeComments = ({
 
   const likeComment = api.authenticated.comment.likeComment.useMutation({
     onSuccess: () => {
-      void utils.public.comment.getCommentsByRecipeId.invalidate({
-        recipeId,
-        userId: session?.user?.id,
-      });
+      void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
       toast.error(error.message || "Failed to like comment");
@@ -109,10 +90,7 @@ export const RecipeComments = ({
 
   const unlikeComment = api.authenticated.comment.unlikeComment.useMutation({
     onSuccess: () => {
-      void utils.public.comment.getCommentsByRecipeId.invalidate({
-        recipeId,
-        userId: session?.user?.id,
-      });
+      void utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId });
     },
     onError: (error) => {
       toast.error(error.message || "Failed to unlike comment");
@@ -208,7 +186,7 @@ export const RecipeComments = ({
   return (
     <div className="mt-12 border-t pt-10">
       <h3 className="font-display mb-5 text-2xl font-semibold tracking-tight">
-        Comments ({comments.length})
+        Comments{!isPending && ` (${comments.length})`}
       </h3>
 
       {/* Add Comment Form */}
@@ -244,7 +222,9 @@ export const RecipeComments = ({
       <Separator className="mb-6" />
 
       {/* Comments List */}
-      {comments.length === 0 ? (
+      {isPending ? (
+        <CommentListSkeleton />
+      ) : comments.length === 0 ? (
         <div className="text-muted-foreground py-8 text-center">
           No comments yet. Be the first to share your thoughts!
         </div>
