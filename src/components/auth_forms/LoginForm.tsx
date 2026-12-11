@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Path } from "@/config/paths";
 import { safeCallbackUrl } from "@/lib/utils";
+import { api } from "@/trpc/react";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
@@ -35,6 +36,7 @@ const getAuthErrorMessage = (code: string | null): string | null => {
 
 export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
   const router = useRouter();
+  const utils = api.useUtils();
   const searchParams = useSearchParams();
   const defaultCallbackUrl = type === "page" ? Path.POST_LOGIN : Path.HOME;
   const callbackUrl = safeCallbackUrl(
@@ -82,6 +84,9 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
         return;
       }
 
+      // Comment queries resolve like state from the session cookie, not
+      // their input, so cached results from before sign-in are stale.
+      void utils.public.comment.invalidate();
       router.push(callbackUrl);
       router.refresh();
     } catch (_error) {

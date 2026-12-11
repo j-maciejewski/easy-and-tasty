@@ -18,10 +18,10 @@ export const publicCommentRouter = createTRPCRouter({
     .input(
       z.object({
         recipeId: z.number().positive(),
-        userId: z.string().optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
+      const userId = (await ctx.getSession())?.user.id;
       return await ctx.db
         .select({
           id: comments.id,
@@ -33,8 +33,8 @@ export const publicCommentRouter = createTRPCRouter({
             name: users.name,
           },
           likesCount: sql<number>`CAST(COUNT(DISTINCT ${comment_likes.id}) as int)`,
-          isLikedByUser: input.userId
-            ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${comment_likes.userId} = ${input.userId} THEN 1 END) as int) > 0`
+          isLikedByUser: userId
+            ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${comment_likes.userId} = ${userId} THEN 1 END) as int) > 0`
             : sql<boolean>`false`,
         })
         .from(comments)
@@ -50,10 +50,10 @@ export const publicCommentRouter = createTRPCRouter({
     .input(
       z.object({
         articleId: z.number().positive(),
-        userId: z.string().optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
+      const userId = (await ctx.getSession())?.user.id;
       return await ctx.db
         .select({
           id: article_comments.id,
@@ -65,8 +65,8 @@ export const publicCommentRouter = createTRPCRouter({
             name: users.name,
           },
           likesCount: sql<number>`CAST(COUNT(DISTINCT ${article_comment_likes.id}) as int)`,
-          isLikedByUser: input.userId
-            ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${article_comment_likes.userId} = ${input.userId} THEN 1 END) as int) > 0`
+          isLikedByUser: userId
+            ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${article_comment_likes.userId} = ${userId} THEN 1 END) as int) > 0`
             : sql<boolean>`false`,
         })
         .from(article_comments)
