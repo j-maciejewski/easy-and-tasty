@@ -14,10 +14,15 @@ export namespace ArticleCard {
       image: string | null;
       createdAt: Date;
     };
+    /** Load the image eagerly at high priority, for cards likely above the fold */
+    priority?: boolean;
   }
 }
 
-export const ArticleCard = ({ article }: ArticleCard.Props) => {
+export const ArticleCard = ({
+  article,
+  priority = false,
+}: ArticleCard.Props) => {
   const formattedDate = new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -39,6 +44,8 @@ export const ArticleCard = ({ article }: ArticleCard.Props) => {
               sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
               height={360}
               alt={article.title}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : undefined}
               className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
             />
           )}

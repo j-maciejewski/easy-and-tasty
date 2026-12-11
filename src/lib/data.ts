@@ -244,6 +244,30 @@ export const getFirstCuisineRecipesPage = cache((slug: string) =>
   )().then(reviveRecipesPage),
 );
 
+type ArticlesPage = Awaited<
+  ReturnType<typeof api.public.article.getInfiniteArticles>
+>;
+
+export const getFirstArticlesPage = cache(() =>
+  next_cache(
+    () => api.public.article.getInfiniteArticles({ sortBy: "createdAt" }),
+    ["articles-first-page"],
+    {
+      revalidate: REVALIDATE_TIME,
+      tags: [articles],
+    },
+  )().then(
+    (page): ArticlesPage => ({
+      ...page,
+      articles: page.articles.map((article) => ({
+        ...article,
+        createdAt: new Date(article.createdAt),
+        publishedAt: article.publishedAt && new Date(article.publishedAt),
+      })),
+    }),
+  ),
+);
+
 type RecipesForSectionInput = Parameters<
   typeof api.public.recipe.getRecipesForSection
 >[0];
