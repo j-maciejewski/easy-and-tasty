@@ -37,7 +37,7 @@ export const Footer = () => {
       <div className="width-content mx-auto px-4">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-md">
-            <p className="font-display text-2xl font-semibold tracking-tight text-white">
+            <p className="font-display text-2xl font-medium tracking-tight text-white">
               Home cooking, without the fuss.
             </p>
             <p className="mt-3 text-sm leading-relaxed">

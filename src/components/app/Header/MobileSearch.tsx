@@ -274,7 +274,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
             <div className="bg-muted mb-4 flex size-14 items-center justify-center rounded-full">
               <Search className="text-muted-foreground size-6" />
             </div>
-            <p className="font-display text-lg font-semibold">
+            <p className="font-display text-lg font-medium">
               No recipes for "{trimmedQuery}"
             </p>
             <p className="text-muted-foreground mt-1 text-sm">

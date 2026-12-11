@@ -25,7 +25,7 @@ export const EmptyState = ({
           <Icon className="size-6" aria-hidden />
         </span>
       )}
-      <p className="font-display text-2xl font-semibold tracking-tight">
+      <p className="font-display text-2xl font-medium tracking-tight">
         {title}
       </p>
       {description && (

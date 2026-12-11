@@ -33,7 +33,7 @@ export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => {
           />
         </div>
       </SharedImage>
-      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-lg leading-snug font-semibold decoration-2 underline-offset-4 group-hover:underline">
+      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-lg leading-snug font-medium decoration-2 underline-offset-4 group-hover:underline">
         {recipe.title}
       </h3>
       <RecipeMeta recipe={recipe} className="mt-1.5" />

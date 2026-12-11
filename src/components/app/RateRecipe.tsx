@@ -139,7 +139,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
     className,
   );
   const heading = (
-    <p id={headingId} className="font-display text-lg font-semibold">
+    <p id={headingId} className="font-display text-lg font-medium">
       Cooked it? Rate it
     </p>
   );

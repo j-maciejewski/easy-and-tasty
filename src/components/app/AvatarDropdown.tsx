@@ -39,7 +39,7 @@ export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
           aria-label="Open user menu"
         >
           <Avatar className="size-10">
-            <AvatarFallback className="bg-primary/10 text-primary font-display font-semibold">
+            <AvatarFallback className="bg-primary/10 text-primary font-display font-medium">
               {initial}
             </AvatarFallback>
           </Avatar>
@@ -53,12 +53,12 @@ export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
       >
         <DropdownMenuLabel className="flex items-center gap-3 px-3 py-2.5 font-normal">
           <Avatar className="size-10">
-            <AvatarFallback className="bg-primary/10 text-primary font-display font-semibold">
+            <AvatarFallback className="bg-primary/10 text-primary font-display font-medium">
               {initial}
             </AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="font-display truncate text-sm leading-none font-semibold">
+            <p className="font-display truncate text-sm leading-none font-medium">
               {user.name}
             </p>
             <p className="text-muted-foreground truncate text-xs leading-none">

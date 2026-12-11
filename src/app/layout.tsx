@@ -8,7 +8,7 @@ import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";
 
-import { bricolage, geistSans } from "./fonts";
+import { bricolage, geistMono, geistSans } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
@@ -45,7 +45,7 @@ export default function ({ children }: React.PropsWithChildren) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${bricolage.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable}`}
       suppressHydrationWarning
     >
       <body className="overflow-x-hidden!">

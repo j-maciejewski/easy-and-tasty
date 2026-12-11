@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/public/logo.png";
 
 const linkClassName =
-  "font-display hover:bg-muted focus-visible:ring-ring/50 flex w-full items-center rounded-2xl px-4 py-3 text-2xl font-semibold tracking-tight outline-none focus-visible:ring-[3px]";
+  "font-display hover:bg-muted focus-visible:ring-ring/50 flex w-full items-center rounded-2xl px-4 py-3 text-2xl font-medium tracking-tight outline-none focus-visible:ring-[3px]";
 
 interface NavigationGroupProps {
   label: string;

@@ -197,7 +197,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
   return (
     <div className="mt-12 border-t pt-10">
-      <h3 className="font-display mb-5 text-2xl font-semibold tracking-tight">
+      <h3 className="font-display mb-5 text-2xl font-medium tracking-tight">
         Comments{!isPending && ` (${comments.length})`}
       </h3>
 

@@ -47,7 +47,7 @@ export const ArticleListItem = ({ article }: ArticleListItem.Props) => {
         </div>
       </SharedImage>
       <div className="min-w-0">
-        <h3 className="font-display group-hover:text-primary line-clamp-2 text-base leading-snug font-semibold">
+        <h3 className="font-display group-hover:text-primary line-clamp-2 text-base leading-snug font-medium">
           {article.title}
         </h3>
         <time

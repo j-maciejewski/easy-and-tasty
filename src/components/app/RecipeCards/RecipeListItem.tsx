@@ -29,7 +29,7 @@ export const RecipeListItem = ({ recipe }: RecipesListItemProps) => {
         />
       </SharedImage>
       <div className="min-w-0">
-        <h3 className="font-display group-hover:text-primary line-clamp-2 text-base leading-snug font-semibold">
+        <h3 className="font-display group-hover:text-primary line-clamp-2 text-base leading-snug font-medium">
           {recipe.title}
         </h3>
         <RecipeMeta recipe={recipe} className="mt-1 text-xs" />

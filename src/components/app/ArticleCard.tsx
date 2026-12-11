@@ -51,7 +51,7 @@ export const ArticleCard = ({
           )}
         </div>
       </SharedImage>
-      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-xl leading-snug font-semibold decoration-2 underline-offset-4 group-hover:underline">
+      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-xl leading-snug font-medium decoration-2 underline-offset-4 group-hover:underline">
         {article.title}
       </h3>
       <time

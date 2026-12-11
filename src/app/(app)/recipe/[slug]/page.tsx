@@ -128,7 +128,7 @@ export default async function (props: RecipePageProps) {
           printable
           structuredData={!preview}
         />
-        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight md:text-6xl">
+        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
           {recipe.title}
         </h1>
         {recipe.description && (
@@ -157,7 +157,7 @@ export default async function (props: RecipePageProps) {
           className="aspect-3/2 w-full object-cover"
         />
         <RecipeInformation recipe={recipe} className="mt-4 print:border" />
-        <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
+        <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
           {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
           <h2 className="sr-only">Recipe</h2>
           <MarkdownContent>{recipe.content}</MarkdownContent>
