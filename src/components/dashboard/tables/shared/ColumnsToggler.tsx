@@ -31,7 +31,7 @@ export const ColumnsToggler = <T extends string>({
         className="bg-card"
         aria-label="Toggle columns"
       >
-        <Columns3 className="size-5" />
+        <Columns3 />
       </Button>
     </MultiSelect>
   );

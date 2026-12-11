@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 interface StatusBadgeProps {
   isPublished: boolean;
@@ -6,14 +6,15 @@ interface StatusBadgeProps {
 
 export const StatusBadge = ({ isPublished }: StatusBadgeProps) => {
   return (
-    <Badge
-      className={
-        isPublished
-          ? "border-success/30 bg-success/10 text-success"
-          : "border-warning/30 bg-warning/10 text-warning"
-      }
-    >
+    <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs whitespace-nowrap">
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 rounded-full",
+          isPublished ? "bg-success" : "bg-warning",
+        )}
+      />
       {isPublished ? "Published" : "Draft"}
-    </Badge>
+    </span>
   );
 };

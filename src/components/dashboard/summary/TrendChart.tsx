@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import {
   Area,
   AreaChart,
@@ -50,6 +51,7 @@ export const TrendChart = ({
   data,
   className,
 }: TrendChartProps) => {
+  const fillId = useId().replace(/:/g, "");
   const chartData = data.map((entry) => ({
     ...entry,
     label: formatDay(entry.day),
@@ -66,7 +68,7 @@ export const TrendChart = ({
   const hasActivity = peak > 0;
 
   const axes = [
-    <CartesianGrid key="grid" vertical={false} />,
+    <CartesianGrid key="grid" vertical={false} strokeDasharray="2 4" />,
     <XAxis
       key="x"
       dataKey="label"
@@ -98,26 +100,48 @@ export const TrendChart = ({
       </CardHeader>
       <CardContent>
         {!hasActivity ? (
-          <div className="text-muted-foreground flex h-72 items-center justify-center rounded-xl border border-dashed text-sm">
-            No activity recorded in the last 30 days yet.
+          <div className="text-muted-foreground flex h-72 items-center justify-center rounded-lg border border-dashed text-sm">
+            No activity in the last 30 days
           </div>
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="aspect-auto h-72 w-full"
+            className="aspect-auto h-72 w-full [&_.recharts-cartesian-axis-tick_text]:font-mono [&_.recharts-cartesian-axis-tick_text]:text-[11px]"
           >
             {variant === "area" ? (
               <AreaChart data={chartData}>
+                <defs>
+                  {metrics.map((metric) => (
+                    <linearGradient
+                      key={metric}
+                      id={`${fillId}-${metric}`}
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor={`var(--color-${metric})`}
+                        stopOpacity={0.18}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={`var(--color-${metric})`}
+                        stopOpacity={0}
+                      />
+                    </linearGradient>
+                  ))}
+                </defs>
                 {axes}
-                {metrics.map((metric) => (
+                {metrics.map((metric, idx) => (
                   <Area
                     key={metric}
                     type="monotone"
                     dataKey={metric}
                     stroke={`var(--color-${metric})`}
-                    fill={`var(--color-${metric})`}
-                    fillOpacity={0.15}
-                    strokeWidth={2}
+                    fill={idx === 0 ? `url(#${fillId}-${metric})` : "none"}
+                    strokeWidth={idx === 0 ? 2 : 1.5}
                   />
                 ))}
               </AreaChart>
@@ -130,7 +154,8 @@ export const TrendChart = ({
                     dataKey={metric}
                     stackId="trend"
                     fill={`var(--color-${metric})`}
-                    radius={idx === metrics.length - 1 ? [3, 3, 0, 0] : 0}
+                    radius={idx === metrics.length - 1 ? [2, 2, 0, 0] : 0}
+                    maxBarSize={12}
                   />
                 ))}
               </BarChart>

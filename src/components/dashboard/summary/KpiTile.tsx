@@ -1,9 +1,7 @@
-"use client";
-
 import { ArrowDown, ArrowUp } from "lucide-react";
-import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 import {
@@ -11,21 +9,8 @@ import {
   formatNumber,
   formatPercent,
   type Metric,
-  type TrendPoint,
   type WindowCounts,
 } from "./utils";
-
-// Sparklines pull in recharts; load them after the numbers render
-const KpiSparkline = dynamic(
-  () => import("./KpiSparkline").then((m) => m.KpiSparkline),
-  { ssr: false, loading: () => <div className="h-12 w-full" /> },
-);
-
-type KpiTileProps = {
-  metric: Metric;
-  counts: WindowCounts;
-  trend: TrendPoint[];
-};
 
 const Delta = ({
   current,
@@ -36,7 +21,7 @@ const Delta = ({
 }) => {
   if (previous === 0) {
     return (
-      <span className="text-muted-foreground text-xs">
+      <span className="text-muted-foreground">
         {current > 0 ? "New this period" : "No change"}
       </span>
     );
@@ -46,36 +31,66 @@ const Delta = ({
   const Icon = change >= 0 ? ArrowUp : ArrowDown;
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-0.5 text-xs font-medium",
-        change > 0 && "text-success",
-        change < 0 && "text-destructive",
-        change === 0 && "text-muted-foreground",
-      )}
-    >
-      {change !== 0 && <Icon className="size-3" />}
-      {formatPercent(Math.abs(change))}
-      <span className="text-muted-foreground font-normal">vs prev. 30d</span>
+    <span className="inline-flex items-center gap-1">
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 font-medium tabular-nums",
+          change > 0 && "text-success",
+          change < 0 && "text-destructive",
+          change === 0 && "text-muted-foreground",
+        )}
+      >
+        {change !== 0 && <Icon className="size-3.5" aria-hidden />}
+        {formatPercent(Math.abs(change))}
+      </span>
+      <span className="text-muted-foreground">vs previous 30 days</span>
     </span>
   );
 };
 
-export const KpiTile = ({ metric, counts, trend }: KpiTileProps) => (
-  <Card className="gap-3 py-5">
-    <CardContent className="space-y-1 px-5">
-      <p className="text-muted-foreground text-sm font-medium">
-        {chartConfig[metric].label}
-        <span className="font-normal"> · last 30 days</span>
-      </p>
-      <p className="text-3xl font-semibold tabular-nums">
-        {formatNumber(counts.last30d)}
-      </p>
-      <Delta current={counts.last30d} previous={counts.prev30d} />
-    </CardContent>
-    <KpiSparkline metric={metric} trend={trend} />
-    <p className="text-muted-foreground px-5 text-xs tabular-nums">
-      24h: {formatNumber(counts.last24h)} · 7d: {formatNumber(counts.last7d)}
+export const StatCard = ({
+  label,
+  period,
+  value,
+  change,
+  meta,
+}: {
+  label: string;
+  period: string;
+  value: number;
+  change: ReactNode;
+  meta: ReactNode;
+}) => (
+  <Card className="gap-0 px-5 py-5">
+    <p className="text-muted-foreground text-sm">
+      <span className="text-foreground">{label}</span> · {period}
+    </p>
+    <p className="mt-3 text-3xl font-medium tabular-nums">
+      {formatNumber(value)}
+    </p>
+    <p className="mt-1 text-sm">{change}</p>
+    <p className="text-muted-foreground mt-4 border-t pt-3 font-mono text-xs tabular-nums">
+      {meta}
     </p>
   </Card>
+);
+
+export const KpiTile = ({
+  metric,
+  counts,
+}: {
+  metric: Metric;
+  counts: WindowCounts;
+}) => (
+  <StatCard
+    label={chartConfig[metric].label}
+    period="30 days"
+    value={counts.last30d}
+    change={<Delta current={counts.last30d} previous={counts.prev30d} />}
+    meta={
+      <>
+        24h {formatNumber(counts.last24h)} · 7d {formatNumber(counts.last7d)}
+      </>
+    }
+  />
 );

@@ -58,16 +58,16 @@ export const SortableNavigation = ({
             showDragHandle={false}
             disableCollapseOnItemClick={true}
             hideCollapseButton={true}
-            className="[&>div]:border-border! text-sm [&>div]:my-1 [&>div]:rounded-lg [&>div]:p-2"
+            className="[&>div]:border-border! text-sm [&>div]:my-1 [&>div]:rounded-lg [&>div]:px-3 [&>div]:py-1.5"
           >
             <div
               className="text-foreground flex w-full items-center text-sm"
               ref={ref}
             >
-              <GripVertical className="mr-1 h-4" />
+              <GripVertical className="text-muted-foreground mr-2 size-4" />
               <span>{props.item.label}</span>
               {props.item.href && (
-                <span className="text-foreground/50 ml-2">
+                <span className="text-muted-foreground ml-3 font-mono text-xs">
                   {props.item.href}
                 </span>
               )}
@@ -75,20 +75,20 @@ export const SortableNavigation = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6"
+                  className="text-muted-foreground hover:text-foreground size-7"
                   onClick={() => handleEdit(props.item)}
                   aria-label={`Edit navigation item ${props.item.label}`}
                 >
-                  <Pencil className="text-foreground/75 size-4" />
+                  <Pencil />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6"
+                  className="text-muted-foreground hover:text-foreground size-7"
                   onClick={() => handleDelete(props.item)}
                   aria-label={`Delete navigation item ${props.item.label}`}
                 >
-                  <Trash2 className="text-foreground/75 size-4" />
+                  <Trash2 />
                 </Button>
               </div>
             </div>

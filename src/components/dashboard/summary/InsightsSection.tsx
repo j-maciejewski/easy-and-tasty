@@ -26,18 +26,18 @@ export const InsightsSection = ({
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold">Reader insights</h2>
+        <h2 className="font-display text-xl font-medium">Reader insights</h2>
         <ExportCsvButton entityType={entityType} />
       </div>
 
       {!data ? (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, idx) => (
             <Skeleton key={idx} className="h-80 rounded-xl" />
           ))}
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           <EngagementFunnel
             totals={data.funnel}
             conversions={[
@@ -50,7 +50,7 @@ export const InsightsSection = ({
           <BarList
             title="Traffic sources"
             description="Where views came from, last 30 days"
-            emptyText="No views in the last 30 days."
+            emptyText="No views in the last 30 days"
             items={data.sources.map((source) => ({
               key: source.source,
               label: source.source,
@@ -60,7 +60,7 @@ export const InsightsSection = ({
           <BarList
             title="Trending"
             description="Biggest view growth, this week vs last"
-            emptyText="Nothing is growing this week."
+            emptyText="Nothing is growing this week"
             items={data.trending.map((item) => ({
               key: item.id,
               label: item.title,
@@ -74,7 +74,7 @@ export const InsightsSection = ({
               <BarList
                 title="Views by category"
                 description="Last 30 days"
-                emptyText="No views in the last 30 days."
+                emptyText="No views in the last 30 days"
                 items={data.categoryViews.map((category) => ({
                   key: category.name,
                   label: category.name,
@@ -84,18 +84,18 @@ export const InsightsSection = ({
               <BarList
                 title="Views by cuisine"
                 description="Last 30 days"
-                emptyText="No views in the last 30 days."
+                emptyText="No views in the last 30 days"
                 items={data.cuisineViews.map((cuisine) => ({
                   key: cuisine.name,
                   label: cuisine.name,
                   value: cuisine.views,
                 }))}
               />
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <BarList
                   title="Top searches"
                   description="Last 30 days"
-                  emptyText="No searches in the last 30 days."
+                  emptyText="No searches in the last 30 days"
                   items={data.topSearches.map((search) => ({
                     key: search.term,
                     label: search.term,
@@ -105,7 +105,7 @@ export const InsightsSection = ({
                 <BarList
                   title="Searches with no results"
                   description="Ideas for recipes to write next"
-                  emptyText="Every search found something."
+                  emptyText="Every search found something"
                   items={data.zeroResultSearches.map((search) => ({
                     key: search.term,
                     label: search.term,

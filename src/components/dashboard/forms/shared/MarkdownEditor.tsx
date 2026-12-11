@@ -267,7 +267,7 @@ export const MarkdownEditor = ({
           <MarkdownContent>{value}</MarkdownContent>
         </article>
       ) : (
-        <p className="text-muted-foreground text-sm">Nothing to preview.</p>
+        <p className="text-muted-foreground text-sm">Nothing to preview</p>
       )}
     </div>
   );
@@ -290,7 +290,9 @@ export const MarkdownEditor = ({
             </TabsTrigger>
             <TabsTrigger value="split" className="px-3">
               <Columns2 />
-              <span className="sr-only sm:not-sr-only">Side by side</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Side by side
+              </span>
             </TabsTrigger>
           </TabsList>
           {!modalOpen && imageActions}

@@ -48,22 +48,22 @@ export const BarList = ({
                   {item.href ? (
                     <Link
                       href={item.href}
-                      className="min-w-0 flex-1 truncate font-medium hover:underline"
+                      className="min-w-0 flex-1 truncate underline-offset-4 hover:underline"
                     >
                       {item.label}
                     </Link>
                   ) : (
-                    <span className="min-w-0 flex-1 truncate font-medium">
+                    <span className="min-w-0 flex-1 truncate">
                       {item.label}
                     </span>
                   )}
-                  <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
                     {item.detail ?? formatNumber(item.value)}
                   </span>
                 </div>
                 <div className="bg-muted h-1 overflow-hidden rounded-full">
                   <div
-                    className="h-full rounded-full bg-[oklch(0.7_0.14_205)] dark:bg-[oklch(0.76_0.12_210)]"
+                    className="bg-chart-bar h-full rounded-full"
                     style={{ width: `${(item.value / maxValue) * 100}%` }}
                   />
                 </div>

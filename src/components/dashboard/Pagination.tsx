@@ -46,16 +46,18 @@ export const Pagination = () => {
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
       <span className="text-muted-foreground text-sm text-nowrap">
-        Showing <span className="font-semibold">{startItem}</span> to{" "}
-        <span className="font-semibold">{endItem}</span> of{" "}
-        <span className="font-semibold">{totalItemsCount}</span> results
+        <span className="text-foreground tabular-nums">
+          {startItem}–{endItem}
+        </span>{" "}
+        of{" "}
+        <span className="text-foreground tabular-nums">{totalItemsCount}</span>
       </span>
       <Select
         value={`${itemsPerPage}`}
         onValueChange={(value) => handleChangeLimit(Number(value))}
       >
-        <SelectTrigger className="bg-card! ml-auto w-45 rounded-lg border">
-          <SelectValue>Results shown: {itemsPerPage}</SelectValue>
+        <SelectTrigger className="bg-card! ml-auto w-36 rounded-lg border">
+          <SelectValue>{itemsPerPage} per page</SelectValue>
         </SelectTrigger>
         <SelectContent className="bg-card">
           <SelectItem value={"10"}>10</SelectItem>

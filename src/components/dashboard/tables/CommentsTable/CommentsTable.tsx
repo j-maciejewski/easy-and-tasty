@@ -172,7 +172,7 @@ export const CommentsTable = () => {
         <TableToolbar
           search={
             <SearchBar
-              placeholder="Search comments..."
+              placeholder="Search comments"
               value={query}
               onChange={setQuery}
             />

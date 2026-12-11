@@ -149,7 +149,6 @@ export const RecipesTable = () => {
             id,
             label: categories?.get(id)?.name,
           }))}
-          badgeClassName="border-primary/25 bg-primary/10 text-primary"
         />
       ),
     },
@@ -161,7 +160,6 @@ export const RecipesTable = () => {
             id,
             label: cuisines?.get(id)?.name,
           }))}
-          badgeClassName="border-border bg-secondary text-secondary-foreground"
         />
       ),
     },
@@ -264,7 +262,7 @@ export const RecipesTable = () => {
         <TableToolbar
           search={
             <SearchBar
-              placeholder="Search recipes..."
+              placeholder="Search recipes"
               value={query}
               onChange={setQuery}
             />

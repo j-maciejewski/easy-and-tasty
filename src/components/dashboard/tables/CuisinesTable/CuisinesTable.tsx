@@ -173,7 +173,7 @@ export const CuisinesTable = () => {
       <TableToolbar
         search={
           <SearchBar
-            placeholder="Search cuisines..."
+            placeholder="Search cuisines"
             value={query}
             onChange={setQuery}
           />

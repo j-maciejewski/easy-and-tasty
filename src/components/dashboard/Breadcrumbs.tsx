@@ -57,7 +57,7 @@ export const Breadcrumbs = () => {
 
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex items-center gap-1.5 text-lg font-semibold">
+      <ol className="flex items-center gap-1.5 text-sm">
         {crumbs.map(({ label, href }, index) => {
           const isLast = index === crumbs.length - 1;
 
@@ -79,7 +79,10 @@ export const Breadcrumbs = () => {
                 )}
               >
                 {isLast ? (
-                  <span aria-current="page" className="text-foreground">
+                  <span
+                    aria-current="page"
+                    className="text-foreground font-medium"
+                  >
                     {label}
                   </span>
                 ) : (

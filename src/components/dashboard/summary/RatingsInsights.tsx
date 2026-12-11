@@ -51,13 +51,12 @@ const pluralize = (count: number, noun: string) =>
 const RatingsKpiTile = ({ count, average }: RatingsData) => (
   <Card className="gap-1 py-5">
     <CardContent className="space-y-1 px-5">
-      <p className="text-muted-foreground text-sm font-medium">
-        Ratings
-        <span className="font-normal"> · all time</span>
+      <p className="text-muted-foreground text-sm">
+        <span className="text-foreground">Ratings</span> · all time
       </p>
-      <p className="flex items-center gap-1.5 text-3xl font-semibold tabular-nums">
+      <p className="flex items-center gap-1.5 pt-2 text-3xl font-medium tabular-nums">
         {count > 0 ? formatAverage(average) : "—"}
-        <Star className="fill-warning text-warning size-6" aria-hidden />
+        <Star className="fill-warning text-warning size-5" aria-hidden />
         <span className="sr-only">out of 5</span>
       </p>
       <p className="text-muted-foreground text-xs">
@@ -75,7 +74,7 @@ const RatingDistribution = ({ count, distribution }: RatingsData) => (
     </CardHeader>
     <CardContent className="text-sm">
       {count === 0 ? (
-        <p className="text-muted-foreground">No ratings yet.</p>
+        <p className="text-muted-foreground">No ratings yet</p>
       ) : (
         <ul className="space-y-2.5">
           {distribution.map((entry) => {
@@ -83,18 +82,18 @@ const RatingDistribution = ({ count, distribution }: RatingsData) => (
 
             return (
               <li key={entry.score} className="flex items-center gap-3">
-                <span className="flex w-8 shrink-0 items-center gap-0.5 text-xs font-medium tabular-nums">
+                <span className="flex w-8 shrink-0 items-center gap-0.5 font-mono text-xs tabular-nums">
                   {entry.score}
                   <Star className="fill-warning text-warning size-3" />
                   <span className="sr-only">stars</span>
                 </span>
-                <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
+                <div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
                   <div
                     className="bg-primary h-full rounded-full"
                     style={{ width: `${share * 100}%` }}
                   />
                 </div>
-                <span className="text-muted-foreground w-20 shrink-0 text-right text-xs tabular-nums">
+                <span className="text-muted-foreground w-20 shrink-0 text-right font-mono text-xs tabular-nums">
                   {formatNumber(entry.count)} · {formatPercent(share)}
                 </span>
               </li>
@@ -159,8 +158,8 @@ const RankedRecipeList = ({
 );
 
 export const RatingsInsights = ({ ratings }: { ratings: RatingsData }) => (
-  <div className="grid gap-6 lg:grid-cols-3">
-    <div className="space-y-6">
+  <div className="grid gap-4 lg:grid-cols-3">
+    <div className="space-y-4">
       <RatingsKpiTile {...ratings} />
       <RatingDistribution {...ratings} />
     </div>
@@ -168,7 +167,7 @@ export const RatingsInsights = ({ ratings }: { ratings: RatingsData }) => (
       title="Needs attention (low ratings)"
       description="Average of 3★ or less, with at least 3 ratings"
       emptyText={
-        ratings.count === 0 ? "No ratings yet." : "No low-rated recipes."
+        ratings.count === 0 ? "No ratings yet" : "No low-rated recipes"
       }
       items={ratings.lowestRated.map((recipe) => ({
         ...recipe,
@@ -178,7 +177,7 @@ export const RatingsInsights = ({ ratings }: { ratings: RatingsData }) => (
     <RankedRecipeList
       title="Most discussed"
       description="Most comments in the last 30 days"
-      emptyText="No comments in the last 30 days."
+      emptyText="No comments in the last 30 days"
       items={ratings.mostDiscussed.map((recipe) => ({
         ...recipe,
         value: pluralize(recipe.comments, "comment"),

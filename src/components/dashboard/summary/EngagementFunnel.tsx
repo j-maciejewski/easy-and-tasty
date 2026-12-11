@@ -44,8 +44,10 @@ export const EngagementFunnel = ({
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div className="flex items-baseline justify-between">
-          <span className="font-medium">Views</span>
-          <span className="tabular-nums">{formatNumber(totals.views)}</span>
+          <span>Views</span>
+          <span className="font-mono tabular-nums">
+            {formatNumber(totals.views)}
+          </span>
         </div>
         <ul className="space-y-2.5">
           {steps.map((step) => {
@@ -57,11 +59,11 @@ export const EngagementFunnel = ({
                   <span className="text-muted-foreground truncate">
                     {step.label}
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums">
+                  <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
                     {formatNumber(step.count)} · {formatPercent(share)}
                   </span>
                 </div>
-                <div className="bg-muted h-1.5 overflow-hidden rounded-full">
+                <div className="bg-muted h-1 overflow-hidden rounded-full">
                   <div
                     className="bg-primary h-full rounded-full"
                     style={{ width: `${Math.min(share, 1) * 100}%` }}
@@ -78,7 +80,7 @@ export const EngagementFunnel = ({
                 <dt className="text-muted-foreground text-xs">
                   {conversion.label} per 100 views
                 </dt>
-                <dd className="text-lg font-semibold tabular-nums">
+                <dd className="text-lg font-medium tabular-nums">
                   {totals.views
                     ? perHundredFormat.format(
                         (conversion.count / totals.views) * 100,

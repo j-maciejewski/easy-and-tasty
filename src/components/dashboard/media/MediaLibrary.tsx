@@ -179,7 +179,7 @@ export const MediaLibrary = () => {
         <TableToolbar
           search={
             <SearchBar
-              placeholder="Search files..."
+              placeholder="Search files"
               value={query}
               onChange={setQuery}
             />
