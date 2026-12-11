@@ -81,7 +81,7 @@ export const BookmarkButton = ({
   const bookmarkRecipe = api.authenticated.recipe.bookmarkRecipe.useMutation({
     ...optimisticHandlers(true, "Failed to bookmark recipe"),
     onSuccess: () => {
-      toast.success("Recipe bookmarked!", { id: scopeId });
+      toast.success("Recipe saved", { id: scopeId });
     },
   });
 

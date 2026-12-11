@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { Facebook } from "@/components/icons/Facebook";
-import { Instagram } from "@/components/icons/Instagram";
-import { Twitter } from "@/components/icons/Twitter";
+// Social links are hidden until the accounts exist; restore these with the JSX below
+// import { Facebook } from "@/components/icons/Facebook";
+// import { Instagram } from "@/components/icons/Instagram";
+// import { Twitter } from "@/components/icons/Twitter";
 import { Path } from "@/config/paths";
 
 const linkGroups = [
@@ -25,11 +26,11 @@ const linkGroups = [
   },
 ];
 
-const socialLinks = [
-  { label: "Facebook", href: "#", Icon: Facebook },
-  { label: "Twitter", href: "#", Icon: Twitter },
-  { label: "Instagram", href: "#", Icon: Instagram },
-];
+// const socialLinks = [
+//   { label: "Facebook", href: "#", Icon: Facebook },
+//   { label: "Twitter", href: "#", Icon: Twitter },
+//   { label: "Instagram", href: "#", Icon: Instagram },
+// ];
 
 export const Footer = () => {
   return (
@@ -37,14 +38,14 @@ export const Footer = () => {
       <div className="width-content mx-auto px-4">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[2fr_1fr_1fr]">
           <div className="max-w-md">
-            <p className="font-display text-2xl font-semibold tracking-tight text-white">
-              Home cooking, without the fuss.
+            <p className="font-display text-2xl font-medium tracking-tight text-white">
+              Home cooking, without the fuss
             </p>
             <p className="mt-3 text-sm leading-relaxed">
               We're home cooks sharing the recipes we make again and again, from
               quick weeknight dinners to slow weekend feasts.
             </p>
-            <div className="mt-6 flex gap-2">
+            {/* <div className="mt-6 flex gap-2">
               {socialLinks.map(({ label, href, Icon }) => (
                 <Link
                   key={label}
@@ -55,7 +56,7 @@ export const Footer = () => {
                   <span className="sr-only">{label}</span>
                 </Link>
               ))}
-            </div>
+            </div> */}
           </div>
 
           {linkGroups.map((group) => (

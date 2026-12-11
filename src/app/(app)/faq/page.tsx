@@ -126,7 +126,7 @@ export default function FaqPage() {
       <Breadcrumbs paths={[{ label: "FAQ", href: "/faq", active: true }]} />
       <PageHeading
         title="Frequently asked questions"
-        description="Quick answers about accounts, saving recipes and using the site."
+        description="Quick answers about accounts, saving recipes and using the site"
       />
 
       <Accordion type="single" collapsible className="max-w-3xl">

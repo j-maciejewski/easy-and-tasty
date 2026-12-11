@@ -47,7 +47,7 @@ export default function ContactPage() {
         <p className="text-muted-foreground text-sm font-medium">Email us at</p>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="font-display hover:text-primary mt-2 block text-2xl font-semibold tracking-tight break-all underline-offset-4 hover:underline md:text-4xl"
+          className="font-display hover:text-primary mt-2 block text-2xl font-medium tracking-tight break-all underline-offset-4 hover:underline md:text-4xl"
         >
           {CONTACT_EMAIL}
         </a>
@@ -57,7 +57,7 @@ export default function ContactPage() {
         {reasons.map(({ Icon, title, text }) => (
           <div key={title} className="rounded-2xl border p-6">
             <Icon className="text-primary size-6" aria-hidden />
-            <h2 className="font-display mt-4 text-xl font-semibold tracking-tight">
+            <h2 className="font-display mt-4 text-xl font-medium tracking-tight">
               {title}
             </h2>
             <p className="text-muted-foreground mt-2 leading-relaxed">{text}</p>

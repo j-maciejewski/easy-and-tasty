@@ -126,7 +126,7 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
       type={type}
       notice={notice}
       title="Log in"
-      description="Enter your details to sign in to your account."
+      description="Enter your email and password"
     >
       {registered && (
         <Alert className="mb-4 border-green-500 text-green-500">
@@ -204,7 +204,7 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
           Log in
         </Button>
       </form>
-      <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs tracking-wide">
+      <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs">
         <Separator className="flex-1" />
         <span>or</span>
         <Separator className="flex-1" />

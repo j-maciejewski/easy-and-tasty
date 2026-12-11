@@ -1,5 +1,7 @@
 import clsx from "clsx";
+import { ArrowRight } from "lucide-react";
 import { Metadata } from "next";
+import Link from "next/link";
 
 import { ArticlesList } from "@/components/app/ArticlesList";
 import { Banner } from "@/components/app/Banner";
@@ -13,6 +15,7 @@ import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
 import { SectionHeading } from "@/components/app/SectionHeading";
 import { TaxonomyGrid } from "@/components/app/TaxonomyGrid";
 import { Separator } from "@/components/ui/separator";
+import { Path } from "@/config/paths";
 import { HomeSection } from "@/constants/homeSections";
 import { APP_DESCRIPTION } from "@/consts";
 import {
@@ -183,19 +186,31 @@ export default async function () {
       }
       case "cta":
         return (
-          <FullWidthWrapper
+          <section
             key={section.id}
-            className={clsx("py-14 md:py-20", ctaToneClasses[section.tone])}
+            className={clsx(
+              "flex flex-col gap-6 rounded-3xl px-6 py-10 md:flex-row md:items-end md:justify-between md:px-12 md:py-14",
+              ctaToneClasses[section.tone],
+            )}
           >
-            <div className="width-content mx-auto px-4">
-              <p className="font-display max-w-3xl text-3xl leading-tight font-bold tracking-tight md:text-5xl">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-3xl leading-tight font-medium tracking-[-0.01em] md:text-5xl md:tracking-[-0.02em]">
                 {section.title}
-              </p>
+              </h2>
               {section.subtitle && (
-                <p className="mt-4 max-w-2xl text-lg">{section.subtitle}</p>
+                <p className="mt-3 max-w-xl text-lg opacity-85">
+                  {section.subtitle}
+                </p>
               )}
             </div>
-          </FullWidthWrapper>
+            <Link
+              href={Path.ALL_RECIPES}
+              className="bg-card text-foreground hover:bg-card/90 inline-flex h-12 w-fit shrink-0 items-center gap-2 rounded-full px-6 text-[0.9375rem] font-medium transition-colors"
+            >
+              Browse all recipes
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </section>
         );
       case "scrollable_recipes": {
         const recipes = recipesBySection.get(section.id) ?? [];

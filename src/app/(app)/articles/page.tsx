@@ -40,7 +40,7 @@ export default async function () {
       />
       <PageHeading
         title="Articles"
-        description="Kitchen know-how, ingredient guides and the stories behind our recipes."
+        description="Menus and cooking guides for holidays, weekends and get-togethers"
       />
       {articlesCount !== 0 ? (
         <Suspense

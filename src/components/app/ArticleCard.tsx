@@ -46,12 +46,12 @@ export const ArticleCard = ({
               alt={article.title}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : undefined}
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
+              className="size-full object-cover"
             />
           )}
         </div>
       </SharedImage>
-      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-xl leading-snug font-semibold decoration-2 underline-offset-4 group-hover:underline">
+      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-xl leading-snug font-medium decoration-2 underline-offset-4 group-hover:underline">
         {article.title}
       </h3>
       <time

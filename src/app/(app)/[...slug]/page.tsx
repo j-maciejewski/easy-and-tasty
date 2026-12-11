@@ -171,7 +171,7 @@ export default async function (props: ArticlePageProps) {
         return (
           <div
             key={section.id}
-            className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary max-w-[68ch]"
+            className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono max-w-[68ch]"
           >
             <MarkdownContent>{section.content}</MarkdownContent>
           </div>
@@ -280,13 +280,13 @@ export default async function (props: ArticlePageProps) {
           ]}
           shareConfig={{
             path: `/${page.slug}`,
-            text: "Check out this awesome article!",
+            text: "An article from Easy and Tasty",
             type: "article",
             id: page.id,
           }}
           structuredData={!preview}
         />
-        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
+        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
           {page.title}
         </h1>
         <time

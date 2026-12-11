@@ -34,7 +34,7 @@ export const RecipeCardFull = ({ recipe }: RecipeCardFullProps) => {
           </SharedImage>
         </Link>
         <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
-          <h3 className="font-display text-2xl leading-tight font-semibold tracking-tight lg:text-4xl">
+          <h3 className="font-display text-2xl leading-tight font-medium tracking-tight lg:text-4xl">
             {recipe.title}
           </h3>
           {recipe.description && (

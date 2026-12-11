@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { CommentListSkeleton } from "@/components/app/CommentListSkeleton";
+import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
@@ -49,7 +50,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   const addComment = api.authenticated.comment.addArticleComment.useMutation({
     onSuccess: () => {
       setCommentText("");
-      toast.success("Comment added successfully!");
+      toast.success("Comment posted");
       void utils.public.comment.getCommentsByArticleId.invalidate({
         articleId,
       });
@@ -63,7 +64,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
     onSuccess: () => {
       setEditingCommentId(null);
       setEditText("");
-      toast.success("Comment updated successfully!");
+      toast.success("Comment updated");
       void utils.public.comment.getCommentsByArticleId.invalidate({
         articleId,
       });
@@ -76,7 +77,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   const deleteComment =
     api.authenticated.comment.deleteArticleComment.useMutation({
       onSuccess: () => {
-        toast.success("Comment deleted successfully!");
+        toast.success("Comment deleted");
         void utils.public.comment.getCommentsByArticleId.invalidate({
           articleId,
         });
@@ -111,7 +112,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
   const handleSubmitComment = () => {
     if (!session) {
-      toast.error("Please sign in to comment");
+      toast.error("Sign in to comment");
       return;
     }
 
@@ -174,7 +175,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
   const handleLikeToggle = (commentId: number, isLiked: boolean) => {
     if (!session) {
-      toast.error("Please sign in to like comments");
+      toast.error("Sign in to like comments");
       return;
     }
 
@@ -197,14 +198,19 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
 
   return (
     <div className="mt-12 border-t pt-10">
-      <h3 className="font-display mb-5 text-2xl font-semibold tracking-tight">
-        Comments{!isPending && ` (${comments.length})`}
+      <h3 className="font-display mb-5 text-2xl font-medium tracking-tight">
+        Comments
+        {!isPending && (
+          <span className="text-muted-foreground ml-2 font-mono text-base tabular-nums">
+            {comments.length}
+          </span>
+        )}
       </h3>
 
       {session ? (
         <div className="mb-6">
           <Textarea
-            placeholder="Share your thoughts about this article..."
+            placeholder="Add a comment"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             className="mb-2 min-h-25"
@@ -218,26 +224,33 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
               onClick={handleSubmitComment}
               disabled={addComment.isPending || !commentText.trim()}
             >
-              {addComment.isPending ? "Posting..." : "Post Comment"}
+              {addComment.isPending ? "Posting…" : "Post comment"}
             </Button>
           </div>
         </div>
       ) : (
-        <div className="bg-card mb-6 rounded-2xl p-4 text-center">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
           <p className="text-muted-foreground text-sm">
-            Please sign in to leave a comment
+            Sign in to leave a comment
           </p>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                Sign in
+              </Button>
+            </DialogTrigger>
+            <AuthDialogContent
+              title="Sign in to comment"
+              notice="Log in or create an account to comment on articles."
+            />
+          </Dialog>
         </div>
       )}
-
-      <Separator className="mb-6" />
 
       {isPending ? (
         <CommentListSkeleton />
       ) : comments.length === 0 ? (
-        <div className="text-muted-foreground py-8 text-center">
-          No comments yet. Be the first to share your thoughts!
-        </div>
+        <p className="text-muted-foreground py-2">No comments yet</p>
       ) : (
         <div className="space-y-4">
           {comments.map((comment) => {
@@ -363,7 +376,7 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
                           onClick={() => handleSaveEdit(comment.id)}
                           disabled={editComment.isPending || !editText.trim()}
                         >
-                          {editComment.isPending ? "Saving..." : "Save"}
+                          {editComment.isPending ? "Saving…" : "Save"}
                         </Button>
                       </div>
                     </div>
