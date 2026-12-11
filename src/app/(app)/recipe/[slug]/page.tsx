@@ -15,7 +15,11 @@ import { RecipesList } from "@/components/app/RecipesList";
 import { RetryImage } from "@/components/app/RetryImage";
 import { Tracker } from "@/components/app/Tracker";
 import { env } from "@/env";
-import { getRecipe, getSuggestedRecipes } from "@/lib/data";
+import {
+  getRecipe,
+  getSuggestedRecipes,
+  SUGGESTED_RECIPES_COUNT,
+} from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getRecipeStructuredData } from "@/lib/structuredData";
@@ -63,7 +67,7 @@ export async function generateStaticParams() {
 }
 
 export default async function (props: RecipePageProps) {
-  const [{ recipe, preview }, recipes] = await Promise.all([
+  const [{ recipe, preview }, suggestedRecipes] = await Promise.all([
     loadRecipe(props),
     getSuggestedRecipes("recipe-page"),
   ]);
@@ -71,6 +75,10 @@ export default async function (props: RecipePageProps) {
   if (!recipe) {
     notFound();
   }
+
+  const recipes = suggestedRecipes
+    .filter(({ id }) => id !== recipe.id)
+    .slice(0, SUGGESTED_RECIPES_COUNT);
 
   if (
     preview &&
