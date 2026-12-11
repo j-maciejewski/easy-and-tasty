@@ -30,9 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function () {
-  const [recipesCount, firstPage] = await Promise.all([
+  const [recipesCount, newestPage, alphabeticalPage] = await Promise.all([
     getTotalRecipesCount(),
-    getFirstAllRecipesPage(),
+    getFirstAllRecipesPage("createdAt"),
+    getFirstAllRecipesPage("title"),
   ]);
 
   return (
@@ -57,8 +58,11 @@ export default async function () {
           <p className="text-muted-foreground mb-6 text-sm">
             {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
           </p>
-          <Suspense fallback={<RecipeGrid recipes={firstPage.recipes} />}>
-            <InfiniteRecipeList type="all" initialPage={firstPage} />
+          <Suspense fallback={<RecipeGrid recipes={newestPage.recipes} />}>
+            <InfiniteRecipeList
+              type="all"
+              initialPages={{ createdAt: newestPage, title: alphabeticalPage }}
+            />
           </Suspense>
         </>
       ) : (

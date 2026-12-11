@@ -43,11 +43,13 @@ export default async function ({
 }) {
   const categorySlug = (await params).slug;
 
-  const [category, recipesCount, firstPage] = await Promise.all([
-    getCategory(categorySlug),
-    getCategoryRecipesCount(categorySlug),
-    getFirstCategoryRecipesPage(categorySlug),
-  ]);
+  const [category, recipesCount, newestPage, alphabeticalPage] =
+    await Promise.all([
+      getCategory(categorySlug),
+      getCategoryRecipesCount(categorySlug),
+      getFirstCategoryRecipesPage(categorySlug, "createdAt"),
+      getFirstCategoryRecipesPage(categorySlug, "title"),
+    ]);
 
   if (!category) notFound();
 
@@ -75,11 +77,11 @@ export default async function ({
           <p className="text-muted-foreground mb-6 text-sm">
             {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
           </p>
-          <Suspense fallback={<RecipeGrid recipes={firstPage.recipes} />}>
+          <Suspense fallback={<RecipeGrid recipes={newestPage.recipes} />}>
             <InfiniteRecipeList
               slug={categorySlug}
               type="category"
-              initialPage={firstPage}
+              initialPages={{ createdAt: newestPage, title: alphabeticalPage }}
             />
           </Suspense>
         </>
