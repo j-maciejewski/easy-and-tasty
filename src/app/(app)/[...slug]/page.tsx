@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ViewTransition } from "react";
 
 import { ArticleComments } from "@/components/app/ArticleComments";
 import { ArticlesList } from "@/components/app/ArticlesList";
@@ -14,8 +13,8 @@ import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
 import { RecipeCardFull } from "@/components/app/RecipeCards/RecipeCardFull";
 import { RecipesCarousel } from "@/components/app/RecipesCarousel";
 import { RecipesList } from "@/components/app/RecipesList";
-import { RetryImage } from "@/components/app/RetryImage";
 import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
+import { SharedHeroImage } from "@/components/app/SharedImage";
 import { Tracker } from "@/components/app/Tracker";
 import { Separator } from "@/components/ui/separator";
 import { type PageSection, parsePageSections } from "@/constants/pageSections";
@@ -297,24 +296,18 @@ export default async function (props: ArticlePageProps) {
           {formattedCreatedAt}
         </time>
         {page.image && (
-          <ViewTransition
+          <SharedHeroImage
             name={getImageTransitionName(page.slug)}
-            share="morph"
-            default="none"
-          >
-            <div className="bg-muted mt-8 overflow-hidden rounded-3xl">
-              <RetryImage
-                src={page.image}
-                width={1200}
-                height={675}
-                alt={page.title}
-                sizes="(max-width: 1024px) 100vw, 900px"
-                preload
-                fetchPriority="high"
-                className="aspect-video w-full object-cover"
-              />
-            </div>
-          </ViewTransition>
+            containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl"
+            src={page.image}
+            width={1200}
+            height={675}
+            alt={page.title}
+            sizes="(max-width: 1024px) 100vw, 900px"
+            preload
+            fetchPriority="high"
+            className="aspect-video w-full object-cover"
+          />
         )}
         <div className="mt-10 space-y-10">
           {sections.map((section, index) => renderSection(section, index))}

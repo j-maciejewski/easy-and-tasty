@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 
 import { AlsoViewedRecipes } from "@/components/app/AlsoViewedRecipes";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
@@ -12,7 +12,7 @@ import { RateRecipe } from "@/components/app/RateRecipe";
 import { RecipeComments } from "@/components/app/RecipeComments";
 import { RecipeInformation } from "@/components/app/RecipeInformation";
 import { RecipesList } from "@/components/app/RecipesList";
-import { RetryImage } from "@/components/app/RetryImage";
+import { SharedHeroImage } from "@/components/app/SharedImage";
 import { Tracker } from "@/components/app/Tracker";
 import { env } from "@/env";
 import {
@@ -144,24 +144,18 @@ export default async function (props: RecipePageProps) {
               `, updated ${formatDate(recipe.updatedAt)}`}
           </p>
         )}
-        <ViewTransition
+        <SharedHeroImage
           name={getImageTransitionName(`recipe/${recipe.slug}`)}
-          share="morph"
-          default="none"
-        >
-          <div className="bg-muted mt-8 overflow-hidden rounded-3xl print:mt-6 print:max-w-[12cm] print:rounded-xl">
-            <RetryImage
-              src={recipe.image}
-              width={1200}
-              height={800}
-              alt={recipe.title}
-              sizes="(max-width: 1024px) 100vw, 900px"
-              preload
-              fetchPriority="high"
-              className="aspect-3/2 w-full object-cover"
-            />
-          </div>
-        </ViewTransition>
+          containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl print:mt-6 print:max-w-[12cm] print:rounded-xl"
+          src={recipe.image}
+          width={1200}
+          height={800}
+          alt={recipe.title}
+          sizes="(max-width: 1024px) 100vw, 900px"
+          preload
+          fetchPriority="high"
+          className="aspect-3/2 w-full object-cover"
+        />
         <RecipeInformation recipe={recipe} className="mt-4 print:border" />
         <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
           {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
