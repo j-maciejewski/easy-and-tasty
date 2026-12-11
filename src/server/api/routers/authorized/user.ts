@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { CACHE_TAGS } from "@/lib/cacheTags";
+import { recipeCacheTags } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import type { db } from "@/server/db";
 import {
@@ -13,6 +13,7 @@ import {
   events,
   recipe_bookmarks,
   recipe_ratings,
+  recipes,
   roleEnum,
   users,
   verificationTokens,
@@ -177,10 +178,16 @@ export const authorizedUserRouter = createTRPCRouter({
         });
       }
 
-      await ctx.db.transaction(async (tx) => {
+      const ratedRecipeSlugs = await ctx.db.transaction(async (tx) => {
         const user = await getTargetUser(tx, id);
 
         if (user.role === "editor") await assertNotLastEditor(tx, id);
+
+        const ratedRecipes = await tx
+          .selectDistinct({ slug: recipes.slug })
+          .from(recipe_ratings)
+          .innerJoin(recipes, eq(recipes.id, recipe_ratings.recipeId))
+          .where(eq(recipe_ratings.userId, id));
 
         const userCommentIds = tx
           .select({ id: comments.id })
@@ -226,9 +233,11 @@ export const authorizedUserRouter = createTRPCRouter({
           .delete(verificationTokens)
           .where(eq(verificationTokens.identifier, user.email));
         await tx.delete(users).where(eq(users.id, id));
+
+        return ratedRecipes.map(({ slug }) => slug);
       });
 
       // The user's ratings are gone, which changes cached recipe ratings.
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags(ratedRecipeSlugs));
     }),
 });

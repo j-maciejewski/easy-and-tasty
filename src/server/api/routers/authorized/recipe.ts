@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { CACHE_TAGS } from "@/lib/cacheTags";
+import { recipeCacheTags } from "@/lib/cacheTags";
 import {
   createPreviewToken,
   getPreviewPath,
@@ -37,6 +37,14 @@ import { diffIds } from "@/utils/diffIds";
 import { parseSlug } from "@/utils/parseSlug";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const getRecipeSlugs = async (database: typeof db, ids: number[]) =>
+  (
+    await database
+      .select({ slug: recipes.slug })
+      .from(recipes)
+      .where(inArray(recipes.id, ids))
+  ).map(({ slug }) => slug);
 
 const deleteRecipesWithRelations = async (tx: Transaction, ids: number[]) => {
   await tx.delete(recipe_ratings).where(inArray(recipe_ratings.recipeId, ids));
@@ -527,7 +535,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
         return { id: insertedRecipeId };
       });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags([parseSlug(input.title)]));
 
       return created;
     }),
@@ -549,6 +557,9 @@ export const authorizedRecipeRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      // Read before updating: the title change can change the slug.
+      const previousSlugs = await getRecipeSlugs(ctx.db, [input.id]);
+
       await ctx.db.transaction(async (tx) => {
         await tx
           .update(recipes)
@@ -638,43 +649,49 @@ export const authorizedRecipeRouter = createTRPCRouter({
         }
       });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(
+        ...recipeCacheTags([...previousSlugs, parseSlug(input.title)]),
+      );
     }),
 
   publishRecipe: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      const updated = await ctx.db
         .update(recipes)
         .set({
           publishedAt: sql`COALESCE(${recipes.publishedAt}, now())`,
         })
-        .where(eq(recipes.id, input));
+        .where(eq(recipes.id, input))
+        .returning({ slug: recipes.slug });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags(updated.map(({ slug }) => slug)));
     }),
 
   unpublishRecipe: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      const updated = await ctx.db
         .update(recipes)
         .set({
           publishedAt: null,
         })
-        .where(eq(recipes.id, input));
+        .where(eq(recipes.id, input))
+        .returning({ slug: recipes.slug });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags(updated.map(({ slug }) => slug)));
     }),
 
   deleteRecipe: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
+      const slugs = await getRecipeSlugs(ctx.db, [recipeId]);
+
       await ctx.db.transaction((tx) =>
         deleteRecipesWithRelations(tx, [recipeId]),
       );
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags(slugs));
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -685,7 +702,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      const updated = await ctx.db
         .update(recipes)
         .set({ publishedAt: input.published ? new Date() : null })
         .where(
@@ -693,17 +710,20 @@ export const authorizedRecipeRouter = createTRPCRouter({
             inArray(recipes.id, input.ids),
             input.published ? isNull(recipes.publishedAt) : undefined,
           ),
-        );
+        )
+        .returning({ slug: recipes.slug });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags(updated.map(({ slug }) => slug)));
     }),
 
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input: { ids } }) => {
+      const slugs = await getRecipeSlugs(ctx.db, ids);
+
       await ctx.db.transaction((tx) => deleteRecipesWithRelations(tx, ids));
 
-      revalidateContent(CACHE_TAGS.recipes);
+      revalidateContent(...recipeCacheTags(slugs));
     }),
 
   bulkAddCategory: authorizedProcedure
@@ -714,7 +734,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.transaction(async (tx) => {
+      const linkedIds = await ctx.db.transaction(async (tx) => {
         const existing = await tx
           .select({ recipeId: recipe_categories.recipeId })
           .from(recipe_categories)
@@ -727,7 +747,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
         const existingIds = new Set(existing.map(({ recipeId }) => recipeId));
         const missingIds = input.ids.filter((id) => !existingIds.has(id));
 
-        if (missingIds.length === 0) return;
+        if (missingIds.length === 0) return [];
 
         await tx.execute(sql`
           SELECT setval(
@@ -743,9 +763,15 @@ export const authorizedRecipeRouter = createTRPCRouter({
             categoryId: input.categoryId,
           })),
         );
+
+        return missingIds;
       });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      if (linkedIds.length > 0) {
+        revalidateContent(
+          ...recipeCacheTags(await getRecipeSlugs(ctx.db, linkedIds)),
+        );
+      }
     }),
 
   bulkAddCuisine: authorizedProcedure
@@ -756,7 +782,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await ctx.db.transaction(async (tx) => {
+      const linkedIds = await ctx.db.transaction(async (tx) => {
         const existing = await tx
           .select({ recipeId: recipe_cuisines.recipeId })
           .from(recipe_cuisines)
@@ -769,7 +795,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
         const existingIds = new Set(existing.map(({ recipeId }) => recipeId));
         const missingIds = input.ids.filter((id) => !existingIds.has(id));
 
-        if (missingIds.length === 0) return;
+        if (missingIds.length === 0) return [];
 
         await tx.execute(sql`
           SELECT setval(
@@ -785,8 +811,14 @@ export const authorizedRecipeRouter = createTRPCRouter({
             cuisineId: input.cuisineId,
           })),
         );
+
+        return missingIds;
       });
 
-      revalidateContent(CACHE_TAGS.recipes);
+      if (linkedIds.length > 0) {
+        revalidateContent(
+          ...recipeCacheTags(await getRecipeSlugs(ctx.db, linkedIds)),
+        );
+      }
     }),
 });

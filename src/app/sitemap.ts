@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 import { Path } from "@/config/paths";
 import { env } from "@/env";
-import { api } from "@/trpc/server";
+import { getSitemapSlugs } from "@/lib/data";
 
-// Regenerate hourly so newly published content shows up without a rebuild.
+// Safety net only: content mutations expire the sitemap through its cache tags.
 export const revalidate = 3600;
 
 const lastModifiedOf = ({
@@ -18,13 +18,8 @@ const lastModifiedOf = ({
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = env.NEXT_PUBLIC_APP_URL;
 
-  const [recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs] =
-    await Promise.all([
-      api.public.recipe.getRecipesSlugs(),
-      api.public.category.getCategoriesSlugs(),
-      api.public.cuisine.getCuisinesSlugs(),
-      api.public.article.getArticlesSlugs(),
-    ]);
+  const { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs } =
+    await getSitemapSlugs();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

@@ -11,10 +11,31 @@ import {
 import { z } from "zod";
 
 import { slugSchema } from "@/constants/formSchemas";
-import { CACHE_TAGS } from "@/lib/cacheTags";
+import { CACHE_TAGS, categoryCacheTags } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
-import { categories, recipe_categories } from "@/server/db/schema";
+import type { db } from "@/server/db";
+import { categories, recipe_categories, recipes } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
+
+// Read before mutating: an edit can change the slug and a delete unlinks the recipes.
+const getCategoriesCacheTags = async (database: typeof db, ids: number[]) => {
+  const [categoriesSlugs, linkedRecipes] = await Promise.all([
+    database
+      .select({ slug: categories.slug })
+      .from(categories)
+      .where(inArray(categories.id, ids)),
+    database
+      .selectDistinct({ slug: recipes.slug })
+      .from(recipe_categories)
+      .innerJoin(recipes, eq(recipes.id, recipe_categories.recipeId))
+      .where(inArray(recipe_categories.categoryId, ids)),
+  ]);
+
+  return categoryCacheTags(
+    categoriesSlugs.map(({ slug }) => slug),
+    linkedRecipes.map(({ slug }) => slug),
+  );
+};
 
 export const authorizedCategoryRouter = createTRPCRouter({
   getCategory: authorizedProcedure.input(z.number()).query(({ ctx, input }) => {
@@ -56,7 +77,7 @@ export const authorizedCategoryRouter = createTRPCRouter({
         publishedAt: input.published ? new Date() : null,
       });
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...categoryCacheTags([input.slug], []));
     }),
 
   editCategory: authorizedProcedure
@@ -70,6 +91,8 @@ export const authorizedCategoryRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const tags = await getCategoriesCacheTags(ctx.db, [input.id]);
+
       await ctx.db
         .update(categories)
         .set({
@@ -82,12 +105,14 @@ export const authorizedCategoryRouter = createTRPCRouter({
         })
         .where(eq(categories.id, input.id));
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...tags, CACHE_TAGS.category(input.slug));
     }),
 
   publishCategory: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
+      const tags = await getCategoriesCacheTags(ctx.db, [input]);
+
       await ctx.db
         .update(categories)
         .set({
@@ -95,12 +120,14 @@ export const authorizedCategoryRouter = createTRPCRouter({
         })
         .where(eq(categories.id, input));
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...tags);
     }),
 
   unpublishCategory: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input }) => {
+      const tags = await getCategoriesCacheTags(ctx.db, [input]);
+
       await ctx.db
         .update(categories)
         .set({
@@ -108,12 +135,14 @@ export const authorizedCategoryRouter = createTRPCRouter({
         })
         .where(eq(categories.id, input));
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...tags);
     }),
 
   deleteCategory: authorizedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: categoryId }) => {
+      const tags = await getCategoriesCacheTags(ctx.db, [categoryId]);
+
       // Unlink recipes first: the FK has no ON DELETE action. Recipes remain.
       await ctx.db.transaction(async (tx) => {
         await tx
@@ -122,7 +151,7 @@ export const authorizedCategoryRouter = createTRPCRouter({
         await tx.delete(categories).where(eq(categories.id, categoryId));
       });
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...tags);
     }),
 
   bulkSetPublished: authorizedProcedure
@@ -133,6 +162,8 @@ export const authorizedCategoryRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const tags = await getCategoriesCacheTags(ctx.db, input.ids);
+
       await ctx.db
         .update(categories)
         .set({ publishedAt: input.published ? new Date() : null })
@@ -143,12 +174,14 @@ export const authorizedCategoryRouter = createTRPCRouter({
           ),
         );
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...tags);
     }),
 
   bulkDelete: authorizedProcedure
     .input(z.object({ ids: z.number().positive().array().min(1) }))
     .mutation(async ({ ctx, input }) => {
+      const tags = await getCategoriesCacheTags(ctx.db, input.ids);
+
       await ctx.db.transaction(async (tx) => {
         await tx
           .delete(recipe_categories)
@@ -156,6 +189,6 @@ export const authorizedCategoryRouter = createTRPCRouter({
         await tx.delete(categories).where(inArray(categories.id, input.ids));
       });
 
-      revalidateContent(CACHE_TAGS.categories);
+      revalidateContent(...tags);
     }),
 });
