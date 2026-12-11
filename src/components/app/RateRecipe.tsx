@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -41,6 +42,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
   const [previewStar, setPreviewStar] = useState<number | null>(null);
   const starRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingId = useId();
+  const router = useRouter();
 
   const { data: userRating = null } =
     api.authenticated.recipe.getUserRating.useQuery(recipeId, {
@@ -69,6 +71,9 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
     void utils.authenticated.recipe.getUserRating.invalidate(recipeId);
     // Recipe listings/details expose the aggregate rating
     void utils.public.recipe.invalidate();
+    // The average/count on the detail page are server-rendered, so client cache invalidation alone
+    // leaves them stale; the mutation has already expired the recipe's cache tag by now.
+    router.refresh();
   };
 
   const rateRecipe = api.authenticated.recipe.rateRecipe.useMutation({
