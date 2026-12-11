@@ -30,7 +30,7 @@ export default async function () {
       />
       <PageHeading
         title="Cuisines"
-        description="Cook your way around the world, one cuisine at a time."
+        description="Cook your way around the world, one cuisine at a time"
       />
       <TaxonomyGrid items={cuisines} basePath="/cuisines" />
     </div>

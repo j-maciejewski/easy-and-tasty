@@ -8,7 +8,7 @@ interface TaxonomyGridProps {
 
 export const TaxonomyGrid = ({ items, basePath }: TaxonomyGridProps) => {
   return (
-    <ul className="grid border-t sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+    <ul className="-mt-5 grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
       {items.map(({ name, slug, description }) => (
         <li key={slug} className="border-b">
           <Link

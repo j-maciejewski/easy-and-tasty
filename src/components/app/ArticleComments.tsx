@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { CommentListSkeleton } from "@/components/app/CommentListSkeleton";
+import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
@@ -198,7 +199,12 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
   return (
     <div className="mt-12 border-t pt-10">
       <h3 className="font-display mb-5 text-2xl font-medium tracking-tight">
-        Comments{!isPending && ` (${comments.length})`}
+        Comments
+        {!isPending && (
+          <span className="text-muted-foreground ml-2 font-mono text-base tabular-nums">
+            {comments.length}
+          </span>
+        )}
       </h3>
 
       {session ? (
@@ -223,21 +229,28 @@ export const ArticleComments = ({ articleId }: ArticleCommentsProps) => {
           </div>
         </div>
       ) : (
-        <div className="bg-card mb-6 rounded-2xl p-4 text-center">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
           <p className="text-muted-foreground text-sm">
             Sign in to leave a comment
           </p>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                Sign in
+              </Button>
+            </DialogTrigger>
+            <AuthDialogContent
+              title="Sign in to comment"
+              notice="Log in or create an account to comment on articles."
+            />
+          </Dialog>
         </div>
       )}
-
-      <Separator className="mb-6" />
 
       {isPending ? (
         <CommentListSkeleton />
       ) : comments.length === 0 ? (
-        <div className="text-muted-foreground py-8 text-center">
-          No comments yet
-        </div>
+        <p className="text-muted-foreground py-2">No comments yet</p>
       ) : (
         <div className="space-y-4">
           {comments.map((comment) => {

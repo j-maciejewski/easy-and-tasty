@@ -30,7 +30,7 @@ export default async function () {
       />
       <PageHeading
         title="Categories"
-        description="Pick a meal type or occasion to see every recipe that fits."
+        description="Pick a meal type or occasion to see every recipe that fits"
       />
       <TaxonomyGrid items={categories} basePath="/categories" />
     </div>
