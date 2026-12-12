@@ -100,8 +100,8 @@ Markdown editor, side by side with the rendered preview:
 ### Prerequisites
 
 - Node.js 24 (see `.nvmrc`)
-- PostgreSQL database
-- Bun package manager (recommended)
+- Bun package manager
+- Docker with Compose, for the local PostgreSQL 16 database (production runs Postgres 16 too)
 
 ### Installation
 
@@ -129,7 +129,7 @@ cp .env.example .env
 | Variable | Description |
 | --- | --- |
 | `APP_URL`, `NEXT_PUBLIC_APP_URL` | Public URL of the app, e.g. `http://localhost:3000` (`APP_URL` is required; `NEXT_PUBLIC_APP_URL` is optional and falls back to `APP_URL`) |
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | PostgreSQL connection string (defaults to the local Docker database) |
 | `DATABASE_PREPARE` | Use prepared statements (optional, default `true`; set `false` behind a transaction-mode pooler such as PgBouncer or Supavisor on port 6543) |
 | `UPLOADTHING_TOKEN` | UploadThing API token for image uploads |
 | `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | NextAuth.js settings (`NEXTAUTH_URL` is optional; the secret is required in production) |
@@ -141,12 +141,14 @@ In development you can leave `SMTP_HOST` empty and emails are printed to the con
 
 All variables are validated at startup and build time by `src/env.js`. On Vercel, every required variable must be set for both the Production and Preview targets, or Preview builds fail. Set `SKIP_ENV_VALIDATION=1` to bypass this (for example in Docker builds).
 
-5. Set up the database:
+5. Start the local database and set it up:
 
 ```bash
-bun db:generate
-bun db:push
+bun db:up
+bun db:setup
 ```
+
+`bun db:setup` creates the schema, marks the existing migrations as applied so `bun db:migrate` behaves like it does in production, and seeds the recipes, categories, cuisines and articles from `drizzle/seed/data.ts`. It also creates three test users with the password `Test1234.`; `test1@mail.com` has the `editor` role. It is safe to run again.
 
 6. Start the development server:
 
@@ -157,6 +159,35 @@ bun dev
 The application will be available at `http://localhost:3000`
 
 New accounts get the `viewer` role. The dashboard at `/dashboard` is only available to users with the `editor` role, which you can set in the `users` table (for example with `bun db:studio`).
+
+### Local database
+
+Development uses its own PostgreSQL in Docker (`docker-compose.yml`), so `bun dev` never reads or writes production data. The data lives in the `easy-and-tasty_db-data` volume and is shared by every checkout of the repo. The production `DATABASE_URL` belongs only in the Vercel project's environment variables; keep it out of `.env`. If an older `.env` still points at production, replace its `DATABASE_URL` with the local one from `.env.example`.
+
+If port 5432 is already taken, set `LOCAL_DB_PORT` in `.env` and use the same port in `DATABASE_URL`.
+
+On Linux, running `docker` without `sudo` needs your user in the `docker` group:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+Log out and back in (or run `newgrp docker`) for it to take effect.
+
+The seed and setup scripts refuse to run unless `DATABASE_URL` points at `localhost`.
+
+- `bun db:up` / `bun db:down` - Start or stop the database (`db:down` keeps the data)
+- `bun db:reset` - Delete the database volume, recreate it and run `bun db:setup`
+- `bun db:seed` - Insert the seed data again (existing rows are left alone)
+- `bun db:pull-prod` - Replace the local recipes, categories, cuisines, articles, SEO and site config with production's. It only reads from production and never copies users, auth tables, comments, ratings, bookmarks or tracking events. Local comments, ratings and bookmarks are deleted, since they reference the replaced recipes. Pass the URL inline so it stays out of `.env`:
+
+```bash
+PROD_DATABASE_URL='postgres://…' bun db:pull-prod
+```
+
+Use the direct Neon connection string, not the pooled `-pooler` host. `pg_dump` runs inside the database container, so you don't need PostgreSQL client tools installed.
+
+To change the schema, edit `src/server/db/schema.ts`, run `bun db:generate` to write a migration, and apply it locally with `bun db:migrate`.
 
 ### Build
 
@@ -181,6 +212,11 @@ bun start
 - `bun lint:fix` - Run Biome checks and apply safe fixes
 - `bun typecheck` - Generate Next.js route types and type-check with `tsc --noEmit` (needs a `.env`, or `SKIP_ENV_VALIDATION=1`)
 - `bun tsc` - Run TypeScript compiler
+- `bun db:up` / `bun db:down` - Start or stop the local database
+- `bun db:setup` - Create the local schema and seed it
+- `bun db:reset` - Recreate the local database from scratch
+- `bun db:seed` - Seed the local database
+- `bun db:pull-prod` - Copy production content into the local database
 - `bun db:generate` - Generate database migrations
 - `bun db:push` - Push database changes
 - `bun db:migrate` - Apply database migrations
