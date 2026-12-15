@@ -1,0 +1,57 @@
+import { normalizeEmail } from "@/lib/email";
+import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
+
+const MINUTE = 60 * 1000;
+
+// Per-email limits stop a distributed guess at one account; per-IP limits stop one client spraying
+// many accounts. The per-email ones stay loose enough that someone else can't easily lock a user out.
+const limiters = {
+  loginByIp: createRateLimiter({ limit: 30, windowMs: 15 * MINUTE }),
+  loginByEmail: createRateLimiter({ limit: 10, windowMs: 15 * MINUTE }),
+  registerByIp: createRateLimiter({ limit: 5, windowMs: 60 * MINUTE }),
+  // Password reset and verification resend both send an email
+  emailRequestByIp: createRateLimiter({ limit: 10, windowMs: 15 * MINUTE }),
+  emailRequestByEmail: createRateLimiter({ limit: 3, windowMs: 15 * MINUTE }),
+  // Tokens are 256-bit random, so this only caps how fast one client can try them
+  tokenByIp: createRateLimiter({ limit: 20, windowMs: 15 * MINUTE }),
+};
+
+type HeaderSource = Headers | Record<string, unknown> | undefined;
+
+const readHeader = (headers: HeaderSource, name: string) => {
+  if (!headers) return null;
+  if (headers instanceof Headers) return headers.get(name);
+  const value = headers[name];
+  if (Array.isArray(value))
+    return typeof value[0] === "string" ? value[0] : null;
+  return typeof value === "string" ? value : null;
+};
+
+/** The client IP set by the proxy (Vercel sets both headers), or null when there is none. */
+export const getClientIp = (headers: HeaderSource) =>
+  readHeader(headers, "x-forwarded-for")?.split(",")[0]?.trim() ||
+  readHeader(headers, "x-real-ip")?.trim() ||
+  null;
+
+export const limitLogin = (ip: string | null, email: string) =>
+  consumeAll([
+    [limiters.loginByIp, ip],
+    [limiters.loginByEmail, normalizeEmail(email)],
+  ]);
+
+export const limitRegistration = (ip: string | null) =>
+  consumeAll([[limiters.registerByIp, ip]]);
+
+export const limitEmailRequest = (ip: string | null, email: string) =>
+  consumeAll([
+    [limiters.emailRequestByIp, ip],
+    [limiters.emailRequestByEmail, normalizeEmail(email)],
+  ]);
+
+export const limitTokenUse = (ip: string | null) =>
+  consumeAll([[limiters.tokenByIp, ip]]);
+
+export const tooManyAttemptsMessage = (retryAfterMs: number) => {
+  const minutes = Math.max(1, Math.ceil(retryAfterMs / MINUTE));
+  return `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+};

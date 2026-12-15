@@ -6,6 +6,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 
 import { env } from "@/env";
+import { getClientIp, limitLogin } from "@/server/auth/authRateLimits";
 import { db } from "@/server/db";
 import {
   accounts,
@@ -38,9 +39,14 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) {
           return null;
+        }
+
+        // Checked before the bcrypt compare, so throttled guesses cost no hashing
+        if (!limitLogin(getClientIp(req?.headers), credentials.email).allowed) {
+          throw new Error("TooManyAttempts");
         }
 
         const user = await db.query.users.findFirst({
