@@ -1,17 +1,22 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import {
   article_comment_likes,
   article_comments,
+  articles,
   comment_likes,
   comments,
+  recipes,
   users,
 } from "@/server/db/schema";
 
 // Hard cap until the comment lists get pagination.
 const MAX_COMMENTS = 200;
+
+// Comments are only readable while their recipe or article is published, matching the
+// published checks on the comment mutations in `@/server/api/engagement`.
 
 export const publicCommentRouter = createTRPCRouter({
   getCommentsByRecipeId: publicProcedure
@@ -38,7 +43,13 @@ export const publicCommentRouter = createTRPCRouter({
             : sql<boolean>`false`,
         })
         .from(comments)
-        .where(eq(comments.recipeId, input.recipeId))
+        .innerJoin(recipes, eq(recipes.id, comments.recipeId))
+        .where(
+          and(
+            eq(comments.recipeId, input.recipeId),
+            isNotNull(recipes.publishedAt),
+          ),
+        )
         .leftJoin(users, eq(users.id, comments.userId))
         .leftJoin(comment_likes, eq(comment_likes.commentId, comments.id))
         .groupBy(comments.id, users.id, users.name)
@@ -70,7 +81,13 @@ export const publicCommentRouter = createTRPCRouter({
             : sql<boolean>`false`,
         })
         .from(article_comments)
-        .where(eq(article_comments.articleId, input.articleId))
+        .innerJoin(articles, eq(articles.id, article_comments.articleId))
+        .where(
+          and(
+            eq(article_comments.articleId, input.articleId),
+            isNotNull(articles.publishedAt),
+          ),
+        )
         .leftJoin(users, eq(users.id, article_comments.userId))
         .leftJoin(
           article_comment_likes,
