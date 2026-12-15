@@ -3,19 +3,26 @@ import React from "react";
 import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
 import { GenericModal } from "@/components/dashboard/modals/GenericModal";
 
-// biome-ignore lint/suspicious/noExplicitAny: explanation
-interface FormConfig<TFormProps = any> {
+type FormActionType = "add" | "edit";
+type ConfirmActionType = "publish" | "unpublish" | "delete";
+
+// Unlike Extract, the intersection also narrows members whose `type` is a
+// union, e.g. `{ type: "publish" | "edit"; id: number }`.
+type ActionOfType<TAction, TType extends string> = TAction & { type: TType };
+
+interface FormConfig<TAction, TFormProps> {
   addTitle?: string;
   editTitle?: string;
   modalClassName?: string;
+  // NoInfer: infer TFormProps from getFormProps only, then check the form
+  // component accepts those props plus onSubmit.
   form: React.ComponentType<
-    TFormProps & { onSubmit: () => void | Promise<void> }
+    NoInfer<TFormProps> & { onSubmit: () => void | Promise<void> }
   >;
-  // biome-ignore lint/suspicious/noExplicitAny: explanation
-  getFormProps?: (action: any) => TFormProps;
+  getFormProps: (action: ActionOfType<TAction, FormActionType>) => TFormProps;
 }
 
-interface ConfirmConfig {
+interface ConfirmConfig<TAction> {
   title: string;
   description?: string;
   /** Defaults to "Publish" / "Unpublish" / "Delete" based on the action. */
@@ -26,8 +33,7 @@ interface ConfirmConfig {
    * Return a promise to keep the dialog open (with a pending state) until the
    * action finishes; a rejected promise keeps it open and shows a toast.
    */
-  // biome-ignore lint/suspicious/noExplicitAny: explanation
-  onConfirm: (action: any) => unknown;
+  onConfirm: (action: ActionOfType<TAction, ConfirmActionType>) => unknown;
 }
 
 const confirmDefaults = {
@@ -36,37 +42,40 @@ const confirmDefaults = {
   delete: { confirmText: "Delete", confirmVariant: "destructive" },
 } as const;
 
-interface TableModalsConfig {
-  form?: FormConfig;
-  publish?: ConfirmConfig;
-  unpublish?: ConfirmConfig;
-  delete?: ConfirmConfig;
+interface TableModalsConfig<TAction, TFormProps> {
+  form?: FormConfig<TAction, TFormProps>;
+  publish?: ConfirmConfig<TAction>;
+  unpublish?: ConfirmConfig<TAction>;
+  delete?: ConfirmConfig<TAction>;
 }
 
-interface TableModalsProps<TAction> {
+interface TableModalsProps<TAction, TFormProps> {
   action: TAction | null;
   onClose: () => void;
-  config: TableModalsConfig;
+  config: TableModalsConfig<TAction, TFormProps>;
 }
 
-export const TableModals = <TAction extends { type: string }>({
+const isActionOfType = <TAction extends { type: string }, TType extends string>(
+  action: TAction,
+  types: readonly TType[],
+): action is ActionOfType<TAction, TType> =>
+  (types as readonly string[]).includes(action.type);
+
+export const TableModals = <TAction extends { type: string }, TFormProps>({
   action,
   onClose,
   config,
-}: TableModalsProps<TAction>) => {
+}: TableModalsProps<TAction, TFormProps>) => {
   if (!action) return null;
 
-  const type = action.type as keyof TableModalsConfig | "add" | "edit";
-
-  // Form modals (add/edit)
-  if (type === "add" || type === "edit") {
+  if (isActionOfType(action, ["add", "edit"] as const)) {
     const formConfig = config.form;
     if (!formConfig) return null;
 
     const FormComponent = formConfig.form;
-    const formProps = formConfig.getFormProps?.(action) ?? {};
+    const formProps = formConfig.getFormProps(action);
     const title =
-      type === "add"
+      action.type === "add"
         ? formConfig.addTitle || "Add"
         : formConfig.editTitle || "Edit";
 
@@ -81,7 +90,8 @@ export const TableModals = <TAction extends { type: string }>({
     );
   }
 
-  if (type === "publish" || type === "unpublish" || type === "delete") {
+  if (isActionOfType(action, ["publish", "unpublish", "delete"] as const)) {
+    const type: ConfirmActionType = action.type;
     const confirmConfig = config[type];
     if (!confirmConfig) return null;
 

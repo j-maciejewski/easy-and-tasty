@@ -1,6 +1,6 @@
-import type { DefaultSession, User as TUser } from "next-auth";
+import type { DefaultSession } from "next-auth";
 
-import { categories, cuisines, recipes, seo } from "@/server/db/schema";
+import type { categories, cuisines, recipes, seo } from "@/server/db/schema";
 
 declare global {
   type Recipe = typeof recipes.$inferSelect;
@@ -20,13 +20,6 @@ declare global {
     href?: string;
     sublinks?: { label: string; href: string }[];
   }[];
-
-  type Cuisine = {
-    id: number;
-    name: string;
-    description: string;
-    slug: string;
-  };
 
   type NavigationItem = {
     id: string;
@@ -51,8 +44,7 @@ declare module "next-auth" {
     } & DefaultSession["user"];
   }
 
-  interface User extends TUser {
-    id: string;
+  interface User {
     role?: string;
     preferences?: string | null;
   }
