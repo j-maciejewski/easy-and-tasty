@@ -3,7 +3,8 @@ import type { DefaultSession } from "next-auth";
 import type { categories, cuisines, recipes, seo } from "@/server/db/schema";
 
 declare global {
-  type Recipe = typeof recipes.$inferSelect;
+  // search_vector is a database-side index column, never sent to the client
+  type Recipe = Omit<typeof recipes.$inferSelect, "searchVector">;
   type Seo = typeof seo.$inferSelect;
   type Category = typeof categories.$inferSelect;
   type Cuisine = typeof cuisines.$inferSelect;

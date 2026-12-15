@@ -1,7 +1,16 @@
 "use client";
 
-import { ArrowLeft, ChefHat, History, Search, Timer, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChefHat,
+  History,
+  Search,
+  Timer,
+  X,
+} from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   type FormEvent,
   type ReactNode,
@@ -14,10 +23,14 @@ import { Button } from "@/components/ui/button";
 import { Path } from "@/config/paths";
 import { useSearchTracking } from "@/hooks/useSearchTracking";
 import { api } from "@/trpc/react";
+import {
+  getSearchPath,
+  MIN_SEARCH_LENGTH,
+  SEARCH_SUGGESTIONS_LIMIT,
+} from "@/utils/searchQuery";
 
 import { RetryImage } from "../RetryImage";
 
-const MIN_QUERY_LENGTH = 3;
 const RECENT_SEARCHES_KEY = "recent-searches";
 const MAX_RECENT_SEARCHES = 6;
 
@@ -134,6 +147,7 @@ interface MobileSearchProps {
 }
 
 export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [debouncedValue, setDebouncedValue] = useState(query);
@@ -141,7 +155,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
 
   const trimmedQuery = query.trim();
   const trimmedDebounced = debouncedValue.trim();
-  const isSearchable = trimmedQuery.length >= MIN_QUERY_LENGTH;
+  const isSearchable = trimmedQuery.length >= MIN_SEARCH_LENGTH;
 
   useEffect(() => {
     setRecentSearches(readRecentSearches());
@@ -166,7 +180,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
 
   const { data, error, isFetching } =
     api.public.recipe.getRecipesByQuery.useQuery(trimmedDebounced, {
-      enabled: trimmedDebounced.length >= MIN_QUERY_LENGTH,
+      enabled: trimmedDebounced.length >= MIN_SEARCH_LENGTH,
     });
 
   useSearchTracking(trimmedDebounced, data?.length);
@@ -201,11 +215,17 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
     inputRef.current?.focus();
   };
 
-  // "Search" on the keyboard just dismisses it so the results are visible.
+  const openResultsPage = () => {
+    saveRecentSearch(trimmedQuery);
+    handleClose();
+  };
+
+  // "Search" on the keyboard opens the full results page
   const handleSubmit = (evt: FormEvent) => {
     evt.preventDefault();
-    if (isSearchable) saveRecentSearch(trimmedQuery);
-    inputRef.current?.blur();
+    if (!isSearchable) return;
+    openResultsPage();
+    router.push(getSearchPath(trimmedQuery));
   };
 
   // Scrolling the results means the reader is browsing, so get the keyboard
@@ -220,7 +240,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
         <>
           {trimmedQuery.length > 0 && (
             <p className="text-muted-foreground px-4 pt-5 text-sm">
-              Keep typing, we search from {MIN_QUERY_LENGTH} letters.
+              Keep typing, we search from {MIN_SEARCH_LENGTH} letters.
             </p>
           )}
           {recentSearches.length > 0 && (
@@ -278,7 +298,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
               No recipes for "{trimmedQuery}"
             </p>
             <p className="text-muted-foreground mt-1 text-sm">
-              Try a single ingredient, like "chicken".
+              Check the spelling, or try one ingredient, like "chicken".
             </p>
           </div>
           <BrowseChips handleClose={handleClose} />
@@ -292,7 +312,11 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
           className="text-muted-foreground px-4 pt-4 pb-1 text-sm font-medium"
           aria-live="polite"
         >
-          {data.length === 1 ? "1 recipe" : `${data.length} recipes`}
+          {data.length >= SEARCH_SUGGESTIONS_LIMIT
+            ? "Top matches"
+            : data.length === 1
+              ? "1 recipe"
+              : `${data.length} recipes`}
         </p>
         <ul className="px-2">
           {data.map((recipe) => (
@@ -331,6 +355,18 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
             </li>
           ))}
         </ul>
+        <div className="px-4 pt-2">
+          <Link
+            href={getSearchPath(trimmedQuery)}
+            onClick={openResultsPage}
+            className="bg-muted hover:bg-accent active:bg-accent focus-visible:ring-ring/50 flex h-12 items-center justify-between rounded-2xl px-4 text-base font-medium outline-none focus-visible:ring-[3px]"
+          >
+            <span className="truncate">
+              See all results for "{trimmedQuery}"
+            </span>
+            <ArrowRight className="size-5 shrink-0" aria-hidden />
+          </Link>
+        </div>
       </>
     );
   };

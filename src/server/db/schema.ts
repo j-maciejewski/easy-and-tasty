@@ -1,9 +1,10 @@
 // Example model schema from the Drizzle docs
 // https://orm.drizzle.team/docs/sql-schema-declaration
 
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
   index,
   integer,
   json,
@@ -54,6 +55,10 @@ export const users = createTable(
 
 export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
 
+const tsvector = customType<{ data: string }>({
+  dataType: () => "tsvector",
+});
+
 export const recipes = createTable(
   "recipe",
   {
@@ -71,11 +76,20 @@ export const recipes = createTable(
       .notNull(),
     updatedAt: timestamp("updatedAt", { withTimezone: true }),
     publishedAt: timestamp("publishedAt", { withTimezone: true }),
+    // Kept in sync by Postgres. The weights rank a title hit above a
+    // description hit above a match buried in the method. Migration 0018 also
+    // sets STORAGE MAIN (drizzle can't express it): out-of-line TOAST vectors
+    // made every match a TOAST lookup and hid that cost from the planner.
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      (): SQL =>
+        sql`setweight(to_tsvector('english', ${recipes.title}), 'A') || setweight(to_tsvector('english', ${recipes.description}), 'B') || setweight(to_tsvector('english', ${recipes.content}), 'C')`,
+    ),
   },
   (recipe) => [
     index("recipe_published_created_at_id_idx")
       .on(recipe.createdAt.desc().nullsFirst(), recipe.id.desc().nullsFirst())
       .where(sql`"publishedAt" IS NOT NULL`),
+    index("recipe_search_vector_idx").using("gin", recipe.searchVector),
   ],
 );
 
