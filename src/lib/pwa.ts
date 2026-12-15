@@ -1,5 +1,6 @@
-// Must match PAGES_CACHE in public/sw.js
-export const OFFLINE_PAGES_CACHE = "pages-v1";
+// Must match PAGES_CACHE in public/sw.js (built from the same per-build version
+// passed to ServiceWorkerRegistration as `/sw.js?v=...`)
+export const OFFLINE_PAGES_CACHE = `pages-${process.env.NEXT_PUBLIC_SW_VERSION ?? "dev"}`;
 
 export const cachePagesForOffline = async (urls: string[]) => {
   if (!("serviceWorker" in navigator) || urls.length === 0) return;

@@ -1,5 +1,6 @@
 // Service worker for Easy and Tasty.
-// - Pages: network first, falling back to the last cached copy, then /offline.
+// - Pages: cache first when available, refreshed in the background
+//   (stale-while-revalidate), falling back to /offline on a cache miss.
 // - Next.js build assets: cache first (their URLs are content hashed).
 // - Optimized images: cache first, successful responses only.
 // - Dashboard, auth and API requests are never cached.
@@ -11,7 +12,9 @@ const VERSION = "v1";
 // changes the script URL, so the worker reinstalls on every deploy and
 // precaches the current /offline page with chunks that still exist.
 const BUILD = new URL(self.location.href).searchParams.get("v") || "dev";
-const PAGES_CACHE = `pages-${VERSION}`;
+// Pages are tied to the build so a deploy drops cached HTML that could point
+// at chunks the new build no longer has.
+const PAGES_CACHE = `pages-${BUILD}`;
 const STATIC_CACHE = `static-${VERSION}`;
 const IMAGES_CACHE = `images-${VERSION}`;
 // Never trimmed, so the offline page and its assets can't be evicted.
@@ -114,25 +117,50 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const handleNavigation = async (event) => {
+const fetchPage = (event, cacheable) =>
+  (async () => {
+    const response =
+      (await event.preloadResponse) || (await fetch(event.request));
+    if (cacheable && isCacheableResponse(response)) {
+      await putInCache(PAGES_CACHE, event.request, response.clone(), MAX_PAGES);
+    }
+    return response;
+  })();
+
+const offlinePage = async () => {
+  const offline = await caches.open(OFFLINE_CACHE);
+  return (await offline.match(OFFLINE_URL)) || Response.error();
+};
+
+// Returning visitors get the cached page immediately instead of waiting for
+// the network; the fresh response replaces it in the background (and on the
+// next visit). A page that isn't cached yet still waits for the network, then
+// falls back to /offline when that fails.
+const handleNavigation = (event) => {
   const { request } = event;
   const url = new URL(request.url);
   const cacheable = isCacheablePage(url);
+  const network = fetchPage(event, cacheable);
 
-  try {
-    const response = (await event.preloadResponse) || (await fetch(request));
-    if (cacheable && isCacheableResponse(response)) {
-      event.waitUntil(
-        putInCache(PAGES_CACHE, request, response.clone(), MAX_PAGES),
-      );
-    }
-    return response;
-  } catch {
-    const cache = await caches.open(PAGES_CACHE);
-    const cached = cacheable && (await cache.match(request));
-    const offline = await caches.open(OFFLINE_CACHE);
-    return cached || (await offline.match(OFFLINE_URL)) || Response.error();
-  }
+  // Keep the worker alive for the background refresh even when a cached page
+  // is returned straight away.
+  event.waitUntil(network.then(() => undefined, () => undefined));
+
+  event.respondWith(
+    (async () => {
+      if (cacheable) {
+        const cache = await caches.open(PAGES_CACHE);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+      }
+
+      try {
+        return await network;
+      } catch {
+        return offlinePage();
+      }
+    })(),
+  );
 };
 
 const cacheFirst = async (event, cacheName, maxEntries) => {
