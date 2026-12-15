@@ -28,7 +28,7 @@ export namespace GenericConfirmModal {
      * May return a promise. If it does, the dialog stays open with a pending
      * state until it settles: it closes (via `handleClose`) on resolve, and
      * stays open with an error toast on reject. A synchronous handler closes
-     * the dialog immediately, as before.
+     * the dialog immediately.
      */
     handleConfirm: () => unknown;
   }
@@ -53,7 +53,6 @@ export const GenericConfirmModal = ({
     const result = handleConfirm();
     if (!isPromiseLike(result)) return;
 
-    // Keep the dialog open while the action runs.
     event.preventDefault();
     setIsPending(true);
     try {

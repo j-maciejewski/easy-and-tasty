@@ -35,7 +35,6 @@ export const Tracker = ({ entityType, entityId }: TrackerProps) => {
     });
   }, [track, entityType, entityId]);
 
-  // Counts as engaged after 30s of visible time or scrolling 75% of the page
   useEffect(() => {
     let visibleSeconds = 0;
 

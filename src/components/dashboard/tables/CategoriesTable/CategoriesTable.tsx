@@ -152,7 +152,7 @@ export const CategoriesTable = () => {
     );
   }, [debouncedQuery, status, categories, sort.key, sort.order]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
   useEffect(() => {
     if (categoriesLoading) return;
 

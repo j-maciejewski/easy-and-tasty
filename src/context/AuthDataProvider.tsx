@@ -34,12 +34,12 @@ const AuthDataProvider = (props: { children: ReactNode }) => {
   const handleChangeAuthData = (evt: ChangeEvent<HTMLInputElement>) =>
     setAuthData((prev) => ({ ...prev, [evt.target.name]: evt.target.value }));
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset password only on navigation
   useEffect(() => {
     setAuthData((prev) => ({ ...prev, password: "" }));
   }, [pathname]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
+  // biome-ignore lint/correctness/useExhaustiveDependencies: handler only calls the stable state setter
   const value = useMemo(() => ({ authData, handleChangeAuthData }), [authData]);
 
   return <AuthDataContext.Provider value={value} {...props} />;
