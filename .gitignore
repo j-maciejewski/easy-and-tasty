@@ -50,3 +50,6 @@ yarn-error.log*
 /blob-report/
 /playwright/.cache/
 /e2e/.auth/
+
+# lighthouse ci
+/.lighthouseci
