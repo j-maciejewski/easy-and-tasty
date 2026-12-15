@@ -220,6 +220,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
     handleClose();
   };
 
+  // "Search" on the keyboard opens the full results page
   const handleSubmit = (evt: FormEvent) => {
     evt.preventDefault();
     if (!isSearchable) return;

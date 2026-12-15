@@ -152,7 +152,7 @@ export const CuisinesTable = () => {
     );
   }, [debouncedQuery, status, cuisines, sort.key, sort.order]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (cuisinesLoading) return;
 

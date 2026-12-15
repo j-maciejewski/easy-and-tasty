@@ -93,7 +93,7 @@ export const RecipesTable = () => {
     handleBulkAddCuisine,
   } = useRecipesActions();
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (!recipes) return;
 

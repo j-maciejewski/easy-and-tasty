@@ -182,7 +182,7 @@ export const ArticlesTable = () => {
     clearStatus();
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (!articles) return;
 

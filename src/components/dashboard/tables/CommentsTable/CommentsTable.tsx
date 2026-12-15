@@ -63,7 +63,7 @@ export const CommentsTable = () => {
   const { handleDeleteComment, handleDeleteCommentsByUser } =
     useCommentsActions();
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (!comments?.pagination) return;
 

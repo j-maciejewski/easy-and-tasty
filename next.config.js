@@ -1,5 +1,9 @@
 import { buildContentSecurityPolicy } from "./src/lib/contentSecurityPolicy.js";
 
+/**
+ * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
+ * for Docker builds.
+ */
 await import("./src/env.js");
 
 // NEXT_PUBLIC_APP_URL falls back to APP_URL so it doesn't have to be set on

@@ -8,7 +8,7 @@ export function useBroadcastChannel<T>(
 ): (data: T[]) => void {
   const channelRef = useRef<BroadcastChannel | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: channel name is fixed for the hook's lifetime
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") {
       return;

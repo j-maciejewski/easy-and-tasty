@@ -194,6 +194,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
         )}
       </h3>
 
+      {/* Add Comment Form */}
       {session ? (
         <div className="mb-6">
           <Textarea
@@ -234,6 +235,7 @@ export const RecipeComments = ({ recipeId }: RecipeCommentsProps) => {
         </div>
       )}
 
+      {/* Comments List */}
       {isPending ? (
         <CommentListSkeleton />
       ) : comments.length === 0 ? (

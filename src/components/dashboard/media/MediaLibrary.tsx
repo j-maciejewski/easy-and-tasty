@@ -83,7 +83,7 @@ export const MediaLibrary = () => {
   const activeItem = items.find(({ key }) => key === activeKey) ?? null;
   const unusedCount = data?.counts.unused ?? 0;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react when the total changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (!data) return;
 

@@ -35,7 +35,7 @@ export const useDebouncedSearchQuery = (onChange?: () => void) => {
     onChange?.();
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: debounce restarts only when the query changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
   useEffect(() => {
     if (query === lastSyncedQuery.current) return;
 
