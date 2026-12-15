@@ -275,7 +275,9 @@ export const CuisinesTable = () => {
             addTitle: "New cuisine",
             editTitle: "Edit cuisine",
             form: CuisineForm,
-            getFormProps: (action) => ({ cuisineId: action.id }),
+            getFormProps: (action) => ({
+              cuisineId: action.type === "edit" ? action.id : undefined,
+            }),
           },
           publish: {
             title: "Publish cuisine?",

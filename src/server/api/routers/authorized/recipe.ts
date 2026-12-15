@@ -18,6 +18,7 @@ import {
   getPreviewPath,
   PREVIEW_TTL_SECONDS,
 } from "@/lib/preview";
+import { getRecipesOrderBy } from "@/server/api/routers/authorized/recipeSort";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { db } from "@/server/db";
 import {
@@ -432,35 +433,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
           )
           .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
           .groupBy(recipes.id)
-          .orderBy(
-            (() => {
-              if (input.orderBy === "avg_rating") {
-                if (input.orderDir === "desc") return sql`avg_rating DESC`;
-                return sql`avg_rating ASC`;
-              }
-
-              if (input.orderBy === "ratings_count") {
-                if (input.orderDir === "desc") return sql`ratings_count DESC`;
-                return sql`ratings_count ASC`;
-              }
-
-              if (input.orderBy === "comments_count") {
-                if (input.orderDir === "desc") return sql`comments_count DESC`;
-                return sql`comments_count ASC`;
-              }
-
-              if (input.orderBy === "bookmarks_count") {
-                if (input.orderDir === "desc") return sql`bookmarks_count DESC`;
-                return sql`bookmarks_count ASC`;
-              }
-
-              return input.orderDir === "desc"
-                ? // @ts-ignore
-                  desc(recipes[input.orderBy])
-                : // @ts-ignore
-                  recipes[input.orderBy];
-            })(),
-          )
+          .orderBy(getRecipesOrderBy(input.orderBy, input.orderDir))
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
         ctx.db

@@ -16,10 +16,19 @@ import {
 } from "@/server/db/schema";
 import { userEmailEquals } from "@/server/db/user-email";
 
+type AdapterUsersTable = NonNullable<
+  Parameters<typeof DrizzleAdapter<typeof db>>[1]
+>["usersTable"];
+
+// The adapter's table type demands an `image` column, which this schema has
+// no use for (avatars aren't shown). The adapter only references `id` and
+// `email` by name and otherwise reads and writes whole rows, and drizzle drops
+// insert keys that aren't columns, so a Google profile image is just ignored.
+const adapterUsersTable = users as unknown as AdapterUsersTable;
+
 export const authOptions: NextAuthOptions = {
   adapter: DrizzleAdapter(db, {
-    // @ts-expect-error TODO: fix legacy user image error
-    usersTable: users,
+    usersTable: adapterUsersTable,
     accountsTable: accounts,
     sessionsTable: sessions,
     verificationTokensTable: verificationTokens,

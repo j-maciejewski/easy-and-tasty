@@ -276,7 +276,9 @@ export const CategoriesTable = () => {
             addTitle: "New category",
             editTitle: "Edit category",
             form: CategoryForm,
-            getFormProps: (action) => ({ categoryId: action.id }),
+            getFormProps: (action) => ({
+              categoryId: action.type === "edit" ? action.id : undefined,
+            }),
           },
           publish: {
             title: "Publish category?",

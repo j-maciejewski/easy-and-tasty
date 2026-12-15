@@ -1,4 +1,3 @@
-import { env } from "@/env";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 import {
@@ -29,7 +28,6 @@ import {
   publicRecipeRouter,
   publicSeoRouter,
 } from "./routers/public";
-import { seedRouter } from "./routers/seed";
 
 /**
  * This is the primary router for your server.
@@ -65,9 +63,6 @@ export const appRouter = createTRPCRouter({
     media: authorizedMediaRouter,
     analytics: authorizedAnalyticsRouter,
   },
-  // Seed mutations write fixture data straight into the DB. Only expose them
-  // in local development, never in production/test deployments.
-  ...(env.NODE_ENV === "development" ? { seeder: seedRouter } : {}),
 });
 
 // export type definition of API
