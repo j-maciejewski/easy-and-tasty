@@ -1,6 +1,5 @@
 export type RateLimitResult =
-  | { allowed: true }
-  | { allowed: false; retryAfterMs: number };
+  { allowed: true } | { allowed: false; retryAfterMs: number };
 
 export type RateLimiter = {
   /** Whether one more attempt for `key` fits in the window, without recording it. */
