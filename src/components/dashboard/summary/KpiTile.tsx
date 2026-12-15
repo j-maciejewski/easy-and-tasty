@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Card } from "@/components/ui/card";
+import { Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 import {

@@ -1,8 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { z } from "zod";
 
-import type { pageFormSchema } from "@/constants/formSchemas";
-import type { PageSection } from "@/constants/pageSections";
+import type { PageSection, pageFormSchema } from "@/constants";
 
 export type PageFormValues = z.infer<typeof pageFormSchema>;
 

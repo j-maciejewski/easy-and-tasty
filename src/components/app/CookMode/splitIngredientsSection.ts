@@ -1,4 +1,4 @@
-import { parseRecipeContent } from "@/utils/parseRecipeContent";
+import { parseRecipeContent } from "@/utils";
 
 export type RecipeSections = {
   before: string;

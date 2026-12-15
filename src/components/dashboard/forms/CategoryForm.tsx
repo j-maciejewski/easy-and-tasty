@@ -6,23 +6,23 @@ import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+  Input,
+  Switch,
+  Textarea,
+} from "@/components/ui";
 import { Path } from "@/config/paths";
-import { categoryFormSchema } from "@/constants/formSchemas";
-import { useSlugAutofill } from "@/hooks/useSlugAutofill";
+import { categoryFormSchema } from "@/constants";
+import { useSlugAutofill } from "@/hooks";
 import { api } from "@/trpc/react";
-import { useCategoriesActions } from "@/utils/dashboard/useCategoriesActions";
+import { useCategoriesActions } from "@/utils/dashboard";
 
 export namespace CategoryForm {
   export interface Props {

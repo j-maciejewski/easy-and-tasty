@@ -7,7 +7,7 @@ import { Fragment } from "react";
 
 import { Path } from "@/config/paths";
 import { cn } from "@/lib/utils";
-import { getReturnTo } from "@/utils/dashboard/useReturnTo";
+import { getReturnTo } from "@/utils/dashboard";
 
 const sectionLabels: Record<string, string> = {
   recipes: "Recipes",

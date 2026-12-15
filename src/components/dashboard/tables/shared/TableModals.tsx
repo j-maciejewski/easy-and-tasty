@@ -1,7 +1,9 @@
 import React from "react";
 
-import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
-import { GenericModal } from "@/components/dashboard/modals/GenericModal";
+import {
+  GenericConfirmModal,
+  GenericModal,
+} from "@/components/dashboard/modals";
 
 type FormActionType = "add" | "edit";
 type ConfirmActionType = "publish" | "unpublish" | "delete";

@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { slugSchema } from "@/constants/formSchemas";
+import { slugSchema } from "@/constants";
 import { CACHE_TAGS, cuisineCacheTags } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import type { db } from "@/server/db";

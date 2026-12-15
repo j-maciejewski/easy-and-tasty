@@ -2,11 +2,8 @@ import { Search } from "lucide-react";
 import { Metadata } from "next";
 import Form from "next/form";
 
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { EmptyState } from "@/components/app/EmptyState";
-import { PageHeading } from "@/components/app/PageHeading";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Breadcrumbs, EmptyState, PageHeading } from "@/components/app";
+import { Button, Input } from "@/components/ui";
 import { APP_NAME } from "@/consts";
 import { parseMetadata } from "@/lib/metadata";
 import {
@@ -14,7 +11,7 @@ import {
   MAX_SEARCH_LENGTH,
   MIN_SEARCH_LENGTH,
   SEARCH_PATH,
-} from "@/utils/searchQuery";
+} from "@/utils";
 
 import { getFirstSearchPage, readSearchParam, SEARCH_PAGE_SIZE } from "./data";
 import { SearchResults } from "./SearchResults";

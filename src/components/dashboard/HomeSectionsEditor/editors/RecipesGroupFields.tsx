@@ -1,16 +1,15 @@
 import { useId } from "react";
 
-import { Label } from "@/components/ui/label";
 import {
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { taxonomyEnum } from "@/constants/homeSections";
-import { useCategories } from "@/context/CategoriesProvider";
-import { useCuisines } from "@/context/CuisinesProvider";
+} from "@/components/ui";
+import type { taxonomyEnum } from "@/constants";
+import { useCategories, useCuisines } from "@/context";
 
 import type { DraftEditorProps } from "../types";
 

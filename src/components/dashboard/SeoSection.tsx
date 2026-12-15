@@ -4,16 +4,16 @@ import { Pencil } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
-import { EditSeoForm } from "@/components/dashboard/forms/EditSeoForm";
-import { Button } from "@/components/ui/button";
+import { EditSeoForm } from "@/components/dashboard/forms";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/ui";
 import { seo, staticPageTypeEnum } from "@/server/db/schema";
 
 export namespace SeoSection {

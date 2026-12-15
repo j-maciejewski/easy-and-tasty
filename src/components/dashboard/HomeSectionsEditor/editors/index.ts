@@ -1,3 +1,3 @@
-export * from "./CtaFields";
-export * from "./RecipesGroupFields";
-export * from "./TaxonomyGridFields";
+export { CtaFields } from "./CtaFields";
+export { RecipesGroupFields } from "./RecipesGroupFields";
+export { TaxonomyGridFields } from "./TaxonomyGridFields";

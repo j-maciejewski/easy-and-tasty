@@ -2,7 +2,7 @@
 
 import { type ComponentProps, lazy, Suspense } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui";
 
 import type { MarkdownEditor as MarkdownEditorImpl } from "./MarkdownEditor";
 

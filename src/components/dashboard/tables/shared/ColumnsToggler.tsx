@@ -1,6 +1,6 @@
 import { Columns3 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 import { MultiSelect } from "../../MultiSelect";
 

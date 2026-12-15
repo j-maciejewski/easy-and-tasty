@@ -4,8 +4,8 @@ import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { EmptyState } from "@/components/app/EmptyState";
-import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/app";
+import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 
 export default function AppError({

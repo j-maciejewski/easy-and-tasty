@@ -15,11 +15,11 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { slugSchema } from "@/constants/formSchemas";
 import {
   pageSectionsSchema,
+  slugSchema,
   stringifyPageSections,
-} from "@/constants/pageSections";
+} from "@/constants";
 import { articleCacheTags } from "@/lib/cacheTags";
 import {
   createPreviewToken,

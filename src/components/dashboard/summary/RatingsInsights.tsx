@@ -7,7 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui";
 import { getDashboardRecipePath, Path } from "@/config/paths";
 
 import { formatNumber, formatPercent } from "./utils";

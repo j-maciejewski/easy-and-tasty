@@ -1,4 +1,4 @@
-import { CategoriesTable } from "@/components/dashboard/tables/CategoriesTable/CategoriesTable";
+import { CategoriesTable } from "@/components/dashboard";
 
 export default function () {
   return <CategoriesTable />;

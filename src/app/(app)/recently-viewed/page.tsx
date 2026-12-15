@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { Breadcrumbs } from "@/components/app";
 import { APP_NAME } from "@/consts";
 
 import { RecentlyViewedList } from "./RecentlyViewedList";

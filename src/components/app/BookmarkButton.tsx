@@ -5,14 +5,15 @@ import { Bookmark } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
-import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { AuthDialogContent } from "@/components/auth_forms";
 import {
+  Button,
+  Dialog,
+  DialogTrigger,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 

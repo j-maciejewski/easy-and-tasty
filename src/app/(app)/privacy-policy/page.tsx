@@ -1,8 +1,6 @@
 import { Metadata } from "next";
 
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { MarkdownContent } from "@/components/app/MarkdownComponent";
-import { PageHeading } from "@/components/app/PageHeading";
+import { Breadcrumbs, MarkdownContent, PageHeading } from "@/components/app";
 import { Path } from "@/config/paths";
 import { APP_NAME, CONTACT_EMAIL } from "@/consts";
 import { parseMetadata } from "@/lib/metadata";

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { difficultyEnum } from "@/server/db/schema";
-import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE } from "@/utils/slugify";
+import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE } from "@/utils";
 
 export const slugSchema = z
   .string()

@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 
 import { verifyEmail } from "@/actions/auth";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";

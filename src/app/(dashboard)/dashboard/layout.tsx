@@ -3,16 +3,16 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { Suspense } from "react";
 
-import { Header } from "@/components/dashboard/Header";
-import { Sidebar } from "@/components/dashboard/Sidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { Toaster } from "@/components/ui/sonner";
+import { Header, Sidebar } from "@/components/dashboard";
+import { SidebarProvider, Toaster } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { APP_NAME } from "@/consts";
-import { CategoriesProvider } from "@/context/CategoriesProvider";
-import { CuisinesProvider } from "@/context/CuisinesProvider";
-import { NextAuthProvider } from "@/context/NextAuthProvider";
-import { PaginationProvider } from "@/context/PaginationProvider";
+import {
+  CategoriesProvider,
+  CuisinesProvider,
+  NextAuthProvider,
+  PaginationProvider,
+} from "@/context";
 import { authOptions } from "@/lib/auth";
 import { api } from "@/trpc/server";
 

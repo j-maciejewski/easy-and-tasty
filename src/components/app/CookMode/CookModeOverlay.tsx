@@ -23,9 +23,9 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { scaleIngredient } from "@/utils/scaleIngredient";
+import { scaleIngredient } from "@/utils";
 
 import {
   formatCountdown,

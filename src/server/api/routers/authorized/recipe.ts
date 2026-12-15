@@ -34,8 +34,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
-import { diffIds } from "@/utils/diffIds";
-import { parseSlug } from "@/utils/parseSlug";
+import { diffIds, parseSlug } from "@/utils";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

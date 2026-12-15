@@ -1,15 +1,15 @@
 import { useId } from "react";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { recipeFeedModeEnum } from "@/constants/homeSections";
+} from "@/components/ui";
+import type { recipeFeedModeEnum } from "@/constants";
 
 import { parseIds } from "./helpers";
 import type { SectionEditorProps, SharedSectionDraft } from "./types";

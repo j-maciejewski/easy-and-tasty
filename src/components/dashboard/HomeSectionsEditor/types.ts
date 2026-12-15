@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 
-import type { HomeSection } from "@/constants/homeSections";
+import type { HomeSection } from "@/constants";
 
 export type SectionDraft = {
   id: string;

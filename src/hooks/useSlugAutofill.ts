@@ -6,7 +6,7 @@ import type {
   UseFormReturn,
 } from "react-hook-form";
 
-import { slugify } from "@/utils/slugify";
+import { slugify } from "@/utils";
 
 // Callers route the slug input's onChange through the returned handler so
 // manual edits stop auto-fill; clearing the field resumes it.

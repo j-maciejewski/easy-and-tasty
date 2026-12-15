@@ -1,14 +1,13 @@
 import { Metadata } from "next";
 import Link from "next/link";
 
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { PageHeading } from "@/components/app/PageHeading";
+import { Breadcrumbs, PageHeading } from "@/components/app";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion";
+} from "@/components/ui";
 import { Path } from "@/config/paths";
 import { CONTACT_EMAIL } from "@/consts";
 import { parseMetadata } from "@/lib/metadata";

@@ -2,12 +2,12 @@
 
 import { Printer } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/ui";
 
 interface PrintButtonProps {
   type: "recipe" | "article";

@@ -3,20 +3,22 @@ import { ArrowRight } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 
-import { ArticlesList } from "@/components/app/ArticlesList";
-import { Banner } from "@/components/app/Banner";
-import { FullWidthWrapper } from "@/components/app/FullWidthWrapper";
-import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
-import { RecipeCardFull } from "@/components/app/RecipeCards/RecipeCardFull";
-import { RecipesCarousel } from "@/components/app/RecipesCarousel";
-import { RecipesGroupPreview } from "@/components/app/RecipesGroupPreview";
-import { RecipesList } from "@/components/app/RecipesList";
-import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
-import { SectionHeading } from "@/components/app/SectionHeading";
-import { TaxonomyGrid } from "@/components/app/TaxonomyGrid";
-import { Separator } from "@/components/ui/separator";
+import {
+  ArticlesList,
+  Banner,
+  FullWidthWrapper,
+  RecipeCard,
+  RecipeCardFull,
+  RecipesCarousel,
+  RecipesGroupPreview,
+  RecipesList,
+  ScrollableRecipes,
+  SectionHeading,
+  TaxonomyGrid,
+} from "@/components/app";
+import { Separator } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { HomeSection } from "@/constants/homeSections";
+import { HomeSection } from "@/constants";
 import { APP_DESCRIPTION } from "@/consts";
 import {
   getArticlesForSection,

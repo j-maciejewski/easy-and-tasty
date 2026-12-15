@@ -1,6 +1,7 @@
 import clsx from "clsx";
 
-import { RecipeListItem } from "./RecipeCards/RecipeListItem";
+import { RecipeListItem } from "@/components/app/RecipeCards";
+
 import { SectionHeading } from "./SectionHeading";
 
 interface RecipesListProps {

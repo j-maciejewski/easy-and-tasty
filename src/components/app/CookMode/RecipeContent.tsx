@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { parseQuantity } from "@/utils/scaleIngredient";
+import { parseQuantity } from "@/utils";
 
 import { ScaledIngredient, ScaledNote } from "./Servings";
 import { splitIngredientsSection } from "./splitIngredientsSection";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { useTrackEvent } from "@/hooks/useTrackEvent";
+import { useTrackEvent } from "@/hooks";
 
 const ENGAGED_VISIBLE_SECONDS = 30;
 const ENGAGED_SCROLL_DEPTH = 0.75;

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Star, Timer, Users } from "lucide-react";
 
-import { getDifficultyIcon } from "@/utils/getDifficultyIcon";
+import { getDifficultyIcon } from "@/utils";
 
 interface RecipeInformationProps {
   recipe: Pick<Recipe, "difficulty" | "servings" | "time"> &

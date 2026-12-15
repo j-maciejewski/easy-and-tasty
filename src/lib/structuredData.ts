@@ -2,7 +2,7 @@ import "server-only";
 
 import { APP_NAME } from "@/consts";
 import { env } from "@/env";
-import { parseRecipeContent } from "@/utils/parseRecipeContent";
+import { parseRecipeContent } from "@/utils";
 
 export const absoluteUrl = (pathOrUrl: string) =>
   new URL(pathOrUrl, env.APP_URL).toString();

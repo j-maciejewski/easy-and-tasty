@@ -1,4 +1,4 @@
-import type { HomeSection } from "@/constants/homeSections";
+import type { HomeSection } from "@/constants";
 
 export const sectionLabels: Record<HomeSection["type"], string> = {
   banner: "Banner",

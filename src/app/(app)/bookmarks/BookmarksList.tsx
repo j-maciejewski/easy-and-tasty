@@ -4,10 +4,12 @@ import { Bookmark, WifiOff } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 
-import { EmptyState } from "@/components/app/EmptyState";
-import { PageHeading } from "@/components/app/PageHeading";
-import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
-import { RecipeGridSkeleton } from "@/components/app/RecipeGridSkeleton";
+import {
+  EmptyState,
+  PageHeading,
+  RecipeCard,
+  RecipeGridSkeleton,
+} from "@/components/app";
 import { Path } from "@/config/paths";
 import { cachePagesForOffline } from "@/lib/pwa";
 import { api } from "@/trpc/react";

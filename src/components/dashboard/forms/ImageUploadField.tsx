@@ -4,7 +4,7 @@ import { ImagePlus, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 
 import { MediaPickerDialog } from "../media/MediaPickerDialog";
 import { ImageUploadPreview } from "./ImageUploadPreview";

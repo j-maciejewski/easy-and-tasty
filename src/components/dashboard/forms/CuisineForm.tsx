@@ -6,23 +6,23 @@ import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+  Input,
+  Switch,
+  Textarea,
+} from "@/components/ui";
 import { Path } from "@/config/paths";
-import { cuisineFormSchema } from "@/constants/formSchemas";
-import { useSlugAutofill } from "@/hooks/useSlugAutofill";
+import { cuisineFormSchema } from "@/constants";
+import { useSlugAutofill } from "@/hooks";
 import { api } from "@/trpc/react";
-import { useCuisinesActions } from "@/utils/dashboard/useCuisinesActions";
+import { useCuisinesActions } from "@/utils/dashboard";
 
 export namespace CuisineForm {
   export interface Props {

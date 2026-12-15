@@ -1,6 +1,4 @@
-import { GaugeHigh } from "@/components/icons/GaugeHigh";
-import { GaugeLow } from "@/components/icons/GaugeLow";
-import { GaugeMedium } from "@/components/icons/GaugeMedium";
+import { GaugeHigh, GaugeLow, GaugeMedium } from "@/components/icons";
 
 export const getDifficultyIcon = (difficulty: "easy" | "medium" | "hard") => {
   switch (difficulty) {

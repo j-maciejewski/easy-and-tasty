@@ -11,10 +11,10 @@ import {
   useState,
 } from "react";
 
-import { Input } from "@/components/ui/input";
-import { useSearchTracking } from "@/hooks/useSearchTracking";
+import { Input } from "@/components/ui";
+import { useSearchTracking } from "@/hooks";
 import { api } from "@/trpc/react";
-import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils/searchQuery";
+import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 
 export const Searchbar = () => {
   const router = useRouter();

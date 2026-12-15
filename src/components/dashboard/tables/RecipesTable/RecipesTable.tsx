@@ -12,18 +12,18 @@ import {
   getDashboardRecipePath,
   getDashboardRecipeStatsPath,
 } from "@/config/paths";
-import { useCategories } from "@/context/CategoriesProvider";
-import { useCuisines } from "@/context/CuisinesProvider";
-import { PaginationContext } from "@/context/PaginationProvider";
+import { PaginationContext, useCategories, useCuisines } from "@/context";
 import { api } from "@/trpc/react";
-import { getRecipesTableInput } from "@/utils/dashboard/tableParams";
-import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
-import { useModalAction } from "@/utils/dashboard/useModalAction";
-import { useRecipesActions } from "@/utils/dashboard/useRecipesActions";
-import { useWithReturnTo } from "@/utils/dashboard/useReturnTo";
-import { useRowSelection } from "@/utils/dashboard/useRowSelection";
-import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
-import { useStatusFilter } from "@/utils/dashboard/useStatusFilter";
+import {
+  getRecipesTableInput,
+  useColumnsToggler,
+  useDebouncedSearchQuery,
+  useModalAction,
+  useRecipesActions,
+  useRowSelection,
+  useStatusFilter,
+  useWithReturnTo,
+} from "@/utils/dashboard";
 
 import {
   ActiveFilter,

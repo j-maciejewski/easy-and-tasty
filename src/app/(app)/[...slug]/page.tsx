@@ -1,23 +1,25 @@
 import { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { ArticleComments } from "@/components/app/ArticleComments";
-import { ArticlesList } from "@/components/app/ArticlesList";
-import { Banner } from "@/components/app/Banner";
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { FullWidthWrapper } from "@/components/app/FullWidthWrapper";
-import { JsonLd } from "@/components/app/JsonLd";
-import { MarkdownContent } from "@/components/app/MarkdownComponent";
-import { PreviewBanner } from "@/components/app/PreviewBanner";
-import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
-import { RecipeCardFull } from "@/components/app/RecipeCards/RecipeCardFull";
-import { RecipesCarousel } from "@/components/app/RecipesCarousel";
-import { RecipesList } from "@/components/app/RecipesList";
-import { ScrollableRecipes } from "@/components/app/ScrollableRecipes";
-import { SharedHeroImage } from "@/components/app/SharedImage";
-import { Tracker } from "@/components/app/Tracker";
-import { Separator } from "@/components/ui/separator";
-import { type PageSection, parsePageSections } from "@/constants/pageSections";
+import {
+  ArticleComments,
+  ArticlesList,
+  Banner,
+  Breadcrumbs,
+  FullWidthWrapper,
+  JsonLd,
+  MarkdownContent,
+  PreviewBanner,
+  RecipeCard,
+  RecipeCardFull,
+  RecipesCarousel,
+  RecipesList,
+  ScrollableRecipes,
+  SharedHeroImage,
+  Tracker,
+} from "@/components/app";
+import { Separator } from "@/components/ui";
+import { type PageSection, parsePageSections } from "@/constants";
 import {
   getArticle,
   getArticlesForSection,

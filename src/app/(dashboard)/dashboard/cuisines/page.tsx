@@ -1,4 +1,4 @@
-import { CuisinesTable } from "@/components/dashboard/tables/CuisinesTable/CuisinesTable";
+import { CuisinesTable } from "@/components/dashboard";
 
 export default function () {
   return <CuisinesTable />;

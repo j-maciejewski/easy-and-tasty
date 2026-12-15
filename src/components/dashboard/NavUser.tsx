@@ -4,22 +4,21 @@ import { ChevronsUpDown, ExternalLink, LogOut } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
+  Avatar,
+  AvatarFallback,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  Skeleton,
   useSidebar,
-} from "@/components/ui/sidebar";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@/components/ui";
 import { Path } from "@/config/paths";
 import { clearOfflinePages } from "@/lib/pwa";
 import { api } from "@/trpc/react";

@@ -1,10 +1,10 @@
-import { ArticlesTable } from "@/components/dashboard/tables/ArticlesTable/ArticlesTable";
+import { ArticlesTable } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getArticlesTableInput,
   parseTableState,
   toURLSearchParams,
-} from "@/utils/dashboard/tableParams";
+} from "@/utils/dashboard";
 
 export default async function ({
   searchParams,

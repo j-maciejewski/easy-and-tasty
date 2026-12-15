@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 // Social links are hidden until the accounts exist; restore these with the JSX below
-// import { Facebook } from "@/components/icons/Facebook";
-// import { Instagram } from "@/components/icons/Instagram";
-// import { Twitter } from "@/components/icons/Twitter";
+// import { Facebook } from "@/components/icons";
+// import { Instagram } from "@/components/icons";
+// import { Twitter } from "@/components/icons";
 import { Path } from "@/config/paths";
 
 const linkGroups = [
