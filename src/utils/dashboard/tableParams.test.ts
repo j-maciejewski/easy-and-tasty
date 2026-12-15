@@ -1,0 +1,224 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  getArticlesTableInput,
+  getCommentsTableInput,
+  getRecipesTableInput,
+  getUsersTableInput,
+  MAX_ITEMS_PER_PAGE,
+  parseCommentType,
+  parseStatus,
+  parseTableParams,
+  parseTableState,
+  toURLSearchParams,
+} from "./tableParams";
+
+const params = (query = "") => new URLSearchParams(query);
+
+describe("parseStatus", () => {
+  it("accepts only known statuses", () => {
+    expect(parseStatus("published")).toBe("published");
+    expect(parseStatus("draft")).toBe("draft");
+    expect(parseStatus("archived")).toBeUndefined();
+    expect(parseStatus("Published")).toBeUndefined();
+    expect(parseStatus(null)).toBeUndefined();
+  });
+});
+
+describe("parseCommentType", () => {
+  it("defaults to recipe comments", () => {
+    expect(parseCommentType("article")).toBe("article");
+    expect(parseCommentType("recipe")).toBe("recipe");
+    expect(parseCommentType("user")).toBe("recipe");
+    expect(parseCommentType(null)).toBe("recipe");
+  });
+});
+
+describe("parseTableParams", () => {
+  it("uses defaults for an empty query string", () => {
+    expect(parseTableParams(params())).toEqual({
+      itemsPerPage: 10,
+      currentPage: 1,
+      sortKey: null,
+      sortOrder: "asc",
+      query: "",
+    });
+  });
+
+  it("reads every supported param", () => {
+    expect(
+      parseTableParams(
+        params("limit=50&page=3&sortKey=title&sortOrder=desc&q=soup"),
+      ),
+    ).toEqual({
+      itemsPerPage: 50,
+      currentPage: 3,
+      sortKey: "title",
+      sortOrder: "desc",
+      query: "soup",
+    });
+  });
+
+  it("decodes the search query", () => {
+    expect(parseTableParams(params("q=pad%20thai%20%26%20rice")).query).toBe(
+      "pad thai & rice",
+    );
+  });
+
+  // Regression: these used to become NaN / an unchecked string and fail the
+  // tRPC input validation, so a hand-edited URL broke the whole table.
+  it.each(["abc", "0", "-2", "1.5", "", "Infinity"])(
+    "falls back to defaults for page and limit %j",
+    (value) => {
+      const { currentPage, itemsPerPage } = parseTableParams(
+        params(`page=${value}&limit=${value}`),
+      );
+
+      expect(currentPage).toBe(1);
+      expect(itemsPerPage).toBe(10);
+    },
+  );
+
+  it("caps the page size at what the API accepts", () => {
+    expect(parseTableParams(params("limit=1000")).itemsPerPage).toBe(
+      MAX_ITEMS_PER_PAGE,
+    );
+    expect(parseTableParams(params("limit=100")).itemsPerPage).toBe(100);
+  });
+
+  it.each(["up", "DESC", "", "random"])(
+    "falls back to ascending for the sort order %j",
+    (value) => {
+      expect(parseTableParams(params(`sortOrder=${value}`)).sortOrder).toBe(
+        "asc",
+      );
+    },
+  );
+
+  it("works with any object exposing get()", () => {
+    const map = new Map([["page", "4"]]);
+    const searchParams = { get: (key: string) => map.get(key) ?? null };
+
+    expect(parseTableParams(searchParams).currentPage).toBe(4);
+  });
+});
+
+describe("toURLSearchParams", () => {
+  it("converts Next.js searchParams, expanding repeated keys", () => {
+    const result = toURLSearchParams({
+      q: "soup",
+      tag: ["vegan", "quick"],
+      empty: undefined,
+    });
+
+    expect(result.get("q")).toBe("soup");
+    expect(result.getAll("tag")).toEqual(["vegan", "quick"]);
+    expect(result.has("empty")).toBe(false);
+    expect(result.toString()).toBe("q=soup&tag=vegan&tag=quick");
+  });
+
+  it("returns empty params for an empty object", () => {
+    expect(toURLSearchParams({}).toString()).toBe("");
+  });
+});
+
+describe("parseTableState", () => {
+  it("groups params into the shape the table providers use", () => {
+    expect(
+      parseTableState(
+        params(
+          "q=cake&sortKey=title&sortOrder=desc&page=2&limit=20&status=draft&type=article",
+        ),
+      ),
+    ).toEqual({
+      query: "cake",
+      sort: { key: "title", order: "desc" },
+      pagination: { currentPage: 2, itemsPerPage: 20 },
+      status: "draft",
+      type: "article",
+    });
+  });
+
+  it("applies defaults for missing filters", () => {
+    expect(parseTableState(params())).toEqual({
+      query: "",
+      sort: { key: null, order: "asc" },
+      pagination: { currentPage: 1, itemsPerPage: 10 },
+      status: undefined,
+      type: "recipe",
+    });
+  });
+});
+
+describe("table inputs", () => {
+  const unsorted = parseTableState(params("q=soup&page=2&limit=20"));
+  const sorted = parseTableState(
+    params(
+      "q=soup&page=2&limit=20&sortKey=title&sortOrder=asc&status=published",
+    ),
+  );
+
+  it("maps recipes state, filtering by title and keeping the sort order", () => {
+    expect(getRecipesTableInput(sorted)).toEqual({
+      title: "soup",
+      orderBy: "title",
+      orderDir: "asc",
+      page: 2,
+      limit: 20,
+      status: "published",
+    });
+    expect(getRecipesTableInput(unsorted)).toMatchObject({
+      orderBy: "createdAt",
+      orderDir: "asc",
+      status: undefined,
+    });
+  });
+
+  it("shows the newest articles first until a column is sorted", () => {
+    expect(getArticlesTableInput(unsorted)).toEqual({
+      query: "soup",
+      orderBy: "createdAt",
+      orderDir: "desc",
+      page: 2,
+      limit: 20,
+      status: undefined,
+    });
+    expect(getArticlesTableInput(sorted)).toMatchObject({
+      orderBy: "title",
+      orderDir: "asc",
+      status: "published",
+    });
+  });
+
+  it("shows the newest comments first and passes the comment type", () => {
+    expect(
+      getCommentsTableInput(parseTableState(params("type=article&q=great"))),
+    ).toEqual({
+      type: "article",
+      query: "great",
+      orderBy: "createdAt",
+      orderDir: "desc",
+      page: 1,
+      limit: 10,
+    });
+    expect(getCommentsTableInput(sorted)).toMatchObject({
+      type: "recipe",
+      orderBy: "title",
+      orderDir: "asc",
+    });
+  });
+
+  it("shows the newest users first until a column is sorted", () => {
+    expect(getUsersTableInput(unsorted)).toEqual({
+      query: "soup",
+      orderBy: "createdAt",
+      orderDir: "desc",
+      page: 2,
+      limit: 20,
+    });
+    expect(getUsersTableInput(sorted)).toMatchObject({
+      orderBy: "title",
+      orderDir: "asc",
+    });
+  });
+});
