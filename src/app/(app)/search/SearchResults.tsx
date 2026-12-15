@@ -3,8 +3,8 @@
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-import { RecipeGrid } from "@/components/app/RecipeGrid";
-import { Button } from "@/components/ui/button";
+import { RecipeGrid } from "@/components/app";
+import { Button } from "@/components/ui";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 type SearchPage = RouterOutputs["public"]["recipe"]["searchRecipes"];

@@ -3,23 +3,23 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { AlsoViewedRecipes } from "@/components/app/AlsoViewedRecipes";
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { CookModeButton } from "@/components/app/CookMode/CookModeButton";
-import { RecipeContent } from "@/components/app/CookMode/RecipeContent";
 import {
+  AlsoViewedRecipes,
+  Breadcrumbs,
+  CookModeButton,
+  getIngredientGroups,
+  JsonLd,
+  PreviewBanner,
+  RateRecipe,
+  RecipeComments,
+  RecipeContent,
+  RecipeInformation,
+  RecipesList,
   ServingsProvider,
   ServingsStepper,
-} from "@/components/app/CookMode/Servings";
-import { getIngredientGroups } from "@/components/app/CookMode/splitIngredientsSection";
-import { JsonLd } from "@/components/app/JsonLd";
-import { PreviewBanner } from "@/components/app/PreviewBanner";
-import { RateRecipe } from "@/components/app/RateRecipe";
-import { RecipeComments } from "@/components/app/RecipeComments";
-import { RecipeInformation } from "@/components/app/RecipeInformation";
-import { RecipesList } from "@/components/app/RecipesList";
-import { SharedHeroImage } from "@/components/app/SharedImage";
-import { Tracker } from "@/components/app/Tracker";
+  SharedHeroImage,
+  Tracker,
+} from "@/components/app";
 import { env } from "@/env";
 import {
   getRecipe,
@@ -31,7 +31,7 @@ import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { api } from "@/trpc/server";
-import { parseRecipeContent } from "@/utils/parseRecipeContent";
+import { parseRecipeContent } from "@/utils";
 
 type RecipePageProps = {
   params: Promise<{ slug: string }>;

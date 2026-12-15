@@ -9,28 +9,30 @@ import { DataTable } from "@/components/dashboard/DataTable";
 import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
 import { HomeSectionsEditor } from "@/components/dashboard/HomeSectionsEditor";
 import { SeoContent } from "@/components/dashboard/seo";
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/ui";
 import {
   getDashboardArticlePath,
   getDashboardArticleStatsPath,
 } from "@/config/paths";
-import { PaginationContext } from "@/context/PaginationProvider";
+import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
-import { getArticlesTableInput } from "@/utils/dashboard/tableParams";
-import { useArticlesActions } from "@/utils/dashboard/useArticlesActions";
-import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
-import { useModalAction } from "@/utils/dashboard/useModalAction";
-import { useWithReturnTo } from "@/utils/dashboard/useReturnTo";
-import { useRowSelection } from "@/utils/dashboard/useRowSelection";
-import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
-import { useStatusFilter } from "@/utils/dashboard/useStatusFilter";
+import {
+  getArticlesTableInput,
+  useArticlesActions,
+  useColumnsToggler,
+  useDebouncedSearchQuery,
+  useModalAction,
+  useRowSelection,
+  useStatusFilter,
+  useWithReturnTo,
+} from "@/utils/dashboard";
 
 import {
   ActiveFilter,

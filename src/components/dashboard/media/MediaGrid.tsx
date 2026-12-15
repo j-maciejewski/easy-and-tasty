@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 import { EmptyState, type EmptyStateProps } from "../tables/shared/EmptyState";

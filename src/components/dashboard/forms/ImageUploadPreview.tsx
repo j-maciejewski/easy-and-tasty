@@ -4,7 +4,7 @@ import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui";
 
 export interface ImageUploadPreviewProps {
   value?: string;

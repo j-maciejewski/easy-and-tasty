@@ -1,9 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import {
-  defaultHomeSections,
-  homeSectionsSchema,
-} from "@/constants/homeSections";
+import { defaultHomeSections, homeSectionsSchema } from "@/constants";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { config } from "@/server/db/schema";
 

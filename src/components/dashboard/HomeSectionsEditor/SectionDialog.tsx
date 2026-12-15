@@ -1,26 +1,21 @@
 import { type Dispatch, type SetStateAction, useId } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import {
-  type HomeSection,
-  homeSectionTypeEnum,
-} from "@/constants/homeSections";
+} from "@/components/ui";
+import { type HomeSection, homeSectionTypeEnum } from "@/constants";
 
 import {
   ArticleFeedFields,

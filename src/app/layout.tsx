@@ -1,7 +1,7 @@
-import { ServiceWorkerRegistration } from "@/components/app/ServiceWorkerRegistration";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { ServiceWorkerRegistration } from "@/components/app";
+import { TooltipProvider } from "@/components/ui";
 import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/consts";
-import { NextAuthProvider } from "@/context/NextAuthProvider";
+import { NextAuthProvider } from "@/context";
 import { env } from "@/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";

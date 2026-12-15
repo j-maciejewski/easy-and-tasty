@@ -1,10 +1,10 @@
-import { RecipesTable } from "@/components/dashboard/tables/RecipesTable/RecipesTable";
+import { RecipesTable } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getRecipesTableInput,
   parseTableState,
   toURLSearchParams,
-} from "@/utils/dashboard/tableParams";
+} from "@/utils/dashboard";
 
 export default async function ({
   searchParams,

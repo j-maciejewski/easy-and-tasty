@@ -7,20 +7,20 @@ import { use, useEffect } from "react";
 
 import { DataTable } from "@/components/dashboard/DataTable";
 import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
-import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GenericConfirmModal } from "@/components/dashboard/modals";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { PaginationContext } from "@/context/PaginationProvider";
+import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
-import { getCommentsTableInput } from "@/utils/dashboard/tableParams";
-import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
-import { useCommentsActions } from "@/utils/dashboard/useCommentsActions";
 import {
   type CommentType,
+  getCommentsTableInput,
+  useColumnsToggler,
+  useCommentsActions,
   useCommentTypeFilter,
-} from "@/utils/dashboard/useCommentTypeFilter";
-import { useModalAction } from "@/utils/dashboard/useModalAction";
-import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
+  useDebouncedSearchQuery,
+  useModalAction,
+} from "@/utils/dashboard";
 
 import {
   ActiveFilter,

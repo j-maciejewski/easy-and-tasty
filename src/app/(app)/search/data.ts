@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { api } from "@/trpc/server";
-import { MIN_SEARCH_LENGTH, normalizeSearchQuery } from "@/utils/searchQuery";
+import { MIN_SEARCH_LENGTH, normalizeSearchQuery } from "@/utils";
 
 export const SEARCH_PAGE_SIZE = 12;
 

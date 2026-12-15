@@ -1,9 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { RecipeCard } from "@/components/app/RecipeCards";
 import { getRecipesByCategory, getRecipesByCuisine } from "@/lib/data";
 
-import { RecipeCard } from "./RecipeCards/RecipeCard";
 import { SectionHeading } from "./SectionHeading";
 
 interface CategoryPreview {

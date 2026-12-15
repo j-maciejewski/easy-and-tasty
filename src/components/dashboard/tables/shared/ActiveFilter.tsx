@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui";
 
 interface ActiveFilterProps {
   content: React.ReactNode;

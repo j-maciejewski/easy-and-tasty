@@ -13,17 +13,19 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+  Input,
+  Switch,
+  Textarea,
+} from "@/components/ui";
 import { getDashboardArticlePath, Path } from "@/config/paths";
-import { pageFormSchema } from "@/constants/formSchemas";
-import { parsePageSections } from "@/constants/pageSections";
-import { useSlugAutofill } from "@/hooks/useSlugAutofill";
+import { pageFormSchema, parsePageSections } from "@/constants";
+import { useSlugAutofill } from "@/hooks";
 import { api } from "@/trpc/react";
-import { useArticlesActions } from "@/utils/dashboard/useArticlesActions";
-import { useReturnTo, withReturnTo } from "@/utils/dashboard/useReturnTo";
+import {
+  useArticlesActions,
+  useReturnTo,
+  withReturnTo,
+} from "@/utils/dashboard";
 
 import { ImageUploadField } from "../ImageUploadField";
 import { EditorLayout, FormSection } from "../shared";

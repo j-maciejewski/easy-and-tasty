@@ -4,10 +4,13 @@ import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useActionState } from "react";
 
 import { requestPasswordReset } from "@/actions/auth";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Label,
+  Separator,
+} from "@/components/ui";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";

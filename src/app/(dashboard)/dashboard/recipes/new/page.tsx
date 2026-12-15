@@ -1,6 +1,6 @@
 "use client";
 
-import { RecipeForm } from "@/components/dashboard/forms/RecipeForm";
+import { RecipeForm } from "@/components/dashboard";
 
 export default function () {
   return <RecipeForm />;

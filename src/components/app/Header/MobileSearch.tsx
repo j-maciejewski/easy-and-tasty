@@ -19,15 +19,15 @@ import {
   useState,
 } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { useSearchTracking } from "@/hooks/useSearchTracking";
+import { useSearchTracking } from "@/hooks";
 import { api } from "@/trpc/react";
 import {
   getSearchPath,
   MIN_SEARCH_LENGTH,
   SEARCH_SUGGESTIONS_LIMIT,
-} from "@/utils/searchQuery";
+} from "@/utils";
 
 import { RetryImage } from "../RetryImage";
 

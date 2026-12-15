@@ -1,10 +1,10 @@
-import { CommentsTable } from "@/components/dashboard/tables/CommentsTable/CommentsTable";
+import { CommentsTable } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getCommentsTableInput,
   parseTableState,
   toURLSearchParams,
-} from "@/utils/dashboard/tableParams";
+} from "@/utils/dashboard";
 
 export default async function ({
   searchParams,

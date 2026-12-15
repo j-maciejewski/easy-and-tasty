@@ -4,10 +4,14 @@ import { User } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 
-import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { AuthDialogContent } from "@/components/auth_forms";
+import {
+  Avatar,
+  AvatarFallback,
+  Button,
+  Dialog,
+  DialogTrigger,
+} from "@/components/ui";
 
 // The dropdown (radix menu + floating-ui) is only shown to signed-in users
 const AvatarDropdown = dynamic(

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { VisuallyHidden } from "radix-ui";
 
-import { DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogTitle } from "@/components/ui";
 import logo from "@/public/logo.png";
 
 const AuthModalSkeleton = () => (

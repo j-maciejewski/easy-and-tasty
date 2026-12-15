@@ -5,25 +5,25 @@ import { ImageOff, Trash2 } from "lucide-react";
 import { use, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { GenericConfirmModal } from "@/components/dashboard/modals";
 import {
+  Button,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { PaginationContext } from "@/context/PaginationProvider";
+} from "@/components/ui";
+import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
 import {
   type MediaFilter,
+  useDebouncedSearchQuery,
   useMediaFilter,
-} from "@/utils/dashboard/useMediaFilter";
-import { useRowSelection } from "@/utils/dashboard/useRowSelection";
-import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
+  useRowSelection,
+} from "@/utils/dashboard";
 
 import { ErrorCatcher } from "../ErrorCatcher";
-import { GenericConfirmModal } from "../modals/GenericConfirmModal";
 import { Pagination } from "../Pagination";
 import {
   ActiveFilter,

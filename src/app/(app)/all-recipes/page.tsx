@@ -1,12 +1,14 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { EmptyState } from "@/components/app/EmptyState";
-import { InfiniteRecipeList } from "@/components/app/InfiniteRecipeList";
-import { PageHeading } from "@/components/app/PageHeading";
-import { RecipeGrid } from "@/components/app/RecipeGrid";
-import { SortSelect } from "@/components/app/SortSelect";
+import {
+  Breadcrumbs,
+  EmptyState,
+  InfiniteRecipeList,
+  PageHeading,
+  RecipeGrid,
+  SortSelect,
+} from "@/components/app";
 import { APP_DESCRIPTION } from "@/consts";
 import {
   getFirstAllRecipesPage,

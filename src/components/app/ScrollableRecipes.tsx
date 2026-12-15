@@ -1,6 +1,7 @@
 import clsx from "clsx";
 
-import { RecipeCard } from "./RecipeCards/RecipeCard";
+import { RecipeCard } from "@/components/app/RecipeCards";
+
 import { SectionHeading } from "./SectionHeading";
 
 interface ScrollableRecipesProps {

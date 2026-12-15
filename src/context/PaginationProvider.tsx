@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-import { parseTableParams } from "@/utils/dashboard/tableParams";
+import { parseTableParams } from "@/utils/dashboard";
 
 interface IPaginationContext {
   pagination: {

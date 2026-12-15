@@ -13,16 +13,19 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+  Input,
+  Switch,
+  Textarea,
+} from "@/components/ui";
 import { getDashboardRecipePath, Path } from "@/config/paths";
-import { recipeFormSchema } from "@/constants/formSchemas";
+import { recipeFormSchema } from "@/constants";
 import { api } from "@/trpc/react";
-import { useRecipesActions } from "@/utils/dashboard/useRecipesActions";
-import { useReturnTo, withReturnTo } from "@/utils/dashboard/useReturnTo";
-import { parseSlug } from "@/utils/parseSlug";
+import { parseSlug } from "@/utils";
+import {
+  useRecipesActions,
+  useReturnTo,
+  withReturnTo,
+} from "@/utils/dashboard";
 
 import { ImageUploadField } from "../ImageUploadField";
 import { EditorLayout, FormSection, MarkdownEditor } from "../shared";

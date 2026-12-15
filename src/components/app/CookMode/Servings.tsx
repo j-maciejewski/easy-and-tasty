@@ -4,7 +4,7 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { createContext, type ReactNode, use, useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { scaleIngredient } from "@/utils/scaleIngredient";
+import { scaleIngredient } from "@/utils";
 
 type ServingsContextValue = {
   baseServings: number;

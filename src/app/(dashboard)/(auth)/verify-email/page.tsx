@@ -1,4 +1,4 @@
-import { VerifyEmailForm } from "@/components/auth_forms/VerifyEmailForm";
+import { VerifyEmailForm } from "@/components/auth_forms";
 
 interface VerifyEmailPageProps {
   searchParams: Promise<{ token?: string }>;

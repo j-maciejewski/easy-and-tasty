@@ -3,6 +3,10 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./src/env.js"
+  ],
   "scripts": {
     "build": "next build",
     "db:down": "docker compose down",

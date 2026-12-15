@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
+import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { StatusBadge } from "@/components/dashboard/tables/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { useUnsavedChangesWarning } from "@/utils/dashboard/useUnsavedChangesWarning";
+import { Button } from "@/components/ui";
+import { useUnsavedChangesWarning } from "@/utils/dashboard";
 
 import { PreviewActions, type PreviewTarget } from "./PreviewActions";
 

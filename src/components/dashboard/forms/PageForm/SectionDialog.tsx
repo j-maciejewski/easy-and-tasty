@@ -6,27 +6,22 @@ import {
   useState,
 } from "react";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import {
-  type PageSection,
-  pageSectionTypeEnum,
-} from "@/constants/pageSections";
+} from "@/components/ui";
+import { type PageSection, pageSectionTypeEnum } from "@/constants";
 import { cn } from "@/lib/utils";
 
 import {

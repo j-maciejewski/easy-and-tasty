@@ -4,8 +4,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { PublishStatus } from "@/utils/dashboard/useStatusFilter";
+} from "@/components/ui";
+import type { PublishStatus } from "@/utils/dashboard";
 
 interface StatusFilterProps {
   value: PublishStatus | undefined;

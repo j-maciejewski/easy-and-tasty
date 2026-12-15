@@ -1,11 +1,13 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ArticlesList } from "@/components/app/ArticlesList";
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { EmptyState } from "@/components/app/EmptyState";
-import { InfiniteArticleList } from "@/components/app/InfiniteArticleList";
-import { PageHeading } from "@/components/app/PageHeading";
+import {
+  ArticlesList,
+  Breadcrumbs,
+  EmptyState,
+  InfiniteArticleList,
+  PageHeading,
+} from "@/components/app";
 import { APP_DESCRIPTION } from "@/consts";
 import {
   getFirstArticlesPage,

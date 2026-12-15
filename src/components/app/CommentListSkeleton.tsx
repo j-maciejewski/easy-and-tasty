@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui";
 
 export const CommentListSkeleton = () => (
   <div className="space-y-4" role="status" aria-label="Loading comments">

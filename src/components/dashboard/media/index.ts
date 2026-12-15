@@ -1,4 +1,4 @@
-export * from "./MediaDetailsSheet";
-export * from "./MediaGrid";
-export * from "./MediaLibrary";
-export * from "./MediaPickerDialog";
+export { MediaDetailsSheet } from "./MediaDetailsSheet";
+export { MediaGrid, UsageBadge } from "./MediaGrid";
+export { MediaLibrary } from "./MediaLibrary";
+export { MediaPickerDialog } from "./MediaPickerDialog";

@@ -1,1 +1,1 @@
-export * from "./MarkdownFields";
+export { MarkdownFields } from "./MarkdownFields";

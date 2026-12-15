@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { RecipeForm } from "@/components/dashboard/forms/RecipeForm";
+import { RecipeForm } from "@/components/dashboard";
 import { parseId } from "@/lib/utils";
 import { api, getQueryClient, getQueryKey, HydrateClient } from "@/trpc/server";
 

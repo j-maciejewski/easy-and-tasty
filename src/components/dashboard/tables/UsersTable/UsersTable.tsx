@@ -5,15 +5,17 @@ import { use, useEffect } from "react";
 
 import { DataTable } from "@/components/dashboard/DataTable";
 import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
-import { GenericConfirmModal } from "@/components/dashboard/modals/GenericConfirmModal";
-import { Badge } from "@/components/ui/badge";
-import { PaginationContext } from "@/context/PaginationProvider";
+import { GenericConfirmModal } from "@/components/dashboard/modals";
+import { Badge } from "@/components/ui";
+import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
-import { getUsersTableInput } from "@/utils/dashboard/tableParams";
-import { useColumnsToggler } from "@/utils/dashboard/useColumnsToggler";
-import { useModalAction } from "@/utils/dashboard/useModalAction";
-import { useDebouncedSearchQuery } from "@/utils/dashboard/useSearchQuery";
-import { useUsersActions } from "@/utils/dashboard/useUsersActions";
+import {
+  getUsersTableInput,
+  useColumnsToggler,
+  useDebouncedSearchQuery,
+  useModalAction,
+  useUsersActions,
+} from "@/utils/dashboard";
 
 import {
   ActiveFilter,

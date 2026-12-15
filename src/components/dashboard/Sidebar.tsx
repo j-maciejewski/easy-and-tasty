@@ -29,7 +29,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   Sidebar as SidebarWrapper,
-} from "@/components/ui/sidebar";
+} from "@/components/ui";
 import { Path } from "@/config/paths";
 import logo from "@/public/logo.png";
 

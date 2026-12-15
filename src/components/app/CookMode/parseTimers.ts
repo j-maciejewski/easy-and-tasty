@@ -1,8 +1,4 @@
-import {
-  NUMBER_PATTERN,
-  parseNumber,
-  RANGE_SEPARATOR_PATTERN,
-} from "@/utils/scaleIngredient";
+import { NUMBER_PATTERN, parseNumber, RANGE_SEPARATOR_PATTERN } from "@/utils";
 
 export type DetectedTimer = {
   /** Index of the duration in the step text */

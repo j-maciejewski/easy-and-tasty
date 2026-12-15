@@ -3,11 +3,13 @@
 import { History } from "lucide-react";
 import { useSession } from "next-auth/react";
 
-import { EmptyState } from "@/components/app/EmptyState";
-import { PageHeading } from "@/components/app/PageHeading";
-import { RecipeCard } from "@/components/app/RecipeCards/RecipeCard";
-import { RecipeGridSkeleton } from "@/components/app/RecipeGridSkeleton";
-import { Button } from "@/components/ui/button";
+import {
+  EmptyState,
+  PageHeading,
+  RecipeCard,
+  RecipeGridSkeleton,
+} from "@/components/app";
+import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { api } from "@/trpc/react";
 

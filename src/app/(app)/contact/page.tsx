@@ -2,8 +2,7 @@ import { Mail, MessageSquare, Utensils } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 
-import { Breadcrumbs } from "@/components/app/Breadcrumbs";
-import { PageHeading } from "@/components/app/PageHeading";
+import { Breadcrumbs, PageHeading } from "@/components/app";
 import { Path } from "@/config/paths";
 import { CONTACT_EMAIL } from "@/consts";
 import { parseMetadata } from "@/lib/metadata";

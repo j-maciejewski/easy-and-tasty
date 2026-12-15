@@ -1,6 +1,6 @@
-import { SummaryStats } from "@/components/dashboard/SummaryStats";
+import { SummaryStats } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
-import { toURLSearchParams } from "@/utils/dashboard/tableParams";
+import { toURLSearchParams } from "@/utils/dashboard";
 
 export default async function ({
   searchParams,

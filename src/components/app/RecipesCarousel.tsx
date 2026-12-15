@@ -2,15 +2,14 @@
 
 import Autoplay from "embla-carousel-autoplay";
 
+import { RecipeCardFull } from "@/components/app/RecipeCards";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "@/components/ui/carousel";
-
-import { RecipeCardFull } from "./RecipeCards/RecipeCardFull";
+} from "@/components/ui";
 
 export interface RecipesCarouselProps {
   recipes: (Omit<Recipe, "content" | "createdAt" | "updatedAt"> &

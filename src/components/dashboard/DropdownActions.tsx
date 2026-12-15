@@ -1,12 +1,12 @@
 import { Menu } from "lucide-react";
 import React from "react";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui";
 
 export namespace DropdownActions {
   export interface Props {

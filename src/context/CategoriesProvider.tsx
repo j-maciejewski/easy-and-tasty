@@ -3,7 +3,7 @@
 import { createContext, ReactNode, use, useMemo, useState } from "react";
 
 import { api } from "@/trpc/react";
-import { useBroadcastChannel } from "@/utils/dashboard/useBroadcast";
+import { useBroadcastChannel } from "@/utils/dashboard";
 
 interface ICategoriesContext {
   initialCategories: Promise<CategoryWithCount[]>;

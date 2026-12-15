@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { EntityStats } from "@/components/dashboard/stats/EntityStats";
+import { EntityStats } from "@/components/dashboard";
 import { parseId } from "@/lib/utils";
 
 export default async function ({

@@ -1,10 +1,8 @@
 import { useId } from "react";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { ImageUploadField } from "@/components/dashboard/forms";
+import { Input, Label, Textarea } from "@/components/ui";
 
-import { ImageUploadField } from "../../forms/ImageUploadField";
 import type { SectionEditorProps, SharedSectionDraft } from "./types";
 
 export const BannerFields = <T extends SharedSectionDraft>({

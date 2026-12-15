@@ -1,4 +1,4 @@
-import type { ChartConfig } from "@/components/ui/chart";
+import type { ChartConfig } from "@/components/ui";
 
 export type Metric = "views" | "engaged" | "comments" | "bookmarks";
 

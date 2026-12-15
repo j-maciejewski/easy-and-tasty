@@ -1,4 +1,5 @@
-import { RecipeCard, type RecipeCardProps } from "./RecipeCards/RecipeCard";
+import { RecipeCard, type RecipeCardProps } from "@/components/app/RecipeCards";
+
 import { recipeListGridClassName } from "./RecipeGridSkeleton";
 
 /** Roughly the first row on desktop, where the images are the LCP candidates */

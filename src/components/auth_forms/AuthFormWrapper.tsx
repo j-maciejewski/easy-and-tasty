@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import logo from "@/public/logo.png";
 

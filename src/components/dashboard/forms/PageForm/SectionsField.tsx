@@ -4,9 +4,8 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 
-import { Button } from "@/components/ui/button";
-import { FormItem, FormMessage } from "@/components/ui/form";
-import { type PageSection, pageSectionSchema } from "@/constants/pageSections";
+import { Button, FormItem, FormMessage } from "@/components/ui";
+import { type PageSection, pageSectionSchema } from "@/constants";
 
 import { FormSection } from "../shared";
 import { createDefaultSection } from "./helpers";

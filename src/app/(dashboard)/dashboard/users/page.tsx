@@ -1,10 +1,10 @@
-import { UsersTable } from "@/components/dashboard/tables/UsersTable/UsersTable";
+import { UsersTable } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getUsersTableInput,
   parseTableState,
   toURLSearchParams,
-} from "@/utils/dashboard/tableParams";
+} from "@/utils/dashboard";
 
 export default async function ({
   searchParams,

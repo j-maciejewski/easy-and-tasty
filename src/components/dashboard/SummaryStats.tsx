@@ -2,12 +2,14 @@
 
 import { Suspense } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  ArticlesSummary,
+  RecipesSummary,
+  SummarySkeleton,
+} from "@/components/dashboard/summary";
+import { Skeleton } from "@/components/ui";
 
 import { ContentTabs } from "./ContentTabs";
-import { ArticlesSummary } from "./summary/ArticlesSummary";
-import { RecipesSummary } from "./summary/RecipesSummary";
-import { SummarySkeleton } from "./summary/SummarySkeleton";
 
 export const SummaryStats = () => (
   <Suspense

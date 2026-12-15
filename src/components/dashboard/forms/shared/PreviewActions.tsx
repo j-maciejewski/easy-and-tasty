@@ -3,12 +3,12 @@
 import { Eye, Link2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import {
+  Button,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/ui";
 import { api } from "@/trpc/react";
 
 export type PreviewTarget = {

@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-import { Label } from "@/components/ui/label";
+import { Label } from "@/components/ui";
 
 import { MarkdownEditor, type MarkdownEditorMode } from "../../shared";
 import type { DraftEditorProps } from "../types";

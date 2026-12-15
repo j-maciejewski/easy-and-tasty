@@ -33,7 +33,7 @@ import {
   type ParsedSearchQuery,
   parseSearchQuery,
   SEARCH_SUGGESTIONS_LIMIT,
-} from "@/utils/searchQuery";
+} from "@/utils";
 
 const recipeViewsCount = (since?: Date) =>
   sql<number>`(

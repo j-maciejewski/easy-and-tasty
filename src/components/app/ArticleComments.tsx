@@ -6,7 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { CommentListSkeleton } from "@/components/app/CommentListSkeleton";
-import { AuthDialogContent } from "@/components/auth_forms/AuthDialogContent";
+import { AuthDialogContent } from "@/components/auth_forms";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,15 +16,14 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  Textarea,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
