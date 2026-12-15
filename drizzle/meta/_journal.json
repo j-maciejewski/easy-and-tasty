@@ -127,6 +127,13 @@
       "when": 1796934890299,
       "tag": "0017_listing_query_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797293540726,
+      "tag": "0018_recipe_search_vector",
+      "breakpoints": true
     }
   ]
 }
