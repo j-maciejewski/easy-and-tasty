@@ -1,0 +1,198 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  formatFraction,
+  parseNumber,
+  parseQuantity,
+  pluralize,
+  scaleIngredient,
+  singularize,
+} from "@/utils/scaleIngredient";
+
+describe("parseNumber", () => {
+  it.each([
+    ["2", 2],
+    ["1.5", 1.5],
+    ["1,5", 1.5],
+    ["1,000", 1000],
+    ["1/2", 0.5],
+    ["3 / 4", 0.75],
+    ["1 1/2", 1.5],
+    ["½", 0.5],
+    ["1½", 1.5],
+    ["1 ¼", 1.25],
+    ["1⁄3", 1 / 3],
+  ])("reads %s", (text, value) => {
+    expect(parseNumber(text)).toBeCloseTo(value);
+  });
+
+  it("rejects zero denominators and words", () => {
+    expect(parseNumber("1/0")).toBeNull();
+    expect(parseNumber("1 1/0")).toBeNull();
+    expect(parseNumber("some")).toBeNull();
+  });
+});
+
+describe("parseQuantity", () => {
+  it("reads a metric quantity and where it ends", () => {
+    expect(parseQuantity("200 g spaghetti")).toEqual({
+      min: 200,
+      max: null,
+      unit: "g",
+      end: 5,
+    });
+  });
+
+  it("reads units glued to the number and spelled out", () => {
+    expect(parseQuantity("200g butter")?.unit).toBe("g");
+    expect(parseQuantity("2 litres stock")?.unit).toBe("l");
+    expect(parseQuantity("1.5 L water")?.unit).toBe("l");
+    expect(parseQuantity("3 kilograms potatoes")?.unit).toBe("kg");
+  });
+
+  it("reads ranges", () => {
+    expect(parseQuantity("2-3 cloves")).toMatchObject({ min: 2, max: 3 });
+    expect(parseQuantity("2–3 cloves")).toMatchObject({ min: 2, max: 3 });
+    expect(parseQuantity("2 to 3 cloves")).toMatchObject({ min: 2, max: 3 });
+  });
+
+  it("treats non-metric words as part of the name", () => {
+    expect(parseQuantity("2 large eggs")).toMatchObject({ min: 2, unit: null });
+    expect(parseQuantity("1 lemon")).toMatchObject({ unit: null, end: 1 });
+    expect(parseQuantity("2 tomatoes")).toMatchObject({ max: null });
+  });
+
+  it("returns null without a leading quantity or with a reversed range", () => {
+    expect(parseQuantity("Salt to taste")).toBeNull();
+    expect(parseQuantity("A pinch of salt")).toBeNull();
+    expect(parseQuantity("3-2 eggs")).toBeNull();
+  });
+});
+
+describe("formatFraction", () => {
+  it.each([
+    [0.5, "½"],
+    [1.5, "1½"],
+    [0.3, "⅓"],
+    [0.7, "⅔"],
+    [2.75, "2¾"],
+    [0.1, "⅛"],
+    [0.01, "⅛"],
+    [3, "3"],
+    [2.95, "3"],
+    [12.4, "12"],
+  ])("formats %s as %s", (value, text) => {
+    expect(formatFraction(value)).toBe(text);
+  });
+});
+
+describe("pluralize and singularize", () => {
+  it.each([
+    ["egg", "eggs"],
+    ["onion", "onions"],
+    ["pinch", "pinches"],
+    ["glass", "glasses"],
+    ["berry", "berries"],
+    ["tomato", "tomatoes"],
+    ["leaf", "leaves"],
+    ["chilli", "chillies"],
+  ])("%s ↔ %s", (singular, plural) => {
+    expect(pluralize(singular)).toBe(plural);
+    expect(singularize(plural)).toBe(singular);
+  });
+
+  it("leaves words already ending in s alone when pluralising", () => {
+    expect(pluralize("asparagus")).toBe("asparagus");
+  });
+});
+
+describe("scaleIngredient", () => {
+  it("returns the line unchanged at factor 1 or for invalid factors", () => {
+    expect(scaleIngredient("1 1/2 tbsp oil", 1)).toBe("1 1/2 tbsp oil");
+    expect(scaleIngredient("200 g flour", 0)).toBe("200 g flour");
+    expect(scaleIngredient("200 g flour", Number.NaN)).toBe("200 g flour");
+  });
+
+  it("leaves lines without a quantity unchanged", () => {
+    expect(scaleIngredient("Salt to taste", 2)).toBe("Salt to taste");
+  });
+
+  it("scales grams and normalises to kilograms", () => {
+    expect(scaleIngredient("200 g spaghetti", 2.5)).toBe("500 g spaghetti");
+    expect(scaleIngredient("600 g flour", 2)).toBe("1.2 kg flour");
+    expect(scaleIngredient("1 kg potatoes", 0.5)).toBe("500 g potatoes");
+    expect(scaleIngredient("200g butter", 2)).toBe("400 g butter");
+  });
+
+  it("scales millilitres and normalises to litres", () => {
+    expect(scaleIngredient("750 ml stock", 2)).toBe("1.5 l stock");
+    expect(scaleIngredient("1,5 l water", 0.5)).toBe("750 ml water");
+    expect(scaleIngredient("2 dl cream", 2)).toBe("400 ml cream");
+    expect(scaleIngredient("5 cl rum", 3)).toBe("150 ml rum");
+  });
+
+  it("rounds metric amounts to kitchen precision", () => {
+    expect(scaleIngredient("5 g yeast", 1.5)).toBe("7.5 g yeast");
+    expect(scaleIngredient("7 g yeast", 1.5)).toBe("11 g yeast");
+    expect(scaleIngredient("3 g salt", 1.25)).toBe("4 g salt");
+    expect(scaleIngredient("45 g sugar", 1.5)).toBe("68 g sugar");
+    expect(scaleIngredient("250 ml milk", 0.75)).toBe("190 ml milk");
+    expect(scaleIngredient("750 ml stock", 1.5)).toBe("1.15 l stock");
+    expect(scaleIngredient("0.5 g saffron", 0.25)).toBe("0.1 g saffron");
+  });
+
+  it("keeps milligrams below a gram when the recipe used them", () => {
+    expect(scaleIngredient("5 mg saffron", 2)).toBe("10 mg saffron");
+    expect(scaleIngredient("800 mg salt", 2)).toBe("1.5 g salt");
+  });
+
+  it("scales fractions, mixed numbers and spoon measures", () => {
+    expect(scaleIngredient("1 1/2 tbsp oil", 2)).toBe("3 tbsp oil");
+    expect(scaleIngredient("½ tsp salt", 3)).toBe("1½ tsp salt");
+    expect(scaleIngredient("1/2 lemon", 0.5)).toBe("¼ lemon");
+    expect(scaleIngredient("1½ cups flour", 2)).toBe("3 cups flour");
+  });
+
+  it("scales both ends of a range", () => {
+    expect(scaleIngredient("2-3 cloves garlic", 2)).toBe("4–6 cloves garlic");
+    expect(scaleIngredient("100-150 g rice", 10)).toBe("1–1.5 kg rice");
+    expect(scaleIngredient("1-2 pinches salt", 0.1)).toBe("⅛–¼ pinch salt");
+    // Ends that round to the same amount collapse into one
+    expect(scaleIngredient("1-2 pinches salt", 0.05)).toBe("⅛ pinch salt");
+  });
+
+  it("scales unitless counts and inflects the counted noun", () => {
+    expect(scaleIngredient("2 eggs", 1.5)).toBe("3 eggs");
+    expect(scaleIngredient("2 eggs", 0.5)).toBe("1 egg");
+    expect(scaleIngredient("1 onion, diced", 2)).toBe("2 onions, diced");
+    expect(scaleIngredient("1 large onion, finely chopped", 2)).toBe(
+      "2 large onions, finely chopped",
+    );
+    expect(scaleIngredient("1 garlic clove, crushed", 2)).toBe(
+      "2 garlic cloves, crushed",
+    );
+    expect(scaleIngredient("3 cloves garlic", 0.25)).toBe("¾ clove garlic");
+    expect(scaleIngredient("1 cup flour", 2)).toBe("2 cups flour");
+    expect(scaleIngredient("1 pinch of salt", 2)).toBe("2 pinches of salt");
+    expect(scaleIngredient("1 tin of tomatoes", 2)).toBe("2 tins of tomatoes");
+    expect(scaleIngredient("4 tomatoes", 0.25)).toBe("1 tomato");
+  });
+
+  it("only scales the count of a multiplied pack", () => {
+    expect(scaleIngredient("1 x 400 g tin tomatoes", 2)).toBe(
+      "2 x 400 g tin tomatoes",
+    );
+  });
+
+  it("doesn't inflect abbreviations, capitalised words or long names", () => {
+    expect(scaleIngredient("1 tbsp sugar", 2)).toBe("2 tbsp sugar");
+    expect(scaleIngredient("1 Granny Smith", 2)).toBe("2 Granny Smith");
+    expect(scaleIngredient("1 very ripe sweet mango", 2)).toBe(
+      "2 very ripe sweet mango",
+    );
+  });
+
+  it("keeps leading whitespace", () => {
+    expect(scaleIngredient("  2 eggs", 2)).toBe("  4 eggs");
+  });
+});
