@@ -1,3 +1,5 @@
+import { buildContentSecurityPolicy } from "./src/lib/contentSecurityPolicy.js";
+
 /**
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
  * for Docker builds.
@@ -8,26 +10,14 @@ await import("./src/env.js");
 // every Vercel target. `env` inlines it into the client bundle.
 const publicAppUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL;
 
-// Report-only for now: violations show up in the browser console without
-// breaking anything. Tighten and switch to enforcing once it is clean.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  // Next.js injects inline bootstrap scripts; dev needs eval for HMR
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-  // Tailwind/Radix/recharts set inline styles
-  "style-src 'self' 'unsafe-inline'",
-  // lh3.googleusercontent.com: Google avatars; blob: upload previews
-  "img-src 'self' data: blob: https://utfs.io https://*.ufs.sh https://lh3.googleusercontent.com",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "worker-src 'self'",
-  "manifest-src 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  // Google OAuth sign-in posts/redirects through next-auth
-  "form-action 'self' https://accounts.google.com",
-].join("; ");
+const contentSecurityPolicy = buildContentSecurityPolicy({
+  isDev: process.env.NODE_ENV === "development",
+  // Only preview deployments get the Vercel toolbar
+  isVercelPreview: process.env.VERCEL_ENV === "preview",
+  // Over plain http (local dev or `next start`), upgrading would point
+  // absolute redirects like http://localhost:3000/ at a TLS port that isn't there
+  upgradeInsecureRequests: !publicAppUrl?.startsWith("http:"),
+});
 
 const securityHeaders = [
   {
@@ -41,7 +31,7 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
   },
-  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
 ];
 
 /** @type {import("next").NextConfig} */
