@@ -37,8 +37,7 @@ interface MarkdownEditorProps
 type UploadedImage = { name: string; url: string };
 
 type UploadResponse =
-  | { data: UploadedImage; error: null }
-  | { data: null; error: string };
+  { data: UploadedImage; error: null } | { data: null; error: string };
 
 // Narrowest editor that still fits side-by-side panes.
 const SPLIT_MIN_WIDTH = 840;
