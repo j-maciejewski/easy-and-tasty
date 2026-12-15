@@ -22,8 +22,8 @@ const getDailySalt = () =>
 
 export const getVisitorHash = (headers: Headers) => {
   const ipAddress =
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headers.get("x-real-ip")?.trim() ??
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headers.get("x-real-ip")?.trim() ||
     "";
   const userAgent = headers.get("user-agent") ?? "";
 

@@ -10,13 +10,27 @@ export const parseStatus = (value: string | null): PublishStatus | undefined =>
 export const parseCommentType = (value: string | null): CommentType =>
   value === "article" ? "article" : "recipe";
 
+// Matches the `limit` cap the dashboard list procedures validate against.
+export const MAX_ITEMS_PER_PAGE = 100;
+
+// Hand-edited URLs like `?page=abc` would otherwise reach the tRPC input as
+// NaN and fail its validation, breaking the whole table.
+const parsePositiveInt = (value: string | null, fallback: number) => {
+  const number = Number(value);
+  return value && Number.isInteger(number) && number > 0 ? number : fallback;
+};
+
+const parseSortOrder = (value: string | null): SortOrder =>
+  value === "desc" ? "desc" : "asc";
+
 export const parseTableParams = (searchParams: SearchParamsLike) => ({
-  itemsPerPage: searchParams.get("limit")
-    ? Number(searchParams.get("limit"))
-    : 10,
-  currentPage: searchParams.get("page") ? Number(searchParams.get("page")) : 1,
+  itemsPerPage: Math.min(
+    parsePositiveInt(searchParams.get("limit"), 10),
+    MAX_ITEMS_PER_PAGE,
+  ),
+  currentPage: parsePositiveInt(searchParams.get("page"), 1),
   sortKey: searchParams.get("sortKey") ?? null,
-  sortOrder: (searchParams.get("sortOrder") as SortOrder) ?? "asc",
+  sortOrder: parseSortOrder(searchParams.get("sortOrder")),
   query: searchParams.get("q") ?? "",
 });
 
