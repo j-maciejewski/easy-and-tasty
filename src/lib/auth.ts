@@ -1,4 +1,3 @@
-import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { compare } from "bcryptjs";
 import { eq } from "drizzle-orm";
 import type { NextAuthOptions } from "next-auth";
@@ -6,33 +5,14 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 
 import { env } from "@/env";
+import { createAuthAdapter } from "@/server/auth/adapter";
 import { getClientIp, limitLogin } from "@/server/auth/authRateLimits";
 import { db } from "@/server/db";
-import {
-  accounts,
-  sessions,
-  users,
-  verificationTokens,
-} from "@/server/db/schema";
+import { users } from "@/server/db/schema";
 import { userEmailEquals } from "@/server/db/user-email";
 
-type AdapterUsersTable = NonNullable<
-  Parameters<typeof DrizzleAdapter<typeof db>>[1]
->["usersTable"];
-
-// The adapter's table type demands an `image` column, which this schema has
-// no use for (avatars aren't shown). The adapter only references `id` and
-// `email` by name and otherwise reads and writes whole rows, and drizzle drops
-// insert keys that aren't columns, so a Google profile image is just ignored.
-const adapterUsersTable = users as unknown as AdapterUsersTable;
-
 export const authOptions: NextAuthOptions = {
-  adapter: DrizzleAdapter(db, {
-    usersTable: adapterUsersTable,
-    accountsTable: accounts,
-    sessionsTable: sessions,
-    verificationTokensTable: verificationTokens,
-  }),
+  adapter: createAuthAdapter(db),
   providers: [
     ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
       ? [
