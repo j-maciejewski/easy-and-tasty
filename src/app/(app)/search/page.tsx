@@ -1,0 +1,141 @@
+import { Search } from "lucide-react";
+import { Metadata } from "next";
+import Form from "next/form";
+
+import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { EmptyState } from "@/components/app/EmptyState";
+import { PageHeading } from "@/components/app/PageHeading";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { APP_NAME } from "@/consts";
+import { parseMetadata } from "@/lib/metadata";
+import {
+  getSearchPath,
+  MAX_SEARCH_LENGTH,
+  MIN_SEARCH_LENGTH,
+  SEARCH_PATH,
+} from "@/utils/searchQuery";
+
+import { getFirstSearchPage, readSearchParam, SEARCH_PAGE_SIZE } from "./data";
+import { SearchResults } from "./SearchResults";
+
+type SearchPageProps = PageProps<"/search">;
+
+const pluralize = (count: number) =>
+  count === 1 ? "1 recipe" : `${count} recipes`;
+
+export async function generateMetadata({
+  searchParams,
+}: SearchPageProps): Promise<Metadata> {
+  const query = readSearchParam((await searchParams).q);
+  const results = await getFirstSearchPage(query);
+
+  // Blank and empty result pages are thin content, and every misspelling
+  // would be its own URL: keep them out of the index, but let crawlers follow
+  // the links out.
+  if (!results?.total) {
+    return {
+      ...parseMetadata(
+        results ? `No results for "${query}"` : "Search recipes",
+        `Search every recipe on ${APP_NAME} by name, ingredient or method.`,
+        SEARCH_PATH,
+      ),
+      robots: { index: false, follow: true },
+    };
+  }
+
+  return parseMetadata(
+    `${query.charAt(0).toUpperCase()}${query.slice(1)} recipes`,
+    `${pluralize(results.total)} matching "${query}" on ${APP_NAME}, best matches first.`,
+    getSearchPath(query),
+  );
+}
+
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const query = readSearchParam((await searchParams).q);
+  const results = await getFirstSearchPage(query);
+
+  const renderResults = () => {
+    if (!query) {
+      return (
+        <EmptyState
+          icon={Search}
+          title="What are you hungry for?"
+          description="Search by dish, ingredient or technique, like “lemon chicken” or “no-knead bread”."
+        />
+      );
+    }
+
+    if (!results) {
+      return (
+        <EmptyState
+          icon={Search}
+          title="Keep typing"
+          description={`Searches need at least ${MIN_SEARCH_LENGTH} letters.`}
+        />
+      );
+    }
+
+    if (!results.total) {
+      return (
+        <EmptyState
+          icon={Search}
+          title={`No recipes for “${query}”`}
+          description="Check the spelling, try fewer words, or search for a single ingredient, like “chicken”."
+          action={{ label: "Browse all recipes", href: "/all-recipes" }}
+        />
+      );
+    }
+
+    return (
+      <>
+        <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
+          {pluralize(results.total)}, best matches first
+        </p>
+        <SearchResults
+          // Remount on a new query so the infinite list starts from its own
+          // first page
+          key={query}
+          query={query}
+          pageSize={SEARCH_PAGE_SIZE}
+          initialPage={results}
+        />
+      </>
+    );
+  };
+
+  return (
+    <div className="w-full">
+      <Breadcrumbs
+        paths={[{ label: "Search", href: SEARCH_PATH, active: true }]}
+      />
+      <PageHeading
+        title={query ? `Results for “${query}”` : "Search recipes"}
+      />
+      <Form
+        action={SEARCH_PATH}
+        role="search"
+        className="mb-10 flex max-w-xl gap-2"
+      >
+        <div className="relative grow">
+          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
+          <Input
+            key={query}
+            type="search"
+            name="q"
+            defaultValue={query}
+            maxLength={MAX_SEARCH_LENGTH}
+            aria-label="Search recipes"
+            placeholder="Search recipes"
+            enterKeyHint="search"
+            className="bg-muted focus-visible:bg-card h-11 rounded-full border-transparent pl-10 shadow-none"
+          />
+        </div>
+        <Button type="submit" size="lg" className="h-11 rounded-full px-6">
+          Search
+        </Button>
+      </Form>
+      {renderResults()}
+    </div>
+  );
+}
