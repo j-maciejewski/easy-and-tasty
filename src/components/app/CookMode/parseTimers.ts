@@ -132,8 +132,7 @@ export function parseTimers(text: string): DetectedTimer[] {
 }
 
 export type StepSegment =
-  | { type: "text"; text: string }
-  | { type: "timer"; timer: DetectedTimer };
+  { type: "text"; text: string } | { type: "timer"; timer: DetectedTimer };
 
 /** Splits a step into plain text and the timers found in it */
 export function segmentStep(text: string): StepSegment[] {
