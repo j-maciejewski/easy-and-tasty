@@ -6,7 +6,6 @@ import {
   eq,
   exists,
   gte,
-  ilike,
   inArray,
   isNotNull,
   type SQL,
@@ -28,6 +27,13 @@ import {
   recipe_ratings,
   recipes,
 } from "@/server/db/schema";
+import {
+  MAX_SEARCH_LENGTH,
+  MIN_SEARCH_LENGTH,
+  type ParsedSearchQuery,
+  parseSearchQuery,
+  SEARCH_SUGGESTIONS_LIMIT,
+} from "@/utils/searchQuery";
 
 const recipeViewsCount = (since?: Date) =>
   sql<number>`(
@@ -40,7 +46,6 @@ const recipeViewsCount = (since?: Date) =>
 
 const MAX_LIST_LIMIT = 48;
 const MAX_SECTION_IDS = 24;
-const MAX_SEARCH_LENGTH = 100;
 
 // Cursor pagination needs a unique sort key, so recipes sharing a createdAt
 // or title (e.g. seeded in one insert) are tie-broken by id. createdAt is
@@ -94,15 +99,10 @@ const infiniteRecipesInput = z.object({
   sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
 });
 
-// Filters are EXISTS checks and ratings are aggregated per row in a LATERAL
-// subquery (rather than joins + GROUP BY) so Postgres can walk the sort index
-// and stop at the limit instead of aggregating every published recipe first.
-const getInfiniteRecipes = async (
-  db: typeof database,
-  input: z.infer<typeof infiniteRecipesInput>,
-  filter: SQL,
-) => {
-  const ratings = db
+// One recipe's rating summary, joined LATERAL so it is computed only for the
+// rows that make it past the filters and limit.
+const getRatingsLateral = (db: typeof database) =>
+  db
     .select({
       avgRating:
         sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`.as(
@@ -113,6 +113,16 @@ const getInfiniteRecipes = async (
     .from(recipe_ratings)
     .where(eq(recipe_ratings.recipeId, recipes.id))
     .as("ratings");
+
+// Filters are EXISTS checks and ratings are aggregated per row in a LATERAL
+// subquery (rather than joins + GROUP BY) so Postgres can walk the sort index
+// and stop at the limit instead of aggregating every published recipe first.
+const getInfiniteRecipes = async (
+  db: typeof database,
+  input: z.infer<typeof infiniteRecipesInput>,
+  filter: SQL,
+) => {
+  const ratings = getRatingsLateral(db);
 
   const results = await db
     .select({
@@ -147,49 +157,170 @@ const getInfiniteRecipes = async (
   };
 };
 
-const getRecipeDetails = async (db: typeof database, where: SQL | undefined) =>
-  (
-    await db
+const recipeTaxonomies = (
+  link: typeof recipe_categories | typeof recipe_cuisines,
+  linkColumn:
+    | typeof recipe_categories.categoryId
+    | typeof recipe_cuisines.cuisineId,
+  taxonomy: typeof categories | typeof cuisines,
+) =>
+  sql<{ name: string; slug: string }[]>`(
+    SELECT COALESCE(
+      jsonb_agg(jsonb_build_object('name', ${taxonomy.name}, 'slug', ${taxonomy.slug}) ORDER BY ${taxonomy.name}),
+      '[]'::jsonb
+    )
+    FROM ${link}
+    INNER JOIN ${taxonomy} ON ${taxonomy.id} = ${linkColumn}
+    WHERE ${link.recipeId} = ${recipes.id} AND ${taxonomy.publishedAt} IS NOT NULL
+  )`;
+
+// Ratings, categories and cuisines are each aggregated in their own subquery.
+// Joining all three and grouping would build ratings × categories × cuisines
+// rows per recipe and need DISTINCT to undo the duplication.
+const getRecipeDetails = async (
+  db: typeof database,
+  where: SQL | undefined,
+) => {
+  const ratings = getRatingsLateral(db);
+
+  const [recipe] = await db
+    .select({
+      id: recipes.id,
+      title: recipes.title,
+      description: recipes.description,
+      image: recipes.image,
+      difficulty: recipes.difficulty,
+      content: recipes.content,
+      servings: recipes.servings,
+      slug: recipes.slug,
+      time: recipes.time,
+      createdAt: recipes.createdAt,
+      updatedAt: recipes.updatedAt,
+      publishedAt: recipes.publishedAt,
+      avgRating: ratings.avgRating,
+      ratingsCount: ratings.ratingsCount,
+      categories: recipeTaxonomies(
+        recipe_categories,
+        recipe_categories.categoryId,
+        categories,
+      ),
+      cuisines: recipeTaxonomies(
+        recipe_cuisines,
+        recipe_cuisines.cuisineId,
+        cuisines,
+      ),
+    })
+    .from(recipes)
+    .innerJoinLateral(ratings, sql`true`)
+    .where(where)
+    .limit(1);
+
+  return recipe ?? null;
+};
+
+// Results that match the query as typed rank above ones that only match with
+// every word read as a prefix, so "past" lists pasta after anything with
+// "paste" rather than mixed in by rank.
+const searchCursorSchema = z.object({
+  exact: z.boolean(),
+  rank: z.number(),
+  id: z.number(),
+});
+
+const searchRecipesInput = z.object({
+  query: z.string().max(MAX_SEARCH_LENGTH * 2),
+  limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
+  cursor: searchCursorSchema.optional(),
+});
+
+// The parsed queries are built once in a one-row subquery and referenced by
+// name rather than repeated in every clause. `match` ORs them so the filter
+// reads each recipe's vector once and is answered by a single GIN scan.
+const getSearchMatch = ({ text, prefix }: ParsedSearchQuery) => {
+  const exact = sql`websearch_to_tsquery('english', ${text})`;
+  const terms = prefix
+    ? sql`(SELECT q.exact, q.exact || q.prefix AS match, q.prefix FROM (SELECT ${exact} AS exact, to_tsquery('english', ${prefix}) AS prefix) AS q) AS search_terms`
+    : sql`(SELECT ${exact} AS exact, ${exact} AS match, ${exact} AS prefix) AS search_terms`;
+  const isExact = sql<boolean>`(${recipes.searchVector} @@ search_terms.exact)`;
+
+  return {
+    terms,
+    isExact,
+    where: sql`${recipes.searchVector} @@ search_terms.match`,
+    rank: sql<number>`ts_rank(${recipes.searchVector}, CASE WHEN ${isExact} THEN search_terms.exact ELSE search_terms.prefix END)`,
+  };
+};
+
+const searchRecipes = async (
+  db: typeof database,
+  input: z.infer<typeof searchRecipesInput>,
+) => {
+  const query = parseSearchQuery(input.query);
+
+  if (query.text.length < MIN_SEARCH_LENGTH) {
+    return { query: query.text, recipes: [], nextCursor: null, total: 0 };
+  }
+
+  const match = getSearchMatch(query);
+  const filter = and(isNotNull(recipes.publishedAt), match.where);
+
+  const ratings = getRatingsLateral(db);
+
+  // `rank` is a float4; the cursor sends it back cast to the same type so the
+  // comparison sees the exact value Postgres produced
+  const position = sql`(${match.isExact}, ${match.rank}, ${recipes.id})`;
+
+  const [results, total] = await Promise.all([
+    db
       .select({
         id: recipes.id,
         title: recipes.title,
         description: recipes.description,
         image: recipes.image,
-        difficulty: recipes.difficulty,
-        content: recipes.content,
-        servings: recipes.servings,
         slug: recipes.slug,
         time: recipes.time,
-        createdAt: recipes.createdAt,
-        updatedAt: recipes.updatedAt,
-        publishedAt: recipes.publishedAt,
-        avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-        ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
-        categories: sql<{ name: string; slug: string }[]>`
-				COALESCE(
-					jsonb_agg(DISTINCT jsonb_build_object('name', ${categories.name}, 'slug', ${categories.slug}))
-    FILTER (WHERE ${categories.name} IS NOT NULL AND ${categories.slug} IS NOT NULL AND ${categories.publishedAt} IS NOT NULL),
-					'[]'::jsonb
-				)
-				`.as("categories"),
-        cuisines: sql<{ name: string; slug: string }[]>`
-				COALESCE(
-					jsonb_agg(DISTINCT jsonb_build_object('name', ${cuisines.name}, 'slug', ${cuisines.slug}))
-    FILTER (WHERE ${cuisines.name} IS NOT NULL AND ${cuisines.slug} IS NOT NULL AND ${cuisines.publishedAt} IS NOT NULL),
-					'[]'::jsonb
-				)
-				`.as("cuisines"),
+        difficulty: recipes.difficulty,
+        servings: recipes.servings,
+        avgRating: ratings.avgRating,
+        ratingsCount: ratings.ratingsCount,
+        isExact: match.isExact,
+        rank: match.rank,
       })
       .from(recipes)
-      .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
-      .leftJoin(recipe_categories, eq(recipe_categories.recipeId, recipes.id))
-      .leftJoin(categories, eq(categories.id, recipe_categories.categoryId))
-      .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
-      .leftJoin(cuisines, eq(cuisines.id, recipe_cuisines.cuisineId))
-      .where(where)
-      .groupBy(recipes.id)
-      .limit(1)
-  )?.[0] ?? null;
+      .innerJoin(match.terms, sql`true`)
+      .innerJoinLateral(ratings, sql`true`)
+      .where(
+        and(
+          filter,
+          input.cursor &&
+            sql`${position} < (${input.cursor.exact}, ${input.cursor.rank}::real, ${input.cursor.id})`,
+        ),
+      )
+      .orderBy(desc(match.isExact), desc(match.rank), desc(recipes.id))
+      .limit(input.limit),
+    // Only the first page shows a count
+    input.cursor
+      ? null
+      : db
+          .select({ count: count() })
+          .from(recipes)
+          .innerJoin(match.terms, sql`true`)
+          .where(filter)
+          .then(([row]) => row?.count ?? 0),
+  ]);
+
+  const last = results[results.length - 1];
+
+  return {
+    query: query.text,
+    recipes: results.map(({ isExact: _, rank: __, ...recipe }) => recipe),
+    nextCursor:
+      last && results.length === input.limit
+        ? { exact: last.isExact, rank: last.rank, id: last.id }
+        : null,
+    total,
+  };
+};
 
 export const publicRecipeRouter = createTRPCRouter({
   // Recipes opened by the same visitors (same day, or same account) who
@@ -448,25 +579,19 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getRecipesByQuery: publicProcedure
-    .input(z.string().min(3).max(MAX_SEARCH_LENGTH))
-    .query(({ ctx, input: searchQuery }) => {
-      return ctx.db.query.recipes.findMany({
-        columns: {
-          id: true,
-          title: true,
-          slug: true,
-          image: true,
-          time: true,
-          difficulty: true,
-        },
-        where: and(
-          ilike(recipes.title, `%${searchQuery}%`),
-          isNotNull(recipes.publishedAt),
-        ),
-        orderBy: (recipes, { desc }) => [desc(recipes.createdAt)],
-        limit: 10,
+    .input(z.string().min(MIN_SEARCH_LENGTH).max(MAX_SEARCH_LENGTH))
+    .query(async ({ ctx, input }) => {
+      const { recipes } = await searchRecipes(ctx.db, {
+        query: input,
+        limit: SEARCH_SUGGESTIONS_LIMIT,
       });
+
+      return recipes;
     }),
+
+  searchRecipes: publicProcedure
+    .input(searchRecipesInput)
+    .query(({ ctx, input }) => searchRecipes(ctx.db, input)),
 
   getInfiniteAllRecipes: publicProcedure
     .input(infiniteRecipesInput)
