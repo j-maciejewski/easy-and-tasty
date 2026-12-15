@@ -1,0 +1,135 @@
+"use client";
+
+import { Minus, Plus, RotateCcw } from "lucide-react";
+import { createContext, type ReactNode, use, useId, useState } from "react";
+
+import { cn } from "@/lib/utils";
+import { scaleIngredient } from "@/utils/scaleIngredient";
+
+type ServingsContextValue = {
+  baseServings: number;
+  servings: number;
+  setServings: (servings: number) => void;
+  factor: number;
+  min: number;
+  max: number;
+};
+
+const ServingsContext = createContext<ServingsContextValue | null>(null);
+
+export const useServings = () => {
+  const context = use(ServingsContext);
+  if (!context) {
+    throw new Error("useServings must be used inside <ServingsProvider>");
+  }
+  return context;
+};
+
+interface ServingsProviderProps {
+  baseServings: number;
+  children: ReactNode;
+}
+
+export const ServingsProvider = ({
+  baseServings,
+  children,
+}: ServingsProviderProps) => {
+  const base = Math.max(1, baseServings);
+  const [servings, setServings] = useState(base);
+  const min = 1;
+  const max = Math.max(12, base * 4);
+
+  return (
+    <ServingsContext
+      value={{
+        baseServings: base,
+        servings,
+        setServings: (value) =>
+          setServings(Math.min(max, Math.max(min, Math.round(value)))),
+        factor: servings / base,
+        min,
+        max,
+      }}
+    >
+      {children}
+    </ServingsContext>
+  );
+};
+
+/** An ingredient line whose leading quantity follows the chosen servings */
+export const ScaledIngredient = ({ text }: { text: string }) => {
+  const { factor } = useServings();
+  return <>{scaleIngredient(text, factor)}</>;
+};
+
+const stepButton =
+  "text-foreground hover:bg-accent focus-visible:ring-ring/50 flex size-10 cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-40";
+
+export const ServingsStepper = ({ className }: { className?: string }) => {
+  const { servings, setServings, baseServings, min, max } = useServings();
+  const isScaled = servings !== baseServings;
+  const labelId = useId();
+
+  return (
+    <div className={cn("flex items-center gap-3", className)}>
+      <span id={labelId} className="text-muted-foreground text-sm">
+        Servings
+      </span>
+      <div
+        role="group"
+        aria-labelledby={labelId}
+        className="bg-muted flex items-center rounded-full p-0.5"
+      >
+        <button
+          type="button"
+          className={stepButton}
+          onClick={() => setServings(servings - 1)}
+          disabled={servings <= min}
+          aria-label="Fewer servings"
+        >
+          <Minus className="size-4" aria-hidden />
+        </button>
+        <output
+          aria-live="polite"
+          className="min-w-8 text-center font-mono text-base font-medium tabular-nums"
+        >
+          {servings}
+          <span className="sr-only">
+            {servings === 1 ? " serving" : " servings"}
+          </span>
+        </output>
+        <button
+          type="button"
+          className={stepButton}
+          onClick={() => setServings(servings + 1)}
+          disabled={servings >= max}
+          aria-label="More servings"
+        >
+          <Plus className="size-4" aria-hidden />
+        </button>
+      </div>
+      {isScaled && (
+        <button
+          type="button"
+          onClick={() => setServings(baseServings)}
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm outline-none focus-visible:ring-[3px]"
+        >
+          <RotateCcw className="size-3.5" aria-hidden />
+          Reset to {baseServings}
+        </button>
+      )}
+    </div>
+  );
+};
+
+/** Printed under the ingredients when the quantities aren't the original */
+export const ScaledNote = () => {
+  const { servings, baseServings } = useServings();
+  if (servings === baseServings) return null;
+
+  return (
+    <p className="text-muted-foreground mt-3 hidden text-sm print:block">
+      Quantities scaled from {baseServings} to {servings} servings.
+    </p>
+  );
+};

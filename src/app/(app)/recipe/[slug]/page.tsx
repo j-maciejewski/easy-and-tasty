@@ -5,8 +5,14 @@ import { Suspense } from "react";
 
 import { AlsoViewedRecipes } from "@/components/app/AlsoViewedRecipes";
 import { Breadcrumbs } from "@/components/app/Breadcrumbs";
+import { CookModeButton } from "@/components/app/CookMode/CookModeButton";
+import { RecipeContent } from "@/components/app/CookMode/RecipeContent";
+import {
+  ServingsProvider,
+  ServingsStepper,
+} from "@/components/app/CookMode/Servings";
+import { getIngredientGroups } from "@/components/app/CookMode/splitIngredientsSection";
 import { JsonLd } from "@/components/app/JsonLd";
-import { MarkdownContent } from "@/components/app/MarkdownComponent";
 import { PreviewBanner } from "@/components/app/PreviewBanner";
 import { RateRecipe } from "@/components/app/RateRecipe";
 import { RecipeComments } from "@/components/app/RecipeComments";
@@ -25,6 +31,7 @@ import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { api } from "@/trpc/server";
+import { parseRecipeContent } from "@/utils/parseRecipeContent";
 
 type RecipePageProps = {
   params: Promise<{ slug: string }>;
@@ -87,6 +94,14 @@ export default async function (props: RecipePageProps) {
     redirect(getPreviewPath("recipe", recipe.slug, preview.token));
   }
 
+  const { instructions } = parseRecipeContent(recipe.content);
+  const ingredientGroups = getIngredientGroups(recipe.content);
+
+  // Dates are objects, so `!==` would compare references and always differ
+  const wasUpdated =
+    !!recipe.updatedAt &&
+    recipe.updatedAt.getTime() !== recipe.createdAt.getTime();
+
   const formatDate = (date: Date) =>
     new Date(date).toLocaleDateString("en-US", {
       month: "long",
@@ -139,9 +154,7 @@ export default async function (props: RecipePageProps) {
         {recipe.createdAt && (
           <p className="text-muted-foreground mt-3 text-sm">
             Added {formatDate(recipe.createdAt)}
-            {recipe.updatedAt &&
-              recipe.updatedAt !== recipe.createdAt &&
-              `, updated ${formatDate(recipe.updatedAt)}`}
+            {wasUpdated && `, updated ${formatDate(recipe.updatedAt!)}`}
           </p>
         )}
         <SharedHeroImage
@@ -157,11 +170,23 @@ export default async function (props: RecipePageProps) {
           className="aspect-3/2 w-full object-cover"
         />
         <RecipeInformation recipe={recipe} className="mt-4 print:border" />
-        <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
-          {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
-          <h2 className="sr-only">Recipe</h2>
-          <MarkdownContent>{recipe.content}</MarkdownContent>
-        </article>
+        <ServingsProvider baseServings={recipe.servings}>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
+            <ServingsStepper />
+            {instructions.length > 0 && (
+              <CookModeButton
+                title={recipe.title}
+                steps={instructions}
+                ingredientGroups={ingredientGroups}
+              />
+            )}
+          </div>
+          <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
+            {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
+            <h2 className="sr-only">Recipe</h2>
+            <RecipeContent>{recipe.content}</RecipeContent>
+          </article>
+        </ServingsProvider>
         {(recipe.categories.length > 0 || recipe.cuisines.length > 0) && (
           <ul
             aria-label="Categories and cuisines"
