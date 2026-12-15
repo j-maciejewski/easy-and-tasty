@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 
 import {
   FormState,
@@ -10,9 +11,17 @@ import {
 } from "@/lib/definitions";
 import { normalizeEmail } from "@/lib/email";
 import {
+  getClientIp,
+  limitEmailRequest,
+  limitRegistration,
+  limitTokenUse,
+  tooManyAttemptsMessage,
+} from "@/server/auth/authRateLimits";
+import {
   sendPasswordResetEmail,
   sendVerificationEmail,
 } from "@/server/auth/email";
+import type { RateLimitResult } from "@/server/auth/rateLimit";
 import { consumeToken, createToken } from "@/server/auth/tokens";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
@@ -23,6 +32,14 @@ const USER_EXISTS_ERROR: FormState = {
     _form: ["User with this email already exists"],
   },
 };
+
+const getRequestIp = async () => getClientIp(await headers());
+
+const rateLimitedState = (
+  result: Extract<RateLimitResult, { allowed: false }>,
+): FormState => ({
+  errors: { _form: [tooManyAttemptsMessage(result.retryAfterMs)] },
+});
 
 // Postgres unique_violation, raised when a concurrent registration wins the race
 const isUniqueViolation = (error: unknown) =>
@@ -50,6 +67,9 @@ export async function register(
   }
 
   const { name, email, password } = validatedFields.data;
+
+  const limit = limitRegistration(await getRequestIp());
+  if (!limit.allowed) return rateLimitedState(limit);
 
   try {
     // Check if user already exists
@@ -101,6 +121,9 @@ export async function resendVerificationEmail(
 ): Promise<FormState> {
   const email = normalizeEmail(rawEmail);
 
+  const limit = limitEmailRequest(await getRequestIp(), email);
+  if (!limit.allowed) return rateLimitedState(limit);
+
   try {
     const user = await db.query.users.findFirst({
       where: userEmailEquals(email),
@@ -138,6 +161,9 @@ export async function requestPasswordReset(
   }
 
   const { email } = validatedFields.data;
+
+  const limit = limitEmailRequest(await getRequestIp(), email);
+  if (!limit.allowed) return rateLimitedState(limit);
 
   try {
     const user = await db.query.users.findFirst({
@@ -180,6 +206,9 @@ export async function resetPassword(
   }
 
   const { token, password } = validatedFields.data;
+
+  const limit = limitTokenUse(await getRequestIp());
+  if (!limit.allowed) return rateLimitedState(limit);
 
   try {
     const email = await consumeToken("reset-password", token);
@@ -227,6 +256,9 @@ export async function verifyEmail(
   };
 
   if (typeof token !== "string" || !token) return invalid;
+
+  const limit = limitTokenUse(await getRequestIp());
+  if (!limit.allowed) return rateLimitedState(limit);
 
   try {
     const email = await consumeToken("verify-email", token);

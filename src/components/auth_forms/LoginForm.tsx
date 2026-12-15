@@ -79,6 +79,11 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
         return;
       }
 
+      if (result?.error === "TooManyAttempts") {
+        setError("Too many sign-in attempts. Please try again later.");
+        return;
+      }
+
       if (result?.error) {
         setError("Invalid email or password.");
         return;
