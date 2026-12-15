@@ -203,6 +203,13 @@ Start the production server:
 bun start
 ```
 
+Every pull request runs Lighthouse on `/`, `/all-recipes`, `/articles` and a seeded recipe, and fails if a page misses the budgets in `lighthouserc.json` and `budget.json`. To run the same audit locally against a seeded database and a fresh build:
+
+```bash
+bunx @lhci/cli@0.15.1 autorun
+bunx @lhci/cli@0.15.1 assert --no-lighthouserc --budgetsFile=budget.json
+```
+
 ### Scripts
 
 - `bun dev` - Start development server with Turbopack
