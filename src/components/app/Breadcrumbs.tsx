@@ -31,7 +31,6 @@ export const Breadcrumbs = ({
 }: BreadcrumbsProps) => {
   if (paths.length === 0) return null;
 
-  // Only emit structured data when every crumb has a URL
   const linkedPaths = paths.flatMap((path) =>
     path.href ? [{ label: path.label, href: path.href }] : [],
   );

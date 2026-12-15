@@ -52,14 +52,12 @@ export async function register(
   _: unknown,
   formData: FormData,
 ): Promise<FormState> {
-  // Validate form fields
   const validatedFields = RegisterFormSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
     password: formData.get("password"),
   });
 
-  // If form validation fails, return errors
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
@@ -72,7 +70,6 @@ export async function register(
   if (!limit.allowed) return rateLimitedState(limit);
 
   try {
-    // Check if user already exists
     const existingUser = await db.query.users.findFirst({
       where: userEmailEquals(email),
     });
@@ -81,10 +78,9 @@ export async function register(
       return USER_EXISTS_ERROR;
     }
 
-    // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create the user. The unique lower(email) index rejects a concurrent duplicate.
+    // The unique lower(email) index rejects a concurrent duplicate.
     try {
       await db.insert(users).values({
         name,
