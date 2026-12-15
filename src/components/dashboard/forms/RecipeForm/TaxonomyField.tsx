@@ -56,7 +56,11 @@ export const TaxonomyField = ({
           }
         }}
       >
-        <div>
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={`Add ${label.toLowerCase()}`}
+        >
           <Badge
             variant="outline"
             className="bg-input hover:bg-accent text-muted-foreground size-7 cursor-pointer rounded-md transition-colors"

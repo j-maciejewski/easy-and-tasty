@@ -20,6 +20,7 @@
     "lint:fix": "biome check --write ./src",
     "start": "next start",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "tsc": "tsc",
     "typecheck": "next typegen && tsc --noEmit"
   },
@@ -65,6 +66,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^24.19.5",
