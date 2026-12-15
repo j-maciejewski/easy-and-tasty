@@ -1,6 +1,3 @@
-// Example model schema from the Drizzle docs
-// https://orm.drizzle.team/docs/sql-schema-declaration
-
 import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
@@ -20,12 +17,6 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-/**
- * This is an example of how to use the multi-project schema feature of Drizzle ORM. Use the same
- * database instance for multiple projects.
- *
- * @see https://orm.drizzle.team/docs/goodies#multi-project-schema
- */
 export const createTable = pgTableCreator((name) => `easy-and-tasty_${name}`);
 
 export const roleEnum = pgEnum("role", ["viewer", "editor"]);
@@ -68,7 +59,7 @@ export const recipes = createTable(
     difficulty: difficultyEnum("difficulty").notNull(),
     image: varchar("image", { length: 1024 }).notNull(),
     content: varchar("content", { length: 8192 }).notNull(),
-    servings: integer("servings").notNull(), // 1, 2, 3 and so
+    servings: integer("servings").notNull(),
     slug: varchar("slug", { length: 256 }).notNull().unique(),
     time: integer("time").notNull(), // in minutes
     createdAt: timestamp("created_at", { withTimezone: true })

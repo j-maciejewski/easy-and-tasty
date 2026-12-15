@@ -3412,33 +3412,3 @@ export const ARTICLES = [
     publishedAt: new Date("2026-10-20T09:00:00Z"),
   },
 ];
-
-/*
-
-// RECIPE CATEGORIES AND CUISINES GENERATOR
-
-const RECIPE_CATEGORIES = [];
-let categoriesIdCounter = 1;
-
-const RECIPE_CUISINES = [];
-let cuisinesIdCounter = 1;
-
-for (const recipe of RECIPES) {
-	for (const category of recipe.categories) {
-		RECIPE_CATEGORIES.push({
-			id: categoriesIdCounter++,
-			categoryId: category,
-			recipeId: recipe.id,
-		});
-	}
-
-	for (const category of recipe.cuisines) {
-		RECIPE_CUISINES.push({
-			id: cuisinesIdCounter++,
-			cuisineId: category,
-			recipeId: recipe.id,
-		});
-	}
-}
-
-*/

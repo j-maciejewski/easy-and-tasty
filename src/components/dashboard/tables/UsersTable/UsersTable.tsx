@@ -52,7 +52,7 @@ export const UsersTable = () => {
   const { action, setAction, clearAction } = useModalAction<UserModalAction>();
   const { handleSetUserRole, handleDeleteUser } = useUsersActions();
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: explanation
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
   useEffect(() => {
     if (!users?.pagination) return;
 
