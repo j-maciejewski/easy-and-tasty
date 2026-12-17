@@ -85,3 +85,78 @@ test("header search says when nothing matches", async ({ page }) => {
     page.getByRole("banner").getByText("No recipes match that."),
   ).toBeVisible();
 });
+
+for (const { path, heading, card } of [
+  { path: "/all-recipes", heading: "All recipes", card: 'a[href^="/recipe/"]' },
+  {
+    path: "/categories",
+    heading: "Categories",
+    card: 'a[href^="/categories/"]',
+  },
+  { path: "/cuisines", heading: "Cuisines", card: 'a[href^="/cuisines/"]' },
+  // Article cards link to top-level slugs; skip the breadcrumb's "/".
+  {
+    path: "/articles",
+    heading: "Articles",
+    card: 'a[href^="/"]:not([href="/"])',
+  },
+]) {
+  test(`${path} lists items and the first one opens`, async ({ page }) => {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: heading, level: 1 }),
+    ).toBeVisible();
+
+    const first = page.getByRole("main").locator(card).first();
+    const href = await first.getAttribute("href");
+
+    await first.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+}
+
+for (const { path, heading } of [
+  { path: "/categories/pasta", heading: "Pasta" },
+  { path: "/cuisines/italian", heading: "Italian" },
+]) {
+  test(`${path} lists its recipes`, async ({ page }) => {
+    await page.goto(path);
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("heading", { name: heading, level: 1 }),
+    ).toBeVisible();
+    await expect(main.getByText(/^\d+ recipes?$/)).toBeVisible();
+    await expect(main.locator('a[href^="/recipe/"]').first()).toBeVisible();
+  });
+}
+
+test("article page renders and unknown paths show the 404 page", async ({
+  page,
+}) => {
+  await page.goto("/comfort-food-classics");
+  await expect(page).toHaveTitle("Comfort Food Classics - Easy and Tasty");
+  await expect(
+    page.getByRole("heading", { name: "Comfort Food Classics", level: 1 }),
+  ).toBeVisible();
+
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: "Page not found", level: 1 }),
+  ).toBeVisible();
+});
+
+for (const { path, heading } of [
+  { path: "/faq", heading: "Frequently asked questions" },
+  { path: "/contact", heading: "Contact" },
+  { path: "/privacy-policy", heading: "Privacy policy" },
+]) {
+  test(`${path} renders`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole("heading", { name: heading, level: 1 }),
+    ).toBeVisible();
+  });
+}
