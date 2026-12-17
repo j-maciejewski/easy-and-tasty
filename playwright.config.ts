@@ -18,6 +18,8 @@ export default defineConfig({
     timezoneId: "Europe/Warsaw",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    // CI uses the runner's preinstalled Chrome so no browser or apt deps install.
+    channel: process.env.CI ? "chrome" : undefined,
   },
   projects: [
     { name: "setup", testMatch: /.*\.setup\.ts/ },
