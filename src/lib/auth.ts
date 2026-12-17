@@ -37,7 +37,11 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null;
 
         // Checked before the bcrypt compare, so throttled guesses cost no hashing
-        if (!limitLogin(getClientIp(req?.headers), credentials.email).allowed) {
+        const limit = await limitLogin(
+          getClientIp(req?.headers),
+          credentials.email,
+        );
+        if (!limit.allowed) {
           throw new Error("TooManyAttempts");
         }
 

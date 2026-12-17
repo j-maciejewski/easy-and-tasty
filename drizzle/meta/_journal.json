@@ -148,6 +148,13 @@
       "when": 1797520635293,
       "tag": "0020_admin_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797523927359,
+      "tag": "0021_auth_rate_limits",
+      "breakpoints": true
     }
   ]
 }

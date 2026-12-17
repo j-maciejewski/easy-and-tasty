@@ -1,4 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// In-memory stand-in for the Postgres counters: fixed limit per `name:key`, all-or-nothing.
+vi.mock("@/server/db", () => ({ db: {} }));
+vi.mock("./rateLimit", async (importOriginal) => {
+  const counts = new Map<string, number>();
+  return {
+    ...(await importOriginal<typeof import("./rateLimit")>()),
+    consumeAll: async (
+      checks: [{ name: string; limit: number }, string | null][],
+    ) => {
+      const active = checks.filter((pair) => pair[1] !== null) as [
+        { name: string; limit: number },
+        string,
+      ][];
+      const full = active.some(
+        ([{ name, limit }, key]) =>
+          (counts.get(`${name}:${key}`) ?? 0) >= limit,
+      );
+      if (full) return { allowed: false, retryAfterMs: 1000 };
+      for (const [{ name }, key] of active)
+        counts.set(`${name}:${key}`, (counts.get(`${name}:${key}`) ?? 0) + 1);
+      return { allowed: true };
+    },
+  };
+});
 
 import {
   getClientIp,
@@ -37,40 +62,46 @@ describe("getClientIp", () => {
 });
 
 describe("limitLogin", () => {
-  it("blocks one email after 10 attempts, whatever the casing or IP", () => {
+  it("blocks one email after 10 attempts, whatever the casing or IP", async () => {
     for (let i = 0; i < 10; i++) {
-      expect(limitLogin(`198.51.100.${i}`, "Cook@Example.com").allowed).toBe(
-        true,
-      );
+      const result = await limitLogin(`198.51.100.${i}`, "Cook@Example.com");
+      expect(result.allowed).toBe(true);
     }
 
-    expect(limitLogin("198.51.100.99", " cook@example.com ").allowed).toBe(
-      false,
-    );
-    expect(limitLogin("198.51.100.99", "other@example.com").allowed).toBe(true);
+    expect(
+      (await limitLogin("198.51.100.99", " cook@example.com ")).allowed,
+    ).toBe(false);
+    expect(
+      (await limitLogin("198.51.100.99", "other@example.com")).allowed,
+    ).toBe(true);
   });
 
-  it("blocks one IP after 30 attempts across many emails", () => {
+  it("blocks one IP after 30 attempts across many emails", async () => {
     for (let i = 0; i < 30; i++) {
-      expect(limitLogin("192.0.2.1", `spray-${i}@example.com`).allowed).toBe(
-        true,
-      );
+      const result = await limitLogin("192.0.2.1", `spray-${i}@example.com`);
+      expect(result.allowed).toBe(true);
     }
 
-    expect(limitLogin("192.0.2.1", "spray-new@example.com").allowed).toBe(
-      false,
-    );
-    expect(limitLogin("192.0.2.2", "spray-new@example.com").allowed).toBe(true);
+    expect(
+      (await limitLogin("192.0.2.1", "spray-new@example.com")).allowed,
+    ).toBe(false);
+    expect(
+      (await limitLogin("192.0.2.2", "spray-new@example.com")).allowed,
+    ).toBe(true);
   });
 });
 
 describe("limitEmailRequest", () => {
-  it("allows 3 emails per address in the window", () => {
+  it("allows 3 emails per address in the window", async () => {
     for (let i = 0; i < 3; i++) {
-      expect(limitEmailRequest(null, "reset@example.com").allowed).toBe(true);
+      expect((await limitEmailRequest(null, "reset@example.com")).allowed).toBe(
+        true,
+      );
     }
 
-    expect(limitEmailRequest(null, "reset@example.com").allowed).toBe(false);
+    expect((await limitEmailRequest(null, "reset@example.com")).allowed).toBe(
+      false,
+    );
   });
 });
 

@@ -6,14 +6,38 @@ const MINUTE = 60 * 1000;
 // Per-email limits stop a distributed guess at one account; per-IP limits stop one client spraying
 // many accounts. The per-email ones stay loose enough that someone else can't easily lock a user out.
 const limiters = {
-  loginByIp: createRateLimiter({ limit: 30, windowMs: 15 * MINUTE }),
-  loginByEmail: createRateLimiter({ limit: 10, windowMs: 15 * MINUTE }),
-  registerByIp: createRateLimiter({ limit: 5, windowMs: 60 * MINUTE }),
+  loginByIp: createRateLimiter({
+    name: "loginByIp",
+    limit: 30,
+    windowMs: 15 * MINUTE,
+  }),
+  loginByEmail: createRateLimiter({
+    name: "loginByEmail",
+    limit: 10,
+    windowMs: 15 * MINUTE,
+  }),
+  registerByIp: createRateLimiter({
+    name: "registerByIp",
+    limit: 5,
+    windowMs: 60 * MINUTE,
+  }),
   // Password reset and verification resend both send an email
-  emailRequestByIp: createRateLimiter({ limit: 10, windowMs: 15 * MINUTE }),
-  emailRequestByEmail: createRateLimiter({ limit: 3, windowMs: 15 * MINUTE }),
+  emailRequestByIp: createRateLimiter({
+    name: "emailRequestByIp",
+    limit: 10,
+    windowMs: 15 * MINUTE,
+  }),
+  emailRequestByEmail: createRateLimiter({
+    name: "emailRequestByEmail",
+    limit: 3,
+    windowMs: 15 * MINUTE,
+  }),
   // Tokens are 256-bit random, so this only caps how fast one client can try them
-  tokenByIp: createRateLimiter({ limit: 20, windowMs: 15 * MINUTE }),
+  tokenByIp: createRateLimiter({
+    name: "tokenByIp",
+    limit: 20,
+    windowMs: 15 * MINUTE,
+  }),
 };
 
 type HeaderSource = Headers | Record<string, unknown> | undefined;
