@@ -4,42 +4,105 @@ import { pageSectionsSchema } from "@/constants/pageSections";
 import { difficultyEnum } from "@/server/db/schema";
 import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE } from "@/utils";
 
+/** Column lengths from src/server/db/schema.ts, shared by form and server schemas. */
+export const FIELD_LIMITS = {
+  title: 256,
+  name: 256,
+  slug: 256,
+  image: 1024,
+  description: 1024,
+  shortDescription: 256,
+  recipeContent: 8192,
+};
+
+const INT32_MAX = 2_147_483_647;
+
+/** Top-level routes that would shadow an article served by `(app)/[...slug]`. */
+export const RESERVED_SLUGS = [
+  "all-recipes",
+  "api",
+  "articles",
+  "bookmarks",
+  "categories",
+  "contact",
+  "cuisines",
+  "dashboard",
+  "faq",
+  "login",
+  "offline",
+  "post-login",
+  "privacy-policy",
+  "recently-viewed",
+  "recipe",
+  "reset-password",
+  "search",
+  "sign-up",
+  "verify-email",
+];
+
+const maxMessage = (field: string, max: number) => ({
+  message: `${field} must be at most ${max} characters.`,
+});
+
 export const slugSchema = z
   .string()
   .min(2, { message: "Slug must be at least 2 characters." })
+  .max(FIELD_LIMITS.slug, maxMessage("Slug", FIELD_LIMITS.slug))
   .regex(SLUG_PATTERN, { message: SLUG_PATTERN_MESSAGE });
 
+export const articleSlugSchema = slugSchema.refine(
+  (slug) => !RESERVED_SLUGS.includes(slug),
+  { message: "This slug is used by another page." },
+);
+
+export const titleSchema = z
+  .string()
+  .min(2, { message: "Title must be at least 2 characters." })
+  .max(FIELD_LIMITS.title, maxMessage("Title", FIELD_LIMITS.title));
+
+export const imageSchema = z
+  .string()
+  .max(FIELD_LIMITS.image, maxMessage("Image URL", FIELD_LIMITS.image));
+
+export const descriptionSchema = (max: number) =>
+  z
+    .string()
+    .min(2, { message: "Description must be at least 2 characters." })
+    .max(max, maxMessage("Description", max));
+
+export const recipeContentSchema = z
+  .string()
+  .min(2, { message: "Content must be at least 2 characters." })
+  .max(
+    FIELD_LIMITS.recipeContent,
+    maxMessage("Content", FIELD_LIMITS.recipeContent),
+  );
+
+export const positiveIntSchema = (message: string) =>
+  z.number().int().min(1, { message }).max(INT32_MAX);
+
 export const categoryFormSchema = z.object({
-  name: z.string().min(2, {
-    message: "Name must be at least 2 characters.",
-  }),
+  name: z
+    .string()
+    .min(2, { message: "Name must be at least 2 characters." })
+    .max(FIELD_LIMITS.name, maxMessage("Name", FIELD_LIMITS.name)),
   slug: slugSchema,
-  description: z.string().min(2, {
-    message: "Description must be at least 2 characters.",
-  }),
+  description: descriptionSchema(FIELD_LIMITS.shortDescription),
   published: z.boolean(),
 });
 
-export const cuisineFormSchema = categoryFormSchema;
-
 export const recipeFormSchema = z.object({
-  title: z.string().min(2, {
-    message: "Title must be at least 2 characters.",
-  }),
-  image: z.string(),
-  description: z.string().min(2, {
-    message: "Description must be at least 2 characters.",
-  }),
-  content: z.string().min(2, {
-    message: "Content must be at least 2 characters.",
-  }),
+  title: titleSchema,
+  image: imageSchema,
+  description: descriptionSchema(FIELD_LIMITS.description),
+  content: recipeContentSchema,
   difficulty: z.enum(difficultyEnum.enumValues),
-  time: z.coerce.number().min(1, {
-    message: "Time must be at least 1 minute.",
-  }),
-  servings: z.coerce.number().min(1, {
-    message: "The dish should have at least 1 serving.",
-  }),
+  time: z.coerce
+    .number()
+    .pipe(positiveIntSchema("Time must be at least 1 minute.")),
+  servings: z.coerce
+    .number()
+    .pipe(positiveIntSchema("The dish should have at least 1 serving.")),
   cuisines: z.number().array().min(1, {
     message: "The dish should have at least 1 cuisine.",
   }),
@@ -50,14 +113,16 @@ export const recipeFormSchema = z.object({
 });
 
 export const pageFormSchema = z.object({
-  title: z.string().min(2, {
-    message: "Title must be at least 2 characters.",
-  }),
-  slug: slugSchema,
-  image: z.string(),
-  description: z.string().min(2, {
-    message: "Description must be at least 2 characters.",
-  }),
+  title: titleSchema,
+  slug: articleSlugSchema,
+  image: imageSchema,
+  description: descriptionSchema(FIELD_LIMITS.description),
   sections: pageSectionsSchema,
   published: z.boolean(),
+});
+
+export const seoFormSchema = z.object({
+  title: titleSchema,
+  description: descriptionSchema(FIELD_LIMITS.shortDescription),
+  image: imageSchema,
 });

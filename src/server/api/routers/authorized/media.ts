@@ -11,6 +11,8 @@ import { revalidateMedia } from "@/server/revalidate";
 
 const LIST_FILES_PAGE_SIZE = 500;
 const MEDIA_REVALIDATE_TIME = 300;
+// An upload isn't referenced until its form is saved, so bulk cleanup leaves fresh files alone.
+const RECENT_UPLOAD_MS = 24 * 60 * 60 * 1000;
 
 type MediaUsage =
   | { type: "recipe" | "article"; id: number; title: string }
@@ -188,17 +190,25 @@ export const authorizedMediaRouter = createTRPCRouter({
         getUsageSources(ctx.db),
       ]);
 
-      const existingKeys = new Set(files.map(({ key }) => key));
-      const requestedKeys =
-        "keys" in input
-          ? [...new Set(input.keys)]
-          : files.map(({ key }) => key);
+      const isUnused = (key: string) => findUsages(key).length === 0;
+      let deletableKeys: string[];
+      let skipped: number;
 
-      const deletableKeys = requestedKeys.filter(
-        (key) => existingKeys.has(key) && findUsages(key).length === 0,
-      );
-      const skipped =
-        "keys" in input ? requestedKeys.length - deletableKeys.length : 0;
+      if ("keys" in input) {
+        const existingKeys = new Set(files.map(({ key }) => key));
+        const requestedKeys = [...new Set(input.keys)];
+        deletableKeys = requestedKeys.filter(
+          (key) => existingKeys.has(key) && isUnused(key),
+        );
+        skipped = requestedKeys.length - deletableKeys.length;
+      } else {
+        const recentSince = Date.now() - RECENT_UPLOAD_MS;
+        const unused = files.filter(({ key }) => isUnused(key));
+        deletableKeys = unused
+          .filter(({ uploadedAt }) => uploadedAt < recentSince)
+          .map(({ key }) => key);
+        skipped = unused.length - deletableKeys.length;
+      }
 
       if (!deletableKeys.length) return { deleted: 0, skipped };
 

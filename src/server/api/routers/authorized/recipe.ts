@@ -3,7 +3,6 @@ import {
   type Column,
   desc,
   eq,
-  getTableName,
   gte,
   ilike,
   inArray,
@@ -11,6 +10,14 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import {
+  descriptionSchema,
+  FIELD_LIMITS,
+  imageSchema,
+  positiveIntSchema,
+  recipeContentSchema,
+  titleSchema,
+} from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
 import {
   countAll,
@@ -25,6 +32,7 @@ import {
   subqueryRatings,
   type Transaction,
   toPagination,
+  withUniqueConflict,
 } from "@/server/api/helpers";
 import { contentAdminProcedures } from "@/server/api/routers/authorized/contentAdmin";
 import { getRecipesOrderBy } from "@/server/api/routers/authorized/recipeSort";
@@ -84,18 +92,28 @@ const links = {
   category: {
     table: recipe_categories,
     column: recipe_categories.categoryId,
-    insert: (tx: Transaction, rows: { recipeId: number; id: number }[]) =>
+    insert: (
+      tx: Database | Transaction,
+      rows: { recipeId: number; id: number }[],
+    ) =>
       tx
         .insert(recipe_categories)
-        .values(rows.map(({ recipeId, id }) => ({ recipeId, categoryId: id }))),
+        .values(rows.map(({ recipeId, id }) => ({ recipeId, categoryId: id })))
+        .onConflictDoNothing()
+        .returning({ recipeId: recipe_categories.recipeId }),
   },
   cuisine: {
     table: recipe_cuisines,
     column: recipe_cuisines.cuisineId,
-    insert: (tx: Transaction, rows: { recipeId: number; id: number }[]) =>
+    insert: (
+      tx: Database | Transaction,
+      rows: { recipeId: number; id: number }[],
+    ) =>
       tx
         .insert(recipe_cuisines)
-        .values(rows.map(({ recipeId, id }) => ({ recipeId, cuisineId: id }))),
+        .values(rows.map(({ recipeId, id }) => ({ recipeId, cuisineId: id })))
+        .onConflictDoNothing()
+        .returning({ recipeId: recipe_cuisines.recipeId }),
   },
 };
 
@@ -144,57 +162,46 @@ const bulkLink = async (
   ids: number[],
   taxonomyId: number,
 ) => {
-  const linked = await database.transaction(async (tx) => {
-    const existing = await tx
-      .select({ recipeId: link.table.recipeId })
-      .from(link.table)
-      .where(
-        and(inArray(link.table.recipeId, ids), eq(link.column, taxonomyId)),
-      );
-    const existingIds = new Set(existing.map(({ recipeId }) => recipeId));
-    const missingIds = ids.filter((id) => !existingIds.has(id));
-
-    if (missingIds.length === 0) return [];
-
-    await tx.execute(sql`
-      SELECT setval(
-        pg_get_serial_sequence(${`"${getTableName(link.table)}"`}, 'id'),
-        COALESCE((SELECT MAX(id) FROM ${link.table}), 0) + 1,
-        false
-      )
-    `);
-
-    await link.insert(
-      tx,
-      missingIds.map((recipeId) => ({ recipeId, id: taxonomyId })),
-    );
-
-    return missingIds;
-  });
+  const linked = await link.insert(
+    database,
+    ids.map((recipeId) => ({ recipeId, id: taxonomyId })),
+  );
 
   if (linked.length > 0) {
     revalidateContent(
-      ...recipeCacheTags(await content.getSlugs(database, linked)),
+      ...recipeCacheTags(
+        await content.getSlugs(
+          database,
+          linked.map(({ recipeId }) => recipeId),
+        ),
+      ),
     );
   }
 };
 
+const linkIdsInput = z
+  .number()
+  .int()
+  .positive()
+  .array()
+  .min(1)
+  .transform((ids) => [...new Set(ids)]);
+
 const recipeInput = z.object({
-  title: z.string().min(1),
-  image: z.string(),
-  description: z.string(),
-  content: z.string(),
-  categories: z.number().array().min(1),
-  cuisines: z.number().array().min(1),
+  title: titleSchema,
+  image: imageSchema,
+  description: descriptionSchema(FIELD_LIMITS.description),
+  content: recipeContentSchema,
+  categories: linkIdsInput,
+  cuisines: linkIdsInput,
   difficulty: z.enum(difficultyEnum.enumValues),
-  time: z.number(),
-  servings: z.number(),
+  time: positiveIntSchema("Time must be at least 1 minute."),
+  servings: positiveIntSchema("The dish should have at least 1 serving."),
   published: z.boolean(),
 });
 
 const toRecipeValues = (input: z.infer<typeof recipeInput>) => ({
   title: input.title,
-  slug: parseSlug(input.title),
   image: input.image,
   description: input.description,
   content: input.content,
@@ -402,27 +409,31 @@ export const authorizedRecipeRouter = createTRPCRouter({
   addRecipe: authorizedProcedure
     .input(recipeInput)
     .mutation(async ({ ctx, input }) => {
-      const created = await ctx.db.transaction(async (tx) => {
-        const [inserted] = await tx
-          .insert(recipes)
-          .values({
-            ...toRecipeValues(input),
-            publishedAt: input.published ? new Date() : null,
-          })
-          .returning({ id: recipes.id });
+      const slug = parseSlug(input.title);
+      const created = await withUniqueConflict(() =>
+        ctx.db.transaction(async (tx) => {
+          const [inserted] = await tx
+            .insert(recipes)
+            .values({
+              ...toRecipeValues(input),
+              slug,
+              publishedAt: input.published ? new Date() : null,
+            })
+            .returning({ id: recipes.id });
 
-        if (inserted) {
-          const toRows = (ids: number[]) =>
-            ids.map((id) => ({ recipeId: inserted.id, id }));
+          if (inserted) {
+            const toRows = (ids: number[]) =>
+              ids.map((id) => ({ recipeId: inserted.id, id }));
 
-          await links.cuisine.insert(tx, toRows(input.cuisines));
-          await links.category.insert(tx, toRows(input.categories));
-        }
+            await links.cuisine.insert(tx, toRows(input.cuisines));
+            await links.category.insert(tx, toRows(input.categories));
+          }
 
-        return { id: inserted?.id };
-      });
+          return { id: inserted?.id };
+        }),
+      );
 
-      revalidateContent(...recipeCacheTags([parseSlug(input.title)]));
+      revalidateContent(...recipeCacheTags([slug]));
 
       return created;
     }),
@@ -430,52 +441,61 @@ export const authorizedRecipeRouter = createTRPCRouter({
   editRecipe: authorizedProcedure
     .input(recipeInput.extend({ id: z.number() }))
     .mutation(async ({ ctx, input }) => {
-      // Read before updating: the title change can change the slug.
-      const previousSlugs = await content.getSlugs(ctx.db, [input.id]);
+      const [previous] = await ctx.db
+        .select({ slug: recipes.slug, publishedAt: recipes.publishedAt })
+        .from(recipes)
+        .where(eq(recipes.id, input.id));
+      // A published recipe keeps its URL when renamed; drafts follow the title.
+      const slug = previous?.publishedAt
+        ? previous.slug
+        : parseSlug(input.title);
 
-      await ctx.db.transaction(async (tx) => {
-        await tx
-          .update(recipes)
-          .set({
-            ...toRecipeValues(input),
-            publishedAt: input.published
-              ? keepPublishedAt(recipes.publishedAt)
-              : null,
-            updatedAt: new Date(),
-          })
-          .where(eq(recipes.id, input.id));
+      await withUniqueConflict(() =>
+        ctx.db.transaction(async (tx) => {
+          await tx
+            .update(recipes)
+            .set({
+              ...toRecipeValues(input),
+              slug,
+              publishedAt: input.published
+                ? keepPublishedAt(recipes.publishedAt)
+                : null,
+              updatedAt: new Date(),
+            })
+            .where(eq(recipes.id, input.id));
 
-        const [current] = await tx
-          .select({ id: recipes.id, ...taxonomyIds })
-          .from(recipes)
-          .where(eq(recipes.id, input.id))
-          .leftJoin(
-            recipe_categories,
-            eq(recipe_categories.recipeId, recipes.id),
-          )
-          .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
-          .groupBy(recipes.id);
+          const [current] = await tx
+            .select({ id: recipes.id, ...taxonomyIds })
+            .from(recipes)
+            .where(eq(recipes.id, input.id))
+            .leftJoin(
+              recipe_categories,
+              eq(recipe_categories.recipeId, recipes.id),
+            )
+            .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
+            .groupBy(recipes.id);
 
-        if (current) {
-          await syncLinks(
-            tx,
-            links.category,
-            input.id,
-            current.categoryIds,
-            input.categories,
-          );
-          await syncLinks(
-            tx,
-            links.cuisine,
-            input.id,
-            current.cuisineIds,
-            input.cuisines,
-          );
-        }
-      });
+          if (current) {
+            await syncLinks(
+              tx,
+              links.category,
+              input.id,
+              current.categoryIds,
+              input.categories,
+            );
+            await syncLinks(
+              tx,
+              links.cuisine,
+              input.id,
+              current.cuisineIds,
+              input.cuisines,
+            );
+          }
+        }),
+      );
 
       revalidateContent(
-        ...recipeCacheTags([...previousSlugs, parseSlug(input.title)]),
+        ...recipeCacheTags(previous ? [previous.slug, slug] : [slug]),
       );
     }),
 

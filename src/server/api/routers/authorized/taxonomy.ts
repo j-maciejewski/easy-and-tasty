@@ -1,14 +1,20 @@
+import { TRPCError } from "@trpc/server";
 import {
+  and,
   asc,
   count,
+  countDistinct,
   eq,
   getTableColumns,
   inArray,
+  notExists,
+  notInArray,
   type SQL,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
-import { slugSchema } from "@/constants";
+import { categoryFormSchema } from "@/constants";
 import {
   CACHE_TAGS,
   categoryCacheTags,
@@ -19,6 +25,7 @@ import {
   type Database,
   idsInput,
   keepPublishedAt,
+  withUniqueConflict,
 } from "@/server/api/helpers";
 import { authorizedProcedure } from "@/server/api/trpc";
 import {
@@ -30,11 +37,16 @@ import {
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
 
+const otherCategoryLink = alias(recipe_categories, "other_link");
+const otherCuisineLink = alias(recipe_cuisines, "other_link");
+
 const taxonomies = {
   category: {
     table: categories,
     link: recipe_categories,
     linkColumn: recipe_categories.categoryId,
+    otherLink: otherCategoryLink,
+    otherLinkColumn: otherCategoryLink.categoryId,
     cacheTags: categoryCacheTags,
     tag: CACHE_TAGS.category,
   },
@@ -42,21 +54,28 @@ const taxonomies = {
     table: cuisines,
     link: recipe_cuisines,
     linkColumn: recipe_cuisines.cuisineId,
+    otherLink: otherCuisineLink,
+    otherLinkColumn: otherCuisineLink.cuisineId,
     cacheTags: cuisineCacheTags,
     tag: CACHE_TAGS.cuisine,
   },
 };
 
-const taxonomyInput = z.object({
-  name: z.string().min(1),
-  slug: slugSchema,
-  description: z.string().min(1),
+const taxonomyInput = categoryFormSchema.extend({
   published: z.boolean().default(false),
 });
 
 /** Admin procedures that categories and cuisines share. */
 export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
-  const { table, link, linkColumn, cacheTags, tag } = taxonomies[kind];
+  const {
+    table,
+    link,
+    linkColumn,
+    otherLink,
+    otherLinkColumn,
+    cacheTags,
+    tag,
+  } = taxonomies[kind];
 
   // Read before mutating: an edit can change the slug and a delete unlinks the recipes.
   const getCacheTags = async (database: Database, ids: number[]) => {
@@ -91,11 +110,39 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
     revalidateContent(...tags);
   };
 
-  // Unlink recipes first: the FK has no ON DELETE action. Recipes remain.
+  // Unlink recipes first: the FK has no ON DELETE action. Recipes remain, but
+  // only while each keeps at least one other link.
   const deleteByIds = async (database: Database, ids: number[]) => {
     const tags = await getCacheTags(database, ids);
 
     await database.transaction(async (tx) => {
+      const [orphaned] = await tx
+        .select({ count: countDistinct(link.recipeId) })
+        .from(link)
+        .where(
+          and(
+            inArray(linkColumn, ids),
+            notExists(
+              tx
+                .select({ id: otherLink.id })
+                .from(otherLink)
+                .where(
+                  and(
+                    eq(otherLink.recipeId, link.recipeId),
+                    notInArray(otherLinkColumn, ids),
+                  ),
+                ),
+            ),
+          ),
+        );
+
+      if (orphaned?.count) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: `${orphaned.count} ${orphaned.count === 1 ? "recipe" : "recipes"} would be left without a ${kind}. Assign ${orphaned.count === 1 ? "it" : "them"} another ${kind} first.`,
+        });
+      }
+
       await tx.delete(link).where(inArray(linkColumn, ids));
       await tx.delete(table).where(inArray(table.id, ids));
     });
@@ -125,12 +172,14 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
     add: authorizedProcedure
       .input(taxonomyInput)
       .mutation(async ({ ctx, input }) => {
-        await ctx.db.insert(table).values({
-          name: input.name,
-          slug: input.slug,
-          description: input.description,
-          publishedAt: input.published ? new Date() : null,
-        });
+        await withUniqueConflict(() =>
+          ctx.db.insert(table).values({
+            name: input.name,
+            slug: input.slug,
+            description: input.description,
+            publishedAt: input.published ? new Date() : null,
+          }),
+        );
 
         revalidateContent(...cacheTags([input.slug], []));
       }),
@@ -140,17 +189,19 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
       .mutation(async ({ ctx, input }) => {
         const tags = await getCacheTags(ctx.db, [input.id]);
 
-        await ctx.db
-          .update(table)
-          .set({
-            name: input.name,
-            slug: input.slug,
-            description: input.description,
-            publishedAt: input.published
-              ? keepPublishedAt(table.publishedAt)
-              : null,
-          })
-          .where(eq(table.id, input.id));
+        await withUniqueConflict(() =>
+          ctx.db
+            .update(table)
+            .set({
+              name: input.name,
+              slug: input.slug,
+              description: input.description,
+              publishedAt: input.published
+                ? keepPublishedAt(table.publishedAt)
+                : null,
+            })
+            .where(eq(table.id, input.id)),
+        );
 
         revalidateContent(...tags, tag(input.slug));
       }),

@@ -126,7 +126,9 @@ export const MediaLibrary = () => {
         );
       if (skipped)
         toast.warning(
-          `Skipped ${skipped} ${skipped === 1 ? "file" : "files"} that ${skipped === 1 ? "is" : "are"} in use or no longer exist.`,
+          action.type === "allUnused"
+            ? `Kept ${skipped} ${skipped === 1 ? "file" : "files"} uploaded in the last 24 hours.`
+            : `Skipped ${skipped} ${skipped === 1 ? "file" : "files"} that ${skipped === 1 ? "is" : "are"} in use or no longer exist.`,
         );
       if (!deleted && !skipped) toast.info("Nothing to delete.");
     } catch (error) {
@@ -153,7 +155,7 @@ export const MediaLibrary = () => {
         return {
           title: `Delete all ${unusedCount} unused ${unusedCount === 1 ? "file" : "files"}?`,
           description:
-            "Every file not referenced by recipes, articles, SEO or page configs will be permanently removed. This action cannot be undone.",
+            "Every file not referenced by recipes, articles, SEO or page configs will be permanently removed, except files uploaded in the last 24 hours. This action cannot be undone.",
         };
       default:
         return { title: "" };

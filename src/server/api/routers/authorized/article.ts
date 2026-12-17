@@ -1,11 +1,7 @@
 import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import {
-  pageSectionsSchema,
-  slugSchema,
-  stringifyPageSections,
-} from "@/constants";
+import { pageFormSchema, stringifyPageSections } from "@/constants";
 import { articleCacheTags } from "@/lib/cacheTags";
 import {
   countAll,
@@ -16,6 +12,7 @@ import {
   statusInput,
   type Transaction,
   toPagination,
+  withUniqueConflict,
 } from "@/server/api/helpers";
 import { contentAdminProcedures } from "@/server/api/routers/authorized/contentAdmin";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
@@ -67,14 +64,7 @@ const content = contentAdminProcedures({
   deleteWithRelations: deleteArticlesWithRelations,
 });
 
-const articleInput = z.object({
-  title: z.string().min(1),
-  image: z.string(),
-  slug: slugSchema,
-  description: z.string().min(1),
-  sections: pageSectionsSchema,
-  published: z.boolean(),
-});
+const articleInput = pageFormSchema;
 
 const toArticleValues = (input: z.infer<typeof articleInput>) => ({
   title: input.title,
@@ -206,13 +196,15 @@ export const authorizedArticleRouter = createTRPCRouter({
   addArticle: authorizedProcedure
     .input(articleInput)
     .mutation(async ({ ctx, input }) => {
-      const [inserted] = await ctx.db
-        .insert(articles)
-        .values({
-          ...toArticleValues(input),
-          publishedAt: input.published ? new Date() : null,
-        })
-        .returning({ id: articles.id });
+      const [inserted] = await withUniqueConflict(() =>
+        ctx.db
+          .insert(articles)
+          .values({
+            ...toArticleValues(input),
+            publishedAt: input.published ? new Date() : null,
+          })
+          .returning({ id: articles.id }),
+      );
 
       revalidateContent(...articleCacheTags([input.slug]));
 
@@ -225,16 +217,18 @@ export const authorizedArticleRouter = createTRPCRouter({
       // Read before updating: the slug can change.
       const previousSlugs = await content.getSlugs(ctx.db, [input.id]);
 
-      await ctx.db
-        .update(articles)
-        .set({
-          ...toArticleValues(input),
-          publishedAt: input.published
-            ? keepPublishedAt(articles.publishedAt)
-            : null,
-          updatedAt: new Date(),
-        })
-        .where(eq(articles.id, input.id));
+      await withUniqueConflict(() =>
+        ctx.db
+          .update(articles)
+          .set({
+            ...toArticleValues(input),
+            publishedAt: input.published
+              ? keepPublishedAt(articles.publishedAt)
+              : null,
+            updatedAt: new Date(),
+          })
+          .where(eq(articles.id, input.id)),
+      );
 
       revalidateContent(...articleCacheTags([...previousSlugs, input.slug]));
     }),
