@@ -2,6 +2,8 @@ name: E2E
 
 on:
   pull_request:
+    # labeled: adding `e2e:full` re-runs the job with the full suite.
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
@@ -46,6 +48,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -66,8 +70,26 @@ jobs:
       - name: Build
         run: bun run build
 
+      # PRs run only the basic tier unless they touch code where the
+      # advanced (database-writing, caching, offline) specs catch regressions,
+      # or carry the `e2e:full` label. Pushes to main always run everything.
+      - name: Pick the test tier
+        id: tier
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') }}
+        run: |
+          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml)'
+          if [ "$EVENT" != pull_request ] || [ "$FULL_LABEL" = true ] \
+            || git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE "$full_paths"; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=--grep-invert @advanced" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run Playwright
-        run: bun run test:e2e
+        run: bun run test:e2e ${{ steps.tier.outputs.args }}
 
       - name: Upload Playwright report
         if: failure()

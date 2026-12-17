@@ -25,6 +25,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:basic": "playwright test --grep-invert @advanced",
     "tsc": "tsc",
     "typecheck": "next typegen && tsc --noEmit"
   },
