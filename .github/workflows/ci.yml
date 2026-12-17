@@ -102,6 +102,17 @@ jobs:
       - name: Unused files, exports and dependencies
         run: bun run knip
 
+      # Fails when schema.ts changed without its migration. `timeout`: on an
+      # ambiguous rename drizzle-kit prompts, which would hang without a TTY.
+      - name: Migrations match the schema
+        run: |
+          timeout 60 bunx drizzle-kit generate
+          if [ -n "$(git status --porcelain drizzle)" ]; then
+            git status --porcelain drizzle
+            echo "::error::src/server/db/schema.ts changed without a migration. Run 'bun db:generate' and commit drizzle/."
+            exit 1
+          fi
+
       # The committed migrations don't replay on an empty DB (0000 alters
       # tables that were originally created with db:push), so create the
       # current schema from src/server/db/schema.ts instead.
