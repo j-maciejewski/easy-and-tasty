@@ -19,6 +19,7 @@ import {
   tooManyAttemptsMessage,
 } from "@/server/auth/authRateLimits";
 import {
+  sendAccountExistsEmail,
   sendPasswordResetEmail,
   sendVerificationEmail,
 } from "@/server/auth/email";
@@ -32,7 +33,6 @@ const formError = (message: string): FormState => ({
   errors: { _form: [message] },
 });
 
-const USER_EXISTS_ERROR = formError("User with this email already exists");
 const INVALID_RESET_LINK = formError(
   "This reset link is invalid or has expired.",
 );
@@ -93,7 +93,14 @@ export async function register(
       message: "An error occurred during registration. Please try again.",
     },
     async () => {
-      if (await findUserByEmail(email)) return USER_EXISTS_ERROR;
+      // An existing address gets the same response as a new one, so registration doesn't reveal accounts
+      const notifyExisting = async () => {
+        const token = await createToken("reset-password", email);
+        if (token) await sendAccountExistsEmail(email, token);
+        return { success: true };
+      };
+
+      if (await findUserByEmail(email)) return notifyExisting();
 
       const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -105,7 +112,7 @@ export async function register(
           password: hashedPassword,
         });
       } catch (error) {
-        if (isUniqueViolation(error)) return USER_EXISTS_ERROR;
+        if (isUniqueViolation(error)) return notifyExisting();
         throw error;
       }
 
@@ -209,6 +216,7 @@ export async function resetPassword(
         .update(users)
         .set({
           password: hashedPassword,
+          passwordChangedAt: new Date(),
           emailVerified: new Date(),
           updatedAt: new Date(),
         })

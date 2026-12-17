@@ -7,9 +7,14 @@ import GoogleProvider from "next-auth/providers/google";
 import { env } from "@/env";
 import { createAuthAdapter } from "@/server/auth/adapter";
 import { getClientIp, limitLogin } from "@/server/auth/authRateLimits";
+import { isIssuedBeforePasswordChange } from "@/server/auth/sessionRevocation";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
 import { userEmailEquals } from "@/server/db/user-email";
+
+// Compared against for unknown/passwordless users so response time doesn't reveal which emails exist
+const DUMMY_HASH =
+  "$2b$10$1fFXQ4asi3SGmwa6Ox2PBOR/UhYAR5RwOt.H0WbYx.QyeNFF.XYtG";
 
 export const authOptions: NextAuthOptions = {
   adapter: createAuthAdapter(db),
@@ -40,8 +45,11 @@ export const authOptions: NextAuthOptions = {
           where: userEmailEquals(credentials.email),
         });
 
-        if (!user?.password) return null;
-        if (!(await compare(credentials.password, user.password))) return null;
+        const valid = await compare(
+          credentials.password,
+          user?.password ?? DUMMY_HASH,
+        );
+        if (!user?.password || !valid) return null;
 
         // Surfaced to the client as `error` in the signIn() result
         if (!user.emailVerified) {
@@ -67,12 +75,13 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.sub!;
-        // `token.role` is refreshed from the DB in the jwt callback, which
-        // always runs before this one.
-        session.user.role = token.role as string | undefined;
-      }
+      // A revoked token (see jwt below) has no sub; an empty object makes
+      // getServerSession and useSession return null.
+      if (!token.sub) return {} as typeof session;
+      session.user.id = token.sub;
+      // `token.role` is refreshed from the DB in the jwt callback, which
+      // always runs before this one.
+      session.user.role = token.role as string | undefined;
       return session;
     },
     async jwt({ token, user }) {
@@ -91,11 +100,18 @@ export const authOptions: NextAuthOptions = {
       const userId = token.sub ?? (token.id as string | undefined);
       if (userId) {
         const dbUser = await db.query.users.findFirst({
-          columns: { role: true },
+          columns: { role: true, passwordChangedAt: true },
           where: eq(users.id, userId),
         });
-        // Deleted user -> no role, which the middleware treats as no access.
-        token.role = dbUser?.role;
+        // Deleted user or password changed since login: drop the identity so
+        // the re-encoded cookie is logged out (the middleware sees no role).
+        if (
+          !dbUser ||
+          isIssuedBeforePasswordChange(token.iat, dbUser.passwordChangedAt)
+        ) {
+          return {};
+        }
+        token.role = dbUser.role;
       }
       return token;
     },

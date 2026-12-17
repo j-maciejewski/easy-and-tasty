@@ -35,8 +35,9 @@ const PasswordSchema = z
 export const RegisterFormSchema = z.object({
   name: z
     .string()
+    .trim()
     .min(2, { message: "Name must be at least 2 characters long." })
-    .trim(),
+    .max(80, { message: "Name must be at most 80 characters long." }),
   email: EmailSchema,
   password: PasswordSchema,
 });

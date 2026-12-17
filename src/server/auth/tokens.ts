@@ -6,7 +6,8 @@ import { and, eq, like } from "drizzle-orm";
 import { db } from "@/server/db";
 import { verificationTokens } from "@/server/db/schema";
 
-export type TokenPurpose = "verify-email" | "reset-password";
+export const TOKEN_PURPOSES = ["verify-email", "reset-password"] as const;
+export type TokenPurpose = (typeof TOKEN_PURPOSES)[number];
 
 const TOKEN_TTL: Record<TokenPurpose, number> = {
   "verify-email": 24 * 60 * 60 * 1000,
@@ -19,7 +20,7 @@ const RESEND_COOLDOWN = 60 * 1000;
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
-const getIdentifier = (purpose: TokenPurpose, email: string) =>
+export const getIdentifier = (purpose: TokenPurpose, email: string) =>
   `${purpose}:${email}`;
 
 /**

@@ -31,6 +31,8 @@ export const users = createTable(
     email: varchar("email", { length: 256 }).notNull(),
     emailVerified: timestamp("emailVerified", { mode: "date" }),
     password: varchar("password", { length: 256 }),
+    // Sessions issued before this are rejected
+    passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),

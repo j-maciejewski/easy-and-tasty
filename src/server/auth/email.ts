@@ -58,6 +58,19 @@ export async function sendVerificationEmail(email: string, token: string) {
   });
 }
 
+export async function sendAccountExistsEmail(email: string, token: string) {
+  const link = getLink(Path.RESET_PASSWORD, token);
+  const message =
+    "Someone tried to sign up with this email, but you already have an account. If you forgot your password, you can reset it. The link is valid for 1 hour.";
+
+  await sendEmail({
+    to: email,
+    subject: "You already have an account",
+    text: `${message}\n\n${link}`,
+    html: renderEmail(message, "Reset password", link),
+  });
+}
+
 export async function sendPasswordResetEmail(email: string, token: string) {
   const link = getLink(Path.RESET_PASSWORD, token);
   const message =

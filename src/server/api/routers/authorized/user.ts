@@ -12,6 +12,7 @@ import {
   toPagination,
 } from "@/server/api/helpers";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { getIdentifier, TOKEN_PURPOSES } from "@/server/auth/tokens";
 import {
   article_comment_likes,
   article_comments,
@@ -26,6 +27,9 @@ import {
   verificationTokens,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
+
+// Length of the users.preferences varchar column
+const PREFERENCES_MAX_LENGTH = 512;
 
 const sortableColumns = {
   name: users.name,
@@ -120,7 +124,18 @@ export const authorizedUserRouter = createTRPCRouter({
   }),
 
   updateUserPreferences: authorizedProcedure
-    .input(z.any())
+    .input(
+      z
+        .record(
+          z.string().max(64),
+          z.union([z.string().max(256), z.number(), z.boolean(), z.null()]),
+        )
+        .refine(
+          (dashboard) =>
+            JSON.stringify({ dashboard }).length <= PREFERENCES_MAX_LENGTH,
+          "Preferences are too large",
+        ),
+    )
     .mutation(async ({ ctx, input }) => {
       await ctx.db
         .update(users)
@@ -214,9 +229,12 @@ export const authorizedUserRouter = createTRPCRouter({
           .update(events)
           .set({ userId: null })
           .where(eq(events.userId, id));
-        await tx
-          .delete(verificationTokens)
-          .where(eq(verificationTokens.identifier, user.email));
+        await tx.delete(verificationTokens).where(
+          inArray(
+            verificationTokens.identifier,
+            TOKEN_PURPOSES.map((purpose) => getIdentifier(purpose, user.email)),
+          ),
+        );
         await tx.delete(users).where(eq(users.id, id));
 
         return ratedRecipes.map(({ slug }) => slug);
