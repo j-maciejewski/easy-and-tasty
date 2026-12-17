@@ -5,7 +5,6 @@ export {
   INGREDIENTS_HEADING,
   parseRecipeContent,
 } from "./parseRecipeContent";
-export { parseSlug } from "./parseSlug";
 export {
   NUMBER_PATTERN,
   parseNumber,

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { difficultyEnum } from "@/server/db/schema";
-import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE } from "@/utils";
+import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE, slugify } from "@/utils";
 
 /** Column lengths from src/server/db/schema.ts, shared by form and server schemas. */
 export const FIELD_LIMITS = {
@@ -60,6 +60,12 @@ export const titleSchema = z
   .min(2, { message: "Title must be at least 2 characters." })
   .max(FIELD_LIMITS.title, maxMessage("Title", FIELD_LIMITS.title));
 
+// Recipe slugs are derived from the title, so a title with no Latin letters or digits has no usable slug.
+export const recipeTitleSchema = titleSchema.refine(
+  (title) => slugSchema.safeParse(slugify(title)).success,
+  { message: "Title needs at least 2 letters or numbers (a-z, 0-9)." },
+);
+
 export const imageSchema = z
   .string()
   .max(FIELD_LIMITS.image, maxMessage("Image URL", FIELD_LIMITS.image));
@@ -92,7 +98,7 @@ export const categoryFormSchema = z.object({
 });
 
 export const recipeFormSchema = z.object({
-  title: titleSchema,
+  title: recipeTitleSchema,
   image: imageSchema,
   description: descriptionSchema(FIELD_LIMITS.description),
   content: recipeContentSchema,

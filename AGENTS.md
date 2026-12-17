@@ -48,4 +48,4 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - Don't read `drizzle/meta/*.json` or `drizzle/seed/data.ts` (huge, generated/data).
 - Grep before reading; most files are <250 lines, routers are the largest (`public/recipe.ts`, `authorized/recipe.ts`).
 - `src/components/ui` is shadcn; rarely the place to look for app logic.
-- Known open issues (audit 2026-12): recipe slugs via `parseSlug` (strips non-ASCII) vs `slugify` elsewhere; published recipes keep their slug on rename, but there are no redirects from old slugs.
+- Known open issues (audit 2026-12): published recipes keep their slug on rename, but there are no redirects from old slugs.
