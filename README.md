@@ -62,13 +62,13 @@ Markdown editor, side by side with the rendered preview:
 
 ## Features
 
-- 🔐 Authentication with NextAuth.js (email/password and Google), with email confirmation and password reset
+- 🔐 Authentication with NextAuth.js (email/password and Google), with email confirmation and password reset (resetting a password signs out every other session; sign-up never reveals whether an email is registered)
 - 📱 Responsive design for all devices
 - 🎨 Dark/Light theme support
 - 🍲 Recipe pages with ratings, comments, bookmarks and a print view
 - 🕒 Recently viewed recipes and "People also viewed" suggestions
 - 🗂️ Category, cuisine and article browsing with infinite scroll
-- 🔍 Recipe search by title
+- 🔍 Full-text recipe search across titles, descriptions and content, with a results page
 - 🎯 SEO optimization with a generated sitemap
 - 🛠️ Editor dashboard:
   - Recipe and article management with Markdown editing and preview
@@ -78,7 +78,7 @@ Markdown editor, side by side with the rendered preview:
   - Drag-and-drop navigation and homepage section editors
   - Reader analytics: views, engaged reads, prints, shares and copies; traffic sources; trending content; views by category and cuisine; top and zero-result searches
   - Per-recipe and per-article stats pages, and CSV export
-  - Privacy-friendly tracking: no raw IPs stored, bots filtered, events anonymized after 90 days via `/api/cron/anonymize-events` (call daily with `Authorization: Bearer $CRON_SECRET`)
+  - Privacy-friendly tracking: no raw IPs or user agents stored (a visitor is a daily-salted hash of the IP), bots filtered, at most 30 events per visitor per minute. After 90 days, search and engaged-read events are deleted and the rest anonymized by `/api/cron/anonymize-events`, which Vercel Cron calls daily (`vercel.json`)
 
 ## Tech Stack
 
@@ -135,7 +135,7 @@ cp .env.example .env
 | `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | NextAuth.js settings (`NEXTAUTH_URL` is optional; the secret is required in production) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials (optional; Google login is enabled only when both are set) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | SMTP settings for confirmation and password reset emails (required in production) |
-| `CRON_SECRET` | Bearer token for `/api/cron/anonymize-events` (optional; the endpoint rejects requests when unset) |
+| `CRON_SECRET` | Bearer token Vercel Cron sends to `/api/cron/anonymize-events` (optional, but the endpoint rejects every request when unset, so set it on Production) |
 
 In development you can leave `SMTP_HOST` empty and emails are printed to the console instead.
 
@@ -188,6 +188,12 @@ PROD_DATABASE_URL='postgres://…' bun db:pull-prod
 Use the direct Neon connection string, not the pooled `-pooler` host. `pg_dump` runs inside the database container, so you don't need PostgreSQL client tools installed.
 
 To change the schema, edit `src/server/db/schema.ts`, run `bun db:generate` to write a migration, and apply it locally with `bun db:migrate`.
+
+Migrations are not applied on deploy. Before merging a pull request that adds one, apply it to production with the direct (non-pooled) connection string passed inline:
+
+```bash
+SKIP_ENV_VALIDATION=1 DATABASE_URL='postgres://…' bun db:migrate
+```
 
 ### Build
 
