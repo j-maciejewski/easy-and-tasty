@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 export function useBroadcastChannel<T>(
   channelName: string,
@@ -8,7 +8,8 @@ export function useBroadcastChannel<T>(
 ): (data: T[]) => void {
   const channelRef = useRef<BroadcastChannel | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: channel name is fixed for the hook's lifetime
+  const handleUpdate = useEffectEvent(onUpdate);
+
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") {
       return;
@@ -19,7 +20,7 @@ export function useBroadcastChannel<T>(
 
     channel.onmessage = (event) => {
       if (event.data.type === "DATA_UPDATED") {
-        onUpdate(event.data.data);
+        handleUpdate(event.data.data);
       }
     };
 
@@ -27,7 +28,7 @@ export function useBroadcastChannel<T>(
       channel.close();
       channelRef.current = null;
     };
-  }, [onUpdate]);
+  }, [channelName]);
 
   const broadcast = (data: T[]) => {
     if (channelRef.current) {

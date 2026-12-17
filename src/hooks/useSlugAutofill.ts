@@ -1,4 +1,4 @@
-import { type ChangeEvent, useCallback, useEffect, useRef } from "react";
+import { type ChangeEvent, useEffect, useRef } from "react";
 import type {
   FieldValues,
   Path,
@@ -37,14 +37,11 @@ export function useSlugAutofill<T extends FieldValues & { slug: string }>(
     return () => subscription.unsubscribe();
   }, [enabled, form, sourceField]);
 
-  return useCallback(
-    (
-      event: ChangeEvent<HTMLInputElement>,
-      onChange: (event: ChangeEvent<HTMLInputElement>) => void,
-    ) => {
-      slugEditedManually.current = event.target.value !== "";
-      onChange(event);
-    },
-    [],
-  );
+  return (
+    event: ChangeEvent<HTMLInputElement>,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => void,
+  ) => {
+    slugEditedManually.current = event.target.value !== "";
+    onChange(event);
+  };
 }
