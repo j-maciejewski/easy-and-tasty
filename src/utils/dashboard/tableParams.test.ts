@@ -158,7 +158,7 @@ describe("table inputs", () => {
     ),
   );
 
-  it("maps recipes state, filtering by title and keeping the sort order", () => {
+  it("maps recipes state, filtering by title, newest first until sorted", () => {
     expect(getRecipesTableInput(sorted)).toEqual({
       title: "soup",
       orderBy: "title",
@@ -169,7 +169,7 @@ describe("table inputs", () => {
     });
     expect(getRecipesTableInput(unsorted)).toMatchObject({
       orderBy: "createdAt",
-      orderDir: "asc",
+      orderDir: "desc",
       status: undefined,
     });
   });
