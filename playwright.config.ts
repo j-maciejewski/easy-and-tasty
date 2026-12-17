@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: process.env.CI
     ? [["github"], ["html", { open: "never" }]]
     : [["list"], ["html", { open: "never" }]],
+  // A test that only passes on retry fails the run instead of hiding the flake.
+  failOnFlakyTests: !!process.env.CI,
   use: {
     baseURL,
     locale: "en-GB",
