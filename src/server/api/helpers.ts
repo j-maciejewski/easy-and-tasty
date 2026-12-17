@@ -55,8 +55,8 @@ export const orderInput = {
 };
 
 export const pageInput = {
-  page: z.number().optional().default(1),
-  limit: z.number().optional().default(10),
+  page: z.number().int().min(1).optional().default(1),
+  limit: z.number().int().min(1).max(100).optional().default(10),
 };
 
 export const statusInput = z.enum(["published", "draft"]).optional();
