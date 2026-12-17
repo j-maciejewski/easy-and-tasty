@@ -125,6 +125,12 @@ export const comments = createTable(
   },
   (comment) => [
     index("comment_recipe_idx").on(comment.recipeId, comment.createdAt),
+    index("comment_user_idx").on(comment.userId),
+    // Dashboard comment search uses ILIKE '%…%'
+    index("comment_text_trgm_idx").using(
+      "gin",
+      comment.text.op("gin_trgm_ops"),
+    ),
   ],
 );
 
@@ -168,6 +174,11 @@ export const article_comments = createTable(
     index("article_comment_article_idx").on(
       comment.articleId,
       comment.createdAt,
+    ),
+    index("article_comment_user_idx").on(comment.userId),
+    index("article_comment_text_trgm_idx").using(
+      "gin",
+      comment.text.op("gin_trgm_ops"),
     ),
   ],
 );

@@ -117,7 +117,7 @@ jobs:
       # tables that were originally created with db:push), so create the
       # current schema from src/server/db/schema.ts instead.
       - name: Create database schema
-        run: bunx drizzle-kit push --force
+        run: bun db:push --force
 
       # Turbopack's persistent cache cuts warm builds from ~20 s to ~6 s.
       # Only the turbopack dir: fetch-cache holds build-time DB reads.
