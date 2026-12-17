@@ -32,14 +32,12 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     const title = unique("E2E Edited Soup");
     await createRecipe(page, title);
 
-    // The creation toast covers the save button; it only times out once the
-    // pointer leaves it.
-    await page.mouse.move(0, 0);
-    await expect(page.getByText("Recipe was added.")).toBeHidden();
     await page
       .getByRole("textbox", { name: "Description" })
       .fill("Now with extra smoked paprika.");
-    await page.getByRole("button", { name: "Save changes" }).click();
+    // The creation toast still covers the button, so submit by keyboard
+    // instead of waiting ~4 s for it to time out.
+    await page.getByRole("button", { name: "Save changes" }).press("Enter");
     await expect(page.getByText("Recipe was modified.")).toBeVisible();
 
     await page.goto(`/recipe/${recipeSlug(title)}`);
