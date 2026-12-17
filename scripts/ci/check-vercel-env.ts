@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+
 // Fails when a Vercel target (Production, Preview) lacks a variable that
 // src/env.js requires in production, which otherwise only shows up as a
 // failed deploy.
@@ -36,14 +38,17 @@ for (const target of ["production", "preview"]) {
   const keys = envs
     .filter((e) => e.target?.includes(target) && !e.gitBranch)
     .map((e) => e.key);
-  const env: Record<string, string> = {
+  const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH ?? "",
     NODE_ENV: "production",
   };
   for (const key of keys) env[key] = "https://placeholder.invalid";
 
-  const child = Bun.spawnSync(["bun", "--no-env-file", "-e", probe], { env });
-  const missing: string[] = JSON.parse(child.stdout.toString());
+  const child = spawnSync("bun", ["--no-env-file", "-e", probe], {
+    env,
+    encoding: "utf8",
+  });
+  const missing: string[] = JSON.parse(child.stdout);
   if (missing.length) {
     failed = true;
     console.error(`${target}: missing ${missing.join(", ")}`);
