@@ -44,7 +44,7 @@ const maxMessage = (field: string, max: number) => ({
   message: `${field} must be at most ${max} characters.`,
 });
 
-export const slugSchema = z
+const slugSchema = z
   .string()
   .min(2, { message: "Slug must be at least 2 characters." })
   .max(FIELD_LIMITS.slug, maxMessage("Slug", FIELD_LIMITS.slug))
@@ -55,7 +55,7 @@ export const articleSlugSchema = slugSchema.refine(
   { message: "This slug is used by another page." },
 );
 
-export const titleSchema = z
+const titleSchema = z
   .string()
   .min(2, { message: "Title must be at least 2 characters." })
   .max(FIELD_LIMITS.title, maxMessage("Title", FIELD_LIMITS.title));

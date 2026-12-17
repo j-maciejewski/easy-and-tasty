@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 export SKIP_ENV_VALIDATION=1 NEXT_TELEMETRY_DISABLED=1 APP_URL=${APP_URL:-http://localhost:3000}
-steps=(typecheck lint test)
+steps=(typecheck lint test knip)
 [[ ${1:-} == --build ]] && steps+=(build)
 fail=0
 for s in "${steps[@]}"; do
