@@ -13,10 +13,10 @@ import { z } from "zod";
 import {
   descriptionSchema,
   FIELD_LIMITS,
-  imageSchema,
   positiveIntSchema,
   recipeContentSchema,
-  titleSchema,
+  recipeImageSchema,
+  recipeTitleSchema,
 } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
 import {
@@ -50,7 +50,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
-import { diffIds, parseSlug } from "@/utils";
+import { diffIds, slugify } from "@/utils";
 
 const deleteRecipesWithRelations = async (tx: Transaction, ids: number[]) => {
   await tx.delete(recipe_ratings).where(inArray(recipe_ratings.recipeId, ids));
@@ -188,8 +188,8 @@ const linkIdsInput = z
   .transform((ids) => [...new Set(ids)]);
 
 const recipeInput = z.object({
-  title: titleSchema,
-  image: imageSchema,
+  title: recipeTitleSchema,
+  image: recipeImageSchema,
   description: descriptionSchema(FIELD_LIMITS.description),
   content: recipeContentSchema,
   categories: linkIdsInput,
@@ -409,7 +409,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
   addRecipe: authorizedProcedure
     .input(recipeInput)
     .mutation(async ({ ctx, input }) => {
-      const slug = parseSlug(input.title);
+      const slug = slugify(input.title);
       const created = await withUniqueConflict(() =>
         ctx.db.transaction(async (tx) => {
           const [inserted] = await tx
@@ -446,9 +446,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
         .from(recipes)
         .where(eq(recipes.id, input.id));
       // A published recipe keeps its URL when renamed; drafts follow the title.
-      const slug = previous?.publishedAt
-        ? previous.slug
-        : parseSlug(input.title);
+      const slug = previous?.publishedAt ? previous.slug : slugify(input.title);
 
       await withUniqueConflict(() =>
         ctx.db.transaction(async (tx) => {

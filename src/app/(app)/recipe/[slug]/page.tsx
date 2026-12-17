@@ -105,6 +105,7 @@ export default async function (props: RecipePageProps) {
       month: "long",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
     });
 
   return (

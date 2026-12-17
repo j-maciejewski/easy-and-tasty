@@ -17,7 +17,7 @@ import {
 import { getDashboardRecipePath, Path } from "@/config/paths";
 import { recipeFormSchema } from "@/constants";
 import { api, type RouterOutputs } from "@/trpc/react";
-import { parseSlug } from "@/utils";
+import { slugify } from "@/utils";
 import { useRecipesActions } from "@/utils/dashboard";
 
 import {
@@ -124,10 +124,10 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
     if (!similarRecipes && !similarRecipesError) return;
 
     const takenSlugs = new Set(
-      similarRecipes?.results.map(({ title }) => parseSlug(title)),
+      similarRecipes?.results.map(({ title }) => slugify(title)),
     );
     let title = copyTitle;
-    for (let n = 2; takenSlugs.has(parseSlug(title)); n++)
+    for (let n = 2; takenSlugs.has(slugify(title)); n++)
       title = `${copyTitle} ${n}`;
 
     form.reset(
