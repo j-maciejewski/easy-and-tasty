@@ -74,7 +74,7 @@ export const generateStaticParams = () => api.public.recipe.getRecipesSlugs();
 export default async function (props: RecipePageProps) {
   const [{ recipe, preview }, suggestedRecipes] = await Promise.all([
     loadRecipe(props),
-    getSuggestedRecipes("recipe-page"),
+    getSuggestedRecipes(),
   ]);
 
   if (!recipe) {

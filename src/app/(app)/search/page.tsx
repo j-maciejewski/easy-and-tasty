@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { Metadata } from "next";
 import Form from "next/form";
+import { Suspense } from "react";
 
 import { Breadcrumbs, EmptyState, PageHeading } from "@/components/app";
 import { Button, Input } from "@/components/ui";
@@ -48,7 +49,19 @@ export async function generateMetadata({
   );
 }
 
-export default async function SearchPage({ searchParams }: SearchPageProps) {
+// The query is request data, so the page streams it into a prerendered shell
+// that shows the empty search form.
+export default function SearchPage({ searchParams }: SearchPageProps) {
+  return (
+    <Suspense fallback={<SearchLayout query="" />}>
+      <SearchContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SearchContent({
+  searchParams,
+}: Pick<SearchPageProps, "searchParams">) {
   const query = readSearchParam((await searchParams).q);
   const results = await getFirstSearchPage(query);
 
@@ -101,38 +114,41 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     );
   };
 
-  return (
-    <div className="w-full">
-      <Breadcrumbs
-        paths={[{ label: "Search", href: SEARCH_PATH, active: true }]}
-      />
-      <PageHeading
-        title={query ? `Results for “${query}”` : "Search recipes"}
-      />
-      <Form
-        action={SEARCH_PATH}
-        role="search"
-        className="mb-10 flex max-w-xl gap-2"
-      >
-        <div className="relative grow">
-          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
-          <Input
-            key={query}
-            type="search"
-            name="q"
-            defaultValue={query}
-            maxLength={MAX_SEARCH_LENGTH}
-            aria-label="Search recipes"
-            placeholder="Search recipes"
-            enterKeyHint="search"
-            className="bg-muted focus-visible:bg-card h-11 rounded-full border-transparent pl-10 shadow-none"
-          />
-        </div>
-        <Button type="submit" size="lg" className="h-11 rounded-full px-6">
-          Search
-        </Button>
-      </Form>
-      {renderResults()}
-    </div>
-  );
+  return <SearchLayout query={query}>{renderResults()}</SearchLayout>;
 }
+
+const SearchLayout = ({
+  query,
+  children,
+}: React.PropsWithChildren<{ query: string }>) => (
+  <div className="w-full">
+    <Breadcrumbs
+      paths={[{ label: "Search", href: SEARCH_PATH, active: true }]}
+    />
+    <PageHeading title={query ? `Results for “${query}”` : "Search recipes"} />
+    <Form
+      action={SEARCH_PATH}
+      role="search"
+      className="mb-10 flex max-w-xl gap-2"
+    >
+      <div className="relative grow">
+        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
+        <Input
+          key={query}
+          type="search"
+          name="q"
+          defaultValue={query}
+          maxLength={MAX_SEARCH_LENGTH}
+          aria-label="Search recipes"
+          placeholder="Search recipes"
+          enterKeyHint="search"
+          className="bg-muted focus-visible:bg-card h-11 rounded-full border-transparent pl-10 shadow-none"
+        />
+      </div>
+      <Button type="submit" size="lg" className="h-11 rounded-full px-6">
+        Search
+      </Button>
+    </Form>
+    {children}
+  </div>
+);

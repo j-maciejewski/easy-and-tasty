@@ -11,7 +11,7 @@ export const readSearchParam = (value: string | string[] | undefined) =>
   normalizeSearchQuery(Array.isArray(value) ? (value[0] ?? "") : (value ?? ""));
 
 // Shared by generateMetadata and the page, so a request queries once. Not
-// wrapped in unstable_cache: every distinct query would be its own entry.
+// wrapped in `use cache`: every distinct query would be its own entry.
 export const getFirstSearchPage = cache(async (query: string) =>
   query.length < MIN_SEARCH_LENGTH
     ? null

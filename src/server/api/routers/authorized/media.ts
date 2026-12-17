@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { UTApi } from "uploadthing/server";
 import { z } from "zod";
 
@@ -10,7 +10,6 @@ import { articles, config, recipes, seo as seoTable } from "@/server/db/schema";
 import { revalidateMedia } from "@/server/revalidate";
 
 const LIST_FILES_PAGE_SIZE = 500;
-const MEDIA_REVALIDATE_TIME = 300;
 // An upload isn't referenced until its form is saved, so bulk cleanup leaves fresh files alone.
 const RECENT_UPLOAD_MS = 24 * 60 * 60 * 1000;
 
@@ -118,28 +117,28 @@ const getUsageSources = async (db: typeof database) => {
 
 // Listing every UploadThing file and scanning all content for usages is too slow to repeat on
 // every list request and search keystroke. Mutations that can change the result expire the tag.
-const getMediaIndex = unstable_cache(
-  async () => {
-    const [files, findUsages] = await Promise.all([
-      listAllFiles(new UTApi()),
-      getUsageSources(database),
-    ]);
-    const appId = getAppId();
+async function getMediaIndex() {
+  "use cache: remote";
+  cacheLife({ revalidate: 300 });
+  cacheTag(CACHE_TAGS.media);
 
-    return files
-      .map(({ key, name, size, uploadedAt }) => ({
-        key,
-        name,
-        size,
-        uploadedAt,
-        url: getFileUrl(key, appId),
-        usages: findUsages(key),
-      }))
-      .sort((a, b) => b.uploadedAt - a.uploadedAt);
-  },
-  ["media-index"],
-  { revalidate: MEDIA_REVALIDATE_TIME, tags: [CACHE_TAGS.media] },
-);
+  const [files, findUsages] = await Promise.all([
+    listAllFiles(new UTApi()),
+    getUsageSources(database),
+  ]);
+  const appId = getAppId();
+
+  return files
+    .map(({ key, name, size, uploadedAt }) => ({
+      key,
+      name,
+      size,
+      uploadedAt,
+      url: getFileUrl(key, appId),
+      usages: findUsages(key),
+    }))
+    .sort((a, b) => b.uploadedAt - a.uploadedAt);
+}
 
 const deleteMediaInput = z.union([
   z.object({ keys: z.array(z.string().min(1)).min(1) }),
