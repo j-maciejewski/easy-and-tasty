@@ -61,9 +61,7 @@ export default async function () {
                 {section.title}
               </h2>
               {section.subtitle && (
-                <p className="mt-3 max-w-xl text-lg opacity-85">
-                  {section.subtitle}
-                </p>
+                <p className="mt-3 max-w-xl text-lg">{section.subtitle}</p>
               )}
             </div>
             <Link
