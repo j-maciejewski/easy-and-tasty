@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo } from "react";
+import { use } from "react";
 
 import {
   PaginationButton,
@@ -27,10 +27,7 @@ export const Pagination = () => {
   } = use(PaginationContext)!;
 
   const totalPages = Math.ceil(totalItemsCount / itemsPerPage);
-  const tiles = useMemo(
-    () => getPaginationTiles(currentPage, totalPages),
-    [currentPage, totalPages],
-  );
+  const tiles = getPaginationTiles(currentPage, totalPages);
 
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItemsCount);

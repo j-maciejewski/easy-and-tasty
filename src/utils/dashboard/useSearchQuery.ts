@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { parseTableParams } from "./tableParams";
 import { useReplaceSearchParams } from "./useReplaceSearchParams";
@@ -35,11 +35,12 @@ export const useDebouncedSearchQuery = (onChange?: () => void) => {
     onChange?.();
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: debounce restarts only when the query changes
+  const commitDebounced = useEffectEvent(commitQuery);
+
   useEffect(() => {
     if (query === lastSyncedQuery.current) return;
 
-    const handler = setTimeout(() => commitQuery(query), 300);
+    const handler = setTimeout(() => commitDebounced(query), 300);
 
     return () => {
       clearTimeout(handler);

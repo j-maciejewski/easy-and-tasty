@@ -1,13 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import {
-  ChangeEvent,
-  createContext,
-  ReactNode,
-  useEffect,
-  useState,
-} from "react";
+import { ChangeEvent, createContext, ReactNode, useState } from "react";
 
 export interface AuthData {
   name: string;
@@ -29,14 +23,15 @@ interface IAuthDataContext {
 const AuthDataProvider = (props: { children: ReactNode }) => {
   const pathname = usePathname();
   const [authData, setAuthData] = useState<AuthData>(initialAuthData);
+  const [lastPathname, setLastPathname] = useState(pathname);
+
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setAuthData((prev) => ({ ...prev, password: "" }));
+  }
 
   const handleChangeAuthData = (evt: ChangeEvent<HTMLInputElement>) =>
     setAuthData((prev) => ({ ...prev, [evt.target.name]: evt.target.value }));
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset password only on navigation
-  useEffect(() => {
-    setAuthData((prev) => ({ ...prev, password: "" }));
-  }, [pathname]);
 
   return (
     <AuthDataContext.Provider

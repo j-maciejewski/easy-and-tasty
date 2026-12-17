@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { use, useState } from "react";
 
 import { useBroadcastChannel } from "@/utils/dashboard";
 
@@ -28,5 +28,5 @@ export function useListById<T extends { id: number }>(
   refreshed: T[] | null,
 ) {
   const list = refreshed ?? use(initial);
-  return useMemo(() => new Map(list.map((item) => [item.id, item])), [list]);
+  return new Map(list.map((item) => [item.id, item]));
 }

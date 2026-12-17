@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { NavigationItemForm, SortableNavigation } from "@/components/dashboard";
@@ -78,10 +78,7 @@ export default function () {
   const updateNavigation =
     api.authorized.navigation.updateNavigation.useMutation();
 
-  const parsedSavedNavigation = useMemo(
-    () => parseNavigation(savedNavigation ?? []),
-    [savedNavigation],
-  );
+  const parsedSavedNavigation = parseNavigation(savedNavigation ?? []);
 
   const [navigation, setNavigation, navigationChanged] = useSyncedState<
     NavigationItem[]

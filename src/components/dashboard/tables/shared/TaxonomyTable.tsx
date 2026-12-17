@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useMemo } from "react";
+import type { ReactNode } from "react";
 
 import { searchItems, sortItems } from "@/utils";
 import { matchesStatus, type PublishableActions } from "@/utils/dashboard";
@@ -37,19 +37,19 @@ export const TaxonomyTable = <T extends TaxonomyItem>({
   const table = usePublishableTable();
   const { search, status, sort, pagination } = table;
 
-  const filteredItems = useMemo(() => {
-    if (!items) return [];
-
-    const filtered = searchItems(
-      [...items.values()].filter(({ publishedAt }) =>
-        matchesStatus(publishedAt, status),
-      ),
-      ["name", "slug", "description"],
-      search.debouncedQuery,
-    );
-
-    return sortItems(filtered, sort.key as keyof T, sort.order);
-  }, [search.debouncedQuery, status, items, sort.key, sort.order]);
+  const filteredItems = items
+    ? sortItems(
+        searchItems(
+          [...items.values()].filter(({ publishedAt }) =>
+            matchesStatus(publishedAt, status),
+          ),
+          ["name", "slug", "description"],
+          search.debouncedQuery,
+        ),
+        sort.key as keyof T,
+        sort.order,
+      )
+    : [];
 
   useSyncTotalItems(isLoading ? undefined : filteredItems.length, {
     toFirstPage: true,
