@@ -1,7 +1,4 @@
-import {
-  defaultShouldDehydrateQuery,
-  QueryClient,
-} from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 import SuperJSON from "superjson";
 
 export const createQueryClient = () =>
@@ -15,10 +12,6 @@ export const createQueryClient = () =>
       },
       dehydrate: {
         serializeData: SuperJSON.serialize,
-        // Server prefetches aren't awaited; their promises stream to the client.
-        shouldDehydrateQuery: (query) =>
-          defaultShouldDehydrateQuery(query) ||
-          query.state.status === "pending",
       },
       hydrate: {
         deserializeData: SuperJSON.deserialize,
