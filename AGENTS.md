@@ -21,6 +21,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), tRPC v11, drizzle + Postgres, next-auth v4 (JWT sessions; revoked on password reset or user deletion via `users.password_changed_at`), UploadThing, shadcn/ui (radix-ui), Tailwind v4, biome, bun. Deployed on Vercel (serverless, many instances).
 
 ## Commands
+- New worktree or checkout: `scripts/agent/setup.sh` (deps, `.env`, the shared local Docker DB, schema + seed) in one call. Don't set these up by hand.
+- Verify: `scripts/agent/verify.sh` (typecheck, lint, test; `--build` adds the build) prints `ok <step>` or only the failure's tail. Prefer it to running the steps one by one.
 - Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test`. `bun run build` only when routes/caching/config changed.
 - Format/fix: `bunx biome check --write <paths>`. Lint only covers `./src`.
 - e2e: `bun run build && bunx playwright test`, against the local Docker DB (`bun db:up`). Needs `DATABASE_URL=postgres://postgres:postgres@localhost:5432/easy_and_tasty`; never run against a remote DB.
@@ -49,6 +51,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - `.env` must point at the local DB; production env vars live only in Vercel (every var must exist on Production and Preview, `src/env.js` validates them).
 
 ## Token-saving tips
+- Next.js docs (the block above): grep `node_modules/next/dist/docs/` for the API you are changing and read only that section, once per thread. Don't read whole guides; agents here read them hundreds of times a month.
 - Don't read `drizzle/meta/*.json` or `drizzle/seed/data.ts` (huge, generated/data).
 - Grep before reading; most files are <250 lines, routers are the largest (`public/recipe.ts`, `authorized/recipe.ts`).
 - `src/components/ui` is shadcn; rarely the place to look for app logic.
