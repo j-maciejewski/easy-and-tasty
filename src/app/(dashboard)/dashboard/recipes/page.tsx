@@ -12,7 +12,7 @@ export default async function ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
-  void trpc.authorized.recipe.getRecipes.prefetch(getRecipesTableInput(state));
+  await trpc.authorized.recipe.getRecipes.prefetch(getRecipesTableInput(state));
 
   return (
     <HydrateClient>

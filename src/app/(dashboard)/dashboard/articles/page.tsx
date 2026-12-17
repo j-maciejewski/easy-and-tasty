@@ -12,7 +12,7 @@ export default async function ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
-  void trpc.authorized.article.getArticles.prefetch(
+  await trpc.authorized.article.getArticles.prefetch(
     getArticlesTableInput(state),
   );
 

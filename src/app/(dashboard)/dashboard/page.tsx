@@ -10,8 +10,8 @@ export default async function ({
   const tab = toURLSearchParams(await searchParams).get("tab");
 
   if (tab === "articles")
-    void trpc.authorized.article.getSummaryStats.prefetch();
-  else void trpc.authorized.recipe.getSummaryStats.prefetch();
+    await trpc.authorized.article.getSummaryStats.prefetch();
+  else await trpc.authorized.recipe.getSummaryStats.prefetch();
 
   return (
     <HydrateClient>
