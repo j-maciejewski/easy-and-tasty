@@ -11,12 +11,15 @@ const editor = { role: "editor" };
 const user = { role: "user" };
 
 describe("getPreviewRedirect", () => {
-  const request = (pathname: string, search = "", hasDraftModeCookie = false) =>
-    getPreviewRedirect({ pathname, search, hasDraftModeCookie });
+  const request = (pathname: string, search = "") =>
+    getPreviewRedirect({ pathname, search });
 
-  it("sends a public preview link through /api/preview", () => {
+  it("moves old recipe and article preview links to the preview route", () => {
     expect(request("/recipe/pancakes", "?preview=abc.def")).toBe(
-      "/api/preview?token=abc.def&path=%2Frecipe%2Fpancakes",
+      "/preview/recipe/abc.def",
+    );
+    expect(request("/guides/brunch", "?preview=a%2Bb")).toBe(
+      "/preview/article/a%2Bb",
     );
   });
 
@@ -26,10 +29,6 @@ describe("getPreviewRedirect", () => {
     expect(request("/recipe/pancakes", "?page=2")).toBeNull();
   });
 
-  it("lets the request through once draft mode is on", () => {
-    expect(request("/recipe/pancakes", "?preview=abc", true)).toBeNull();
-  });
-
   it("never redirects dashboard paths", () => {
     expect(request("/dashboard", "?preview=abc")).toBeNull();
     expect(request("/Dashboard/recipes/1", "?preview=abc")).toBeNull();
@@ -37,7 +36,7 @@ describe("getPreviewRedirect", () => {
 
   it("treats paths that only start with 'dashboard' as public", () => {
     expect(request("/dashboard-tips", "?preview=abc")).toBe(
-      "/api/preview?token=abc&path=%2Fdashboard-tips",
+      "/preview/article/abc",
     );
   });
 });

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
 import {
-  DRAFT_MODE_COOKIE,
   getAuthRedirect,
   getPreviewRedirect,
   needsSession,
@@ -10,11 +9,7 @@ import {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const routingRequest = {
-    pathname,
-    search,
-    hasDraftModeCookie: request.cookies.has(DRAFT_MODE_COOKIE),
-  };
+  const routingRequest = { pathname, search };
 
   const previewRedirect = getPreviewRedirect(routingRequest);
   if (previewRedirect) {
@@ -32,8 +27,8 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Matcher values must be static literals, so the paths and the preview/cookie
-// keys are repeated here rather than imported.
+// Matcher values must be static literals, so the paths and the preview key are
+// repeated here rather than imported.
 export const config = {
   matcher: [
     "/dashboard/:path*",
@@ -44,7 +39,6 @@ export const config = {
       source:
         "/((?!api|_next/static|_next/image|favicon|mock/|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
       has: [{ type: "query", key: "preview" }],
-      missing: [{ type: "cookie", key: "__prerender_bypass" }],
     },
   ],
 };

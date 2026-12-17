@@ -3,18 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   env: { NEXTAUTH_SECRET: "test-secret" as string | undefined },
-  draftMode: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ draftMode: mocks.draftMode }));
 vi.mock("@/env", () => ({ env: mocks.env }));
 
 import {
   createPreviewToken,
-  getPagePreview,
   getPreviewPath,
-  PREVIEW_PARAM,
   PREVIEW_TTL_SECONDS,
   verifyPreviewToken,
 } from "./preview";
@@ -36,7 +32,6 @@ const signRaw = (payload: unknown, secret = "test-secret") => {
 
 beforeEach(() => {
   mocks.env.NEXTAUTH_SECRET = "test-secret";
-  mocks.draftMode.mockReset();
 });
 
 describe("createPreviewToken / verifyPreviewToken", () => {
@@ -162,66 +157,14 @@ describe("createPreviewToken / verifyPreviewToken", () => {
 });
 
 describe("getPreviewPath", () => {
-  it("points recipes at /recipe/:slug and articles at /:slug", () => {
-    expect(getPreviewPath("recipe", "pad-thai", "t")).toBe(
-      `/recipe/pad-thai?${PREVIEW_PARAM}=t`,
+  it("points at the preview route for the type", () => {
+    expect(getPreviewPath("recipe", "t")).toBe("/preview/recipe/t");
+    expect(getPreviewPath("article", "t")).toBe("/preview/article/t");
+  });
+
+  it("encodes the token for the path", () => {
+    expect(getPreviewPath("recipe", "a+b/c=")).toBe(
+      "/preview/recipe/a%2Bb%2Fc%3D",
     );
-    expect(getPreviewPath("article", "about", "t")).toBe(
-      `/about?${PREVIEW_PARAM}=t`,
-    );
-  });
-
-  it("encodes the token for the query string", () => {
-    expect(getPreviewPath("recipe", "soup", "a+b/c=")).toBe(
-      "/recipe/soup?preview=a%2Bb%2Fc%3D",
-    );
-  });
-});
-
-describe("getPagePreview", () => {
-  const params = (value: Record<string, string | string[] | undefined>) =>
-    Promise.resolve(value);
-
-  it("returns null outside Draft Mode without reading searchParams", async () => {
-    mocks.draftMode.mockResolvedValue({ isEnabled: false });
-    const then = vi.fn();
-    const searchParams = { then } as unknown as Promise<Record<string, string>>;
-
-    expect(await getPagePreview(searchParams, "recipe")).toBeNull();
-    expect(then).not.toHaveBeenCalled();
-  });
-
-  it("returns the payload and token for a valid token of the right type", async () => {
-    mocks.draftMode.mockResolvedValue({ isEnabled: true });
-    const token = createPreviewToken({ type: "recipe", id: 3 });
-
-    expect(
-      await getPagePreview(params({ [PREVIEW_PARAM]: token }), "recipe"),
-    ).toMatchObject({ type: "recipe", id: 3, token });
-  });
-
-  it("does not let a recipe token preview an article", async () => {
-    mocks.draftMode.mockResolvedValue({ isEnabled: true });
-    const token = createPreviewToken({ type: "recipe", id: 3 });
-
-    expect(
-      await getPagePreview(params({ [PREVIEW_PARAM]: token }), "article"),
-    ).toBeNull();
-  });
-
-  it("ignores missing, repeated or invalid preview params", async () => {
-    mocks.draftMode.mockResolvedValue({ isEnabled: true });
-    const token = createPreviewToken({ type: "recipe", id: 3 });
-
-    expect(await getPagePreview(params({}), "recipe")).toBeNull();
-    expect(
-      await getPagePreview(
-        params({ [PREVIEW_PARAM]: [token, token] }),
-        "recipe",
-      ),
-    ).toBeNull();
-    expect(
-      await getPagePreview(params({ [PREVIEW_PARAM]: "nope" }), "recipe"),
-    ).toBeNull();
   });
 });

@@ -34,11 +34,7 @@ const securityHeaders = [
 const config = {
   reactCompiler: true,
   cacheComponents: true,
-  // With Partial Prefetching, a slug missing from generateStaticParams gets the
-  // App Shell first and its notFound() streams in later, so unknown recipes and
-  // articles answer 200 instead of 404. The preview links on those routes read
-  // searchParams, which rules out `ensureStatic = "navigation"` as the fix.
-  partialPrefetching: false,
+  partialPrefetching: true,
   cacheLife: {
     // Content loaders in src/lib/data.ts. Mutations expire their tags, so the
     // timed revalidation is only a safety net.

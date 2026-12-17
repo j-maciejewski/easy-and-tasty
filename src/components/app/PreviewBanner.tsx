@@ -1,4 +1,5 @@
 import { Eye } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui";
 
@@ -22,12 +23,9 @@ export const PreviewBanner = ({
         <Eye className="size-4 shrink-0" />
         {isPublished ? "Preview" : `Preview — this ${type} is not published`}
       </p>
-      <form action="/api/preview" method="post">
-        <input type="hidden" name="path" value={path} />
-        <Button type="submit" size="sm" variant="secondary">
-          Exit preview
-        </Button>
-      </form>
+      <Button asChild size="sm" variant="secondary">
+        <Link href={path}>Exit preview</Link>
+      </Button>
     </div>
   </div>
 );

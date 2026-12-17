@@ -31,6 +31,7 @@ export const RESERVED_SLUGS = [
   "login",
   "offline",
   "post-login",
+  "preview",
   "privacy-policy",
   "recently-viewed",
   "recipe",

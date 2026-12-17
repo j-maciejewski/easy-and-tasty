@@ -34,11 +34,11 @@ const UNCACHED_PREFIXES = [
   "/reset-password",
   "/verify-email",
   "/post-login",
+  "/preview",
 ];
 
 const isCacheablePage = (url) =>
   url.origin === self.location.origin &&
-  !url.searchParams.has("preview") &&
   !UNCACHED_PREFIXES.some(
     (prefix) =>
       url.pathname === prefix || url.pathname.startsWith(`${prefix}/`),
@@ -123,7 +123,10 @@ const fetchPage = (event, cacheable) =>
       (await event.preloadResponse) || (await fetch(event.request));
     if (cacheable && isCacheableResponse(response)) {
       await putInCache(PAGES_CACHE, event.request, response.clone(), MAX_PAGES);
-    } else if (cacheable && (response.status === 404 || response.status === 410)) {
+    } else if (
+      cacheable &&
+      (response.status === 404 || response.status === 410)
+    ) {
       await (await caches.open(PAGES_CACHE)).delete(event.request);
     }
     return response;
@@ -146,7 +149,12 @@ const handleNavigation = (event) => {
 
   // Keep the worker alive for the background refresh even when a cached page
   // is returned straight away.
-  event.waitUntil(network.then(() => undefined, () => undefined));
+  event.waitUntil(
+    network.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
 
   event.respondWith(
     (async () => {
