@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  # A PR that only touches tests, docs or other workflows can't change what
-  # Lighthouse measures, so skip the ~3 min audit. A skipped job still
+  # A PR that only touches tests, docs, other workflows or the dashboard can't
+  # change the public pages Lighthouse measures, so skip the ~3 min audit. A skipped job still
   # satisfies the required "Lighthouse budgets" check.
   scope:
     name: Decide whether to audit
@@ -31,7 +31,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          skip='^(e2e/|docs/|\.github/|\.claude/|.*\.md$|.*\.test\.tsx?$|playwright\.config\.ts$)'
+          skip='^(e2e/|docs/|\.github/|\.claude/|.*\.md$|.*\.test\.tsx?$|playwright(\.preview)?\.config\.ts$|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/)'
           own='^\.github/workflows/lighthouse\.yml$'
           # Audit on main pushes, when the file list is unavailable, or when
           # any file outside the skip list (or this workflow) changed.
