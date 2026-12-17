@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Easy and Tasty — agent guide
 
-Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), tRPC v11, drizzle + Postgres, next-auth v5, UploadThing, shadcn/ui (radix-ui), Tailwind v4, biome, bun. Deployed on Vercel (serverless, many instances).
+Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), tRPC v11, drizzle + Postgres, next-auth v4 (JWT sessions; revoked on password reset or user deletion via `users.password_changed_at`), UploadThing, shadcn/ui (radix-ui), Tailwind v4, biome, bun. Deployed on Vercel (serverless, many instances).
 
 ## Commands
 - Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test`. `bun run build` only when routes/caching/config changed.
@@ -29,7 +29,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 ## Where things are
 - `src/app/(app)` public pages; `src/app/(dashboard)/dashboard` admin; `src/app/api` (auth, trpc, upload, preview, cron).
 - `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / editor. Shared helpers: `src/server/api/helpers.ts`; recipe+article admin procedures: `authorized/contentAdmin.ts`; category+cuisine routers are built by `{authorized,public}/taxonomy.ts`.
-- `src/server/db/schema.ts` tables (prefix `easy-and-tasty_`); migrations in `drizzle/` (never hand-edit snapshots).
+- `src/server/db/schema.ts` tables (prefix `easy-and-tasty_`); migrations in `drizzle/` (never hand-edit snapshots). Production migrations are applied by hand, never on deploy: a PR that adds one must not merge until it has run on production.
 - Cached server reads: `src/lib/data.ts` (`unstable_cache` + tags from `src/lib/cacheTags.ts`); invalidate via `src/server/revalidate.ts`.
 - Dashboard tables: `src/components/dashboard/tables/shared/{TableShell,PublishableTable,TaxonomyTable}`; per-entity actions from `src/utils/dashboard/createPublishableActions.ts`.
 - Forms: zod schemas in `src/constants/formSchemas.ts`; shared fields in `src/components/dashboard/forms/shared/`. Page/home sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
@@ -39,6 +39,8 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 ## Conventions
 - Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports only (`export *` is a lint error: it bloats bundles).
 - tRPC procedure names/inputs/outputs are inferred by clients; changing them breaks types across the repo.
+- Input limits live in `FIELD_LIMITS` (`src/constants/formSchemas.ts`) and match column sizes; server inputs reuse the form schemas rather than redefining them. Wrap writes to unique columns in `withUniqueConflict` (`helpers.ts`) so clashes return `CONFLICT`, not 500.
+- Article slugs can't use top-level route names (`RESERVED_SLUGS`, kept in sync by `reservedSlugs.test.ts`); add new top-level routes there.
 - Comments only for non-obvious "why".
 - `.env` must point at the local DB; production env vars live only in Vercel (every var must exist on Production and Preview, `src/env.js` validates them).
 
@@ -46,4 +48,4 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - Don't read `drizzle/meta/*.json` or `drizzle/seed/data.ts` (huge, generated/data).
 - Grep before reading; most files are <250 lines, routers are the largest (`public/recipe.ts`, `authorized/recipe.ts`).
 - `src/components/ui` is shadcn; rarely the place to look for app logic.
-- Known open issues (audit 2026-12): no Vercel cron for `/api/cron/anonymize-events`; in-memory rate limits per instance; recipe slugs via `parseSlug` (strips non-ASCII) vs `slugify` elsewhere.
+- Known open issues (audit 2026-12): in-memory auth rate limits per instance; recipe slugs via `parseSlug` (strips non-ASCII) vs `slugify` elsewhere; published recipes keep their slug on rename, but there are no redirects from old slugs.
