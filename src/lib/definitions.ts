@@ -19,7 +19,7 @@ const EmailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .email({ message: "Please enter a valid email." });
+  .pipe(z.email({ message: "Please enter a valid email." }));
 
 const PasswordSchema = z
   .string()

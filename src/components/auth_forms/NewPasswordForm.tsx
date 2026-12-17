@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 
 import { resetPassword } from "@/actions/auth";
 import { Button, Label } from "@/components/ui";
@@ -13,16 +12,11 @@ import { AuthLink } from "./AuthLink";
 import { FieldErrors, FormAlert } from "./shared";
 
 export const NewPasswordForm = ({ token }: { token: string }) => {
-  const router = useRouter();
   const [state, formAction, isPending] = useActionState(
     resetPassword,
     undefined,
   );
   const formError = state?.errors?._form?.[0];
-
-  useEffect(() => {
-    if (state?.success) router.push(`${Path.LOGIN}?reset=true`);
-  }, [state?.success, router.push]);
 
   return (
     <AuthFormWrapper

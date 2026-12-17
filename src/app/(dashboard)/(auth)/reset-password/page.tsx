@@ -1,13 +1,9 @@
 import { NewPasswordForm, ResetPasswordForm } from "@/components/auth_forms";
 
-interface ResetPasswordPageProps {
-  searchParams: Promise<{ token?: string }>;
-}
-
-export default async function ({ searchParams }: ResetPasswordPageProps) {
+export default async function ({ searchParams }: PageProps<"/reset-password">) {
   const { token } = await searchParams;
 
-  return token ? (
+  return typeof token === "string" && token ? (
     <NewPasswordForm token={token} />
   ) : (
     <ResetPasswordForm type="page" />
