@@ -39,7 +39,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - Unit tests sit next to code as `*.test.ts` (vitest; files importing `server-only` can't be tested directly).
 
 ## Conventions
-- Adding or bumping a dependency or GitHub Action: use its latest release (`npm view <pkg> version`, `gh api repos/<owner>/<repo>/releases/latest`), never a version from memory. Dependabot (`.github/dependabot.yml`) opens weekly update PRs.
+- Adding or bumping a dependency or GitHub Action: use its latest release (`npm view <pkg> version`, `gh api repos/<owner>/<repo>/releases/latest`), never a version from memory. Dependabot (`.github/dependabot.yml`) opens weekly update PRs; patch/minor ones auto-merge once `main`'s required checks pass (`dependabot-automerge.yml`), majors are reviewed by hand.
 - Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports only (`export *` is a lint error: it bloats bundles).
 - tRPC procedure names/inputs/outputs are inferred by clients; changing them breaks types across the repo.
 - Input limits live in `FIELD_LIMITS` (`src/constants/formSchemas.ts`) and match column sizes; server inputs reuse the form schemas rather than redefining them. Wrap writes to unique columns in `withUniqueConflict` (`helpers.ts`) so clashes return `CONFLICT`, not 500.
