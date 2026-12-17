@@ -24,9 +24,9 @@ jobs:
       VERCEL_PROJECT_ID: prj_lnSiGbOPYZnrsF0VmNVNu7f4XrlA
       VERCEL_TEAM_ID: team_pQjn4MOUJwKX9OBVoNWaUFvL
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
