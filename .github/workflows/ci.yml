@@ -13,8 +13,38 @@ permissions:
   contents: read
 
 jobs:
+  # A PR that only touches docs can't break typecheck, lint, tests or the
+  # build, so skip it. A skipped job still satisfies the required check.
+  scope:
+    name: Decide whether to run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.files.outputs.run }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          docs='^(docs/|\.claude/|\.github/screenshots/|.*\.md$)'
+          # Run on main pushes, when the file list is unavailable, or when any
+          # file outside docs changed.
+          if [ "$EVENT" != pull_request ] \
+            || ! files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY") \
+            || printf '%s\n' "$files" | grep -vqE "$docs"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     name: Typecheck, lint, build
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
