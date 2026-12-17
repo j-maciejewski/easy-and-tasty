@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':!docs' ':!e2e' ':!.github' ':!.claude' ':!*.md' ':!*.test.ts' ':!*.test.tsx' ':!playwright.config.ts' ':!lighthouserc.json' ':!budget.json' ':!lefthook.yml' ':!knip.json'",
   "crons": [{ "path": "/api/cron/anonymize-events", "schedule": "0 3 * * *" }],
   "git": {
     "deploymentEnabled": {
