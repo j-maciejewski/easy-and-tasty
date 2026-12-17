@@ -9,16 +9,12 @@ export const authorizedSeoRouter = createTRPCRouter({
   getSeoConfig: authorizedProcedure.query(async ({ ctx }) => {
     const results = await ctx.db.query.seo.findMany();
 
-    return results.reduce(
-      (acc, { pageType, ...data }) => {
-        acc[pageType] = data;
-        return acc;
-      },
-      {} as Record<
-        (typeof staticPageTypeEnum.enumValues)[number],
-        Omit<typeof seo.$inferSelect, "pageType">
-      >,
-    );
+    return Object.fromEntries(
+      results.map(({ pageType, ...data }) => [pageType, data]),
+    ) as Record<
+      (typeof staticPageTypeEnum.enumValues)[number],
+      Omit<typeof seo.$inferSelect, "pageType">
+    >;
   }),
 
   updateSeoConfig: authorizedProcedure

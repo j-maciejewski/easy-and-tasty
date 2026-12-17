@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
@@ -14,67 +13,42 @@ import { FormSection } from "../shared";
 import { TaxonomyField } from "./TaxonomyField";
 import type { RecipeFormValues } from "./types";
 
+const toOptions = (items: Map<number, { id: number; name: string }>) =>
+  [...items.values()].map(({ id, name }) => ({ label: name, value: id }));
+
 export const TaxonomySection = () => {
   const form = useFormContext<RecipeFormValues>();
   const { categories } = useCategories();
   const { cuisines } = useCuisines();
 
-  const categoryOptions = useMemo(
-    () =>
-      [...categories.values()].map((category) => ({
-        label: category.name,
-        value: category.id,
-      })),
-    [categories],
-  );
-
-  const cuisineOptions = useMemo(
-    () =>
-      [...cuisines.values()].map((cuisine) => ({
-        label: cuisine.name,
-        value: cuisine.id,
-      })),
-    [cuisines],
-  );
+  const fields = [
+    { name: "cuisines", label: "Cuisines", options: toOptions(cuisines) },
+    { name: "categories", label: "Categories", options: toOptions(categories) },
+  ] as const;
 
   return (
     <FormSection title="Taxonomy">
-      <FormField
-        control={form.control}
-        name="cuisines"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Cuisines</FormLabel>
-            <FormControl>
-              <TaxonomyField
-                label="Cuisines"
-                options={cuisineOptions}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
-        name="categories"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Categories</FormLabel>
-            <FormControl>
-              <TaxonomyField
-                label="Categories"
-                options={categoryOptions}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      {fields.map(({ name, label, options }) => (
+        <FormField
+          key={name}
+          control={form.control}
+          name={name}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{label}</FormLabel>
+              <FormControl>
+                <TaxonomyField
+                  label={label}
+                  options={options}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      ))}
     </FormSection>
   );
 };

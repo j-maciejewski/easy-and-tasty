@@ -35,68 +35,60 @@ export function BookmarksList() {
     ).catch(() => undefined);
   }, [bookmarkedRecipes]);
 
-  const heading = (
-    <PageHeading
-      title="Saved recipes"
-      description="Everything you've bookmarked, ready for your next shop."
-    />
-  );
+  const renderContent = () => {
+    if (status === "loading" || isLoading) {
+      return <RecipeGridSkeleton className={recipeGridClassName} />;
+    }
 
-  if (status === "loading" || isLoading) {
-    return (
-      <div className="w-full">
-        {heading}
-        <RecipeGridSkeleton className={recipeGridClassName} />
-      </div>
-    );
-  }
-
-  if (!session) {
-    return (
-      <div className="w-full">
-        {heading}
+    if (!session) {
+      return (
         <EmptyState
           icon={Bookmark}
           title="Sign in to see your saved recipes"
           description="Bookmark recipes as you browse and they'll be waiting for you here."
           action={{ label: "Sign in", href: Path.LOGIN }}
         />
-      </div>
-    );
-  }
+      );
+    }
 
-  if (isError && !bookmarkedRecipes) {
-    return (
-      <div className="w-full">
-        {heading}
+    if (isError && !bookmarkedRecipes) {
+      return (
         <EmptyState
           icon={WifiOff}
           title="Can't load your saved recipes"
           description="You might be offline. Saved recipes you've opened on this device are still available."
           action={{ label: "See offline recipes", href: "/offline" }}
         />
-      </div>
-    );
-  }
+      );
+    }
 
-  return (
-    <div className="w-full">
-      {heading}
-
-      {!bookmarkedRecipes || bookmarkedRecipes.length === 0 ? (
+    if (!bookmarkedRecipes?.length) {
+      return (
         <EmptyState
           icon={Bookmark}
           title="No saved recipes yet"
           description="Tap the bookmark icon on any recipe to keep it here."
           action={{ label: "Browse all recipes", href: "/all-recipes" }}
         />
-      ) : (
-        <div className={recipeGridClassName}>
-          {bookmarkedRecipes.map((recipe) => (
-            <RecipeCard key={recipe.id} recipe={recipe} />
-          ))}
-        </div>
-      )}
+      );
+    }
+
+    return (
+      <div className={recipeGridClassName}>
+        {bookmarkedRecipes.map((recipe) => (
+          <RecipeCard key={recipe.id} recipe={recipe} />
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className="w-full">
+      <PageHeading
+        title="Saved recipes"
+        description="Everything you've bookmarked, ready for your next shop."
+      />
+      {renderContent()}
     </div>
   );
 }

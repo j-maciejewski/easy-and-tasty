@@ -1,31 +1,40 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import {
+  and,
+  type Column,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod";
 
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
-import type { db as database } from "@/server/db";
 import {
-  article_comments,
-  articles,
+  commentSources,
+  countAll,
+  type Database,
+  daysAgo,
+  toDay,
+  ts,
+} from "@/server/api/helpers";
+import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import {
   categories,
-  comments,
   cuisines,
   events,
   recipe_bookmarks,
   recipe_categories,
   recipe_cuisines,
   recipe_ratings,
-  recipes,
 } from "@/server/db/schema";
 
 const entityTypeSchema = z.enum(["recipe", "article"]);
 
 type EntityType = z.infer<typeof entityTypeSchema>;
 
-const daysAgo = (days: number) =>
-  new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-const ts = (value: Date) => sql`${value.toISOString()}::timestamptz`;
-const countAll = sql<number>`CAST(COUNT(*) as int)`;
 const countType = (type: (typeof events.type.enumValues)[number]) =>
   sql<number>`CAST(COUNT(*) FILTER (WHERE ${events.type} = ${type}) as int)`;
 
@@ -37,37 +46,26 @@ const eventTotals = {
   copies: countType("copy"),
 };
 
-const emptyEventTotals = {
-  views: 0,
-  engaged: 0,
-  prints: 0,
-  shares: 0,
-  copies: 0,
-};
+const csvColumns = Object.keys(eventTotals) as (keyof typeof eventTotals)[];
+
+const emptyEventTotals = Object.fromEntries(
+  csvColumns.map((column) => [column, 0]),
+) as Record<(typeof csvColumns)[number], number>;
 
 const sourceLabel = sql<string>`COALESCE(${events.source}, 'Direct')`;
 
 const getEntityTitles = async (
-  db: typeof database,
+  db: Database,
   entityType: EntityType,
   ids: number[],
 ) => {
   if (!ids.length) return new Map<number, { title: string; slug: string }>();
 
-  const rows =
-    entityType === "recipe"
-      ? await db
-          .select({ id: recipes.id, title: recipes.title, slug: recipes.slug })
-          .from(recipes)
-          .where(inArray(recipes.id, ids))
-      : await db
-          .select({
-            id: articles.id,
-            title: articles.title,
-            slug: articles.slug,
-          })
-          .from(articles)
-          .where(inArray(articles.id, ids));
+  const { target: table } = commentSources[entityType];
+  const rows = await db
+    .select({ id: table.id, title: table.title, slug: table.slug })
+    .from(table)
+    .where(inArray(table.id, ids));
 
   return new Map(rows.map(({ id, ...rest }) => [id, rest]));
 };
@@ -99,6 +97,37 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
       const isView = and(eq(events.type, "view"), isEntity);
       const lastWeekViews = sql<number>`CAST(COUNT(*) FILTER (WHERE ${events.createdAt} >= ${ts(last7d)}) as int)`;
       const prevWeekViews = sql<number>`CAST(COUNT(*) FILTER (WHERE ${events.createdAt} < ${ts(last7d)}) as int)`;
+      const source = commentSources[entityType];
+      const isRecipe = entityType === "recipe";
+
+      const taxonomyViews = (
+        link: typeof recipe_categories | typeof recipe_cuisines,
+        linkColumn: Column,
+        table: typeof categories | typeof cuisines,
+      ) =>
+        isRecipe
+          ? ctx.db
+              .select({ name: table.name, views: countAll })
+              .from(events)
+              .innerJoin(link, eq(link.recipeId, events.entityId))
+              .innerJoin(table, eq(table.id, linkColumn))
+              .where(and(isView, isRecent))
+              .groupBy(table.id)
+              .orderBy(desc(countAll))
+              .limit(8)
+          : Promise.resolve([]);
+
+      const searchTerm = sql<string>`${events.meta}->>'term'`;
+      const searchTerms = (filter?: SQL) =>
+        isRecipe
+          ? ctx.db
+              .select({ term: searchTerm, count: countAll })
+              .from(events)
+              .where(and(eq(events.type, "search"), isRecent, filter))
+              .groupBy(searchTerm)
+              .orderBy(desc(countAll))
+              .limit(8)
+          : Promise.resolve([]);
 
       const [
         [totals],
@@ -131,82 +160,24 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
           .having(sql`${lastWeekViews} > ${prevWeekViews}`)
           .orderBy(desc(sql`${lastWeekViews} - ${prevWeekViews}`))
           .limit(5),
-        entityType === "recipe"
-          ? ctx.db
-              .select({ count: countAll })
-              .from(comments)
-              .where(gte(comments.createdAt, last30d))
-          : ctx.db
-              .select({ count: countAll })
-              .from(article_comments)
-              .where(gte(article_comments.createdAt, last30d)),
-        entityType === "recipe"
+        ctx.db
+          .select({ count: countAll })
+          .from(source.comments)
+          .where(gte(source.comments.createdAt, last30d)),
+        isRecipe
           ? ctx.db
               .select({ count: countAll })
               .from(recipe_bookmarks)
               .where(gte(recipe_bookmarks.createdAt, last30d))
           : Promise.resolve([{ count: 0 }]),
-        entityType === "recipe"
-          ? ctx.db
-              .select({ name: categories.name, views: countAll })
-              .from(events)
-              .innerJoin(
-                recipe_categories,
-                eq(recipe_categories.recipeId, events.entityId),
-              )
-              .innerJoin(
-                categories,
-                eq(categories.id, recipe_categories.categoryId),
-              )
-              .where(and(isView, isRecent))
-              .groupBy(categories.id)
-              .orderBy(desc(countAll))
-              .limit(8)
-          : Promise.resolve([]),
-        entityType === "recipe"
-          ? ctx.db
-              .select({ name: cuisines.name, views: countAll })
-              .from(events)
-              .innerJoin(
-                recipe_cuisines,
-                eq(recipe_cuisines.recipeId, events.entityId),
-              )
-              .innerJoin(cuisines, eq(cuisines.id, recipe_cuisines.cuisineId))
-              .where(and(isView, isRecent))
-              .groupBy(cuisines.id)
-              .orderBy(desc(countAll))
-              .limit(8)
-          : Promise.resolve([]),
-        entityType === "recipe"
-          ? ctx.db
-              .select({
-                term: sql<string>`${events.meta}->>'term'`,
-                count: countAll,
-              })
-              .from(events)
-              .where(and(eq(events.type, "search"), isRecent))
-              .groupBy(sql`${events.meta}->>'term'`)
-              .orderBy(desc(countAll))
-              .limit(8)
-          : Promise.resolve([]),
-        entityType === "recipe"
-          ? ctx.db
-              .select({
-                term: sql<string>`${events.meta}->>'term'`,
-                count: countAll,
-              })
-              .from(events)
-              .where(
-                and(
-                  eq(events.type, "search"),
-                  isRecent,
-                  sql`(${events.meta}->>'resultCount')::int = 0`,
-                ),
-              )
-              .groupBy(sql`${events.meta}->>'term'`)
-              .orderBy(desc(countAll))
-              .limit(8)
-          : Promise.resolve([]),
+        taxonomyViews(
+          recipe_categories,
+          recipe_categories.categoryId,
+          categories,
+        ),
+        taxonomyViews(recipe_cuisines, recipe_cuisines.cuisineId, cuisines),
+        searchTerms(),
+        searchTerms(sql`(${events.meta}->>'resultCount')::int = 0`),
       ]);
 
       const titles = await getEntityTitles(
@@ -262,7 +233,7 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
         eq(events.entityId, id),
       );
       const isRecent = gte(events.createdAt, last30d);
-      const day = sql<string>`TO_CHAR(${events.createdAt}, 'YYYY-MM-DD')`;
+      const day = toDay(events.createdAt);
       const shareChannel = sql<string>`${events.meta}->>'channel'`;
 
       const [
@@ -317,15 +288,10 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
               .from(recipe_ratings)
               .where(eq(recipe_ratings.recipeId, id))
           : Promise.resolve([{ count: 0, average: 0 }]),
-        entityType === "recipe"
-          ? ctx.db
-              .select({ count: countAll })
-              .from(comments)
-              .where(eq(comments.recipeId, id))
-          : ctx.db
-              .select({ count: countAll })
-              .from(article_comments)
-              .where(eq(article_comments.articleId, id)),
+        ctx.db
+          .select({ count: countAll })
+          .from(commentSources[entityType].comments)
+          .where(eq(commentSources[entityType].targetId, id)),
       ]);
 
       const dayMap = new Map(byDay.map((row) => [row.day, row]));
@@ -383,16 +349,7 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
         rows.map((row) => row.id),
       );
 
-      const header = [
-        "id",
-        "title",
-        "path",
-        "views",
-        "engaged",
-        "prints",
-        "shares",
-        "copies",
-      ];
+      const header = ["id", "title", "path", ...csvColumns];
       const lines = rows.flatMap((row) => {
         const entity = titles.get(row.id);
         if (!entity) return [];
@@ -402,11 +359,7 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
             row.id,
             entity.title,
             getEntityPath(input.entityType, entity.slug),
-            row.views,
-            row.engaged,
-            row.prints,
-            row.shares,
-            row.copies,
+            ...csvColumns.map((column) => row[column]),
           ]
             .map(csvCell)
             .join(","),

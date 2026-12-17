@@ -1,7 +1,6 @@
 "use client";
 
 import { Plus, Save } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui";
@@ -9,14 +8,56 @@ import {
   defaultHomeSections,
   type HomeSection,
   homeSectionSchema,
+  homeSectionTypeEnum,
+  randomRecipeFeed,
 } from "@/constants";
 import { api } from "@/trpc/react";
 
+import { useSyncedState } from "../forms/shared";
+import {
+  createSectionFactory,
+  getSectionSummary,
+  moveItem,
+  SectionDialog,
+  SectionRow,
+  sharedSectionDefaults,
+  useSectionDraft,
+} from "../forms/shared/sections";
 import { SortableList } from "../SortableList";
-import { createDefaultSection } from "./helpers";
-import { SectionCard } from "./SectionCard";
-import { SectionDialog } from "./SectionDialog";
-import type { SectionDraft } from "./types";
+import {
+  CtaFields,
+  type HomeSectionDraft,
+  RecipesGroupFields,
+  TaxonomyGridFields,
+} from "./editors";
+
+const createDefaultSection = createSectionFactory<HomeSection>(() => ({
+  ...sharedSectionDefaults(),
+  recipe_grid: { offset: 1, limit: 3, recipeFeed: randomRecipeFeed() },
+  recipes_list: {
+    heading: "All recipes",
+    subheading: "Browse every recipe in one place",
+    recipeFeed: randomRecipeFeed(),
+  },
+  cta: {
+    title: "Explore more recipes",
+    subtitle: "Find your next favorite dish",
+    tone: "tomato",
+  },
+  taxonomy_grid: {
+    heading: "Browse by category",
+    subheading: "Pick a meal type or occasion",
+    taxonomy: "categories",
+    limit: 6,
+  },
+  recipes_group: { taxonomy: "cuisines", slug: "" },
+}));
+
+function getHomeSectionSummary(section: HomeSection) {
+  return section.type === "recipe_carousel"
+    ? `${section.recipeFeed?.mode ?? "random"} | Featured recipes carousel`
+    : getSectionSummary(section);
+}
 
 export namespace HomeSectionsEditor {
   export interface Props {
@@ -29,87 +70,26 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
   const { data, isLoading } = api.authorized.home.getSections.useQuery();
   const updateSections = api.authorized.home.updateSections.useMutation();
 
-  const sourceSections = useMemo(() => data ?? defaultHomeSections, [data]);
-  const [sections, setSections] = useState<HomeSection[]>(sourceSections);
+  const [sections, setSections, sectionsChanged] = useSyncedState<
+    HomeSection[]
+  >(data ?? defaultHomeSections);
 
-  const [draft, setDraft] = useState<SectionDraft | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-
-  const sectionsChanged =
-    JSON.stringify(sourceSections) !== JSON.stringify(sections);
-
-  // Sync local state with the saved sections, but only when the local copy
-  // has no unsaved edits (it matches the previous or the new saved version),
-  // so edits made while a save or refetch is in flight are kept.
-  const previousSourceSections = useRef(sourceSections);
-  useEffect(() => {
-    const previous = JSON.stringify(previousSourceSections.current);
-    const next = JSON.stringify(sourceSections);
-    previousSourceSections.current = sourceSections;
-
-    setSections((current) => {
-      const local = JSON.stringify(current);
-      return local === previous || local === next ? sourceSections : current;
-    });
-  }, [sourceSections]);
-
-  function moveSection(index: number, direction: "up" | "down") {
-    setSections((prev) => {
-      const nextIndex = direction === "up" ? index - 1 : index + 1;
-      if (nextIndex < 0 || nextIndex >= prev.length) return prev;
-
-      const clone = [...prev];
-      [clone[index], clone[nextIndex]] = [clone[nextIndex]!, clone[index]!];
-
-      return clone;
-    });
-  }
-
-  function openAddDialog() {
-    const defaultSection = createDefaultSection("banner");
-    setDraft(defaultSection);
-    setEditingId(null);
-    setDialogOpen(true);
-  }
-
-  function openEditDialog(section: HomeSection) {
-    setDraft({ ...section });
-    setEditingId(section.id);
-    setDialogOpen(true);
-  }
-
-  function handleDraftTypeChange(type: HomeSection["type"]) {
-    if (!draft) return;
-
-    const newSection = createDefaultSection(type);
-    setDraft({ ...newSection, id: draft.id });
-  }
-
-  function saveDraft() {
-    if (!draft) return;
-
-    const parsed = homeSectionSchema.safeParse(draft);
-
-    if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Invalid section data.");
-      return;
-    }
-
-    const section = parsed.data;
-
-    setSections((prev) => {
-      if (editingId) {
-        return prev.map((item) => (item.id === editingId ? section : item));
-      }
-
-      return [...prev, section];
-    });
-
-    setDialogOpen(false);
-    setEditingId(null);
-    setDraft(null);
-  }
+  const { openAdd, openEdit, dialogProps } = useSectionDraft<
+    HomeSectionDraft,
+    HomeSection
+  >({
+    schema: homeSectionSchema,
+    createDefault: createDefaultSection,
+    defaultType: "banner",
+    onSave: (section, editingId) =>
+      setSections((prev) =>
+        editingId
+          ? prev.map((item) => (item.id === editingId ? section : item))
+          : [...prev, section],
+      ),
+    onError: (message) => toast.error(message),
+  });
+  const { draft, setDraft } = dialogProps;
 
   async function handleSaveSections() {
     try {
@@ -125,9 +105,18 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
   if (isLoading)
     return <p className="text-muted-foreground text-sm">Loading...</p>;
 
+  const addButton = (
+    <Button variant="outline" onClick={openAdd}>
+      <Plus />
+      Add section
+    </Button>
+  );
+
   return (
     <div className="min-w-0 space-y-4">
-      {!inModal && (
+      {inModal ? (
+        <div className="flex justify-end">{addButton}</div>
+      ) : (
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold">Home Sections</h1>
@@ -136,19 +125,7 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
               other section blocks.
             </p>
           </div>
-          <Button variant="outline" onClick={openAddDialog}>
-            <Plus />
-            Add section
-          </Button>
-        </div>
-      )}
-
-      {inModal && (
-        <div className="flex justify-end">
-          <Button variant="outline" onClick={openAddDialog}>
-            <Plus />
-            Add section
-          </Button>
+          {addButton}
         </div>
       )}
 
@@ -163,19 +140,23 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
           className="bg-background divide-y rounded-lg border"
           itemClassName="bg-background first:rounded-t-lg last:rounded-b-lg"
           renderItem={(section, index, dragHandle) => (
-            <SectionCard
+            <SectionRow
               section={section}
+              summary={getHomeSectionSummary(section)}
+              dragHandle={dragHandle}
               isFirst={index === 0}
               isLast={index === sections.length - 1}
-              dragHandle={dragHandle}
-              onMoveUp={() => moveSection(index, "up")}
-              onMoveDown={() => moveSection(index, "down")}
-              onEdit={() => openEditDialog(section)}
+              onMove={(offset) =>
+                setSections((prev) => moveItem(prev, index, offset))
+              }
+              onEdit={() => openEdit(section)}
               onDelete={() =>
                 setSections((prev) =>
                   prev.filter((item) => item.id !== section.id),
                 )
               }
+              className="gap-3 p-4"
+              actionsClassName="gap-1"
             />
           )}
         />
@@ -187,14 +168,20 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
       </Button>
 
       <SectionDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        isEditing={!!editingId}
-        draft={draft}
-        setDraft={setDraft}
-        onTypeChange={handleDraftTypeChange}
-        onSave={saveDraft}
-      />
+        {...dialogProps}
+        types={homeSectionTypeEnum.options}
+        gridDefaultOffset={1}
+      >
+        {draft?.type === "cta" && (
+          <CtaFields draft={draft} setDraft={setDraft} />
+        )}
+        {draft?.type === "taxonomy_grid" && (
+          <TaxonomyGridFields draft={draft} setDraft={setDraft} />
+        )}
+        {draft?.type === "recipes_group" && (
+          <RecipesGroupFields draft={draft} setDraft={setDraft} />
+        )}
+      </SectionDialog>
     </div>
   );
 }

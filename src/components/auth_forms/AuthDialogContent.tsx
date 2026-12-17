@@ -23,15 +23,13 @@ const AuthModal = dynamic(
   { ssr: false, loading: AuthModalSkeleton },
 );
 
-interface AuthDialogContentProps {
-  title: string;
-  notice?: string;
-}
-
 export const AuthDialogContent = ({
   title,
   notice,
-}: AuthDialogContentProps) => (
+}: {
+  title: string;
+  notice?: string;
+}) => (
   <DialogContent
     data-view="auth"
     aria-describedby={undefined}

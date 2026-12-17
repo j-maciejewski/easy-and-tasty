@@ -1,0 +1,273 @@
+"use client";
+
+import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { type ReactNode, use } from "react";
+
+import {
+  GenericConfirmModal,
+  GenericModal,
+} from "@/components/dashboard/modals";
+import { PaginationContext } from "@/context";
+import {
+  capitalize,
+  type PublishableActions,
+  useDebouncedSearchQuery,
+  useModalAction,
+  useRowSelection,
+  useStatusFilter,
+} from "@/utils/dashboard";
+
+import { ActiveFilter } from "./ActiveFilter";
+import { AddButton } from "./AddButton";
+import type { BulkAction } from "./BulkActionsBar";
+import { BulkActionsBar } from "./BulkActionsBar";
+import { getTableEmptyState } from "./EmptyState";
+import { StatusBadge } from "./StatusBadge";
+import { StatusFilter } from "./StatusFilter";
+import { type TableAction, TableDropdownActions } from "./TableDropdownActions";
+import { TableShell } from "./TableShell";
+import type { ModalAction, TableColumn } from "./types";
+
+export const slugColumn: TableColumn<{ slug: string }> = {
+  label: "Slug",
+  sortKey: "slug",
+  render: ({ slug }) => <span className="text-muted-foreground">{slug}</span>,
+};
+
+export const statusColumn: TableColumn<{ publishedAt: unknown }> = {
+  label: "Status",
+  render: ({ publishedAt }) => <StatusBadge isPublished={!!publishedAt} />,
+};
+
+export const usePublishableTable = () => {
+  const search = useDebouncedSearchQuery();
+  const statusFilter = useStatusFilter();
+  const modal = useModalAction<ModalAction>();
+  const { sort, pagination } = use(PaginationContext)!;
+  const selection = useRowSelection([
+    pagination.currentPage,
+    pagination.itemsPerPage,
+    sort.key,
+    sort.order,
+    search.debouncedQuery,
+    statusFilter.status,
+  ]);
+
+  return { search, ...statusFilter, ...modal, sort, pagination, selection };
+};
+
+interface PublishableRow {
+  id: number;
+  publishedAt: Date | string | null;
+}
+
+interface PublishableTableProps<T extends PublishableRow> {
+  table: ReturnType<typeof usePublishableTable>;
+  noun: string;
+  plural: string;
+  actions: PublishableActions;
+  columns: TableColumn<T>[];
+  data: T[];
+  isLoading: boolean;
+  isFetching?: boolean;
+  error?: unknown;
+  /** Defaults to opening the add/edit form modal. */
+  onAdd?: () => void;
+  onEdit?: (id: number) => void;
+  /** Row actions shown between "Edit" and "Publish"/"Unpublish". */
+  rowActions?: (id: number) => TableAction[];
+  /** Bulk actions shown between "Unpublish" and "Delete". */
+  bulkActions?: BulkAction[];
+  toolbarActions?: ReactNode;
+  deleteDescriptions?: { single: string; bulk: string };
+  renderForm?: (id: number | undefined, onSubmit: () => void) => ReactNode;
+  children?: ReactNode;
+}
+
+const UNDOABLE = "This action cannot be undone.";
+
+export const PublishableTable = <T extends PublishableRow>({
+  table,
+  noun,
+  plural,
+  actions,
+  columns,
+  data,
+  isLoading,
+  isFetching,
+  error,
+  onAdd,
+  onEdit,
+  rowActions,
+  bulkActions = [],
+  toolbarActions,
+  deleteDescriptions = { single: UNDOABLE, bulk: UNDOABLE },
+  renderForm,
+  children,
+}: PublishableTableProps<T>) => {
+  const { search, status, setStatus, clearStatus, action, setAction } = table;
+  const { selectedKeys, setSelectedKeys, clearSelection } = table.selection;
+  const Noun = capitalize(noun);
+
+  const add = onAdd ?? (() => setAction({ type: "add" }));
+  const edit = onEdit ?? ((id: number) => setAction({ type: "edit", id }));
+  const count = selectedKeys.length;
+
+  const allColumns: TableColumn<T>[] = [
+    ...columns,
+    {
+      label: "Actions",
+      render: ({ id, publishedAt }) => (
+        <TableDropdownActions
+          actions={[
+            { label: `Edit ${Noun}`, onClick: () => edit(id) },
+            ...(rowActions?.(id) ?? []),
+            publishedAt
+              ? {
+                  label: `Unpublish ${Noun}`,
+                  onClick: () => setAction({ type: "unpublish", id }),
+                }
+              : {
+                  label: `Publish ${Noun}`,
+                  onClick: () => setAction({ type: "publish", id }),
+                },
+            {
+              label: `Delete ${Noun}`,
+              onClick: () => setAction({ type: "delete", id }),
+              variant: "destructive",
+            },
+          ]}
+        />
+      ),
+    },
+  ];
+
+  const confirmAction =
+    action?.type === "add" || action?.type === "edit" ? undefined : action;
+  const confirmModal =
+    confirmAction &&
+    {
+      publish: {
+        title: `Publish ${noun}?`,
+        confirmText: "Publish",
+        handleConfirm: () => actions.handlePublish(confirmAction.id),
+      },
+      unpublish: {
+        title: `Unpublish ${noun}?`,
+        confirmText: "Unpublish",
+        handleConfirm: () => actions.handleUnpublish(confirmAction.id),
+      },
+      delete: {
+        title: `Delete ${noun}?`,
+        description: deleteDescriptions.single,
+        confirmText: "Delete",
+        confirmVariant: "destructive" as const,
+        handleConfirm: () => actions.handleDelete(confirmAction.id),
+      },
+    }[confirmAction.type];
+
+  return (
+    <TableShell
+      search={search}
+      searchPlaceholder={`Search ${plural}`}
+      storageKey={plural}
+      error={error}
+      filters={<StatusFilter value={status} onChange={setStatus} />}
+      actions={
+        <>
+          {toolbarActions}
+          <AddButton onClick={add} />
+        </>
+      }
+      activeFilters={
+        status && (
+          <ActiveFilter
+            content={
+              <>Status: {status === "published" ? "Published" : "Draft"}</>
+            }
+            onClear={clearStatus}
+          />
+        )
+      }
+      isLoading={isLoading}
+      isFetching={isFetching}
+      columns={allColumns}
+      data={data}
+      selectable
+      selectedKeys={selectedKeys}
+      onSelectionChange={setSelectedKeys}
+      emptyState={getTableEmptyState({
+        entity: noun,
+        entityPlural: plural,
+        isFiltered: !!search.debouncedQuery || !!status,
+        hasQuery: !!search.debouncedQuery && !status,
+        onClear: () => {
+          search.clearQuery();
+          clearStatus();
+        },
+        onAdd: add,
+      })}
+    >
+      <BulkActionsBar
+        count={count}
+        onClear={clearSelection}
+        actions={[
+          {
+            label: "Publish",
+            icon: Eye,
+            onClick: () =>
+              actions.handleBulkSetPublished(
+                selectedKeys,
+                true,
+                clearSelection,
+              ),
+          },
+          {
+            label: "Unpublish",
+            icon: EyeOff,
+            onClick: () =>
+              actions.handleBulkSetPublished(
+                selectedKeys,
+                false,
+                clearSelection,
+              ),
+          },
+          ...bulkActions,
+          {
+            label: "Delete",
+            icon: Trash2,
+            variant: "destructive",
+            confirm: {
+              title: `Delete ${count} ${count === 1 ? noun : plural}?`,
+              description: deleteDescriptions.bulk,
+            },
+            onClick: () =>
+              actions.handleBulkDelete(selectedKeys, clearSelection),
+          },
+        ]}
+      />
+
+      {(action?.type === "add" || action?.type === "edit") && renderForm && (
+        <GenericModal
+          title={`${action.type === "add" ? "New" : "Edit"} ${noun}`}
+          open
+          handleClose={table.clearAction}
+          content={renderForm(
+            action.type === "edit" ? action.id : undefined,
+            table.clearAction,
+          )}
+        />
+      )}
+
+      {confirmModal && (
+        <GenericConfirmModal
+          {...confirmModal}
+          open
+          handleClose={table.clearAction}
+        />
+      )}
+
+      {children}
+    </TableShell>
+  );
+};

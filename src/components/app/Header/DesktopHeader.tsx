@@ -25,11 +25,11 @@ import { Searchbar } from "./Searchbar";
 const navItemClassName =
   "font-display text-foreground/75 relative flex h-10 flex-row items-center rounded-lg bg-transparent px-3 py-0 text-[0.9375rem] font-medium hover:bg-transparent hover:text-foreground focus:bg-transparent focus:text-foreground data-active:bg-transparent data-active:text-primary data-active:hover:bg-transparent data-active:focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-foreground data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent after:bg-primary after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 hover:after:scale-x-100 data-active:after:scale-x-100 data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none";
 
-interface DesktopHeaderProps {
+export const DesktopHeader = ({
+  navigation,
+}: {
   navigation: HeaderNavigation;
-}
-
-export const DesktopHeader = ({ navigation }: DesktopHeaderProps) => {
+}) => {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -46,10 +46,7 @@ export const DesktopHeader = ({ navigation }: DesktopHeaderProps) => {
       signal: controller.signal,
       passive: true,
     });
-
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, []);
 
   return (

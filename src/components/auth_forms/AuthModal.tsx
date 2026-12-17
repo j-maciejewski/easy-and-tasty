@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LoginForm } from "./LoginForm";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { SignUpForm } from "./SignUpForm";
-import { VIEWS } from "./types";
+import { VIEWS } from "./shared";
 
 export const AuthModal = ({ notice }: { notice?: string }) => {
   const [view, setView] = useState<VIEWS>(VIEWS.LOGIN);

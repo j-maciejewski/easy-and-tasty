@@ -4,33 +4,22 @@ import { notFound, redirect } from "next/navigation";
 import {
   ArticleComments,
   ArticlesList,
-  Banner,
   Breadcrumbs,
-  FullWidthWrapper,
   JsonLd,
   MarkdownContent,
   PreviewBanner,
-  RecipeCard,
-  RecipeCardFull,
-  RecipesCarousel,
-  RecipesList,
-  ScrollableRecipes,
   SharedHeroImage,
   Tracker,
 } from "@/components/app";
-import { Separator } from "@/components/ui";
 import { type PageSection, parsePageSections } from "@/constants";
-import {
-  getArticle,
-  getArticlesForSection,
-  getLatestArticles,
-  getRecipesForSection,
-} from "@/lib/data";
+import { getArticle, getLatestArticles } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getArticleStructuredData } from "@/lib/structuredData";
-import { getImageTransitionName, parseSlug } from "@/lib/utils";
+import { getImageTransitionName } from "@/lib/utils";
 import { api } from "@/trpc/server";
+
+import { loadSectionFeeds, renderFeedSection } from "../sections";
 
 type ArticlePageProps = {
   params: Promise<{ slug: string[] }>;
@@ -46,7 +35,7 @@ const loadArticle = async ({ params, searchParams }: ArticlePageProps) => {
   if (preview && page) return { page, preview };
 
   return {
-    page: await getArticle(parseSlug((await params).slug)),
+    page: await getArticle((await params).slug.join("/")),
     preview: null,
   };
 };
@@ -85,7 +74,7 @@ export default async function (props: ArticlePageProps) {
   if (
     page &&
     preview &&
-    decodeURIComponent(parseSlug((await props.params).slug)).toLowerCase() !==
+    decodeURIComponent((await props.params).slug.join("/")).toLowerCase() !==
       page.slug.toLowerCase()
   ) {
     redirect(getPreviewPath("article", page.slug, preview.token));
@@ -93,68 +82,9 @@ export default async function (props: ArticlePageProps) {
 
   const sections = parsePageSections(page?.content);
 
-  const sectionRecipesMap = new Map<
-    string,
-    Awaited<ReturnType<typeof getRecipesForSection>>
-  >();
-  const sectionArticlesMap = new Map<
-    string,
-    Awaited<ReturnType<typeof getArticlesForSection>>
-  >();
-
-  const recipeSectionsLoaded = Promise.all(
-    sections.map(async (section) => {
-      if (
-        section.type !== "recipe_full_card" &&
-        section.type !== "recipe_grid" &&
-        section.type !== "recipe_carousel" &&
-        section.type !== "scrollable_recipes" &&
-        section.type !== "recipes_list"
-      ) {
-        return;
-      }
-
-      const requestedLimit =
-        section.type === "recipe_grid"
-          ? Math.max(
-              section.recipeFeed?.limit ?? 6,
-              section.offset + section.limit,
-            )
-          : (section.recipeFeed?.limit ?? 6);
-
-      const sectionRecipes = await getRecipesForSection(section.id, {
-        mode: section.recipeFeed?.mode ?? "random",
-        recipeIds: (section.recipeFeed?.recipeIds ?? []).slice(0, 24),
-        limit: requestedLimit,
-      });
-
-      sectionRecipesMap.set(section.id, sectionRecipes);
-    }),
-  );
-
-  const articleSectionsLoaded = Promise.all(
-    sections.map(async (section) => {
-      if (section.type !== "articles_list") {
-        return;
-      }
-
-      const sectionArticles = await getArticlesForSection(section.id, {
-        mode: section.articleFeed?.mode ?? "most_recent",
-        articleIds: (section.articleFeed?.articleIds ?? []).slice(0, 24),
-        limit: section.articleFeed?.limit ?? 6,
-      });
-
-      sectionArticlesMap.set(
-        section.id,
-        sectionArticles.filter((article) => article.slug !== page?.slug),
-      );
-    }),
-  );
-
-  const [latestArticles] = await Promise.all([
+  const [latestArticles, feeds] = await Promise.all([
     getLatestArticles(6, page?.slug),
-    recipeSectionsLoaded,
-    articleSectionsLoaded,
+    loadSectionFeeds(sections, page?.slug),
   ]);
 
   if (!page) {
@@ -167,98 +97,19 @@ export default async function (props: ArticlePageProps) {
     year: "numeric",
   }).format(new Date(page.createdAt));
 
-  function renderSection(section: PageSection, index: number) {
-    switch (section.type) {
-      case "markdown":
-        return (
-          <div
-            key={section.id}
-            className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono max-w-[68ch]"
-          >
-            <MarkdownContent>{section.content}</MarkdownContent>
-          </div>
-        );
-      case "banner":
-        return (
-          <FullWidthWrapper key={section.id}>
-            <Banner
-              title={section.title}
-              text={section.text}
-              image={section.image}
-              href={section.href}
-              priority={index === 0}
-            />
-          </FullWidthWrapper>
-        );
-      case "recipe_full_card": {
-        const sectionRecipes = sectionRecipesMap.get(section.id) ?? [];
-        if (!sectionRecipes.length) return null;
-
-        return (
-          <div key={section.id} className="space-y-6">
-            {sectionRecipes.map((recipe) => (
-              <RecipeCardFull key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        );
-      }
-      case "recipe_grid": {
-        const sectionRecipes = sectionRecipesMap.get(section.id) ?? [];
-        const recipeGrid = sectionRecipes.slice(
-          section.offset,
-          section.offset + section.limit,
-        );
-        if (!recipeGrid?.length) return null;
-
-        return (
-          <div
-            key={section.id}
-            className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3"
-          >
-            {recipeGrid.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        );
-      }
-      case "recipe_carousel":
-        return (
-          <RecipesCarousel
-            key={section.id}
-            recipes={sectionRecipesMap.get(section.id) ?? []}
-          />
-        );
-      case "articles_list":
-        return (
-          <ArticlesList
-            key={section.id}
-            heading={section.heading}
-            subheading={section.subheading}
-            articles={sectionArticlesMap.get(section.id) ?? []}
-          />
-        );
-      case "scrollable_recipes":
-        return (
-          <ScrollableRecipes
-            key={section.id}
-            recipes={sectionRecipesMap.get(section.id) ?? []}
-            heading={section.heading}
-            subheading={section.subheading}
-          />
-        );
-      case "recipes_list":
-        return (
-          <RecipesList
-            key={section.id}
-            heading={section.heading}
-            subheading={section.subheading}
-            recipes={sectionRecipesMap.get(section.id) ?? []}
-          />
-        );
-      case "separator":
-        return <Separator key={section.id} orientation="horizontal" />;
-    }
-  }
+  const renderSection = (section: PageSection, index: number) =>
+    section.type === "markdown" ? (
+      <div
+        key={section.id}
+        className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono max-w-[68ch]"
+      >
+        <MarkdownContent>{section.content}</MarkdownContent>
+      </div>
+    ) : (
+      renderFeedSection(section, index, feeds, {
+        grid: "grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3",
+      })
+    );
 
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
@@ -311,9 +162,7 @@ export default async function (props: ArticlePageProps) {
             className="aspect-video w-full object-cover"
           />
         )}
-        <div className="mt-10 space-y-10">
-          {sections.map((section, index) => renderSection(section, index))}
-        </div>
+        <div className="mt-10 space-y-10">{sections.map(renderSection)}</div>
         {!preview && <ArticleComments articleId={page.id} />}
       </div>
       <aside className="lg:sticky lg:top-28 lg:self-start">

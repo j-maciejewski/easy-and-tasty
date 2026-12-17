@@ -1,15 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNotNull } from "drizzle-orm";
 
-import type { db as Db } from "@/server/db";
-import {
-  article_comments,
-  articles,
-  comments,
-  recipes,
-} from "@/server/db/schema";
+import { commentSources, type Database } from "@/server/api/helpers";
 
-type Database = typeof Db;
+type TargetType = keyof typeof commentSources;
 
 const notFound = (message: string) =>
   new TRPCError({ code: "NOT_FOUND", message });
@@ -18,53 +12,38 @@ const notFound = (message: string) =>
 // published content. Missing and draft targets both read as "not found",
 // so drafts aren't revealed and bad ids don't surface as FK errors.
 
-export const assertPublishedRecipe = async (db: Database, recipeId: number) => {
-  const [recipe] = await db
-    .select({ id: recipes.id })
-    .from(recipes)
-    .where(and(eq(recipes.id, recipeId), isNotNull(recipes.publishedAt)))
-    .limit(1);
-
-  if (!recipe) throw notFound("Recipe not found");
-};
-
-export const assertPublishedArticle = async (
+export const assertPublished = async (
   db: Database,
-  articleId: number,
+  type: TargetType,
+  id: number,
 ) => {
-  const [article] = await db
-    .select({ id: articles.id })
-    .from(articles)
-    .where(and(eq(articles.id, articleId), isNotNull(articles.publishedAt)))
+  const { target } = commentSources[type];
+  const [found] = await db
+    .select({ id: target.id })
+    .from(target)
+    .where(and(eq(target.id, id), isNotNull(target.publishedAt)))
     .limit(1);
 
-  if (!article) throw notFound("Article not found");
+  if (!found) {
+    throw notFound(`${type === "recipe" ? "Recipe" : "Article"} not found`);
+  }
 };
 
-export const assertCommentOnPublishedRecipe = async (
+export const assertCommentOnPublished = async (
   db: Database,
+  type: TargetType,
   commentId: number,
 ) => {
+  const source = commentSources[type];
   const [comment] = await db
-    .select({ id: comments.id })
-    .from(comments)
-    .innerJoin(recipes, eq(comments.recipeId, recipes.id))
-    .where(and(eq(comments.id, commentId), isNotNull(recipes.publishedAt)))
-    .limit(1);
-
-  if (!comment) throw notFound("Comment not found");
-};
-
-export const assertCommentOnPublishedArticle = async (
-  db: Database,
-  commentId: number,
-) => {
-  const [comment] = await db
-    .select({ id: article_comments.id })
-    .from(article_comments)
-    .innerJoin(articles, eq(article_comments.articleId, articles.id))
+    .select({ id: source.comments.id })
+    .from(source.comments)
+    .innerJoin(source.target, eq(source.targetId, source.target.id))
     .where(
-      and(eq(article_comments.id, commentId), isNotNull(articles.publishedAt)),
+      and(
+        eq(source.comments.id, commentId),
+        isNotNull(source.target.publishedAt),
+      ),
     )
     .limit(1);
 

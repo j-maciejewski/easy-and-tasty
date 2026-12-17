@@ -92,7 +92,7 @@ export const Sidebar = () => {
   const pathname = usePathname();
 
   return (
-    <SidebarWrapper collapsible="icon" variant="inset">
+    <SidebarWrapper>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

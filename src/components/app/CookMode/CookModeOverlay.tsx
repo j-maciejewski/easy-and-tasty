@@ -38,7 +38,7 @@ import type { IngredientGroup } from "./splitIngredientsSection";
 import { type CookTimer, useTimers } from "./useTimers";
 import { useWakeLock } from "./useWakeLock";
 
-export interface CookModeOverlayProps {
+interface CookModeOverlayProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -52,6 +52,13 @@ const SWIPE_DISTANCE = 60;
 
 const roundButton =
   "focus-visible:ring-ring/50 inline-flex cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-40";
+
+const primaryButton = cn(
+  roundButton,
+  "bg-primary text-primary-foreground hover:bg-primary/90 ml-auto h-12 gap-2 px-6 text-[0.9375rem] font-medium md:ml-0",
+);
+
+const kbdClassName = "bg-muted rounded px-1.5 py-0.5 font-mono text-xs";
 
 /**
  * Full-screen, one-step-at-a-time view for cooking. It stays mounted after it
@@ -146,7 +153,7 @@ export default function CookModeOverlay({
       <button
         key={index}
         type="button"
-        onClick={() => start(label, timer.seconds, step)}
+        onClick={() => start(label, timer.seconds)}
         aria-label={`Start a timer for ${formatDuration(timer.seconds)}`}
         className="decoration-primary/40 hover:decoration-primary focus-visible:ring-ring/50 text-primary inline cursor-pointer rounded-md underline decoration-2 underline-offset-[0.2em] outline-none focus-visible:ring-[3px]"
       >
@@ -424,34 +431,20 @@ export default function CookModeOverlay({
               className="text-muted-foreground mx-auto hidden text-sm md:block"
               aria-hidden
             >
-              Use{" "}
-              <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-                ←
-              </kbd>{" "}
-              <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-                →
-              </kbd>{" "}
-              to move between steps
+              Use <kbd className={kbdClassName}>←</kbd>{" "}
+              <kbd className={kbdClassName}>→</kbd> to move between steps
             </p>
             {step < lastStep ? (
               <button
                 type="button"
                 onClick={() => goTo(step + 1)}
-                className={cn(
-                  roundButton,
-                  "bg-primary text-primary-foreground hover:bg-primary/90 ml-auto h-12 gap-2 px-6 text-[0.9375rem] font-medium md:ml-0",
-                )}
+                className={primaryButton}
               >
                 Next step
                 <ArrowRight className="size-4" aria-hidden />
               </button>
             ) : (
-              <DialogPrimitive.Close
-                className={cn(
-                  roundButton,
-                  "bg-primary text-primary-foreground hover:bg-primary/90 ml-auto h-12 gap-2 px-6 text-[0.9375rem] font-medium md:ml-0",
-                )}
-              >
+              <DialogPrimitive.Close className={primaryButton}>
                 <Check className="size-4" aria-hidden />
                 Finish
               </DialogPrimitive.Close>

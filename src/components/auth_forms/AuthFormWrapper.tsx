@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import logo from "@/public/logo.png";
 
-import { AuthFormType } from "./types";
+import { AuthFormType } from "./shared";
 
 interface AuthFormWrapperProps {
   type: AuthFormType;

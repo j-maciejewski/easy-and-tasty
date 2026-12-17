@@ -3,10 +3,8 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { use, useEffect } from "react";
+import { use } from "react";
 
-import { DataTable } from "@/components/dashboard/DataTable";
-import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
 import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui";
 import { Path } from "@/config/paths";
@@ -15,7 +13,6 @@ import { api } from "@/trpc/react";
 import {
   type CommentType,
   getCommentsTableInput,
-  useColumnsToggler,
   useCommentsActions,
   useCommentTypeFilter,
   useDebouncedSearchQuery,
@@ -23,14 +20,12 @@ import {
 } from "@/utils/dashboard";
 
 import {
-  ActiveFilter,
-  ColumnsToggler,
   DateCell,
   getTableEmptyState,
-  SearchBar,
   TableColumn,
   TableDropdownActions,
-  TableToolbar,
+  TableShell,
+  useSyncTotalItems,
 } from "../shared";
 
 type CommentModalAction =
@@ -41,10 +36,9 @@ const getCommentTargetPath = (type: CommentType, slug: string) =>
   type === "recipe" ? `${Path.RECIPE}/${slug}` : `/${slug}`;
 
 export const CommentsTable = () => {
-  const { pagination, sort, setTotalItemsCount, handleChangePage } =
-    use(PaginationContext)!;
-  const { query, setQuery, debouncedQuery, clearQuery } =
-    useDebouncedSearchQuery();
+  const { pagination, sort } = use(PaginationContext)!;
+  const search = useDebouncedSearchQuery();
+  const { debouncedQuery, clearQuery } = search;
   const { type, setType } = useCommentTypeFilter();
 
   const { action, setAction, clearAction } =
@@ -52,9 +46,9 @@ export const CommentsTable = () => {
 
   const {
     data: comments,
-    isLoading: commentsLoading,
-    isFetching: commentsFetching,
-    error: commentsError,
+    isLoading,
+    isFetching,
+    error,
   } = api.authorized.comment.getComments.useQuery(
     getCommentsTableInput({ query: debouncedQuery, sort, pagination, type }),
     { placeholderData: keepPreviousData },
@@ -63,23 +57,7 @@ export const CommentsTable = () => {
   const { handleDeleteComment, handleDeleteCommentsByUser } =
     useCommentsActions();
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
-  useEffect(() => {
-    if (!comments?.pagination) return;
-
-    const { hitsCount } = comments.pagination;
-    setTotalItemsCount(hitsCount);
-
-    // Deleting the last row(s) of the last page leaves the current page empty;
-    // jump to the last page that still has data.
-    if (
-      pagination.currentPage > 1 &&
-      (pagination.currentPage - 1) * pagination.itemsPerPage >= hitsCount
-    )
-      handleChangePage(
-        Math.max(1, Math.ceil(hitsCount / pagination.itemsPerPage)),
-      );
-  }, [comments]);
+  useSyncTotalItems(comments?.pagination?.hitsCount, { trigger: comments });
 
   type CommentItem = NonNullable<typeof comments>["results"][number];
 
@@ -157,106 +135,70 @@ export const CommentsTable = () => {
     },
   ];
 
-  const { hiddenColumns, toggleColumn } = useColumnsToggler(
-    columns
-      .filter(({ defaultHidden }) => defaultHidden)
-      .map(({ label }) => label),
-    "comments",
-  );
-
   const typeLabel = type === "recipe" ? "recipe" : "article";
 
   return (
-    <ErrorCatcher errors={[commentsError] as (Error | null)[]}>
-      <div>
-        <TableToolbar
-          search={
-            <SearchBar
-              placeholder="Search comments"
-              value={query}
-              onChange={setQuery}
-            />
-          }
-          filters={
-            <Tabs
-              value={type}
-              onValueChange={(value) => setType(value as CommentType)}
-            >
-              <TabsList aria-label="Comment type">
-                <TabsTrigger value="recipe">Recipes</TabsTrigger>
-                <TabsTrigger value="article">Articles</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          }
-          actions={
-            <ColumnsToggler
-              columnNames={columns.map(({ label }) => label)}
-              hiddenColumns={hiddenColumns}
-              toggleColumn={toggleColumn}
-            />
-          }
-        />
-        <div className="mb-6 flex flex-wrap gap-2 empty:hidden">
-          {debouncedQuery && (
-            <ActiveFilter
-              content={<>Query: {debouncedQuery}</>}
-              onClear={clearQuery}
-            />
-          )}
-        </div>
-
-        <DataTable
-          isLoading={commentsLoading}
-          isFetching={commentsFetching}
-          hiddenColumns={hiddenColumns}
-          columns={columns}
-          data={comments?.results ?? []}
-          getRowKey={({ id }) => id}
-          emptyState={
-            debouncedQuery
-              ? getTableEmptyState({
-                  entity: "comment",
-                  isFiltered: true,
-                  onClear: clearQuery,
-                })
-              : {
-                  icon: MessageSquare,
-                  title: `No ${typeLabel} comments yet`,
-                  description: `Comments on ${typeLabel}s will appear here once readers start posting.`,
-                }
-          }
-        />
-
-        <GenericConfirmModal
-          open={action?.type === "delete"}
-          title="Delete comment?"
-          description="The comment and its likes will be permanently removed. This action cannot be undone."
-          confirmText="Delete"
-          confirmVariant="destructive"
-          handleClose={clearAction}
-          handleConfirm={async () => {
-            if (action?.type !== "delete") return;
+    <TableShell
+      search={search}
+      searchPlaceholder="Search comments"
+      storageKey="comments"
+      error={error}
+      filters={
+        <Tabs
+          value={type}
+          onValueChange={(value) => setType(value as CommentType)}
+        >
+          <TabsList aria-label="Comment type">
+            <TabsTrigger value="recipe">Recipes</TabsTrigger>
+            <TabsTrigger value="article">Articles</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      }
+      isLoading={isLoading}
+      isFetching={isFetching}
+      columns={columns}
+      data={comments?.results ?? []}
+      emptyState={
+        debouncedQuery
+          ? getTableEmptyState({
+              entity: "comment",
+              isFiltered: true,
+              onClear: clearQuery,
+            })
+          : {
+              icon: MessageSquare,
+              title: `No ${typeLabel} comments yet`,
+              description: `Comments on ${typeLabel}s will appear here once readers start posting.`,
+            }
+      }
+    >
+      <GenericConfirmModal
+        open={action?.type === "delete"}
+        title="Delete comment?"
+        description="The comment and its likes will be permanently removed. This action cannot be undone."
+        confirmText="Delete"
+        confirmVariant="destructive"
+        handleClose={clearAction}
+        handleConfirm={async () => {
+          if (action?.type === "delete")
             await handleDeleteComment(type, action.id);
-            clearAction();
-          }}
-        />
+        }}
+      />
 
-        <GenericConfirmModal
-          open={action?.type === "deleteByUser"}
-          title={`Delete all ${typeLabel} comments by ${
-            (action?.type === "deleteByUser" && action.userName) || "this user"
-          }?`}
-          description={`Every ${typeLabel} comment posted by this user, along with its likes, will be permanently removed. This action cannot be undone.`}
-          confirmText="Delete all"
-          confirmVariant="destructive"
-          handleClose={clearAction}
-          handleConfirm={async () => {
-            if (action?.type !== "deleteByUser") return;
+      <GenericConfirmModal
+        open={action?.type === "deleteByUser"}
+        title={`Delete all ${typeLabel} comments by ${
+          (action?.type === "deleteByUser" && action.userName) || "this user"
+        }?`}
+        description={`Every ${typeLabel} comment posted by this user, along with its likes, will be permanently removed. This action cannot be undone.`}
+        confirmText="Delete all"
+        confirmVariant="destructive"
+        handleClose={clearAction}
+        handleConfirm={async () => {
+          if (action?.type === "deleteByUser")
             await handleDeleteCommentsByUser(type, action.userId);
-            clearAction();
-          }}
-        />
-      </div>
-    </ErrorCatcher>
+        }}
+      />
+    </TableShell>
   );
 };

@@ -39,18 +39,11 @@ export const RANGE_SEPARATOR_PATTERN = "\\s*(?:-|–|—|to)\\s*";
 export function parseNumber(text: string): number | null {
   const value = text.trim();
 
-  const mixed = value.match(/^(\d+)\s+(\d+)\s*[/⁄]\s*(\d+)$/);
-  if (mixed) {
-    const denominator = Number(mixed[3]);
-    if (!denominator) return null;
-    return Number(mixed[1]) + Number(mixed[2]) / denominator;
-  }
-
-  const fraction = value.match(/^(\d+)\s*[/⁄]\s*(\d+)$/);
+  const fraction = value.match(/^(?:(\d+)\s+)?(\d+)\s*[/⁄]\s*(\d+)$/);
   if (fraction) {
-    const denominator = Number(fraction[2]);
+    const denominator = Number(fraction[3]);
     if (!denominator) return null;
-    return Number(fraction[1]) / denominator;
+    return Number(fraction[1] ?? 0) + Number(fraction[2]) / denominator;
   }
 
   const withVulgar = value.match(new RegExp(`^(\\d*)\\s*(${VULGAR})$`));
@@ -69,34 +62,27 @@ export function parseNumber(text: string): number | null {
   return null;
 }
 
-type MetricUnit = "mg" | "g" | "kg" | "ml" | "cl" | "dl" | "l";
+/** Grams or millilitres per unit, and the spellings that name it */
+const METRIC_UNITS = {
+  mg: { family: "mass", base: 0.001, aliases: "mg|milligram(?:me)?s?" },
+  g: { family: "mass", base: 1, aliases: "g|gr|grams?|grammes?" },
+  kg: { family: "mass", base: 1000, aliases: "kg|kilos?|kilogram(?:me)?s?" },
+  ml: { family: "volume", base: 1, aliases: "ml|millilit(?:re|er)s?" },
+  cl: { family: "volume", base: 10, aliases: "cl|centilit(?:re|er)s?" },
+  dl: { family: "volume", base: 100, aliases: "dl|decilit(?:re|er)s?" },
+  l: { family: "volume", base: 1000, aliases: "l|lit(?:re|er)s?" },
+} as const;
 
-/** Grams or millilitres per unit */
-const METRIC_UNITS: Record<
-  MetricUnit,
-  { family: "mass" | "volume"; base: number }
-> = {
-  mg: { family: "mass", base: 0.001 },
-  g: { family: "mass", base: 1 },
-  kg: { family: "mass", base: 1000 },
-  ml: { family: "volume", base: 1 },
-  cl: { family: "volume", base: 10 },
-  dl: { family: "volume", base: 100 },
-  l: { family: "volume", base: 1000 },
-};
+type MetricUnit = keyof typeof METRIC_UNITS;
 
-const METRIC_UNIT_ALIASES: Array<[RegExp, MetricUnit]> = [
-  [/^(?:mg|milligram(?:me)?s?)$/i, "mg"],
-  [/^(?:g|gr|grams?|grammes?)$/i, "g"],
-  [/^(?:kg|kilos?|kilogram(?:me)?s?)$/i, "kg"],
-  [/^(?:ml|millilit(?:re|er)s?)$/i, "ml"],
-  [/^(?:cl|centilit(?:re|er)s?)$/i, "cl"],
-  [/^(?:dl|decilit(?:re|er)s?)$/i, "dl"],
-  [/^(?:l|lit(?:re|er)s?)$/i, "l"],
-];
+const METRIC_UNIT_ALIASES = Object.entries(METRIC_UNITS).map(
+  ([unit, { aliases }]) =>
+    [new RegExp(`^(?:${aliases})$`, "i"), unit as MetricUnit] as const,
+);
 
-const METRIC_UNIT_PATTERN =
-  "mg|milligram(?:me)?s?|g|gr|grams?|grammes?|kg|kilos?|kilogram(?:me)?s?|ml|millilit(?:re|er)s?|cl|centilit(?:re|er)s?|dl|decilit(?:re|er)s?|l|lit(?:re|er)s?";
+const METRIC_UNIT_PATTERN = Object.values(METRIC_UNITS)
+  .map(({ aliases }) => aliases)
+  .join("|");
 
 const LEADING_QUANTITY = new RegExp(
   `^\\s*(${NUMBER_PATTERN})(?:(${RANGE_SEPARATOR_PATTERN})(${NUMBER_PATTERN}))?` +
@@ -104,7 +90,7 @@ const LEADING_QUANTITY = new RegExp(
   "iu",
 );
 
-export type ParsedQuantity = {
+type ParsedQuantity = {
   min: number;
   /** Upper bound of a range such as `2-3` */
   max: number | null;
@@ -161,7 +147,7 @@ function roundMetricBase(value: number) {
 
 function formatMetric(
   values: number[],
-  family: "mass" | "volume",
+  family: (typeof METRIC_UNITS)[MetricUnit]["family"],
   originalUnit: MetricUnit,
 ) {
   const largest = Math.max(...values);
@@ -230,40 +216,11 @@ export function formatFraction(value: number): string {
 const INVARIANT_UNITS = /^(?:tbsp|tbs|tsp|tbl|pkg|x|×|cm|mm)$/i;
 
 /** Countable measures that are the noun to inflect: "1 cup flour" */
-const COUNTABLE_UNITS = new Set([
-  "bag",
-  "bottle",
-  "breast",
-  "bulb",
-  "bunch",
-  "can",
-  "clove",
-  "cube",
-  "cup",
-  "dash",
-  "drop",
-  "fillet",
-  "glass",
-  "handful",
-  "head",
-  "jar",
-  "knob",
-  "leaf",
-  "packet",
-  "piece",
-  "pinch",
-  "rasher",
-  "sheet",
-  "slice",
-  "splash",
-  "sprig",
-  "stalk",
-  "stick",
-  "tablespoon",
-  "teaspoon",
-  "thigh",
-  "tin",
-]);
+const COUNTABLE_UNITS = new Set(
+  `bag bottle breast bulb bunch can clove cube cup dash drop fillet glass
+  handful head jar knob leaf packet piece pinch rasher sheet slice splash
+  sprig stalk stick tablespoon teaspoon thigh tin`.split(/\s+/),
+);
 
 const IRREGULAR_PLURALS: Record<string, string> = {
   half: "halves",

@@ -1,4 +1,3 @@
-import { Metadata } from "next";
 import { Suspense } from "react";
 
 import {
@@ -8,26 +7,14 @@ import {
   InfiniteArticleList,
   PageHeading,
 } from "@/components/app";
-import { APP_DESCRIPTION } from "@/consts";
 import {
   getFirstArticlesPage,
-  getSeo,
+  getSeoMetadata,
   getTotalArticlesCount,
 } from "@/lib/data";
-import { parseMetadata } from "@/lib/metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSeo("articles");
-
-  if (!seo) return parseMetadata("Articles", APP_DESCRIPTION, "/articles");
-
-  return parseMetadata(
-    seo.title ?? "Articles",
-    seo.description,
-    "/articles",
-    seo.image,
-  );
-}
+export const generateMetadata = () =>
+  getSeoMetadata("articles", "Articles", "/articles");
 
 export default async function () {
   const [articlesCount, firstPage] = await Promise.all([

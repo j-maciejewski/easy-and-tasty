@@ -72,24 +72,23 @@ export const SortableNavigation = ({
                 </span>
               )}
               <div className="ml-auto flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground size-7"
-                  onClick={() => handleEdit(props.item)}
-                  aria-label={`Edit navigation item ${props.item.label}`}
-                >
-                  <Pencil />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-foreground size-7"
-                  onClick={() => handleDelete(props.item)}
-                  aria-label={`Delete navigation item ${props.item.label}`}
-                >
-                  <Trash2 />
-                </Button>
+                {(
+                  [
+                    ["Edit", Pencil, handleEdit],
+                    ["Delete", Trash2, handleDelete],
+                  ] as const
+                ).map(([action, Icon, onClick]) => (
+                  <Button
+                    key={action}
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-foreground size-7"
+                    onClick={() => onClick(props.item)}
+                    aria-label={`${action} navigation item ${props.item.label}`}
+                  >
+                    <Icon />
+                  </Button>
+                ))}
               </div>
             </div>
           </SimpleTreeItemWrapper>

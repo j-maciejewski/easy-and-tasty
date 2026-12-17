@@ -2,6 +2,6 @@
 // on the client when imported from client components such as the editor preview
 import Markdown from "markdown-to-jsx/react";
 
-export const MarkdownContent = ({ children }: { children: string }) => {
-  return <Markdown>{children}</Markdown>;
-};
+export const MarkdownContent = ({ children }: { children: string }) => (
+  <Markdown>{children}</Markdown>
+);

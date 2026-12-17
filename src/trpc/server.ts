@@ -7,11 +7,9 @@ import { createTRPCContext } from "@/server/api/trpc";
 
 import { createQueryClient } from "./query-client";
 
-const createContext = cache(async () => {
-  return createTRPCContext({
-    headers: new Headers(),
-  });
-});
+const createContext = cache(async () =>
+  createTRPCContext({ headers: new Headers() }),
+);
 
 export const api = createCaller(createContext);
 

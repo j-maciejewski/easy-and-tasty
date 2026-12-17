@@ -1,23 +1,19 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 
 import { verifyEmail } from "@/actions/auth";
-import { Alert, AlertDescription, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
-
-interface VerifyEmailFormProps {
-  token?: string;
-}
+import { FormAlert } from "./shared";
 
 // The token is only consumed when the user submits the form, so link scanners
 // and prefetchers that GET the page can't use it up before the user's own click.
-export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
+export const VerifyEmailForm = ({ token }: { token?: string }) => {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(verifyEmail, undefined);
   const formError = token
@@ -35,13 +31,10 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
         title="Link expired"
         description="We couldn't confirm your email address."
       >
-        <Alert variant="destructive" className="mb-4">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            {formError} If you've already confirmed your email, you can just log
-            in. Otherwise, try signing in to get a new link.
-          </AlertDescription>
-        </Alert>
+        <FormAlert variant="error">
+          {formError} If you've already confirmed your email, you can just log
+          in. Otherwise, try signing in to get a new link.
+        </FormAlert>
         <Button asChild className="w-full font-semibold">
           <Link href={Path.LOGIN}>Continue to log in</Link>
         </Button>

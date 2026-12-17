@@ -1,19 +1,18 @@
 export { ActiveFilter } from "./ActiveFilter";
 export { AddButton } from "./AddButton";
 export { BadgeList } from "./BadgeList";
-export { type BulkAction, BulkActionsBar } from "./BulkActionsBar";
-export { ColumnsToggler } from "./ColumnsToggler";
 export { DateCell } from "./DateCell";
+export { getTableEmptyState } from "./EmptyState";
 export {
-  EmptyState,
-  type EmptyStateProps,
-  getTableEmptyState,
-} from "./EmptyState";
+  PublishableTable,
+  slugColumn,
+  statusColumn,
+  usePublishableTable,
+} from "./PublishableTable";
 export { SearchBar } from "./SearchBar";
-export { SlugCell } from "./SlugCell";
-export { StatusBadge } from "./StatusBadge";
-export { StatusFilter } from "./StatusFilter";
-export { type TableAction, TableDropdownActions } from "./TableDropdownActions";
-export { TableModals } from "./TableModals";
+export { TableDropdownActions } from "./TableDropdownActions";
+export { TableShell } from "./TableShell";
 export { TableToolbar } from "./TableToolbar";
-export type { ModalAction, TableColumn } from "./types";
+export { TaxonomyTable } from "./TaxonomyTable";
+export type { TableColumn } from "./types";
+export { useSyncTotalItems } from "./useSyncTotalItems";

@@ -8,21 +8,12 @@ import { Button } from "@/components/ui";
 
 import { MediaPickerDialog } from "../media/MediaPickerDialog";
 import { ImageUploadPreview } from "./ImageUploadPreview";
+import { uploadImage } from "./shared/uploadImage";
 
 const allowedTypes = ["image/png", "image/jpeg"];
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
-type UploadResponse =
-  | {
-      data: {
-        name: string;
-        url: string;
-      };
-      error: null;
-    }
-  | { data: null; error: string };
-
-export interface ImageUploadFieldProps {
+interface ImageUploadFieldProps {
   value?: string;
   onChange: (value: string) => void;
   alt: string;
@@ -57,35 +48,9 @@ export function ImageUploadField({
     }
 
     setUploading(true);
-    const toastId = toast.loading(`Uploading ${file.name}...`);
-
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const message = (await response
-        .json()
-        .catch(() => null)) as UploadResponse | null;
-
-      if (response.ok && message?.data) {
-        onChange(message.data.url);
-        toast.dismiss(toastId);
-        return;
-      }
-
-      toast.error(message?.error ?? `Couldn't upload ${file.name}`, {
-        id: toastId,
-      });
-    } catch {
-      toast.error(`Couldn't upload ${file.name}`, { id: toastId });
-    } finally {
-      setUploading(false);
-    }
+    const image = await uploadImage(file);
+    if (image) onChange(image.url);
+    setUploading(false);
   }
 
   return (

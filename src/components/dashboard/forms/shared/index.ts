@@ -1,4 +1,4 @@
-export { EditorLayout } from "./EditorLayout";
+export { EditorLayout, useEditorSubmit } from "./EditorLayout";
 export { FormSection } from "./FormSection";
 export { MarkdownEditor } from "./LazyMarkdownEditor";
-export type { MarkdownEditorMode } from "./MarkdownEditor";
+export { useSyncedState } from "./useSyncedState";

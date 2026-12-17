@@ -17,15 +17,13 @@ import {
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
-interface BookmarkButtonProps {
-  recipeId: number;
-  className?: string;
-}
-
 export const BookmarkButton = ({
   recipeId,
   className,
-}: BookmarkButtonProps) => {
+}: {
+  recipeId: number;
+  className?: string;
+}) => {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const utils = api.useUtils();
@@ -41,8 +39,15 @@ export const BookmarkButton = ({
   // lets users toggle quickly without racing requests against each other.
   const scopeId = `bookmark-recipe-${recipeId}`;
 
-  const optimisticHandlers = (nextValue: boolean, errorMessage: string) => ({
+  const optimisticHandlers = (
+    nextValue: boolean,
+    successMessage: string,
+    errorMessage: string,
+  ) => ({
     scope: { id: scopeId },
+    onSuccess: () => {
+      toast.success(successMessage, { id: scopeId });
+    },
     onMutate: async () => {
       await utils.authenticated.recipe.isRecipeBookmarked.cancel(recipeId);
       const previous =
@@ -79,20 +84,18 @@ export const BookmarkButton = ({
     },
   });
 
-  const bookmarkRecipe = api.authenticated.recipe.bookmarkRecipe.useMutation({
-    ...optimisticHandlers(true, "Failed to bookmark recipe"),
-    onSuccess: () => {
-      toast.success("Recipe saved", { id: scopeId });
-    },
-  });
+  const bookmarkRecipe = api.authenticated.recipe.bookmarkRecipe.useMutation(
+    optimisticHandlers(true, "Recipe saved", "Failed to bookmark recipe"),
+  );
 
   const unbookmarkRecipe =
-    api.authenticated.recipe.unbookmarkRecipe.useMutation({
-      ...optimisticHandlers(false, "Failed to remove bookmark"),
-      onSuccess: () => {
-        toast.success("Bookmark removed", { id: scopeId });
-      },
-    });
+    api.authenticated.recipe.unbookmarkRecipe.useMutation(
+      optimisticHandlers(
+        false,
+        "Bookmark removed",
+        "Failed to remove bookmark",
+      ),
+    );
 
   const handleBookmarkToggle = () => {
     // Read from the cache rather than the render value so a second click

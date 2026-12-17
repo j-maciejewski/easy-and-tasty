@@ -1,32 +1,36 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
 import { resendVerificationEmail } from "@/actions/auth";
-import { Google } from "@/components/icons";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Label,
-  Separator,
-} from "@/components/ui";
-import { Path } from "@/config/paths";
-import { safeCallbackUrl } from "@/lib/utils";
+import { Button, Label } from "@/components/ui";
 import { api } from "@/trpc/react";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
 import { AuthLink } from "./AuthLink";
-import { AuthFormProps, VIEWS } from "./types";
+import {
+  type AuthFormProps,
+  FormAlert,
+  GoogleSignIn,
+  useCallbackUrl,
+  VIEWS,
+  ViewLink,
+} from "./shared";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   OAuthAccountNotLinked:
     "This email is already registered with a password. Log in with your password, or reset it.",
   AccessDenied: "Access was denied. Please try again.",
+};
+
+const SUCCESS_MESSAGES: Record<string, string> = {
+  registered:
+    "Account created successfully. Check your inbox to confirm your email, then sign in.",
+  reset: "Your password has been updated. You can now sign in.",
+  verified: "Your email has been confirmed. You can now sign in.",
 };
 
 const getAuthErrorMessage = (code: string | null): string | null => {
@@ -41,21 +45,14 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
   const router = useRouter();
   const utils = api.useUtils();
   const searchParams = useSearchParams();
-  const defaultCallbackUrl = type === "page" ? Path.POST_LOGIN : Path.HOME;
-  const callbackUrl = safeCallbackUrl(
-    searchParams.get("from") || searchParams.get("callbackUrl"),
-    defaultCallbackUrl,
-  );
+  const callbackUrl = useCallbackUrl(type);
 
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(() =>
     getAuthErrorMessage(searchParams.get("error")),
   );
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [verificationResent, setVerificationResent] = useState(false);
-  const registered = searchParams.get("registered") === "true";
-  const passwordReset = searchParams.get("reset") === "true";
-  const emailVerified = searchParams.get("verified") === "true";
 
   const handleCredentialsLogIn = async (
     e: React.FormEvent<HTMLFormElement>,
@@ -118,17 +115,6 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
     setIsLoading(false);
   };
 
-  const handleGoogleSignIn = async () => {
-    setIsLoading(true);
-    try {
-      await signIn("google", { callbackUrl });
-    } catch (error) {
-      console.error("Error signing in:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <AuthFormWrapper
       type={type}
@@ -136,55 +122,30 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
       title="Log in"
       description="Enter your email and password"
     >
-      {registered && (
-        <Alert className="mb-4 border-green-500 text-green-500">
-          <CheckCircle2 className="h-4 w-4" />
-          <AlertDescription>
-            Account created successfully. Check your inbox to confirm your
-            email, then sign in.
-          </AlertDescription>
-        </Alert>
-      )}
-      {passwordReset && (
-        <Alert className="mb-4 border-green-500 text-green-500">
-          <CheckCircle2 className="h-4 w-4" />
-          <AlertDescription>
-            Your password has been updated. You can now sign in.
-          </AlertDescription>
-        </Alert>
-      )}
-      {emailVerified && (
-        <Alert className="mb-4 border-green-500 text-green-500">
-          <CheckCircle2 className="h-4 w-4" />
-          <AlertDescription>
-            Your email has been confirmed. You can now sign in.
-          </AlertDescription>
-        </Alert>
+      {Object.entries(SUCCESS_MESSAGES).map(
+        ([param, message]) =>
+          searchParams.get(param) === "true" && (
+            <FormAlert key={param} variant="success">
+              {message}
+            </FormAlert>
+          ),
       )}
       {unverifiedEmail && (
-        <Alert className="mb-4">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            {verificationResent ? (
-              "We've sent you a new confirmation link."
-            ) : (
-              <span>
-                Please confirm your email before signing in.{" "}
-                <AuthLink
-                  text="Resend confirmation email"
-                  callback={handleResendVerification}
-                />
-              </span>
-            )}
-          </AlertDescription>
-        </Alert>
+        <FormAlert variant="info">
+          {verificationResent ? (
+            "We've sent you a new confirmation link."
+          ) : (
+            <span>
+              Please confirm your email before signing in.{" "}
+              <AuthLink
+                text="Resend confirmation email"
+                callback={handleResendVerification}
+              />
+            </span>
+          )}
+        </FormAlert>
       )}
-      {error && (
-        <Alert variant="destructive" className="mb-4">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      {error && <FormAlert variant="error">{error}</FormAlert>}
       <form className="grid gap-4" onSubmit={handleCredentialsLogIn}>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
@@ -199,12 +160,12 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
         <div className="grid gap-2">
           <div className="flex items-center">
             <Label htmlFor="password">Password</Label>
-            <AuthLink
+            <ViewLink
               text="Forgot password?"
               className="ml-auto inline-block text-sm underline"
-              {...(type === "modal"
-                ? { callback: () => setView!(VIEWS.FORGOT_PASSWORD) }
-                : { href: "/reset-password" })}
+              view={VIEWS.FORGOT_PASSWORD}
+              type={type}
+              setView={setView}
             />
           </div>
           <AuthInput id="password" name="password" type="password" required />
@@ -213,28 +174,14 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
           Log in
         </Button>
       </form>
-      <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs">
-        <Separator className="flex-1" />
-        <span>or</span>
-        <Separator className="flex-1" />
-      </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="flex w-full items-center justify-center gap-2"
-        onClick={handleGoogleSignIn}
-        disabled={isLoading}
-      >
-        <Google className="h-5 w-5" />
-        Continue with Google
-      </Button>
+      <GoogleSignIn callbackUrl={callbackUrl} disabled={isLoading} />
       <div className="mt-4 text-center text-sm">
         Don't have an account?{" "}
-        <AuthLink
+        <ViewLink
           text="Sign up"
-          {...(type === "modal"
-            ? { callback: () => setView!(VIEWS.REGISTER) }
-            : { href: "/sign-up" })}
+          view={VIEWS.REGISTER}
+          type={type}
+          setView={setView}
         />
       </div>
     </AuthFormWrapper>

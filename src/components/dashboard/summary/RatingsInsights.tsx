@@ -1,15 +1,10 @@
 import { ExternalLink, Star } from "lucide-react";
 import Link from "next/link";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui";
+import { Card, CardContent } from "@/components/ui";
 import { getDashboardRecipePath, Path } from "@/config/paths";
 
+import { Meter, StatsCard } from "./StatsCard";
 import { formatNumber, formatPercent } from "./utils";
 
 type RankedRecipe = {
@@ -67,42 +62,36 @@ const RatingsKpiTile = ({ count, average }: RatingsData) => (
 );
 
 const RatingDistribution = ({ count, distribution }: RatingsData) => (
-  <Card>
-    <CardHeader>
-      <CardTitle>Rating distribution</CardTitle>
-      <CardDescription>All-time ratings by stars</CardDescription>
-    </CardHeader>
-    <CardContent className="text-sm">
-      {count === 0 ? (
-        <p className="text-muted-foreground">No ratings yet</p>
-      ) : (
-        <ul className="space-y-2.5">
-          {distribution.map((entry) => {
-            const share = entry.count / count;
+  <StatsCard
+    title="Rating distribution"
+    description="All-time ratings by stars"
+    emptyText="No ratings yet"
+    isEmpty={count === 0}
+  >
+    <ul className="space-y-2.5">
+      {distribution.map((entry) => {
+        const share = entry.count / count;
 
-            return (
-              <li key={entry.score} className="flex items-center gap-3">
-                <span className="flex w-8 shrink-0 items-center gap-0.5 font-mono text-xs tabular-nums">
-                  {entry.score}
-                  <Star className="fill-warning text-warning size-3" />
-                  <span className="sr-only">stars</span>
-                </span>
-                <div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
-                  <div
-                    className="bg-primary h-full rounded-full"
-                    style={{ width: `${share * 100}%` }}
-                  />
-                </div>
-                <span className="text-muted-foreground w-20 shrink-0 text-right font-mono text-xs tabular-nums">
-                  {formatNumber(entry.count)} · {formatPercent(share)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </CardContent>
-  </Card>
+        return (
+          <li key={entry.score} className="flex items-center gap-3">
+            <span className="flex w-8 shrink-0 items-center gap-0.5 font-mono text-xs tabular-nums">
+              {entry.score}
+              <Star className="fill-warning text-warning size-3" />
+              <span className="sr-only">stars</span>
+            </span>
+            <Meter
+              share={share}
+              className="h-1.5 flex-1"
+              barClassName="bg-primary"
+            />
+            <span className="text-muted-foreground w-20 shrink-0 text-right font-mono text-xs tabular-nums">
+              {formatNumber(entry.count)} · {formatPercent(share)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  </StatsCard>
 );
 
 const RankedRecipeList = ({
@@ -116,45 +105,40 @@ const RankedRecipeList = ({
   emptyText: string;
   items: RankedRecipe[];
 }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle>{title}</CardTitle>
-      <CardDescription>{description}</CardDescription>
-    </CardHeader>
-    <CardContent className="text-sm">
-      {items.length === 0 ? (
-        <p className="text-muted-foreground">{emptyText}</p>
-      ) : (
-        <ol className="space-y-3">
-          {items.map((item, idx) => (
-            <li key={item.id} className="flex items-baseline gap-2">
-              <span className="text-muted-foreground w-4 shrink-0 text-xs tabular-nums">
-                {idx + 1}
-              </span>
-              <Link
-                href={getDashboardRecipePath(item.id)}
-                className="min-w-0 flex-1 truncate font-medium hover:underline"
-              >
-                {item.title}
-              </Link>
-              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                {item.value}
-              </span>
-              <Link
-                href={`${Path.RECIPE}/${item.slug}`}
-                target="_blank"
-                rel="noopener"
-                aria-label={`View ${item.title} on site`}
-                className="text-muted-foreground hover:text-foreground shrink-0 self-center"
-              >
-                <ExternalLink className="size-3.5" />
-              </Link>
-            </li>
-          ))}
-        </ol>
-      )}
-    </CardContent>
-  </Card>
+  <StatsCard
+    title={title}
+    description={description}
+    emptyText={emptyText}
+    isEmpty={items.length === 0}
+  >
+    <ol className="space-y-3">
+      {items.map((item, idx) => (
+        <li key={item.id} className="flex items-baseline gap-2">
+          <span className="text-muted-foreground w-4 shrink-0 text-xs tabular-nums">
+            {idx + 1}
+          </span>
+          <Link
+            href={getDashboardRecipePath(item.id)}
+            className="min-w-0 flex-1 truncate font-medium hover:underline"
+          >
+            {item.title}
+          </Link>
+          <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+            {item.value}
+          </span>
+          <Link
+            href={`${Path.RECIPE}/${item.slug}`}
+            target="_blank"
+            rel="noopener"
+            aria-label={`View ${item.title} on site`}
+            className="text-muted-foreground hover:text-foreground shrink-0 self-center"
+          >
+            <ExternalLink className="size-3.5" />
+          </Link>
+        </li>
+      ))}
+    </ol>
+  </StatsCard>
 );
 
 export const RatingsInsights = ({ ratings }: { ratings: RatingsData }) => (

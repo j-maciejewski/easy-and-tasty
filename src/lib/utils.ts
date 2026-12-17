@@ -5,10 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function parseSlug(slug: string[]) {
-  return `${slug.join("/")}`;
-}
-
 export function getImageTransitionName(path: string) {
   return `image-${path.replace(/[^\w-]/g, "-")}`;
 }

@@ -1,8 +1,6 @@
 export type ModalAction =
-  | {
-      type: "publish" | "unpublish" | "delete" | "edit";
-      id: number;
-    }
+  | { type: "publish" | "unpublish" | "delete"; id: number }
+  | { type: "edit"; id: number }
   | { type: "add" };
 
 export interface TableColumn<T> {

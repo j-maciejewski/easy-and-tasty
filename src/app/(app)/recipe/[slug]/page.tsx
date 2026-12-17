@@ -69,9 +69,7 @@ export async function generateMetadata(
     : metadata;
 }
 
-export async function generateStaticParams() {
-  return await api.public.recipe.getRecipesSlugs();
-}
+export const generateStaticParams = () => api.public.recipe.getRecipesSlugs();
 
 export default async function (props: RecipePageProps) {
   const [{ recipe, preview }, suggestedRecipes] = await Promise.all([
@@ -192,26 +190,18 @@ export default async function (props: RecipePageProps) {
             aria-label="Categories and cuisines"
             className="mt-10 flex flex-wrap gap-2 text-sm print:hidden"
           >
-            {recipe.categories.map((category) => (
-              <li key={category.name}>
-                <Link
-                  href={`/categories/${category.slug}`}
-                  className="border-basil/30 text-basil hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
-                >
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-            {recipe.cuisines.map((cuisine) => (
-              <li key={cuisine.name}>
-                <Link
-                  href={`/cuisines/${cuisine.slug}`}
-                  className="border-basil/30 text-basil hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
-                >
-                  {cuisine.name}
-                </Link>
-              </li>
-            ))}
+            {(["categories", "cuisines"] as const).flatMap((taxonomy) =>
+              recipe[taxonomy].map(({ name, slug }) => (
+                <li key={`${taxonomy}/${slug}`}>
+                  <Link
+                    href={`/${taxonomy}/${slug}`}
+                    className="border-basil/30 text-basil hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
+                  >
+                    {name}
+                  </Link>
+                </li>
+              )),
+            )}
           </ul>
         )}
         {!preview && (

@@ -1,5 +1,12 @@
-import { DropdownActions as BaseDropdownActions } from "@/components/dashboard/DropdownActions";
-import { DropdownMenuItem } from "@/components/ui";
+import { Menu } from "lucide-react";
+
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui";
 
 export interface TableAction {
   label: string;
@@ -7,15 +14,19 @@ export interface TableAction {
   variant?: "default" | "destructive";
 }
 
-interface TableDropdownActionsProps {
-  actions: TableAction[];
-}
-
 export const TableDropdownActions = ({
   actions,
-}: TableDropdownActionsProps) => {
-  return (
-    <BaseDropdownActions>
+}: {
+  actions: TableAction[];
+}) => (
+  <DropdownMenu modal={false}>
+    <DropdownMenuTrigger asChild>
+      <Button variant="ghost" className="h-8 w-8 p-0">
+        <span className="sr-only">Open menu</span>
+        <Menu className="h-4 w-4" />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
       {actions.map((action, index) => (
         <DropdownMenuItem
           key={index}
@@ -29,6 +40,6 @@ export const TableDropdownActions = ({
           {action.label}
         </DropdownMenuItem>
       ))}
-    </BaseDropdownActions>
-  );
-};
+    </DropdownMenuContent>
+  </DropdownMenu>
+);

@@ -1,8 +1,6 @@
 "use client";
 
-import { api, type RouterInputs } from "@/trpc/react";
-
-export type TrackEventInput = RouterInputs["public"]["event"]["track"];
+import { api } from "@/trpc/react";
 
 // Tracking is best-effort: failures are swallowed so they never surface to
 // readers. The returned mutate function is stable across renders, so it is

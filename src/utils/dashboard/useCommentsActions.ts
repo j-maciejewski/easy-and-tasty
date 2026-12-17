@@ -1,8 +1,7 @@
-import { toast } from "sonner";
-
 import { api } from "@/trpc/react";
 
-import type { CommentType } from "./useCommentTypeFilter";
+import { runAction } from "./runAction";
+import type { CommentType } from "./tableParams";
 
 export const useCommentsActions = () => {
   const utils = api.useUtils();
@@ -11,8 +10,8 @@ export const useCommentsActions = () => {
   const deleteCommentsByUser =
     api.authorized.comment.deleteCommentsByUser.useMutation();
 
-  async function invalidateCommentQueries() {
-    await Promise.all([
+  const invalidateCommentQueries = () =>
+    Promise.all([
       utils.authorized.comment.getComments.invalidate(),
       utils.authorized.recipe.getSummaryStats.invalidate(),
       utils.authorized.recipe.getRecipes.invalidate(),
@@ -20,52 +19,43 @@ export const useCommentsActions = () => {
       utils.public.comment.getCommentsByRecipeId.invalidate(),
       utils.public.comment.getCommentsByArticleId.invalidate(),
     ]);
-  }
 
-  async function handleDeleteComment(
+  const handleDeleteComment = (
     type: CommentType,
     id: number,
     onSuccess?: () => void,
-  ) {
-    try {
-      await deleteComments.mutateAsync({ type, ids: [id] });
-      await invalidateCommentQueries();
+  ) =>
+    runAction(
+      async () => {
+        await deleteComments.mutateAsync({ type, ids: [id] });
+        await invalidateCommentQueries();
+      },
+      "Comment was deleted.",
+      "There was an error while deleting the comment.",
+      onSuccess,
+    );
 
-      toast.success("Comment was deleted.");
-      onSuccess?.();
-    } catch (error) {
-      toast.error(
-        (error as Error)?.message ??
-          "There was an error while deleting the comment.",
-      );
-    }
-  }
-
-  async function handleDeleteCommentsByUser(
+  const handleDeleteCommentsByUser = (
     type: CommentType,
     userId: string,
     onSuccess?: () => void,
-  ) {
-    try {
-      const { count } = await deleteCommentsByUser.mutateAsync({
-        type,
-        userId,
-      });
-      await invalidateCommentQueries();
-
-      toast.success(
+  ) =>
+    runAction(
+      async () => {
+        const { count } = await deleteCommentsByUser.mutateAsync({
+          type,
+          userId,
+        });
+        await invalidateCommentQueries();
+        return count;
+      },
+      (count) =>
         count === 1
           ? "1 comment was deleted."
           : `${count} comments were deleted.`,
-      );
-      onSuccess?.();
-    } catch (error) {
-      toast.error(
-        (error as Error)?.message ??
-          "There was an error while deleting the comments.",
-      );
-    }
-  }
+      "There was an error while deleting the comments.",
+      onSuccess,
+    );
 
   return { handleDeleteComment, handleDeleteCommentsByUser };
 };

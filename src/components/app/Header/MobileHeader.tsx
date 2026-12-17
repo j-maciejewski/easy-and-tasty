@@ -15,36 +15,25 @@ import { AccountMenu } from "./AccountMenu";
 import { MobileNavigation } from "./MobileNavigation";
 import { MobileSearch } from "./MobileSearch";
 
-interface MobileHeaderProps {
+export const MobileHeader = ({
+  navigation,
+}: {
   navigation: HeaderNavigation;
-}
-
-export const MobileHeader = ({ navigation }: MobileHeaderProps) => {
+}) => {
   const scrollDirection = useScrollDirection();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
 
   useEffect(() => {
-    if (isSearchOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "unset";
-
+    document.body.style.overflow =
+      isSearchOpen || isNavigationOpen ? "hidden" : "unset";
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [isSearchOpen]);
-
-  useEffect(() => {
-    if (isNavigationOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "unset";
-
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isNavigationOpen]);
+  }, [isSearchOpen, isNavigationOpen]);
 
   useEffect(() => {
     const eventController = new AbortController();
-
     window.addEventListener(
       "resize",
       () => {

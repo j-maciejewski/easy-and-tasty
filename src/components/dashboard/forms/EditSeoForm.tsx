@@ -6,20 +6,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import {
-  Button,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  Input,
-  Textarea,
-} from "@/components/ui";
+import { Button, Form } from "@/components/ui";
 import { api } from "@/trpc/react";
 
-import { ImageUploadField } from "./ImageUploadField";
+import { ImageField, TextField } from "./shared/fields";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -61,17 +51,11 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    values: data
-      ? {
-          title: data.title,
-          description: data.description,
-          image: data.image ?? "",
-        }
-      : {
-          title: "",
-          description: "",
-          image: "",
-        },
+    values: {
+      title: data?.title ?? "",
+      description: data?.description ?? "",
+      image: data?.image ?? "",
+    },
   });
 
   const { isDirty, isSubmitting } = form.formState;
@@ -82,50 +66,14 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
         onSubmit={form.handleSubmit(handleSubmit)}
         className="min-w-1 space-y-6"
       >
-        <FormField
-          control={form.control}
-          name="title"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
+        <TextField control={form.control} name="title" label="Title" />
+        <TextField
           control={form.control}
           name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Description</FormLabel>
-              <FormControl>
-                <Textarea {...field} className="resize-none" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Description"
+          multiline
         />
-        <FormField
-          control={form.control}
-          name="image"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Image</FormLabel>
-              <FormControl>
-                <ImageUploadField
-                  value={field.value}
-                  onChange={field.onChange}
-                  alt="seo"
-                  inputId="seo-image-input"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <ImageField control={form.control} name="image" alt="seo" />
 
         <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting && <LoaderCircle className="animate-spin" />}

@@ -1,10 +1,17 @@
 import { TRPCError } from "@trpc/server";
-import { asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { asc, eq, ilike, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { recipeCacheTags } from "@/lib/cacheTags";
+import {
+  countAll,
+  direction,
+  orderInput,
+  pageInput,
+  type Transaction,
+  toPagination,
+} from "@/server/api/helpers";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
-import type { db } from "@/server/db";
 import {
   article_comment_likes,
   article_comments,
@@ -20,16 +27,6 @@ import {
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
 
-const userColumns = {
-  id: users.id,
-  name: users.name,
-  email: users.email,
-  role: users.role,
-  emailVerified: users.emailVerified,
-  createdAt: users.createdAt,
-  updatedAt: users.updatedAt,
-};
-
 const sortableColumns = {
   name: users.name,
   email: users.email,
@@ -38,8 +35,6 @@ const sortableColumns = {
   createdAt: users.createdAt,
   updatedAt: users.updatedAt,
 };
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const getTargetUser = async (tx: Transaction, id: string) => {
   const [user] = await tx
@@ -74,10 +69,8 @@ export const authorizedUserRouter = createTRPCRouter({
     .input(
       z.object({
         query: z.string().optional(),
-        orderBy: z.string().optional().default("createdAt"),
-        orderDir: z.enum(["desc", "asc"]).optional().default("desc"),
-        page: z.number().optional().default(1),
-        limit: z.number().optional().default(10),
+        ...orderInput,
+        ...pageInput,
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -94,30 +87,22 @@ export const authorizedUserRouter = createTRPCRouter({
 
       const [results, totalResults] = await Promise.all([
         ctx.db
-          .select(userColumns)
+          .select({ id: users.id, ...sortableColumns })
           .from(users)
           .where(where)
-          .orderBy(
-            input.orderDir === "desc" ? desc(sortColumn) : asc(sortColumn),
-            asc(users.id),
-          )
+          .orderBy(direction(sortColumn, input.orderDir), asc(users.id))
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
-        ctx.db
-          .select({ total: sql<number>`CAST(COUNT(*) as int)` })
-          .from(users)
-          .where(where),
+        ctx.db.select({ total: countAll }).from(users).where(where),
       ]);
-
-      const total = totalResults[0]?.total ?? 0;
 
       return {
         results,
-        pagination: {
-          hitsCount: total,
-          currentPage: input.page,
-          pagesCount: Math.ceil(total / input.limit),
-        },
+        pagination: toPagination(
+          totalResults[0]?.total ?? 0,
+          input.page,
+          input.limit,
+        ),
       };
     }),
 

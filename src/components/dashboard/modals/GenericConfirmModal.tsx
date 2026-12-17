@@ -75,7 +75,6 @@ export const GenericConfirmModal = ({
       onOpenChange={(isOpen) => {
         if (!isOpen && !isPending) handleClose();
       }}
-      defaultOpen={open !== undefined ? undefined : true}
     >
       <AlertDialogContent size="sm">
         <AlertDialogHeader>

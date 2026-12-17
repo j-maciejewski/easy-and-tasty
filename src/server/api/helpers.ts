@@ -1,0 +1,337 @@
+import { TRPCError } from "@trpc/server";
+import {
+  and,
+  asc,
+  type Column,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
+import { z } from "zod";
+
+import { defaultHomeSections, homeSectionsSchema } from "@/constants";
+import {
+  createPreviewToken,
+  getPreviewPath,
+  PREVIEW_TTL_SECONDS,
+} from "@/lib/preview";
+import type { db } from "@/server/db";
+import {
+  article_comment_likes,
+  article_comments,
+  articles,
+  comment_likes,
+  comments,
+  config,
+  events,
+  recipe_ratings,
+  recipes,
+} from "@/server/db/schema";
+
+export type Database = typeof db;
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+export const daysAgo = (days: number, from = Date.now()) =>
+  new Date(from - days * 24 * 60 * 60 * 1000);
+
+export const ts = (value: Date) => sql`${value.toISOString()}::timestamptz`;
+
+export const countAll = sql<number>`CAST(COUNT(*) as int)`;
+
+export const toDay = (column: Column) =>
+  sql<string>`TO_CHAR(${column}, 'YYYY-MM-DD')`;
+
+export const orderInput = {
+  orderBy: z.string().optional().default("createdAt"),
+  orderDir: z.enum(["desc", "asc"]).optional().default("desc"),
+};
+
+export const pageInput = {
+  page: z.number().optional().default(1),
+  limit: z.number().optional().default(10),
+};
+
+export const statusInput = z.enum(["published", "draft"]).optional();
+
+export const idsInput = z.number().positive().array().min(1);
+
+export const direction = (column: Column | SQL, dir: "asc" | "desc") =>
+  dir === "desc" ? desc(column) : asc(column);
+
+export const toPagination = (total: number, page: number, limit: number) => ({
+  hitsCount: total,
+  currentPage: page,
+  pagesCount: Math.ceil(total / limit),
+});
+
+export const statusFilter = (
+  publishedAt: Column,
+  status: z.infer<typeof statusInput>,
+) =>
+  status === "published"
+    ? isNotNull(publishedAt)
+    : status === "draft"
+      ? isNull(publishedAt)
+      : undefined;
+
+/** Publishing keeps the original publish date when the item was already live. */
+export const keepPublishedAt = (publishedAt: Column) =>
+  sql`COALESCE(${publishedAt}, now())`;
+
+/** Only drafts get a new publish date; unpublishing clears every selected one. */
+export const bulkPublishWhere = (
+  table: { id: Column; publishedAt: Column },
+  ids: number[],
+  published: boolean,
+) =>
+  and(
+    inArray(table.id, ids),
+    published ? isNull(table.publishedAt) : undefined,
+  );
+
+export const getPreviewLink = (
+  type: "recipe" | "article",
+  id: number,
+  item: { slug: string } | undefined,
+) => {
+  if (!item) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: `${type === "recipe" ? "Recipe" : "Article"} not found`,
+    });
+  }
+
+  return {
+    url: getPreviewPath(type, item.slug, createPreviewToken({ type, id })),
+    expiresAt: new Date(Date.now() + PREVIEW_TTL_SECONDS * 1000),
+  };
+};
+
+export const recipeCardColumns = {
+  id: recipes.id,
+  title: recipes.title,
+  description: recipes.description,
+  image: recipes.image,
+  difficulty: recipes.difficulty,
+  servings: recipes.servings,
+  slug: recipes.slug,
+  time: recipes.time,
+};
+
+// For queries that LEFT JOIN recipe_ratings and GROUP BY recipe.
+export const joinedRatings = {
+  avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
+  ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
+};
+
+export const ratingsJoin = eq(recipe_ratings.recipeId, recipes.id);
+
+// Correlated subqueries, for queries whose joins would multiply rating rows.
+export const subqueryRatings = {
+  avgRating: sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as float)`,
+  ratingsCount: sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as int)`,
+};
+
+const emptyWindowCounts = {
+  last24h: 0,
+  last7d: 0,
+  last30d: 0,
+  prev30d: 0,
+};
+
+/**
+ * Queries shared by the dashboard summary stats. All windows are measured from
+ * one `now` so the counts line up with each other.
+ */
+export const createSummaryStats = (db: Database) => {
+  const now = new Date();
+  const ago = (days: number) => daysAgo(days, now.getTime());
+  const [last24h, last7d, last30d, last60d] = [1, 7, 30, 60].map(ago) as [
+    Date,
+    Date,
+    Date,
+    Date,
+  ];
+  const countSince = (column: Column, since: Date) =>
+    sql<number>`CAST(COUNT(*) FILTER (WHERE ${column} >= ${ts(since)}) as int)`;
+  const activity = async (table: PgTable, column: Column, where?: SQL) => {
+    const [[totals], byDay] = await Promise.all([
+      db
+        .select({
+          last24h: countSince(column, last24h),
+          last7d: countSince(column, last7d),
+          last30d: countSince(column, last30d),
+          prev30d: sql<number>`CAST(COUNT(*) FILTER (WHERE ${column} >= ${ts(last60d)} AND ${column} < ${ts(last30d)}) as int)`,
+        })
+        .from(table)
+        .where(and(where, gte(column, last60d))),
+      db
+        .select({ day: toDay(column), count: countAll })
+        .from(table)
+        .where(and(where, gte(column, last30d)))
+        .groupBy(toDay(column)),
+    ]);
+
+    return { totals: totals ?? emptyWindowCounts, byDay };
+  };
+  const isView = (entityType: "recipe" | "article") =>
+    and(eq(events.type, "view"), eq(events.entityType, entityType));
+
+  return {
+    last30d,
+
+    /** Rolling-window totals over 60 days and per-day counts over 30. */
+    activity,
+
+    viewActivity: (entityType: "recipe" | "article") =>
+      activity(events, events.createdAt, isView(entityType)),
+
+    topViewed: (
+      table: typeof recipes | typeof articles,
+      entityType: "recipe" | "article",
+    ) =>
+      db
+        .select({
+          id: table.id,
+          title: table.title,
+          slug: table.slug,
+          views: countAll,
+        })
+        .from(events)
+        .innerJoin(table, eq(events.entityId, table.id))
+        .where(and(isView(entityType), gte(events.createdAt, last30d)))
+        .groupBy(table.id)
+        .orderBy(desc(countAll))
+        .limit(5),
+
+    contentTotals: async (table: typeof recipes | typeof articles) => {
+      const [row] = await db
+        .select({
+          total: countAll,
+          published: sql<number>`CAST(COUNT(*) FILTER (WHERE ${table.publishedAt} IS NOT NULL) as int)`,
+        })
+        .from(table);
+      const total = row?.total ?? 0;
+      const published = row?.published ?? 0;
+
+      return { total, published, drafts: total - published };
+    },
+
+    /** One row per local day of the last 30, filled with 0 where a series has no count. */
+    trend: <K extends string>(
+      series: Record<K, { day: string; count: number }[]>,
+    ) => {
+      const maps = Object.entries<{ day: string; count: number }[]>(series).map(
+        ([key, rows]) =>
+          [key, new Map(rows.map((r) => [r.day, r.count]))] as const,
+      );
+
+      return Array.from({ length: 30 }, (_, idx) => {
+        const date = new Date(now);
+        date.setDate(now.getDate() - (29 - idx));
+        const day = [
+          date.getFullYear(),
+          `${date.getMonth() + 1}`.padStart(2, "0"),
+          `${date.getDate()}`.padStart(2, "0"),
+        ].join("-");
+
+        return {
+          day,
+          ...Object.fromEntries(
+            maps.map(([key, map]) => [key, map.get(day) ?? 0]),
+          ),
+        } as { day: string } & Record<K, number>;
+      });
+    },
+  };
+};
+
+// Cursor pagination needs a unique sort key, so rows sharing a createdAt or
+// title (e.g. seeded in one insert) are tie-broken by id. createdAt is passed
+// around as Postgres text to keep its microsecond precision.
+export const cursorSchema = z.object({ value: z.string(), id: z.number() });
+
+type CursorSortBy = "title" | "createdAt";
+
+export const cursorPage = (
+  table: { id: Column; title: Column; createdAt: Column },
+  sortBy: CursorSortBy,
+  cursor: z.infer<typeof cursorSchema> | undefined,
+) => ({
+  where: !cursor
+    ? undefined
+    : sortBy === "createdAt"
+      ? sql`(${table.createdAt}, ${table.id}) < (${cursor.value}::timestamptz, ${cursor.id})`
+      : sql`(${table.title}, ${table.id}) > (${cursor.value}, ${cursor.id})`,
+  orderBy:
+    sortBy === "createdAt"
+      ? [desc(table.createdAt), desc(table.id)]
+      : [asc(table.title), asc(table.id)],
+  createdAtCursor: sql<string>`${table.createdAt}::text`,
+});
+
+export const getNextCursor = (
+  sortBy: CursorSortBy,
+  results: { id: number; title: string; createdAtCursor: string }[],
+  limit: number,
+) => {
+  const last = results[results.length - 1];
+
+  return last && results.length >= limit
+    ? {
+        value: sortBy === "createdAt" ? last.createdAtCursor : last.title,
+        id: last.id,
+      }
+    : null;
+};
+
+export const commentSources = {
+  recipe: {
+    comments,
+    likes: comment_likes,
+    likeCommentId: comment_likes.commentId,
+    target: recipes,
+    targetId: comments.recipeId,
+  },
+  article: {
+    comments: article_comments,
+    likes: article_comment_likes,
+    likeCommentId: article_comment_likes.articleCommentId,
+    target: articles,
+    targetId: article_comments.articleId,
+  },
+};
+
+type ConfigType = (typeof config.configType.enumValues)[number];
+
+export const getConfigData = async (db: Database, configType: ConfigType) =>
+  (
+    await db.query.config.findFirst({
+      columns: { data: true },
+      where: eq(config.configType, configType),
+    })
+  )?.data;
+
+export const setConfigData = (
+  db: Database,
+  configType: ConfigType,
+  data: unknown,
+) =>
+  db
+    .insert(config)
+    .values({ configType, data })
+    .onConflictDoUpdate({ target: config.configType, set: { data } });
+
+export const getHomeSections = async (db: Database) => {
+  const parsed = homeSectionsSchema.safeParse(
+    await getConfigData(db, "home_page"),
+  );
+
+  return parsed.success ? parsed.data : defaultHomeSections;
+};

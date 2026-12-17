@@ -1,9 +1,15 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { assertPublishedRecipe } from "@/server/api/engagement";
+import { assertPublished } from "@/server/api/engagement";
+import {
+  type Database,
+  joinedRatings,
+  ratingsJoin,
+  recipeCardColumns,
+  subqueryRatings,
+} from "@/server/api/helpers";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
-import { db as database } from "@/server/db";
 import {
   events,
   recipe_bookmarks,
@@ -12,7 +18,7 @@ import {
 } from "@/server/db/schema";
 import { revalidateRecipeRating } from "@/server/revalidate";
 
-const revalidateRatedRecipe = async (db: typeof database, recipeId: number) => {
+const revalidateRatedRecipe = async (db: Database, recipeId: number) => {
   const recipe = await db.query.recipes.findFirst({
     columns: { slug: true },
     where: eq(recipes.id, recipeId),
@@ -21,23 +27,21 @@ const revalidateRatedRecipe = async (db: typeof database, recipeId: number) => {
   if (recipe) revalidateRecipeRating(recipe.slug);
 };
 
+const ownedBy = (
+  table: typeof recipe_bookmarks | typeof recipe_ratings,
+  recipeId: number,
+  userId: string,
+) => and(eq(table.recipeId, recipeId), eq(table.userId, userId));
+
 const lastViewedAt = sql<Date>`MAX(${events.createdAt})`;
 
 export const authenticatedRecipeRouter = createTRPCRouter({
   getRecentlyViewed: authenticatedProcedure.query(({ ctx }) => {
     return ctx.db
       .select({
-        id: recipes.id,
-        title: recipes.title,
-        description: recipes.description,
-        image: recipes.image,
-        difficulty: recipes.difficulty,
-        servings: recipes.servings,
-        slug: recipes.slug,
-        time: recipes.time,
+        ...recipeCardColumns,
         // Subqueries, because joining ratings would multiply the view rows
-        avgRating: sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as float)`,
-        ratingsCount: sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as int)`,
+        ...subqueryRatings,
         lastViewedAt,
       })
       .from(events)
@@ -67,7 +71,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   bookmarkRecipe: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
-      await assertPublishedRecipe(ctx.db, recipeId);
+      await assertPublished(ctx.db, "recipe", recipeId);
       await ctx.db
         .insert(recipe_bookmarks)
         .values({ recipeId, userId: ctx.user.id })
@@ -79,32 +83,19 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .mutation(async ({ ctx, input: recipeId }) => {
       await ctx.db
         .delete(recipe_bookmarks)
-        .where(
-          and(
-            eq(recipe_bookmarks.recipeId, recipeId),
-            eq(recipe_bookmarks.userId, ctx.user.id),
-          ),
-        );
+        .where(ownedBy(recipe_bookmarks, recipeId, ctx.user.id));
     }),
 
   getBookmarkedRecipes: authenticatedProcedure.query(async ({ ctx }) => {
     return await ctx.db
       .select({
-        id: recipes.id,
-        title: recipes.title,
-        description: recipes.description,
-        image: recipes.image,
-        difficulty: recipes.difficulty,
-        servings: recipes.servings,
-        slug: recipes.slug,
-        time: recipes.time,
-        avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-        ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
+        ...recipeCardColumns,
+        ...joinedRatings,
         bookmarkedAt: recipe_bookmarks.id,
       })
       .from(recipe_bookmarks)
       .innerJoin(recipes, eq(recipe_bookmarks.recipeId, recipes.id))
-      .leftJoin(recipe_ratings, eq(recipe_ratings.recipeId, recipes.id))
+      .leftJoin(recipe_ratings, ratingsJoin)
       .where(
         and(
           eq(recipe_bookmarks.userId, ctx.user.id),
@@ -121,12 +112,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
       const bookmark = await ctx.db
         .select({ id: recipe_bookmarks.id })
         .from(recipe_bookmarks)
-        .where(
-          and(
-            eq(recipe_bookmarks.recipeId, recipeId),
-            eq(recipe_bookmarks.userId, ctx.user.id),
-          ),
-        )
+        .where(ownedBy(recipe_bookmarks, recipeId, ctx.user.id))
         .limit(1);
 
       return bookmark.length > 0;
@@ -138,12 +124,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
       const rating = await ctx.db
         .select({ score: recipe_ratings.score })
         .from(recipe_ratings)
-        .where(
-          and(
-            eq(recipe_ratings.recipeId, recipeId),
-            eq(recipe_ratings.userId, ctx.user.id),
-          ),
-        )
+        .where(ownedBy(recipe_ratings, recipeId, ctx.user.id))
         .limit(1);
 
       return rating[0]?.score ?? null;
@@ -157,7 +138,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await assertPublishedRecipe(ctx.db, input.recipeId);
+      await assertPublished(ctx.db, "recipe", input.recipeId);
 
       await ctx.db
         .insert(recipe_ratings)
@@ -179,12 +160,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .mutation(async ({ ctx, input: recipeId }) => {
       await ctx.db
         .delete(recipe_ratings)
-        .where(
-          and(
-            eq(recipe_ratings.recipeId, recipeId),
-            eq(recipe_ratings.userId, ctx.user.id),
-          ),
-        );
+        .where(ownedBy(recipe_ratings, recipeId, ctx.user.id));
 
       await revalidateRatedRecipe(ctx.db, recipeId);
     }),

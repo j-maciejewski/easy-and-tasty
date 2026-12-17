@@ -50,58 +50,36 @@ interface TableState {
   pagination: { currentPage: number; itemsPerPage: number };
 }
 
-export const getRecipesTableInput = ({
-  query,
-  sort,
-  pagination,
-  status,
-}: TableState & { status: PublishStatus | undefined }) => ({
-  title: query,
-  orderBy: sort.key ?? "createdAt",
-  orderDir: sort.order,
-  page: pagination.currentPage,
-  limit: pagination.itemsPerPage,
-  status,
-});
+type StatusTableState = TableState & { status: PublishStatus | undefined };
 
-export const getArticlesTableInput = ({
-  query,
-  sort,
-  pagination,
-  status,
-}: TableState & { status: PublishStatus | undefined }) => ({
-  query,
+// Newest first until a column is sorted.
+const getBaseTableInput = ({ sort, pagination }: TableState) => ({
   orderBy: sort.key ?? "createdAt",
-  orderDir: sort.key ? sort.order : ("desc" as const),
-  page: pagination.currentPage,
-  limit: pagination.itemsPerPage,
-  status,
-});
-
-export const getCommentsTableInput = ({
-  query,
-  sort,
-  pagination,
-  type,
-}: TableState & { type: CommentType }) => ({
-  type,
-  query,
-  orderBy: sort.key ?? "createdAt",
-  orderDir: sort.key ? sort.order : ("desc" as const),
+  orderDir: sort.key ? sort.order : ("desc" as SortOrder),
   page: pagination.currentPage,
   limit: pagination.itemsPerPage,
 });
 
-export const getUsersTableInput = ({
-  query,
-  sort,
-  pagination,
-}: TableState) => ({
-  query,
-  orderBy: sort.key ?? "createdAt",
-  orderDir: sort.key ? sort.order : ("desc" as const),
-  page: pagination.currentPage,
-  limit: pagination.itemsPerPage,
+export const getRecipesTableInput = (state: StatusTableState) => ({
+  ...getBaseTableInput(state),
+  title: state.query,
+  orderDir: state.sort.order,
+  status: state.status,
+});
+
+export const getArticlesTableInput = (state: StatusTableState) => ({
+  ...getBaseTableInput(state),
+  query: state.query,
+  status: state.status,
+});
+
+export const getCommentsTableInput = (
+  state: TableState & { type: CommentType },
+) => ({ ...getBaseTableInput(state), type: state.type, query: state.query });
+
+export const getUsersTableInput = (state: TableState) => ({
+  ...getBaseTableInput(state),
+  query: state.query,
 });
 
 export const parseTableState = (searchParams: SearchParamsLike) => {

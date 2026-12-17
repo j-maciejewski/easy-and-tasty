@@ -1,6 +1,6 @@
 import { parseRecipeContent } from "@/utils";
 
-export type RecipeSections = {
+type RecipeSections = {
   before: string;
   /** The ingredients heading and everything under it, sub-headings included */
   ingredients: string;

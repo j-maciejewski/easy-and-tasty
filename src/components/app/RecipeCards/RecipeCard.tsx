@@ -12,31 +12,29 @@ export interface RecipeCardProps {
   /** Load the image eagerly at high priority, for cards likely above the fold */
   priority?: boolean;
 }
-export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => {
-  return (
-    <Link
-      data-shared-image-scope
-      href={`/recipe/${recipe.slug}`}
-      className="group block rounded-2xl outline-offset-4"
-    >
-      <SharedImage name={getImageTransitionName(`recipe/${recipe.slug}`)}>
-        <div className="bg-muted aspect-4/3 overflow-hidden rounded-2xl">
-          <RetryImage
-            src={recipe.image}
-            width={480}
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-            height={360}
-            alt={recipe.title}
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : undefined}
-            className="size-full object-cover"
-          />
-        </div>
-      </SharedImage>
-      <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-lg leading-snug font-medium decoration-2 underline-offset-4 group-hover:underline">
-        {recipe.title}
-      </h3>
-      <RecipeMeta recipe={recipe} className="mt-1.5" />
-    </Link>
-  );
-};
+export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => (
+  <Link
+    data-shared-image-scope
+    href={`/recipe/${recipe.slug}`}
+    className="group block rounded-2xl outline-offset-4"
+  >
+    <SharedImage name={getImageTransitionName(`recipe/${recipe.slug}`)}>
+      <div className="bg-muted aspect-4/3 overflow-hidden rounded-2xl">
+        <RetryImage
+          src={recipe.image}
+          width={480}
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          height={360}
+          alt={recipe.title}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          className="size-full object-cover"
+        />
+      </div>
+    </SharedImage>
+    <h3 className="font-display decoration-primary mt-3 line-clamp-2 text-lg leading-snug font-medium decoration-2 underline-offset-4 group-hover:underline">
+      {recipe.title}
+    </h3>
+    <RecipeMeta recipe={recipe} className="mt-1.5" />
+  </Link>
+);

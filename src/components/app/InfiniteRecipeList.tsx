@@ -3,25 +3,19 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
 
-import type { RouterOutputs } from "@/trpc/react";
-import { api } from "@/trpc/react";
+import { api, type RouterOutputs } from "@/trpc/react";
 
 import { RecipeGrid } from "./RecipeGrid";
 import { RecipeGridSkeleton } from "./RecipeGridSkeleton";
+import { useLoadMore } from "./useLoadMore";
 
 type RecipesPage = RouterOutputs["public"]["recipe"]["getInfiniteAllRecipes"];
 type RecipeSortBy = "createdAt" | "title";
 
-export type InfiniteRecipeListProps = (
-  | {
-      type: "all";
-    }
-  | {
-      slug: string;
-      type: "cuisine" | "category";
-    }
+type InfiniteRecipeListProps = (
+  | { type: "all" }
+  | { slug: string; type: "cuisine" | "category" }
 ) & {
   /** Server-fetched first page for each sort order */
   initialPages?: Record<RecipeSortBy, RecipesPage>;
@@ -29,13 +23,17 @@ export type InfiniteRecipeListProps = (
 
 export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   const searchParams = useSearchParams();
-  const loadMoreRef = useRef<HTMLDivElement>(null);
   const sortBy: RecipeSortBy =
     searchParams.get("sortBy") === "title" ? "title" : "createdAt";
   const initialPage = props.initialPages?.[sortBy];
-  const initialData = initialPage
-    ? { pages: [initialPage], pageParams: [undefined] }
-    : undefined;
+  const queryOptions = {
+    getNextPageParam: (lastPage: RecipesPage) =>
+      lastPage.nextCursor ?? undefined,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [undefined] }
+      : undefined,
+    placeholderData: keepPreviousData,
+  };
 
   const {
     data: recipes,
@@ -47,53 +45,20 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     hasNextPage,
   } = props.type === "all"
     ? api.public.recipe.getInfiniteAllRecipes.useInfiniteQuery(
-        {
-          sortBy,
-        },
-        {
-          getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-          initialData,
-          placeholderData: keepPreviousData,
-        },
+        { sortBy },
+        queryOptions,
       )
     : api.public.recipe[
         props.type === "category"
           ? "getInfiniteRecipesByCategory"
           : "getInfiniteRecipesByCuisine"
-      ].useInfiniteQuery(
-        {
-          slug: props.slug,
-          sortBy,
-        },
-        {
-          getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-          initialData,
-          placeholderData: keepPreviousData,
-        },
-      );
+      ].useInfiniteQuery({ slug: props.slug, sortBy }, queryOptions);
 
-  useEffect(() => {
-    const loadMore = loadMoreRef.current;
-
+  const loadMoreRef = useLoadMore(
+    fetchNextPage,
     // Placeholder pages belong to the previous sort, so their cursor is meaningless here
-    if (!loadMore || !hasNextPage || isFetchingNextPage || isPlaceholderData) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          fetchNextPage();
-        }
-      },
-      { rootMargin: "400px" },
-    );
-
-    observer.observe(loadMore);
-    return () => {
-      observer.disconnect();
-    };
-  }, [hasNextPage, isFetchingNextPage, isPlaceholderData, fetchNextPage]);
+    !!hasNextPage && !isFetchingNextPage && !isPlaceholderData,
+  );
 
   if (isLoading) {
     return <RecipeGridSkeleton />;

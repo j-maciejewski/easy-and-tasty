@@ -21,38 +21,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs } =
     await getSitemapSlugs();
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      changeFrequency: "daily",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}${Path.ARTICLES}`,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}${Path.ALL_RECIPES}`,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}${Path.CATEGORIES}`,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}${Path.CUISINES}`,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    ...[Path.FAQ, Path.CONTACT, Path.PRIVACY_POLICY].map((path) => ({
-      url: `${baseUrl}${path}`,
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-    })),
-  ];
+  const staticRoutes = (
+    [
+      ["", "daily", 1],
+      [Path.ARTICLES, "daily", 0.9],
+      [Path.ALL_RECIPES, "daily", 0.9],
+      [Path.CATEGORIES, "weekly", 0.8],
+      [Path.CUISINES, "weekly", 0.8],
+      [Path.FAQ, "yearly", 0.3],
+      [Path.CONTACT, "yearly", 0.3],
+      [Path.PRIVACY_POLICY, "yearly", 0.3],
+    ] as const
+  ).map(([path, changeFrequency, priority]) => ({
+    url: `${baseUrl}${path}`,
+    changeFrequency,
+    priority,
+  }));
 
   const recipeRoutes: MetadataRoute.Sitemap = recipesSlugs.map((recipe) => ({
     url: `${baseUrl}${Path.RECIPE}/${recipe.slug}`,
@@ -61,21 +45,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const categoryRoutes: MetadataRoute.Sitemap = categoriesSlugs.map(
-    ({ slug }) => ({
-      url: `${baseUrl}${Path.CATEGORIES}/${slug}`,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    }),
-  );
-
-  const cuisineRoutes: MetadataRoute.Sitemap = cuisinesSlugs.map(
-    ({ slug }) => ({
-      url: `${baseUrl}${Path.CUISINES}/${slug}`,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    }),
-  );
+  const taxonomyRoutes: MetadataRoute.Sitemap = [
+    ...categoriesSlugs.map(({ slug }) => `${Path.CATEGORIES}/${slug}`),
+    ...cuisinesSlugs.map(({ slug }) => `${Path.CUISINES}/${slug}`),
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
 
   const articleRoutes: MetadataRoute.Sitemap = articlesSlugs.map((article) => ({
     url: `${baseUrl}/${article.slug}`,
@@ -87,8 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticRoutes,
     ...recipeRoutes,
-    ...categoryRoutes,
-    ...cuisineRoutes,
+    ...taxonomyRoutes,
     ...articleRoutes,
   ];
 }
