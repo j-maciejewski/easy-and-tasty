@@ -88,11 +88,11 @@ const Section = ({ title, action, children }: SectionProps) => (
   </section>
 );
 
-interface BrowseChipsProps {
+interface CloseProps {
   handleClose: () => void;
 }
 
-const BrowseChips = ({ handleClose }: BrowseChipsProps) => {
+const BrowseChips = ({ handleClose }: CloseProps) => {
   const { data: categories } = api.public.category.getCategories.useQuery();
   const { data: cuisines } = api.public.cuisine.getCuisines.useQuery();
 
@@ -142,11 +142,7 @@ const ResultSkeleton = () => (
   </ul>
 );
 
-interface MobileSearchProps {
-  handleClose: () => void;
-}
-
-export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
+export const MobileSearch = ({ handleClose }: CloseProps) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -189,18 +185,9 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
     isSearchable &&
     (trimmedQuery !== trimmedDebounced || (isFetching && !data));
 
-  const saveRecentSearch = (term: string) => {
-    const next = [
-      term,
-      ...recentSearches.filter((s) => s.toLowerCase() !== term.toLowerCase()),
-    ].slice(0, MAX_RECENT_SEARCHES);
+  const updateRecentSearches = (next: string[]) => {
     setRecentSearches(next);
     writeRecentSearches(next);
-  };
-
-  const clearRecentSearches = () => {
-    setRecentSearches([]);
-    writeRecentSearches([]);
   };
 
   const fillQuery = (term: string) => {
@@ -209,14 +196,15 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
     inputRef.current?.focus();
   };
 
-  const clearQuery = () => {
-    setQuery("");
-    setDebouncedValue("");
-    inputRef.current?.focus();
-  };
-
   const openResultsPage = () => {
-    saveRecentSearch(trimmedQuery);
+    updateRecentSearches(
+      [
+        trimmedQuery,
+        ...recentSearches.filter(
+          (s) => s.toLowerCase() !== trimmedQuery.toLowerCase(),
+        ),
+      ].slice(0, MAX_RECENT_SEARCHES),
+    );
     handleClose();
   };
 
@@ -248,7 +236,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
               action={
                 <button
                   type="button"
-                  onClick={clearRecentSearches}
+                  onClick={() => updateRecentSearches([])}
                   className="text-primary focus-visible:ring-ring/50 -my-1 -mr-2 h-10 rounded-full px-2 text-sm font-medium outline-none focus-visible:ring-[3px]"
                 >
                   Clear
@@ -322,10 +310,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
             <li key={recipe.id}>
               <Link
                 href={`/recipe/${recipe.slug}`}
-                onClick={() => {
-                  saveRecentSearch(trimmedQuery);
-                  handleClose();
-                }}
+                onClick={openResultsPage}
                 className="hover:bg-muted active:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-2xl px-2 py-2 outline-none focus-visible:ring-[3px]"
               >
                 <RetryImage
@@ -412,7 +397,7 @@ export const MobileSearch = ({ handleClose }: MobileSearchProps) => {
           {query.length > 0 && (
             <button
               type="button"
-              onClick={clearQuery}
+              onClick={() => fillQuery("")}
               aria-label="Clear search"
               className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full"
             >

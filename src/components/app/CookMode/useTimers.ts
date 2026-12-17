@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 export type CookTimer = {
   id: number;
   label: string;
-  step: number;
   seconds: number;
   /** Set while running; timers count against the clock, not ticks */
   endsAt: number | null;
@@ -93,7 +92,7 @@ export function useTimers({ onDone }: { onDone: (timer: CookTimer) => void }) {
       ...timer,
       remainingSeconds: remainingMs(timer, now) / 1000,
     })),
-    start: (label: string, seconds: number, step: number) => {
+    start: (label: string, seconds: number) => {
       unlockAudio();
       const startedAt = Date.now();
       setNow(startedAt);
@@ -102,7 +101,6 @@ export function useTimers({ onDone }: { onDone: (timer: CookTimer) => void }) {
         {
           id: nextId.current++,
           label,
-          step,
           seconds,
           endsAt: startedAt + seconds * 1000,
           remaining: seconds * 1000,

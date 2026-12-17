@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
-export type Theme = "light" | "dark" | "system";
+type Theme = "light" | "dark" | "system";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -17,31 +10,12 @@ interface ThemeContextValue {
   setTheme: (theme: Theme) => void;
 }
 
-export interface ThemeProviderProps {
-  children: React.ReactNode;
-  defaultTheme?: Theme;
-  enableSystem?: boolean;
-  attribute?: "class";
-}
-
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "theme";
 
-function getSystemTheme(): "light" | "dark" {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  const {
-    defaultTheme = "system",
-    enableSystem = true,
-    attribute = "class",
-  } = props;
-
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setThemeState] = useState<Theme>("system");
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -57,37 +31,29 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 
     const applyTheme = () => {
       const nextResolved =
-        theme === "system" && enableSystem ? getSystemTheme() : theme;
+        theme === "system" ? (media.matches ? "dark" : "light") : theme;
 
-      setResolvedTheme(nextResolved === "dark" ? "dark" : "light");
-
-      if (attribute === "class") {
-        const root = document.documentElement;
-
-        root.classList.remove("light", "dark");
-        root.classList.add(nextResolved);
-      }
+      setResolvedTheme(nextResolved);
+      document.documentElement.classList.remove("light", "dark");
+      document.documentElement.classList.add(nextResolved);
     };
 
     applyTheme();
     media.addEventListener("change", applyTheme);
 
-    return () => {
-      media.removeEventListener("change", applyTheme);
-    };
-  }, [attribute, enableSystem, theme]);
+    return () => media.removeEventListener("change", applyTheme);
+  }, [theme]);
 
-  const setTheme = useCallback((nextTheme: Theme) => {
+  const setTheme = (nextTheme: Theme) => {
     setThemeState(nextTheme);
     localStorage.setItem(STORAGE_KEY, nextTheme);
-  }, []);
+  };
 
-  const value = useMemo(
-    () => ({ theme, resolvedTheme, setTheme }),
-    [theme, resolvedTheme, setTheme],
+  return (
+    <ThemeContext value={{ theme, resolvedTheme, setTheme }}>
+      {children}
+    </ThemeContext>
   );
-
-  return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
 export function useTheme() {

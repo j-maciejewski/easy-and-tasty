@@ -1,9 +1,9 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useEffect, useRef } from "react";
 
 import { RecipeGrid } from "@/components/app";
+import { useLoadMore } from "@/components/app/useLoadMore";
 import { Button } from "@/components/ui";
 import { api, type RouterOutputs } from "@/trpc/react";
 
@@ -20,8 +20,6 @@ export const SearchResults = ({
   pageSize,
   initialPage,
 }: SearchResultsProps) => {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-
   const {
     data,
     fetchNextPage,
@@ -36,29 +34,12 @@ export const SearchResults = ({
     },
   );
 
-  useEffect(() => {
-    const loadMore = loadMoreRef.current;
-    // After a failed page the button below retries, rather than the observer
-    // refiring straight away
-    if (
-      !loadMore ||
-      !hasNextPage ||
-      isFetchingNextPage ||
-      isFetchNextPageError
-    ) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) fetchNextPage();
-      },
-      { rootMargin: "400px" },
-    );
-
-    observer.observe(loadMore);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+  // After a failed page the button below retries, rather than the observer
+  // refiring straight away
+  const loadMoreRef = useLoadMore(
+    fetchNextPage,
+    hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
+  );
 
   return (
     <>

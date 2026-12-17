@@ -1,29 +1,24 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 
 import { resetPassword } from "@/actions/auth";
-import { Alert, AlertDescription, Button, Label } from "@/components/ui";
+import { Button, Label } from "@/components/ui";
 import { Path } from "@/config/paths";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
 import { AuthLink } from "./AuthLink";
+import { FieldErrors, FormAlert } from "./shared";
 
-interface NewPasswordFormProps {
-  token: string;
-}
-
-export const NewPasswordForm = ({ token }: NewPasswordFormProps) => {
+export const NewPasswordForm = ({ token }: { token: string }) => {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(
     resetPassword,
     undefined,
   );
   const formError = state?.errors?._form?.[0];
-  const passwordErrors = state?.errors?.password;
 
   useEffect(() => {
     if (state?.success) router.push(`${Path.LOGIN}?reset=true`);
@@ -36,24 +31,17 @@ export const NewPasswordForm = ({ token }: NewPasswordFormProps) => {
       description="Choose a new password for your account."
     >
       {formError && (
-        <Alert variant="destructive" className="mb-4">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            {formError}{" "}
-            <AuthLink text="Request a new link" href={Path.RESET_PASSWORD} />
-          </AlertDescription>
-        </Alert>
+        <FormAlert variant="error">
+          {formError}{" "}
+          <AuthLink text="Request a new link" href={Path.RESET_PASSWORD} />
+        </FormAlert>
       )}
       <form className="grid gap-4" action={formAction}>
         <input type="hidden" name="token" value={token} />
         <div className="grid gap-2">
           <Label htmlFor="password">New password</Label>
           <AuthInput name="password" type="password" required />
-          {passwordErrors?.map((message) => (
-            <p key={message} className="text-destructive text-sm">
-              {message}
-            </p>
-          ))}
+          <FieldErrors messages={state?.errors?.password} />
         </div>
         <Button
           type="submit"

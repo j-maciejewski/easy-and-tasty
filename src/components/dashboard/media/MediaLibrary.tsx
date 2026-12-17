@@ -2,7 +2,7 @@
 
 import { keepPreviousData } from "@tanstack/react-query";
 import { ImageOff, Trash2 } from "lucide-react";
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import { toast } from "sonner";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals";
@@ -30,6 +30,7 @@ import {
   getTableEmptyState,
   SearchBar,
   TableToolbar,
+  useSyncTotalItems,
 } from "../tables/shared";
 import { MediaDetailsSheet } from "./MediaDetailsSheet";
 import { MediaGrid } from "./MediaGrid";
@@ -50,8 +51,7 @@ export const MediaLibrary = () => {
   const { query, setQuery, debouncedQuery, clearQuery } =
     useDebouncedSearchQuery();
   const { filter, setFilter, clearFilter } = useMediaFilter();
-  const { pagination, setTotalItemsCount, handleChangePage } =
-    use(PaginationContext)!;
+  const { pagination } = use(PaginationContext)!;
 
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const {
@@ -83,18 +83,7 @@ export const MediaLibrary = () => {
   const activeItem = items.find(({ key }) => key === activeKey) ?? null;
   const unusedCount = data?.counts.unused ?? 0;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react when the total changes
-  useEffect(() => {
-    if (!data) return;
-
-    setTotalItemsCount(data.total);
-
-    if (
-      pagination.currentPage > 1 &&
-      (pagination.currentPage - 1) * pagination.itemsPerPage >= data.total
-    )
-      handleChangePage(1);
-  }, [data?.total]);
+  useSyncTotalItems(data?.total, { toFirstPage: true });
 
   const toggleSelect = ({ key }: MediaItem) =>
     setSelectedKeys(

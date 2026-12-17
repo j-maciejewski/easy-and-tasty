@@ -1,103 +1,33 @@
 import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
-import { Metadata } from "next";
 import Link from "next/link";
 
 import {
-  ArticlesList,
-  Banner,
-  FullWidthWrapper,
-  RecipeCard,
-  RecipeCardFull,
-  RecipesCarousel,
   RecipesGroupPreview,
-  RecipesList,
-  ScrollableRecipes,
   SectionHeading,
   TaxonomyGrid,
 } from "@/components/app";
-import { Separator } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { HomeSection } from "@/constants";
-import { APP_DESCRIPTION } from "@/consts";
+import type { HomeSection } from "@/constants";
 import {
-  getArticlesForSection,
   getCategories,
   getCuisines,
   getHomeSections,
-  getRecipesForSection,
-  getSeo,
+  getSeoMetadata,
 } from "@/lib/data";
-import { parseMetadata } from "@/lib/metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSeo("home");
+import { loadSectionFeeds, renderFeedSection } from "./sections";
 
-  if (!seo) return parseMetadata("Home", APP_DESCRIPTION, "");
+export const generateMetadata = () => getSeoMetadata("home", "Home", "");
 
-  return parseMetadata(seo.title ?? "Home", seo.description, "", seo.image);
-}
+const ctaToneClasses: Record<"tomato" | "sage" | "amber", string> = {
+  tomato: "bg-primary text-primary-foreground",
+  sage: "bg-basil text-white",
+  amber: "bg-saffron text-ink",
+};
 
 export default async function () {
   const homeSections = await getHomeSections();
-
-  const recipesBySection = new Map<
-    string,
-    Awaited<ReturnType<typeof getRecipesForSection>>
-  >();
-
-  const articlesBySection = new Map<
-    string,
-    Awaited<ReturnType<typeof getArticlesForSection>>
-  >();
-
-  const recipeSectionsLoaded = Promise.all(
-    homeSections.map(async (section) => {
-      if (
-        section.type !== "recipe_full_card" &&
-        section.type !== "recipe_grid" &&
-        section.type !== "recipe_carousel" &&
-        section.type !== "scrollable_recipes" &&
-        section.type !== "recipes_list"
-      ) {
-        return;
-      }
-
-      const requestedLimit =
-        section.type === "recipe_grid"
-          ? Math.max(
-              section.recipeFeed?.limit ?? 6,
-              section.offset + section.limit,
-            )
-          : (section.recipeFeed?.limit ?? 6);
-
-      const recipes = await getRecipesForSection(section.id, {
-        mode: section.recipeFeed?.mode ?? "random",
-        recipeIds: (section.recipeFeed?.recipeIds ?? []).slice(0, 24),
-        limit: requestedLimit,
-      });
-
-      recipesBySection.set(section.id, recipes);
-
-      return;
-    }),
-  );
-
-  const articleSectionsLoaded = Promise.all(
-    homeSections.map(async (section) => {
-      if (section.type !== "articles_list") {
-        return;
-      }
-
-      const articles = await getArticlesForSection(section.id, {
-        mode: section.articleFeed?.mode ?? "most_recent",
-        articleIds: (section.articleFeed?.articleIds ?? []).slice(0, 24),
-        limit: section.articleFeed?.limit ?? 6,
-      });
-
-      articlesBySection.set(section.id, articles);
-    }),
-  );
 
   const usesTaxonomy = (taxonomy: "categories" | "cuisines") =>
     homeSections.some(
@@ -107,85 +37,16 @@ export default async function () {
         section.taxonomy === taxonomy,
     );
 
-  const [categories, cuisines] = await Promise.all([
+  const [categories, cuisines, feeds] = await Promise.all([
     usesTaxonomy("categories") ? getCategories() : [],
     usesTaxonomy("cuisines") ? getCuisines() : [],
-    recipeSectionsLoaded,
-    articleSectionsLoaded,
+    loadSectionFeeds(homeSections),
   ]);
 
   const taxonomyItems = { categories, cuisines };
 
-  const ctaToneClasses: Record<"tomato" | "sage" | "amber", string> = {
-    tomato: "bg-primary text-primary-foreground",
-    sage: "bg-basil text-white",
-    amber: "bg-saffron text-ink",
-  };
-
   function renderSection(section: HomeSection, index: number) {
     switch (section.type) {
-      case "banner":
-        return (
-          <FullWidthWrapper key={section.id} className="first:-mt-4">
-            <Banner
-              title={section.title}
-              text={section.text}
-              image={section.image}
-              href={section.href}
-              priority={index === 0}
-            />
-          </FullWidthWrapper>
-        );
-      case "recipe_full_card": {
-        const recipes = recipesBySection.get(section.id) ?? [];
-        if (!recipes.length) return null;
-
-        return (
-          <div key={section.id} className="space-y-6">
-            {recipes.map((recipe) => (
-              <RecipeCardFull key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        );
-      }
-      case "recipe_grid": {
-        const recipes = recipesBySection.get(section.id) ?? [];
-        const recipeGrid = recipes?.slice(
-          section.offset,
-          section.offset + section.limit,
-        );
-
-        if (!recipeGrid?.length) return null;
-
-        return (
-          <div
-            key={section.id}
-            className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {recipeGrid.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-        );
-      }
-      case "recipe_carousel": {
-        const recipes = recipesBySection.get(section.id) ?? [];
-        return recipes ? (
-          <RecipesCarousel key={section.id} recipes={recipes} />
-        ) : null;
-      }
-      case "articles_list": {
-        const articles = articlesBySection.get(section.id) ?? [];
-
-        return (
-          <ArticlesList
-            key={section.id}
-            heading={section.heading}
-            subheading={section.subheading}
-            articles={articles}
-          />
-        );
-      }
       case "cta":
         return (
           <section
@@ -214,30 +75,6 @@ export default async function () {
             </Link>
           </section>
         );
-      case "scrollable_recipes": {
-        const recipes = recipesBySection.get(section.id) ?? [];
-        return recipes ? (
-          <ScrollableRecipes
-            key={section.id}
-            recipes={recipes}
-            heading={section.heading}
-            subheading={section.subheading}
-          />
-        ) : null;
-      }
-      case "separator":
-        return <Separator key={section.id} orientation="horizontal" />;
-      case "recipes_list": {
-        const recipes = recipesBySection.get(section.id) ?? [];
-        return recipes ? (
-          <RecipesList
-            key={section.id}
-            heading={section.heading}
-            subheading={section.subheading}
-            recipes={recipes}
-          />
-        ) : null;
-      }
       case "taxonomy_grid": {
         const items = taxonomyItems[section.taxonomy].slice(0, section.limit);
         if (!items.length) return null;
@@ -264,12 +101,17 @@ export default async function () {
           <RecipesGroupPreview key={section.id} category={group} />
         );
       }
+      default:
+        return renderFeedSection(section, index, feeds, {
+          banner: "first:-mt-4",
+          grid: "grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3",
+        });
     }
   }
 
   return (
     <div className="flex w-full grow flex-col gap-14 md:gap-20">
-      {homeSections.map((section, index) => renderSection(section, index))}
+      {homeSections.map(renderSection)}
     </div>
   );
 }

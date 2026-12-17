@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { Skeleton } from "@/components/ui";
 
-export interface ImageUploadPreviewProps {
+interface ImageUploadPreviewProps {
   value?: string;
   alt: string;
   inputId: string;

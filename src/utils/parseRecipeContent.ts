@@ -1,4 +1,4 @@
-export type ParsedRecipeContent = {
+type ParsedRecipeContent = {
   ingredients: string[];
   instructions: string[];
 };

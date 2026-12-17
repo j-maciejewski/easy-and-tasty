@@ -8,6 +8,17 @@ import { EngagementFunnel } from "./EngagementFunnel";
 import { ExportCsvButton } from "./ExportCsvButton";
 import { formatNumber } from "./utils";
 
+const toBars = <T,>(
+  items: T[],
+  getLabel: (item: T) => string,
+  getValue: (item: T) => number,
+) =>
+  items.map((item) => ({
+    key: getLabel(item),
+    label: getLabel(item),
+    value: getValue(item),
+  }));
+
 export const InsightsSection = ({
   entityType,
 }: {
@@ -51,11 +62,11 @@ export const InsightsSection = ({
             title="Traffic sources"
             description="Where views came from, last 30 days"
             emptyText="No views in the last 30 days"
-            items={data.sources.map((source) => ({
-              key: source.source,
-              label: source.source,
-              value: source.views,
-            }))}
+            items={toBars(
+              data.sources,
+              (item) => item.source,
+              (item) => item.views,
+            )}
           />
           <BarList
             title="Trending"
@@ -75,42 +86,42 @@ export const InsightsSection = ({
                 title="Views by category"
                 description="Last 30 days"
                 emptyText="No views in the last 30 days"
-                items={data.categoryViews.map((category) => ({
-                  key: category.name,
-                  label: category.name,
-                  value: category.views,
-                }))}
+                items={toBars(
+                  data.categoryViews,
+                  (item) => item.name,
+                  (item) => item.views,
+                )}
               />
               <BarList
                 title="Views by cuisine"
                 description="Last 30 days"
                 emptyText="No views in the last 30 days"
-                items={data.cuisineViews.map((cuisine) => ({
-                  key: cuisine.name,
-                  label: cuisine.name,
-                  value: cuisine.views,
-                }))}
+                items={toBars(
+                  data.cuisineViews,
+                  (item) => item.name,
+                  (item) => item.views,
+                )}
               />
               <div className="space-y-4">
                 <BarList
                   title="Top searches"
                   description="Last 30 days"
                   emptyText="No searches in the last 30 days"
-                  items={data.topSearches.map((search) => ({
-                    key: search.term,
-                    label: search.term,
-                    value: search.count,
-                  }))}
+                  items={toBars(
+                    data.topSearches,
+                    (item) => item.term,
+                    (item) => item.count,
+                  )}
                 />
                 <BarList
                   title="Searches with no results"
                   description="Ideas for recipes to write next"
                   emptyText="Every search found something"
-                  items={data.zeroResultSearches.map((search) => ({
-                    key: search.term,
-                    label: search.term,
-                    value: search.count,
-                  }))}
+                  items={toBars(
+                    data.zeroResultSearches,
+                    (item) => item.term,
+                    (item) => item.count,
+                  )}
                 />
               </div>
             </>

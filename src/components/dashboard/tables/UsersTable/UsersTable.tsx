@@ -1,30 +1,25 @@
 "use client";
 
 import { keepPreviousData } from "@tanstack/react-query";
-import { use, useEffect } from "react";
+import { use } from "react";
 
-import { DataTable } from "@/components/dashboard/DataTable";
-import { ErrorCatcher } from "@/components/dashboard/ErrorCatcher";
 import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { Badge } from "@/components/ui";
 import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
 import {
   getUsersTableInput,
-  useColumnsToggler,
   useDebouncedSearchQuery,
   useModalAction,
   useUsersActions,
 } from "@/utils/dashboard";
 
 import {
-  ActiveFilter,
-  ColumnsToggler,
   DateCell,
-  SearchBar,
   TableColumn,
   TableDropdownActions,
-  TableToolbar,
+  TableShell,
+  useSyncTotalItems,
 } from "../shared";
 
 type UserModalAction = {
@@ -33,18 +28,16 @@ type UserModalAction = {
 };
 
 export const UsersTable = () => {
-  const { pagination, sort, handleChangePage, setTotalItemsCount } =
-    use(PaginationContext)!;
-  const { query, setQuery, debouncedQuery, clearQuery } =
-    useDebouncedSearchQuery(() => handleChangePage(1));
+  const { pagination, sort, handleChangePage } = use(PaginationContext)!;
+  const search = useDebouncedSearchQuery(() => handleChangePage(1));
 
   const {
     data: users,
-    isLoading: usersLoading,
-    isFetching: usersFetching,
-    error: usersError,
+    isLoading,
+    isFetching,
+    error,
   } = api.authorized.user.getUsers.useQuery(
-    getUsersTableInput({ query: debouncedQuery, sort, pagination }),
+    getUsersTableInput({ query: search.debouncedQuery, sort, pagination }),
     { placeholderData: keepPreviousData },
   );
 
@@ -52,23 +45,7 @@ export const UsersTable = () => {
   const { action, setAction, clearAction } = useModalAction<UserModalAction>();
   const { handleSetUserRole, handleDeleteUser } = useUsersActions();
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only react to new result data
-  useEffect(() => {
-    if (!users?.pagination) return;
-
-    const { hitsCount } = users.pagination;
-    setTotalItemsCount(hitsCount);
-
-    // Deleting the last row(s) of the last page leaves the current page empty;
-    // jump to the last page that still has data.
-    if (
-      pagination.currentPage > 1 &&
-      (pagination.currentPage - 1) * pagination.itemsPerPage >= hitsCount
-    )
-      handleChangePage(
-        Math.max(1, Math.ceil(hitsCount / pagination.itemsPerPage)),
-      );
-  }, [users]);
+  useSyncTotalItems(users?.pagination?.hitsCount, { trigger: users });
 
   type UserItem = NonNullable<typeof users>["results"][number];
 
@@ -136,88 +113,51 @@ export const UsersTable = () => {
     },
   ];
 
-  const { hiddenColumns, toggleColumn } = useColumnsToggler(
-    columns
-      .filter(({ defaultHidden }) => defaultHidden)
-      .map(({ label }) => label),
-  );
-
   const actionUserName = action?.user.name || "this user";
 
   return (
-    <ErrorCatcher errors={[usersError] as (Error | null)[]}>
-      <div>
-        <TableToolbar
-          search={
-            <SearchBar
-              placeholder="Search users"
-              value={query}
-              onChange={setQuery}
-            />
-          }
-          actions={
-            <ColumnsToggler
-              columnNames={columns.map(({ label }) => label)}
-              hiddenColumns={hiddenColumns}
-              toggleColumn={toggleColumn}
-            />
-          }
-        />
-        <div className="mb-6 empty:hidden">
-          {debouncedQuery && (
-            <ActiveFilter
-              content={<>Query: {debouncedQuery}</>}
-              onClear={clearQuery}
-            />
-          )}
-        </div>
-
-        <DataTable
-          isLoading={usersLoading}
-          isFetching={usersFetching}
-          hiddenColumns={hiddenColumns}
-          columns={columns}
-          data={users?.results ?? []}
-          getRowKey={({ id }) => id}
-        />
-
-        <GenericConfirmModal
-          open={action?.type === "role"}
-          title={
-            action?.user.role === "editor"
-              ? `Make ${actionUserName} a viewer?`
-              : `Make ${actionUserName} an editor?`
-          }
-          description={
-            action?.user.role === "editor"
-              ? "They will lose access to the dashboard."
-              : "They will get full access to the dashboard, including managing content and users."
-          }
-          handleClose={clearAction}
-          handleConfirm={async () => {
-            if (action?.type !== "role") return;
+    <TableShell
+      search={search}
+      searchPlaceholder="Search users"
+      error={error}
+      isLoading={isLoading}
+      isFetching={isFetching}
+      columns={columns}
+      data={users?.results ?? []}
+    >
+      <GenericConfirmModal
+        open={action?.type === "role"}
+        title={
+          action?.user.role === "editor"
+            ? `Make ${actionUserName} a viewer?`
+            : `Make ${actionUserName} an editor?`
+        }
+        description={
+          action?.user.role === "editor"
+            ? "They will lose access to the dashboard."
+            : "They will get full access to the dashboard, including managing content and users."
+        }
+        handleClose={clearAction}
+        handleConfirm={async () => {
+          if (action?.type === "role")
             await handleSetUserRole(
               action.user,
               action.user.role === "editor" ? "viewer" : "editor",
             );
-            clearAction();
-          }}
-        />
+        }}
+      />
 
-        <GenericConfirmModal
-          open={action?.type === "delete"}
-          title={`Delete ${actionUserName}?`}
-          description="The account will be permanently deleted, along with all of its comments, ratings and bookmarks. This action cannot be undone."
-          confirmText="Delete"
-          confirmVariant="destructive"
-          handleClose={clearAction}
-          handleConfirm={async () => {
-            if (action?.type !== "delete") return;
-            await handleDeleteUser(action.user);
-            clearAction();
-          }}
-        />
-      </div>
-    </ErrorCatcher>
+      <GenericConfirmModal
+        open={action?.type === "delete"}
+        title={`Delete ${actionUserName}?`}
+        description="The account will be permanently deleted, along with all of its comments, ratings and bookmarks. This action cannot be undone."
+        confirmText="Delete"
+        confirmVariant="destructive"
+        handleClose={clearAction}
+        handleConfirm={async () => {
+          if (action?.type === "delete") await handleDeleteUser(action.user);
+        }}
+      />
+    </TableShell>
   );
 };

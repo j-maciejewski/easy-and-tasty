@@ -1,34 +1,46 @@
-import { asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
-  article_comment_likes,
-  article_comments,
-  articles,
-  comment_likes,
-  comments,
-  recipes,
-  users,
-} from "@/server/db/schema";
+  commentSources,
+  type Database,
+  direction,
+  orderInput,
+  pageInput,
+  toPagination,
+} from "@/server/api/helpers";
+import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { users } from "@/server/db/schema";
 
 const commentTypeSchema = z.enum(["recipe", "article"]);
 
-const commentSources = {
-  recipe: {
-    comments,
-    likes: comment_likes,
-    likeCommentId: comment_likes.commentId,
-    target: recipes,
-    targetId: comments.recipeId,
-  },
-  article: {
-    comments: article_comments,
-    likes: article_comment_likes,
-    likeCommentId: article_comment_likes.articleCommentId,
-    target: articles,
-    targetId: article_comments.articleId,
-  },
+const deleteWhere = (
+  db: Database,
+  type: z.infer<typeof commentTypeSchema>,
+  where: (source: (typeof commentSources)[typeof type]) => SQL,
+) => {
+  const source = commentSources[type];
+
+  return db.transaction(async (tx) => {
+    await tx
+      .delete(source.likes)
+      .where(
+        inArray(
+          source.likeCommentId,
+          tx
+            .select({ id: source.comments.id })
+            .from(source.comments)
+            .where(where(source)),
+        ),
+      );
+
+    const deleted = await tx
+      .delete(source.comments)
+      .where(where(source))
+      .returning({ id: source.comments.id });
+
+    return { count: deleted.length };
+  });
 };
 
 export const authorizedCommentRouter = createTRPCRouter({
@@ -37,10 +49,8 @@ export const authorizedCommentRouter = createTRPCRouter({
       z.object({
         type: commentTypeSchema,
         query: z.string().optional(),
-        orderBy: z.string().optional().default("createdAt"),
-        orderDir: z.enum(["desc", "asc"]).optional().default("desc"),
-        page: z.number().optional().default(1),
-        limit: z.number().optional().default(10),
+        ...orderInput,
+        ...pageInput,
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -91,7 +101,7 @@ export const authorizedCommentRouter = createTRPCRouter({
           .where(where)
           .groupBy(source.comments.id, source.target.id, users.id)
           .orderBy(
-            input.orderDir === "desc" ? desc(sortColumn) : asc(sortColumn),
+            direction(sortColumn, input.orderDir),
             desc(source.comments.id),
           )
           .offset((input.page - 1) * input.limit)
@@ -104,15 +114,13 @@ export const authorizedCommentRouter = createTRPCRouter({
           .where(where),
       ]);
 
-      const total = totalResults[0]?.total ?? 0;
-
       return {
         results,
-        pagination: {
-          hitsCount: total,
-          currentPage: input.page,
-          pagesCount: Math.ceil(total / input.limit),
-        },
+        pagination: toPagination(
+          totalResults[0]?.total ?? 0,
+          input.page,
+          input.limit,
+        ),
       };
     }),
 
@@ -123,22 +131,11 @@ export const authorizedCommentRouter = createTRPCRouter({
         ids: z.number().positive().array().min(1),
       }),
     )
-    .mutation(async ({ ctx, input }) => {
-      const source = commentSources[input.type];
-
-      return ctx.db.transaction(async (tx) => {
-        await tx
-          .delete(source.likes)
-          .where(inArray(source.likeCommentId, input.ids));
-
-        const deleted = await tx
-          .delete(source.comments)
-          .where(inArray(source.comments.id, input.ids))
-          .returning({ id: source.comments.id });
-
-        return { count: deleted.length };
-      });
-    }),
+    .mutation(({ ctx, input }) =>
+      deleteWhere(ctx.db, input.type, (source) =>
+        inArray(source.comments.id, input.ids),
+      ),
+    ),
 
   deleteCommentsByUser: authorizedProcedure
     .input(
@@ -147,28 +144,9 @@ export const authorizedCommentRouter = createTRPCRouter({
         userId: z.string().min(1),
       }),
     )
-    .mutation(async ({ ctx, input }) => {
-      const source = commentSources[input.type];
-
-      return ctx.db.transaction(async (tx) => {
-        await tx
-          .delete(source.likes)
-          .where(
-            inArray(
-              source.likeCommentId,
-              tx
-                .select({ id: source.comments.id })
-                .from(source.comments)
-                .where(eq(source.comments.userId, input.userId)),
-            ),
-          );
-
-        const deleted = await tx
-          .delete(source.comments)
-          .where(eq(source.comments.userId, input.userId))
-          .returning({ id: source.comments.id });
-
-        return { count: deleted.length };
-      });
-    }),
+    .mutation(({ ctx, input }) =>
+      deleteWhere(ctx.db, input.type, (source) =>
+        eq(source.comments.userId, input.userId),
+      ),
+    ),
 });

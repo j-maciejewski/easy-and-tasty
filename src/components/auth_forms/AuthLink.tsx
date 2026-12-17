@@ -3,17 +3,9 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui";
 
-type AuthPageProps = {
-  href: string;
-};
-
-type AuthModalProps = {
-  callback: () => void;
-};
-
 type AuthLinkProps = { text: string; className?: string } & (
-  | AuthPageProps
-  | AuthModalProps
+  | { href: string }
+  | { callback: () => void }
 );
 
 export const AuthLink = (props: AuthLinkProps) => {

@@ -1,12 +1,6 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, ReactNode, useState } from "react";
 
 import { parseTableParams } from "@/utils/dashboard";
 
@@ -36,87 +30,50 @@ const PaginationProvider = ({ children }: { children: ReactNode }) => {
   const { itemsPerPage, currentPage, sortKey, sortOrder } =
     parseTableParams(searchParams);
 
-  const handleChangePage = useCallback(
-    (page: number) => {
-      if (page === currentPage) return;
+  const pushParams = (update: (params: URLSearchParams) => void) => {
+    const newParams = new URLSearchParams(searchParams);
+    update(newParams);
+    router.push(`?${newParams.toString()}`);
+  };
 
-      const newParams = new URLSearchParams(searchParams);
-      if (page === 1) {
-        newParams.delete("page");
+  const handleChangePage = (page: number) => {
+    if (page === currentPage) return;
+
+    pushParams((params) => {
+      if (page === 1) params.delete("page");
+      else params.set("page", page.toString());
+    });
+  };
+
+  const handleChangeLimit = (limit: number) =>
+    pushParams((params) => {
+      params.delete("page");
+      if (limit === 10) params.delete("limit");
+      else params.set("limit", limit.toString());
+    });
+
+  const handleChangeSort = (key: string) =>
+    pushParams((params) => {
+      params.delete("page");
+
+      if (sortKey !== key) {
+        params.set("sortKey", key);
+      } else if (sortOrder === "asc") {
+        params.set("sortOrder", "desc");
       } else {
-        newParams.set("page", page.toString());
+        params.delete("sortKey");
+        params.delete("sortOrder");
       }
+    });
 
-      router.push(`?${newParams.toString()}`);
-    },
-    [currentPage, searchParams, router],
-  );
-
-  const handleChangeLimit = useCallback(
-    (limit: number) => {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.delete("page");
-
-      if (limit === 10) {
-        newParams.delete("limit");
-      } else {
-        newParams.set("limit", limit.toString());
-      }
-
-      router.push(`?${newParams.toString()}`);
-    },
-    [searchParams, router],
-  );
-
-  const handleChangeSort = useCallback(
-    (key: string) => {
-      const newParams = new URLSearchParams(searchParams);
-
-      newParams.delete("page");
-
-      if (sortKey === key) {
-        if (sortOrder === "asc") {
-          newParams.set("sortOrder", "desc");
-        } else {
-          newParams.delete("sortKey");
-          newParams.delete("sortOrder");
-        }
-      } else {
-        newParams.set("sortKey", key);
-      }
-
-      router.push(`?${newParams.toString()}`);
-    },
-    [sortKey, sortOrder, searchParams, router],
-  );
-
-  const context: IPaginationContext = useMemo(
-    () => ({
-      pagination: {
-        itemsPerPage,
-        currentPage,
-        totalItemsCount,
-      },
-      sort: {
-        key: sortKey,
-        order: sortOrder,
-      },
-      handleChangePage,
-      handleChangeLimit,
-      handleChangeSort,
-      setTotalItemsCount,
-    }),
-    [
-      itemsPerPage,
-      currentPage,
-      totalItemsCount,
-      sortKey,
-      sortOrder,
-      handleChangePage,
-      handleChangeLimit,
-      handleChangeSort,
-    ],
-  );
+  const context: IPaginationContext = {
+    pagination: { itemsPerPage, currentPage, totalItemsCount },
+    sort: { key: sortKey, order: sortOrder },
+    handleChangePage,
+    handleChangeLimit,
+    handleChangeSort,
+    setTotalItemsCount,
+  };
 
   return <PaginationContext value={context}>{children}</PaginationContext>;
 };

@@ -18,18 +18,20 @@ interface RateRecipeProps {
   className?: string;
 }
 
-const StarRow = ({ rating }: { rating: number }) => (
+const StarIcon = ({ filled }: { filled: boolean }) => (
+  <Star
+    className={cn(
+      "h-6 w-6 transition-colors",
+      filled ? "fill-saffron text-saffron" : "text-muted-foreground/50",
+    )}
+  />
+);
+
+const StarRow = () => (
   <div className="flex items-center" aria-hidden>
     {STARS.map((star) => (
       <span key={star} className="flex h-8 w-8 items-center justify-center">
-        <Star
-          className={cn(
-            "h-6 w-6 transition-colors",
-            star <= rating
-              ? "fill-saffron text-saffron"
-              : "text-muted-foreground/50",
-          )}
-        />
+        <StarIcon filled={false} />
       </span>
     ))}
   </div>
@@ -50,53 +52,45 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
 
   const utils = api.useUtils();
 
+  const userRatingCache = utils.authenticated.recipe.getUserRating;
+
   const applyOptimistic = async (score: number | null) => {
-    await utils.authenticated.recipe.getUserRating.cancel(recipeId);
-    const previous = utils.authenticated.recipe.getUserRating.getData(recipeId);
-    utils.authenticated.recipe.getUserRating.setData(recipeId, score);
+    await userRatingCache.cancel(recipeId);
+    const previous = userRatingCache.getData(recipeId);
+    userRatingCache.setData(recipeId, score);
     return { previous };
   };
 
-  const rollback = (context: { previous?: number | null } | undefined) => {
-    if (context) {
-      utils.authenticated.recipe.getUserRating.setData(
-        recipeId,
-        context.previous ?? null,
-      );
-    }
-  };
-
-  const refresh = () => {
-    void utils.authenticated.recipe.getUserRating.invalidate(recipeId);
-    // Recipe listings/details expose the aggregate rating
-    void utils.public.recipe.invalidate();
-    // The average/count on the detail page are server-rendered, so client cache invalidation alone
-    // leaves them stale; the mutation has already expired the recipe's cache tag by now.
-    router.refresh();
-  };
+  const handlers = (successMessage: string, errorMessage: string) => ({
+    onSuccess: () => {
+      toast.success(successMessage);
+    },
+    onError: (
+      error: { message: string },
+      _input: unknown,
+      context: { previous?: number | null } | undefined,
+    ) => {
+      if (context) userRatingCache.setData(recipeId, context.previous ?? null);
+      toast.error(error.message || errorMessage);
+    },
+    onSettled: () => {
+      void userRatingCache.invalidate(recipeId);
+      // Recipe listings/details expose the aggregate rating
+      void utils.public.recipe.invalidate();
+      // The average/count on the detail page are server-rendered, so client cache invalidation alone
+      // leaves them stale; the mutation has already expired the recipe's cache tag by now.
+      router.refresh();
+    },
+  });
 
   const rateRecipe = api.authenticated.recipe.rateRecipe.useMutation({
     onMutate: ({ score }) => applyOptimistic(score),
-    onSuccess: () => {
-      toast.success("Rating saved");
-    },
-    onError: (error, _vars, context) => {
-      rollback(context);
-      toast.error(error.message || "Failed to submit rating");
-    },
-    onSettled: refresh,
+    ...handlers("Rating saved", "Failed to submit rating"),
   });
 
   const unrateRecipe = api.authenticated.recipe.unrateRecipe.useMutation({
     onMutate: () => applyOptimistic(null),
-    onSuccess: () => {
-      toast.success("Rating removed");
-    },
-    onError: (error, _vars, context) => {
-      rollback(context);
-      toast.error(error.message || "Failed to remove rating");
-    },
-    onSettled: refresh,
+    ...handlers("Rating removed", "Failed to remove rating"),
   });
 
   const handleRating = (score: number) => {
@@ -147,7 +141,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
     return (
       <div className={wrapperClassName}>
         {heading}
-        <StarRow rating={0} />
+        <StarRow />
       </div>
     );
   }
@@ -157,7 +151,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
       <div className={wrapperClassName}>
         {heading}
         <div className="flex flex-wrap items-center gap-3">
-          <StarRow rating={0} />
+          <StarRow />
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
@@ -207,14 +201,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
               onKeyDown={(event) => handleKeyDown(event, star)}
               onClick={() => handleRating(star)}
             >
-              <Star
-                className={cn(
-                  "h-6 w-6 transition-colors",
-                  star <= displayRating
-                    ? "fill-saffron text-saffron"
-                    : "text-muted-foreground/50",
-                )}
-              />
+              <StarIcon filled={star <= displayRating} />
             </Button>
           ))}
         </div>

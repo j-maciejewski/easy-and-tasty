@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type WakeLockStatus = "pending" | "active" | "unsupported" | "denied";
+type WakeLockStatus = "pending" | "active" | "unsupported" | "denied";
 
 /**
  * Keeps the screen on while `enabled`. The browser drops the lock whenever

@@ -26,18 +26,14 @@ export const Pagination = () => {
     handleChangePage,
   } = use(PaginationContext)!;
 
+  const totalPages = Math.ceil(totalItemsCount / itemsPerPage);
   const tiles = useMemo(
-    () =>
-      getPaginationTiles(
-        currentPage,
-        Math.ceil(totalItemsCount / itemsPerPage),
-      ),
-    [currentPage, totalItemsCount, itemsPerPage],
+    () => getPaginationTiles(currentPage, totalPages),
+    [currentPage, totalPages],
   );
 
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItemsCount);
-  const totalPages = Math.ceil(totalItemsCount / itemsPerPage);
 
   if (totalItemsCount <= 0) return null;
 
@@ -58,9 +54,11 @@ export const Pagination = () => {
           <SelectValue>{itemsPerPage} per page</SelectValue>
         </SelectTrigger>
         <SelectContent className="bg-card">
-          <SelectItem value={"10"}>10</SelectItem>
-          <SelectItem value={"20"}>20</SelectItem>
-          <SelectItem value={"50"}>50</SelectItem>
+          {["10", "20", "50"].map((value) => (
+            <SelectItem key={value} value={value}>
+              {value}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       {totalPages > 1 && (

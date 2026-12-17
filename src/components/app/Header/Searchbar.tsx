@@ -3,13 +3,7 @@
 import { LoaderCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ChangeEvent,
-  type FormEvent,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { Input } from "@/components/ui";
 import { useSearchTracking } from "@/hooks";
@@ -19,21 +13,12 @@ import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 export const Searchbar = () => {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [debouncedValue, setDebouncedValue] = useState<string>(query);
+  const [debouncedValue, setDebouncedValue] = useState(query);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(query);
-    }, 300);
-
-    return () => {
-      clearTimeout(handler);
-    };
+    const handler = setTimeout(() => setDebouncedValue(query), 300);
+    return () => clearTimeout(handler);
   }, [query]);
-
-  const handleChange = (evt: ChangeEvent<HTMLInputElement>) => {
-    setQuery(evt.target.value);
-  };
 
   const handleSubmit = (evt: FormEvent) => {
     evt.preventDefault();
@@ -104,7 +89,7 @@ export const Searchbar = () => {
         placeholder="Search recipes"
         className="peer/input bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-60 rounded-full border-transparent pl-10 shadow-none transition-colors duration-150 xl:w-72"
         value={query}
-        onChange={handleChange}
+        onChange={(evt) => setQuery(evt.target.value)}
       />
       {query.length >= MIN_SEARCH_LENGTH && (
         <div className="absolute top-full right-0 z-50 hidden w-80 peer-focus/input:block hover:block">

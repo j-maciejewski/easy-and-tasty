@@ -28,6 +28,9 @@ const SKELETON_WIDTHS = [
   "w-36",
 ];
 
+const SORT_ICONS = { asc: ArrowUp, desc: ArrowDown };
+const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
+
 const getDefaultRowKey = (item: unknown, idx: number): React.Key => {
   const id = (item as { id?: unknown } | null)?.id;
   return typeof id === "string" || typeof id === "number" ? id : idx;
@@ -118,11 +121,7 @@ export const DataTable = <T, K extends React.Key = React.Key>({
             {visibleColumns.map((column) => {
               const isRight = column.align === "right";
               const isActive = !!column.sortKey && sort.key === column.sortKey;
-              const SortIcon = isActive
-                ? sort.order === "asc"
-                  ? ArrowUp
-                  : ArrowDown
-                : ArrowUpDown;
+              const SortIcon = isActive ? SORT_ICONS[sort.order] : ArrowUpDown;
 
               return (
                 <TableHead
@@ -134,9 +133,7 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                   aria-sort={
                     column.sortKey
                       ? isActive
-                        ? sort.order === "asc"
-                          ? "ascending"
-                          : "descending"
+                        ? ARIA_SORT[sort.order]
                         : "none"
                       : undefined
                   }
@@ -155,8 +152,7 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                       <SortIcon
                         aria-hidden
                         className={cn(
-                          "absolute top-1/2 size-3.5 -translate-y-1/2",
-                          "-right-3.5",
+                          "absolute top-1/2 -right-3.5 size-3.5 -translate-y-1/2",
                           !isActive && "opacity-40",
                         )}
                       />

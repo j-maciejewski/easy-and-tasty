@@ -2,9 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
-import { redirect, useRouter, useSearchParams } from "next/navigation";
+import { redirect, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Resolver, useForm, useFormState } from "react-hook-form";
+import { Resolver, useForm } from "react-hook-form";
 
 import {
   Form,
@@ -13,25 +13,38 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
-  Switch,
-  Textarea,
 } from "@/components/ui";
 import { getDashboardRecipePath, Path } from "@/config/paths";
 import { recipeFormSchema } from "@/constants";
-import { api } from "@/trpc/react";
+import { api, type RouterOutputs } from "@/trpc/react";
 import { parseSlug } from "@/utils";
-import {
-  useRecipesActions,
-  useReturnTo,
-  withReturnTo,
-} from "@/utils/dashboard";
+import { useRecipesActions } from "@/utils/dashboard";
 
-import { ImageUploadField } from "../ImageUploadField";
-import { EditorLayout, FormSection, MarkdownEditor } from "../shared";
+import {
+  EditorLayout,
+  FormSection,
+  MarkdownEditor,
+  useEditorSubmit,
+} from "../shared";
+import { PublishMediaSections, TextField } from "../shared/fields";
 import { DetailsSection } from "./DetailsSection";
 import { TaxonomySection } from "./TaxonomySection";
 import type { RecipeFormValues } from "./types";
+
+const toFormValues = (
+  recipe: NonNullable<RouterOutputs["authorized"]["recipe"]["getRecipe"]>,
+): RecipeFormValues => ({
+  title: recipe.title,
+  description: recipe.description,
+  cuisines: recipe.cuisineIds,
+  categories: recipe.categoryIds,
+  content: recipe.content,
+  difficulty: recipe.difficulty,
+  time: recipe.time,
+  servings: recipe.servings,
+  image: recipe.image,
+  published: Boolean(recipe.publishedAt),
+});
 
 export namespace RecipeForm {
   export interface Props {
@@ -42,8 +55,6 @@ export namespace RecipeForm {
 
 export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
   const isEditMode = recipeId !== undefined;
-  const router = useRouter();
-  const returnTo = useReturnTo(Path.DASHBOARD_RECIPES);
   const { handleCreateRecipe, handleUpdateRecipe } = useRecipesActions();
 
   const { data, isLoading } = api.authorized.recipe.getRecipe.useQuery(
@@ -78,18 +89,7 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
     ...(isEditMode
       ? {
           values: data
-            ? {
-                title: data.title,
-                description: data.description,
-                cuisines: data.cuisineIds,
-                categories: data.categoryIds,
-                content: data.content,
-                difficulty: data.difficulty,
-                time: data.time,
-                servings: data.servings,
-                image: data.image,
-                published: Boolean(data.publishedAt),
-              }
+            ? toFormValues(data)
             : {
                 title: "",
                 description: "",
@@ -118,8 +118,6 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
         }),
   });
 
-  const { isDirty, isSubmitting } = useFormState({ control: form.control });
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: prefill once when the source recipe and taken titles are loaded
   useEffect(() => {
     if (!source || isPrefilled) return;
@@ -133,39 +131,21 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
       title = `${copyTitle} ${n}`;
 
     form.reset(
-      {
-        title,
-        description: source.description,
-        cuisines: source.cuisineIds,
-        categories: source.categoryIds,
-        content: source.content,
-        difficulty: source.difficulty,
-        time: source.time,
-        servings: source.servings,
-        image: source.image,
-        published: false,
-      },
+      { ...toFormValues(source), title, published: false },
       { keepDefaultValues: true },
     );
     setIsPrefilled(true);
   }, [source, similarRecipes, similarRecipesError]);
 
-  async function handleSubmit(values: RecipeFormValues) {
-    if (isEditMode) {
-      await handleUpdateRecipe(recipeId, values, () => {
-        form.reset(values);
-        onSubmit?.();
-      });
-    } else {
-      await handleCreateRecipe(values, (id) => {
-        form.reset(values);
-        onSubmit?.();
-        router.replace(
-          id ? withReturnTo(getDashboardRecipePath(id), returnTo) : returnTo,
-        );
-      });
-    }
-  }
+  const editor = useEditorSubmit({
+    form,
+    id: recipeId,
+    listPath: Path.DASHBOARD_RECIPES,
+    getEditPath: getDashboardRecipePath,
+    onCreate: handleCreateRecipe,
+    onUpdate: handleUpdateRecipe,
+    onSubmit,
+  });
 
   if (
     (isEditMode && isLoading) ||
@@ -196,116 +176,55 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
         preview={
           isEditMode && data ? { type: "recipe", id: recipeId } : undefined
         }
-        isDirty={isDirty}
-        isSubmitting={isSubmitting}
         submitLabel={isEditMode ? "Save changes" : "Create recipe"}
-        onCancel={() => router.push(returnTo)}
-        onSubmit={form.handleSubmit(handleSubmit)}
-      >
-        <div className="grid items-start gap-6 lg:grid-cols-3">
-          <div className="min-w-0 space-y-6 lg:col-span-2">
-            <FormSection
-              title="Basics"
-              description="The title and short description shown on cards"
-            >
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Title</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Description</FormLabel>
-                    <FormControl>
-                      <Textarea {...field} className="resize-none" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </FormSection>
-
-            <FormSection
-              title="Ingredients & steps"
-              description="Markdown content. Paste an image to upload it."
-            >
-              <FormField
-                control={form.control}
-                name="content"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="sr-only">Content</FormLabel>
-                    <FormControl>
-                      <MarkdownEditor
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </FormSection>
-          </div>
-
-          <div className="min-w-0 space-y-6">
-            <FormSection title="Publishing">
-              <FormField
-                control={form.control}
-                name="published"
-                render={({ field }) => (
-                  <FormItem className="bg-input flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                    <FormLabel>Publish</FormLabel>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        className="data-[state=checked]:bg-success data-[state=unchecked]:bg-muted-foreground/35"
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            </FormSection>
-
-            <FormSection title="Media">
-              <FormField
-                control={form.control}
-                name="image"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Image</FormLabel>
-                    <FormControl>
-                      <ImageUploadField
-                        value={field.value}
-                        onChange={field.onChange}
-                        alt="recipe"
-                        inputId="recipe-image-input"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </FormSection>
-
+        {...editor}
+        sidebar={
+          <>
+            <PublishMediaSections
+              control={form.control}
+              alt="recipe"
+              publishClassName="bg-input"
+            />
             <DetailsSection />
-
             <TaxonomySection />
-          </div>
-        </div>
+          </>
+        }
+      >
+        <FormSection
+          title="Basics"
+          description="The title and short description shown on cards"
+        >
+          <TextField control={form.control} name="title" label="Title" />
+          <TextField
+            control={form.control}
+            name="description"
+            label="Description"
+            multiline
+          />
+        </FormSection>
+
+        <FormSection
+          title="Ingredients & steps"
+          description="Markdown content. Paste an image to upload it."
+        >
+          <FormField
+            control={form.control}
+            name="content"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="sr-only">Content</FormLabel>
+                <FormControl>
+                  <MarkdownEditor
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </FormSection>
       </EditorLayout>
     </Form>
   );

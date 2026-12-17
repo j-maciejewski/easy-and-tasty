@@ -6,7 +6,6 @@ import {
   createContext,
   ReactNode,
   useEffect,
-  useMemo,
   useState,
 } from "react";
 
@@ -39,10 +38,12 @@ const AuthDataProvider = (props: { children: ReactNode }) => {
     setAuthData((prev) => ({ ...prev, password: "" }));
   }, [pathname]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: handler only calls the stable state setter
-  const value = useMemo(() => ({ authData, handleChangeAuthData }), [authData]);
-
-  return <AuthDataContext.Provider value={value} {...props} />;
+  return (
+    <AuthDataContext.Provider
+      value={{ authData, handleChangeAuthData }}
+      {...props}
+    />
+  );
 };
 
 const AuthDataContext = createContext<IAuthDataContext | undefined>(undefined);

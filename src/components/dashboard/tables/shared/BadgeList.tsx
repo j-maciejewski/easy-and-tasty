@@ -5,17 +5,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui";
 
-interface BadgeListProps {
-  items: { id: React.Key; label: React.ReactNode }[];
-  max?: number;
-}
+const MAX_VISIBLE = 2;
 
 const chipClassName =
   "text-secondary-foreground border-border rounded-md bg-transparent px-1.5 font-normal";
 
-export const BadgeList = ({ items, max = 2 }: BadgeListProps) => {
-  const visible = items.slice(0, max);
-  const rest = items.slice(max);
+export const BadgeList = ({
+  items,
+}: {
+  items: { id: React.Key; label: React.ReactNode }[];
+}) => {
+  const visible = items.slice(0, MAX_VISIBLE);
+  const rest = items.slice(MAX_VISIBLE);
 
   return (
     <div className="inline-flex items-center gap-1">

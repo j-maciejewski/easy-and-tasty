@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { NavigationItemForm, SortableNavigation } from "@/components/dashboard";
+import { useSyncedState } from "@/components/dashboard/forms/shared";
 import { AddButton } from "@/components/dashboard/tables/shared";
 import {
   Button,
@@ -60,6 +61,16 @@ function serializeNavigation(navigation: NavigationItem[]) {
   );
 }
 
+const toSavedNavigation = (navigation: NavigationItem[]) =>
+  navigation.map(({ label, href, children }) => ({
+    label,
+    href,
+    sublinks: children?.map((child) => ({
+      label: child.label,
+      href: child.href,
+    })),
+  }));
+
 export default function () {
   const utils = api.useUtils();
   const { data: savedNavigation, isLoading } =
@@ -72,31 +83,18 @@ export default function () {
     [savedNavigation],
   );
 
-  const [navigation, setNavigation] = useState<NavigationItem[]>(
-    parsedSavedNavigation,
-  );
+  const [navigation, setNavigation, navigationChanged] = useSyncedState<
+    NavigationItem[]
+  >(parsedSavedNavigation, serializeNavigation);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<NavigationItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<NavigationItem | null>(null);
 
-  const [navigationChanged, setNavigationChanged] = useState(false);
-
   async function handleSubmit() {
     try {
-      const navigationWithoutIds = navigation.map((item) => {
-        const { label, href, children } = item;
-        const parsedChildren = children?.map(
-          ({ label: _label, href: _href }) => ({ label: _label, href: _href }),
-        );
-
-        return {
-          label,
-          href,
-          sublinks: parsedChildren,
-        };
-      });
+      const navigationWithoutIds = toSavedNavigation(navigation);
       await updateNavigation.mutateAsync(navigationWithoutIds);
       utils.authorized.navigation.getNavigation.setData(
         undefined,
@@ -115,38 +113,9 @@ export default function () {
     }
   }
 
-  useEffect(() => {
-    setNavigationChanged(
-      serializeNavigation(parsedSavedNavigation) !==
-        serializeNavigation(navigation),
-    );
-  }, [navigation, parsedSavedNavigation]);
-
-  // Sync local state with the saved navigation, but only when the local copy
-  // has no unsaved edits (it matches the previous or the new saved version),
-  // so edits made while a save or refetch is in flight are kept.
-  const previousSavedNavigation = useRef(parsedSavedNavigation);
-  useEffect(() => {
-    const previous = serializeNavigation(previousSavedNavigation.current);
-    const next = serializeNavigation(parsedSavedNavigation);
-    previousSavedNavigation.current = parsedSavedNavigation;
-
-    setNavigation((current) => {
-      const local = serializeNavigation(current);
-      return local === previous || local === next
-        ? parsedSavedNavigation
-        : current;
-    });
-  }, [parsedSavedNavigation]);
-
   if (isLoading) return "Loading...";
 
-  const handleAdd = () => {
-    setEditingItem(null);
-    setEditDialogOpen(true);
-  };
-
-  const handleEdit = (item: NavigationItem) => {
+  const openEditDialog = (item: NavigationItem | null) => {
     setEditingItem(item);
     setEditDialogOpen(true);
   };
@@ -157,37 +126,30 @@ export default function () {
   };
 
   const onDelete = (itemId: string) => {
-    setNavigation((prev) => {
-      const filteredNavigation = prev.reduce<NavigationItem[]>((acc, curr) => {
-        if (curr.id === itemId) {
-          return acc;
-        }
-
-        if (curr.children) {
-          const filteredChildren = curr.children.filter(
-            (child) => child.id !== itemId,
-          );
-          if (filteredChildren.length !== curr.children.length) {
-            return acc.concat({ ...curr, children: filteredChildren });
-          }
-        }
-        return acc.concat(curr);
-      }, []);
-
-      return filteredNavigation;
-    });
+    setNavigation((prev) =>
+      prev
+        .filter((item) => item.id !== itemId)
+        .map((item) =>
+          item.children?.some((child) => child.id === itemId)
+            ? {
+                ...item,
+                children: item.children.filter((child) => child.id !== itemId),
+              }
+            : item,
+        ),
+    );
     setDeleteDialogOpen(false);
   };
 
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <AddButton onClick={handleAdd} label="New item" />
+        <AddButton onClick={() => openEditDialog(null)} label="New item" />
       </div>
       {navigation.length ? (
         <SortableNavigation
           navigation={navigation}
-          handleEdit={handleEdit}
+          handleEdit={openEditDialog}
           handleDelete={handleDelete}
           setNavigation={setNavigation}
         />
@@ -217,31 +179,18 @@ export default function () {
           <NavigationItemForm
             data={editingItem!}
             onSubmit={(values) => {
-              setNavigation((prev) => {
-                if (editingItem) {
-                  return prev.map((item) => {
-                    if (item.id === editingItem?.id) {
-                      return { ...item, ...values };
-                    }
+              const edit = <T extends { id: string }>(item: T) =>
+                item.id === editingItem?.id ? { ...item, ...values } : item;
 
-                    if (item.children) {
-                      return {
-                        ...item,
-                        children: item.children.map((child) => {
-                          if (child.id === editingItem?.id) {
-                            return { ...child, ...values };
-                          }
-                          return child;
-                        }),
-                      };
-                    }
-
-                    return item;
-                  });
-                }
-
-                return prev.concat({ id: crypto.randomUUID(), ...values });
-              });
+              setNavigation((prev) =>
+                editingItem
+                  ? prev.map((item) =>
+                      item.children
+                        ? { ...edit(item), children: item.children.map(edit) }
+                        : edit(item),
+                    )
+                  : prev.concat({ id: crypto.randomUUID(), ...values }),
+              );
               setEditDialogOpen(false);
             }}
           />

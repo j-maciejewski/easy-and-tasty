@@ -36,8 +36,6 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
   const trackShare = (channel: "copy_link" | "facebook" | "twitter") =>
     track({ type: "share", entityType: type, entityId: id, channel });
 
-  const label = type === "recipe" ? "recipe" : "article";
-
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
@@ -80,25 +78,22 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
     }
   };
 
-  const shareOnFacebook = () => {
-    trackShare("facebook");
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-        shareUrl,
-      )}&quote=${encodeURIComponent(text)}`,
-      "_blank",
-    );
-  };
-
-  const shareOnTwitter = () => {
-    trackShare("twitter");
-    window.open(
-      `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-        shareUrl,
-      )}&text=${encodeURIComponent(text)}`,
-      "_blank",
-    );
-  };
+  const url = encodeURIComponent(shareUrl);
+  const encodedText = encodeURIComponent(text);
+  const socials = [
+    {
+      channel: "facebook",
+      Icon: Facebook,
+      name: "Facebook",
+      href: `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${encodedText}`,
+    },
+    {
+      channel: "twitter",
+      Icon: Twitter,
+      name: "Twitter",
+      href: `https://twitter.com/intent/tweet?url=${url}&text=${encodedText}`,
+    },
+  ] as const;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -108,18 +103,18 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
             <Button
               variant="ghost"
               className="size-10"
-              aria-label={`Share ${label}`}
+              aria-label={`Share ${type}`}
               onClick={handleTriggerClick}
             >
               <Share2 className="absolute size-4" />
             </Button>
           </DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent>Share {label}</TooltipContent>
+        <TooltipContent>Share {type}</TooltipContent>
       </Tooltip>
       <DialogContent className="flex flex-col sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Share {label}</DialogTitle>
+          <DialogTitle>Share {type}</DialogTitle>
         </DialogHeader>
         <div className="flex items-center space-x-4">
           <Input value={shareUrl} readOnly aria-label="Link to share" />
@@ -141,20 +136,19 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
           {copyStatus}
         </p>
         <div className="flex flex-wrap space-x-4 sm:justify-between">
-          <Button
-            onClick={shareOnFacebook}
-            className="flex items-center space-x-2"
-          >
-            <Facebook className="h-5 w-5" />
-            <span className="max-sm:sr-only">Share on Facebook</span>
-          </Button>
-          <Button
-            onClick={shareOnTwitter}
-            className="flex items-center space-x-2"
-          >
-            <Twitter className="h-5 w-5" />
-            <span className="max-sm:sr-only">Share on Twitter</span>
-          </Button>
+          {socials.map(({ channel, Icon, name, href }) => (
+            <Button
+              key={channel}
+              onClick={() => {
+                trackShare(channel);
+                window.open(href, "_blank");
+              }}
+              className="flex items-center space-x-2"
+            >
+              <Icon className="h-5 w-5" />
+              <span className="max-sm:sr-only">Share on {name}</span>
+            </Button>
+          ))}
         </div>
       </DialogContent>
     </Dialog>

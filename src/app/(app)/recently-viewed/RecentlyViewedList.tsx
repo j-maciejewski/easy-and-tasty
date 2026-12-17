@@ -27,65 +27,60 @@ export function RecentlyViewedList() {
     onSuccess: () => utils.authenticated.recipe.getRecentlyViewed.invalidate(),
   });
 
-  const heading = (
-    <PageHeading
-      title="Recently viewed"
-      description="Recipes you've opened lately, so you can pick up where you left off."
-    />
-  );
+  const renderContent = () => {
+    if (status === "loading" || isLoading) {
+      return <RecipeGridSkeleton className={recipeGridClassName} />;
+    }
 
-  if (status === "loading" || isLoading) {
-    return (
-      <div className="w-full">
-        {heading}
-        <RecipeGridSkeleton className={recipeGridClassName} />
-      </div>
-    );
-  }
-
-  if (!session) {
-    return (
-      <div className="w-full">
-        {heading}
+    if (!session) {
+      return (
         <EmptyState
           icon={History}
           title="Sign in to see your recently viewed recipes"
           description="Recipes you open while signed in will show up here."
           action={{ label: "Sign in", href: Path.LOGIN }}
         />
-      </div>
-    );
-  }
+      );
+    }
 
-  return (
-    <div className="w-full">
-      {heading}
-
-      {!recentRecipes || recentRecipes.length === 0 ? (
+    if (!recentRecipes?.length) {
+      return (
         <EmptyState
           icon={History}
           title="Nothing here yet"
           description="Open a recipe and it will show up here."
           action={{ label: "Browse all recipes", href: "/all-recipes" }}
         />
-      ) : (
-        <>
-          <div className={recipeGridClassName}>
-            {recentRecipes.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
-          </div>
-          <div className="mt-12 flex justify-center">
-            <Button
-              variant="outline"
-              disabled={clearHistory.isPending}
-              onClick={() => clearHistory.mutate()}
-            >
-              Clear history
-            </Button>
-          </div>
-        </>
-      )}
+      );
+    }
+
+    return (
+      <>
+        <div className={recipeGridClassName}>
+          {recentRecipes.map((recipe) => (
+            <RecipeCard key={recipe.id} recipe={recipe} />
+          ))}
+        </div>
+        <div className="mt-12 flex justify-center">
+          <Button
+            variant="outline"
+            disabled={clearHistory.isPending}
+            onClick={() => clearHistory.mutate()}
+          >
+            Clear history
+          </Button>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <div className="w-full">
+      <PageHeading
+        title="Recently viewed"
+        description="Recipes you've opened lately, so you can pick up where you left off."
+      />
+      {renderContent()}
     </div>
   );
 }

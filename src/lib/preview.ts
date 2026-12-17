@@ -4,9 +4,9 @@ import { draftMode } from "next/headers";
 
 import { env } from "@/env";
 
-export type PreviewType = "recipe" | "article";
+type PreviewType = "recipe" | "article";
 
-export type PreviewPayload = {
+type PreviewPayload = {
   type: PreviewType;
   id: number;
   exp: number;

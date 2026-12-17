@@ -87,9 +87,7 @@ const isAuthorized = isAuthenticated.unstable_pipe(({ ctx, next }) => {
     });
   }
 
-  return next({
-    ctx,
-  });
+  return next({ ctx });
 });
 
 export const publicProcedure = t.procedure;

@@ -20,16 +20,7 @@ export const categoryFormSchema = z.object({
   published: z.boolean(),
 });
 
-export const cuisineFormSchema = z.object({
-  name: z.string().min(2, {
-    message: "Name must be at least 2 characters.",
-  }),
-  slug: slugSchema,
-  description: z.string().min(2, {
-    message: "Description must be at least 2 characters.",
-  }),
-  published: z.boolean(),
-});
+export const cuisineFormSchema = categoryFormSchema;
 
 export const recipeFormSchema = z.object({
   title: z.string().min(2, {

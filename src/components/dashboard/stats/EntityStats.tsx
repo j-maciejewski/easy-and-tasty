@@ -54,38 +54,25 @@ export const EntityStats = ({
   }
 
   const isRecipe = entityType === "recipe";
+  const tile = (label: string, period: string, value: string) => ({
+    label,
+    period,
+    value,
+  });
   const tiles = [
-    {
-      label: "Views",
-      period: "all time",
-      value: formatNumber(data.allTime.views),
-    },
-    {
-      label: "Views",
-      period: "30 days",
-      value: formatNumber(data.recent.views),
-    },
-    {
-      label: "Comments",
-      period: "all time",
-      value: formatNumber(data.comments),
-    },
+    tile("Views", "all time", formatNumber(data.allTime.views)),
+    tile("Views", "30 days", formatNumber(data.recent.views)),
+    tile("Comments", "all time", formatNumber(data.comments)),
     ...(isRecipe
       ? [
-          {
-            label: "Bookmarks",
-            period: "all time",
-            value: formatNumber(data.bookmarks),
-          },
-          {
-            label: "Rating",
-            period: data.ratings.count
-              ? `${formatNumber(data.ratings.count)} votes`
-              : "no votes",
-            value: data.ratings.count
-              ? `${averageFormat.format(data.ratings.average)} / 5`
-              : "—",
-          },
+          tile("Bookmarks", "all time", formatNumber(data.bookmarks)),
+          data.ratings.count
+            ? tile(
+                "Rating",
+                `${formatNumber(data.ratings.count)} votes`,
+                `${averageFormat.format(data.ratings.average)} / 5`,
+              )
+            : tile("Rating", "no votes", "—"),
         ]
       : []),
   ];

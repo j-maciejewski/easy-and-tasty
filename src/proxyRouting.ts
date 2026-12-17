@@ -9,7 +9,7 @@ const SIGNED_IN_REDIRECT_PATHS: string[] = [
   Path.RESET_PASSWORD,
 ];
 
-export type ProxyRequest = {
+type ProxyRequest = {
   pathname: string;
   /** The raw query string, including the leading `?` when present. */
   search: string;

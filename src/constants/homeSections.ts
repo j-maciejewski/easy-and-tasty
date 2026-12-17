@@ -24,7 +24,7 @@ export const recipeFeedModeEnum = z.enum([
   "specific",
 ]);
 
-export const recipeFeedSchema = z.object({
+const recipeFeedSchema = z.object({
   mode: recipeFeedModeEnum,
   recipeIds: z.array(z.number().int().positive()),
   limit: z.number().int().min(1).max(24),
@@ -34,111 +34,99 @@ export const taxonomyEnum = z.enum(["categories", "cuisines"]);
 
 export const articleFeedModeEnum = z.enum(["most_recent", "specific"]);
 
-export const articleFeedSchema = z.object({
+const articleFeedSchema = z.object({
   mode: articleFeedModeEnum,
   articleIds: z.array(z.number().int().positive()),
   limit: z.number().int().min(1).max(24),
 });
 
-export const bannerSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("banner"),
-  title: z.string().min(2),
-  text: z.string().optional(),
-  image: z.string().min(1),
-  href: z.string().min(1),
-});
-
-export const recipeFullCardSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("recipe_full_card"),
-  recipeFeed: recipeFeedSchema.optional(),
-});
-
-export const recipeGridSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("recipe_grid"),
-  offset: z.number().int().min(0).max(5),
-  limit: z.number().int().min(1).max(3),
-  recipeFeed: recipeFeedSchema.optional(),
-});
-
-export const recipeCarouselSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("recipe_carousel"),
-  recipeFeed: recipeFeedSchema.optional(),
-});
-
-export const ctaSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("cta"),
-  title: z.string().min(2),
-  subtitle: z.string().optional(),
-  tone: z.enum(["tomato", "sage", "amber"]),
-});
-
-export const articlesListSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("articles_list"),
+const sectionBase = { id: z.string().min(1) };
+const headingFields = {
   heading: z.string().min(2),
   subheading: z.string().optional(),
-  articleFeed: articleFeedSchema.optional(),
-});
+};
 
-export const scrollableRecipesSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("scrollable_recipes"),
-  heading: z.string().min(2),
-  subheading: z.string().optional(),
-  recipeFeed: recipeFeedSchema.optional(),
-});
-
-export const separatorSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("separator"),
-});
-
-export const recipesListSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("recipes_list"),
-  heading: z.string().min(2),
-  subheading: z.string().optional(),
-  recipeFeed: recipeFeedSchema.optional(),
-});
-
-export const taxonomyGridSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("taxonomy_grid"),
-  heading: z.string().min(2),
-  subheading: z.string().optional(),
-  taxonomy: taxonomyEnum,
-  limit: z.number().int().min(1).max(24),
-});
-
-export const recipesGroupSectionSchema = z.object({
-  id: z.string().min(1),
-  type: z.literal("recipes_group"),
-  taxonomy: taxonomyEnum,
-  slug: z.string().min(1, { message: "Select a category or cuisine." }),
-});
+// Section blocks available both on the home page and in article pages
+export const sharedSectionSchemas = [
+  z.object({
+    ...sectionBase,
+    type: z.literal("banner"),
+    title: z.string().min(2),
+    text: z.string().optional(),
+    image: z.string().min(1),
+    href: z.string().min(1),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("recipe_full_card"),
+    recipeFeed: recipeFeedSchema.optional(),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("recipe_grid"),
+    offset: z.number().int().min(0).max(5),
+    limit: z.number().int().min(1).max(3),
+    recipeFeed: recipeFeedSchema.optional(),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("recipe_carousel"),
+    recipeFeed: recipeFeedSchema.optional(),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("articles_list"),
+    ...headingFields,
+    articleFeed: articleFeedSchema.optional(),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("scrollable_recipes"),
+    ...headingFields,
+    recipeFeed: recipeFeedSchema.optional(),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("recipes_list"),
+    ...headingFields,
+    recipeFeed: recipeFeedSchema.optional(),
+  }),
+  z.object({ ...sectionBase, type: z.literal("separator") }),
+] as const;
 
 export const homeSectionSchema = z.discriminatedUnion("type", [
-  bannerSectionSchema,
-  recipeFullCardSectionSchema,
-  recipeGridSectionSchema,
-  recipeCarouselSectionSchema,
-  articlesListSectionSchema,
-  ctaSectionSchema,
-  scrollableRecipesSectionSchema,
-  separatorSectionSchema,
-  recipesListSectionSchema,
-  taxonomyGridSectionSchema,
-  recipesGroupSectionSchema,
+  ...sharedSectionSchemas,
+  z.object({
+    ...sectionBase,
+    type: z.literal("cta"),
+    title: z.string().min(2),
+    subtitle: z.string().optional(),
+    tone: z.enum(["tomato", "sage", "amber"]),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("taxonomy_grid"),
+    ...headingFields,
+    taxonomy: taxonomyEnum,
+    limit: z.number().int().min(1).max(24),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("recipes_group"),
+    taxonomy: taxonomyEnum,
+    slug: z.string().min(1, { message: "Select a category or cuisine." }),
+  }),
 ]);
 
 export const homeSectionsSchema = z.array(homeSectionSchema);
 
 export type HomeSection = z.infer<typeof homeSectionSchema>;
+
+export const randomRecipeFeed = () => ({
+  mode: "random" as const,
+  recipeIds: [],
+  limit: 6,
+});
 
 export const defaultHomeSections: HomeSection[] = [
   {
@@ -152,42 +140,26 @@ export const defaultHomeSections: HomeSection[] = [
   {
     id: "featured-card",
     type: "recipe_full_card",
-    recipeFeed: {
-      mode: "random",
-      recipeIds: [],
-      limit: 6,
-    },
+    recipeFeed: randomRecipeFeed(),
   },
   {
     id: "recipe-grid",
     type: "recipe_grid",
     offset: 1,
     limit: 3,
-    recipeFeed: {
-      mode: "random",
-      recipeIds: [],
-      limit: 6,
-    },
+    recipeFeed: randomRecipeFeed(),
   },
   {
     id: "recipe-carousel",
     type: "recipe_carousel",
-    recipeFeed: {
-      mode: "random",
-      recipeIds: [],
-      limit: 6,
-    },
+    recipeFeed: randomRecipeFeed(),
   },
   {
     id: "latest-articles-list",
     type: "articles_list",
     heading: "Latest Articles",
     subheading: "Fresh reads from our blog",
-    articleFeed: {
-      mode: "most_recent",
-      articleIds: [],
-      limit: 6,
-    },
+    articleFeed: { mode: "most_recent", articleIds: [], limit: 6 },
   },
   {
     id: "categories-grid",
@@ -215,11 +187,7 @@ export const defaultHomeSections: HomeSection[] = [
     type: "scrollable_recipes",
     heading: "Breakfast recipes",
     subheading: "Easy and quick to make breakfast recipes",
-    recipeFeed: {
-      mode: "random",
-      recipeIds: [],
-      limit: 6,
-    },
+    recipeFeed: randomRecipeFeed(),
   },
   {
     id: "cuisines-grid",
@@ -229,18 +197,11 @@ export const defaultHomeSections: HomeSection[] = [
     taxonomy: "cuisines",
     limit: 6,
   },
-  {
-    id: "separator-main",
-    type: "separator",
-  },
+  { id: "separator-main", type: "separator" },
   {
     id: "all-recipes-list",
     type: "recipes_list",
     heading: "All Recipes",
-    recipeFeed: {
-      mode: "random",
-      recipeIds: [],
-      limit: 6,
-    },
+    recipeFeed: randomRecipeFeed(),
   },
 ];

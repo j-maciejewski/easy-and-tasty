@@ -17,6 +17,11 @@ import {
 import { FormSection } from "../shared";
 import type { RecipeFormValues } from "./types";
 
+const numberFields = [
+  { name: "time", label: "Time (min)" },
+  { name: "servings", label: "Servings" },
+] as const;
+
 export const DetailsSection = () => {
   const form = useFormContext<RecipeFormValues>();
 
@@ -52,42 +57,27 @@ export const DetailsSection = () => {
         )}
       />
       <div className="grid grid-cols-2 gap-4">
-        <FormField
-          control={form.control}
-          name="time"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Time (min)</FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  type="number"
-                  value={field.value}
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="servings"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Servings</FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  type="number"
-                  value={field.value}
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {numberFields.map(({ name, label }) => (
+          <FormField
+            key={name}
+            control={form.control}
+            name={name}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{label}</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="number"
+                    value={field.value}
+                    onChange={(e) => field.onChange(Number(e.target.value))}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ))}
       </div>
     </FormSection>
   );

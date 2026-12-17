@@ -3,11 +3,10 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import {
-  assertCommentOnPublishedArticle,
-  assertCommentOnPublishedRecipe,
-  assertPublishedArticle,
-  assertPublishedRecipe,
+  assertCommentOnPublished,
+  assertPublished,
 } from "@/server/api/engagement";
+import { commentSources, type Database } from "@/server/api/helpers";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   article_comment_likes,
@@ -16,16 +15,91 @@ import {
   comments,
 } from "@/server/db/schema";
 
+const commentText = z.string().min(1).max(256);
+
+/** Edit, delete and (un)like procedures that recipe and article comments share. */
+const commentProcedures = (
+  type: keyof typeof commentSources,
+  insertLike: (db: Database, commentId: number, userId: string) => unknown,
+) => {
+  const source = commentSources[type];
+  const ownComment = (commentId: number, userId: string) =>
+    and(eq(source.comments.id, commentId), eq(source.comments.userId, userId));
+
+  return {
+    edit: authenticatedProcedure
+      .input(z.object({ commentId: z.number().positive(), text: commentText }))
+      .mutation(async ({ ctx, input }) => {
+        await ctx.db
+          .update(source.comments)
+          .set({ text: input.text, updatedAt: new Date() })
+          .where(ownComment(input.commentId, ctx.user.id));
+      }),
+
+    delete: authenticatedProcedure
+      .input(z.number().positive())
+      .mutation(async ({ ctx, input: commentId }) => {
+        await ctx.db.transaction(async (tx) => {
+          const [comment] = await tx
+            .select({ id: source.comments.id })
+            .from(source.comments)
+            .where(ownComment(commentId, ctx.user.id));
+
+          if (!comment) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Comment not found",
+            });
+          }
+
+          await tx
+            .delete(source.likes)
+            .where(eq(source.likeCommentId, comment.id));
+
+          await tx
+            .delete(source.comments)
+            .where(ownComment(commentId, ctx.user.id));
+        });
+      }),
+
+    like: authenticatedProcedure
+      .input(z.number().positive())
+      .mutation(async ({ ctx, input: commentId }) => {
+        await assertCommentOnPublished(ctx.db, type, commentId);
+        await insertLike(ctx.db, commentId, ctx.user.id);
+      }),
+
+    unlike: authenticatedProcedure
+      .input(z.number().positive())
+      .mutation(async ({ ctx, input: commentId }) => {
+        await ctx.db
+          .delete(source.likes)
+          .where(
+            and(
+              eq(source.likeCommentId, commentId),
+              eq(source.likes.userId, ctx.user.id),
+            ),
+          );
+      }),
+  };
+};
+
+const recipe = commentProcedures("recipe", (db, commentId, userId) =>
+  db.insert(comment_likes).values({ commentId, userId }).onConflictDoNothing(),
+);
+
+const article = commentProcedures("article", (db, commentId, userId) =>
+  db
+    .insert(article_comment_likes)
+    .values({ articleCommentId: commentId, userId })
+    .onConflictDoNothing(),
+);
+
 export const authenticatedCommentRouter = createTRPCRouter({
   addComment: authenticatedProcedure
-    .input(
-      z.object({
-        text: z.string().min(1).max(256),
-        recipeId: z.number().positive(),
-      }),
-    )
+    .input(z.object({ text: commentText, recipeId: z.number().positive() }))
     .mutation(async ({ ctx, input }) => {
-      await assertPublishedRecipe(ctx.db, input.recipeId);
+      await assertPublished(ctx.db, "recipe", input.recipeId);
       await ctx.db.insert(comments).values({
         text: input.text,
         recipeId: input.recipeId,
@@ -33,89 +107,15 @@ export const authenticatedCommentRouter = createTRPCRouter({
       });
     }),
 
-  editComment: authenticatedProcedure
-    .input(
-      z.object({
-        commentId: z.number().positive(),
-        text: z.string().min(1).max(256),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db
-        .update(comments)
-        .set({
-          text: input.text,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(comments.id, input.commentId),
-            eq(comments.userId, ctx.user.id),
-          ),
-        );
-    }),
-
-  deleteComment: authenticatedProcedure
-    .input(z.number().positive())
-    .mutation(async ({ ctx, input: commentId }) => {
-      await ctx.db.transaction(async (tx) => {
-        const ownComment = and(
-          eq(comments.id, commentId),
-          eq(comments.userId, ctx.user.id),
-        );
-
-        const [comment] = await tx
-          .select({ id: comments.id })
-          .from(comments)
-          .where(ownComment);
-
-        if (!comment) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Comment not found",
-          });
-        }
-
-        await tx
-          .delete(comment_likes)
-          .where(eq(comment_likes.commentId, comment.id));
-
-        await tx.delete(comments).where(ownComment);
-      });
-    }),
-
-  likeComment: authenticatedProcedure
-    .input(z.number().positive())
-    .mutation(async ({ ctx, input: commentId }) => {
-      await assertCommentOnPublishedRecipe(ctx.db, commentId);
-      await ctx.db
-        .insert(comment_likes)
-        .values({ commentId, userId: ctx.user.id })
-        .onConflictDoNothing();
-    }),
-
-  unlikeComment: authenticatedProcedure
-    .input(z.number().positive())
-    .mutation(async ({ ctx, input: commentId }) => {
-      await ctx.db
-        .delete(comment_likes)
-        .where(
-          and(
-            eq(comment_likes.commentId, commentId),
-            eq(comment_likes.userId, ctx.user.id),
-          ),
-        );
-    }),
+  editComment: recipe.edit,
+  deleteComment: recipe.delete,
+  likeComment: recipe.like,
+  unlikeComment: recipe.unlike,
 
   addArticleComment: authenticatedProcedure
-    .input(
-      z.object({
-        text: z.string().min(1).max(256),
-        articleId: z.number().positive(),
-      }),
-    )
+    .input(z.object({ text: commentText, articleId: z.number().positive() }))
     .mutation(async ({ ctx, input }) => {
-      await assertPublishedArticle(ctx.db, input.articleId);
+      await assertPublished(ctx.db, "article", input.articleId);
       await ctx.db.insert(article_comments).values({
         text: input.text,
         articleId: input.articleId,
@@ -123,77 +123,8 @@ export const authenticatedCommentRouter = createTRPCRouter({
       });
     }),
 
-  editArticleComment: authenticatedProcedure
-    .input(
-      z.object({
-        commentId: z.number().positive(),
-        text: z.string().min(1).max(256),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db
-        .update(article_comments)
-        .set({
-          text: input.text,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(article_comments.id, input.commentId),
-            eq(article_comments.userId, ctx.user.id),
-          ),
-        );
-    }),
-
-  deleteArticleComment: authenticatedProcedure
-    .input(z.number().positive())
-    .mutation(async ({ ctx, input: commentId }) => {
-      await ctx.db.transaction(async (tx) => {
-        const ownComment = and(
-          eq(article_comments.id, commentId),
-          eq(article_comments.userId, ctx.user.id),
-        );
-
-        const [comment] = await tx
-          .select({ id: article_comments.id })
-          .from(article_comments)
-          .where(ownComment);
-
-        if (!comment) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Comment not found",
-          });
-        }
-
-        await tx
-          .delete(article_comment_likes)
-          .where(eq(article_comment_likes.articleCommentId, comment.id));
-
-        await tx.delete(article_comments).where(ownComment);
-      });
-    }),
-
-  likeArticleComment: authenticatedProcedure
-    .input(z.number().positive())
-    .mutation(async ({ ctx, input: commentId }) => {
-      await assertCommentOnPublishedArticle(ctx.db, commentId);
-      await ctx.db
-        .insert(article_comment_likes)
-        .values({ articleCommentId: commentId, userId: ctx.user.id })
-        .onConflictDoNothing();
-    }),
-
-  unlikeArticleComment: authenticatedProcedure
-    .input(z.number().positive())
-    .mutation(async ({ ctx, input: commentId }) => {
-      await ctx.db
-        .delete(article_comment_likes)
-        .where(
-          and(
-            eq(article_comment_likes.articleCommentId, commentId),
-            eq(article_comment_likes.userId, ctx.user.id),
-          ),
-        );
-    }),
+  editArticleComment: article.edit,
+  deleteArticleComment: article.delete,
+  likeArticleComment: article.like,
+  unlikeArticleComment: article.unlike,
 });

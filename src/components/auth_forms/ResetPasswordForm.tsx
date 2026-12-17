@@ -1,21 +1,13 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useActionState } from "react";
 
 import { requestPasswordReset } from "@/actions/auth";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Label,
-  Separator,
-} from "@/components/ui";
+import { Button, Label, Separator } from "@/components/ui";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
-import { AuthLink } from "./AuthLink";
-import { AuthFormProps, VIEWS } from "./types";
+import { type AuthFormProps, FormAlert, VIEWS, ViewLink } from "./shared";
 
 export const ResetPasswordForm = ({ setView, type, notice }: AuthFormProps) => {
   const [state, formAction, isPending] = useActionState(
@@ -32,20 +24,12 @@ export const ResetPasswordForm = ({ setView, type, notice }: AuthFormProps) => {
       description="Enter the email address linked to your account."
     >
       {state?.success && (
-        <Alert className="mb-4 border-green-500 text-green-500">
-          <CheckCircle2 className="h-4 w-4" />
-          <AlertDescription>
-            If an account exists for this email, you'll receive a reset link
-            shortly.
-          </AlertDescription>
-        </Alert>
+        <FormAlert variant="success">
+          If an account exists for this email, you'll receive a reset link
+          shortly.
+        </FormAlert>
       )}
-      {error && (
-        <Alert variant="destructive" className="mb-4">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
+      {error && <FormAlert variant="error">{error}</FormAlert>}
       <form className="grid gap-4" action={formAction}>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
@@ -66,20 +50,20 @@ export const ResetPasswordForm = ({ setView, type, notice }: AuthFormProps) => {
       </form>
       <div className="mt-4 flex items-center space-x-4 text-center text-sm">
         <div className="grow">
-          <AuthLink
+          <ViewLink
             text="Log in"
-            {...(type === "modal"
-              ? { callback: () => setView!(VIEWS.LOGIN) }
-              : { href: "/login" })}
+            view={VIEWS.LOGIN}
+            type={type}
+            setView={setView}
           />
         </div>
         <Separator orientation="vertical" className="h-4! w-px" />
         <div className="grow">
-          <AuthLink
+          <ViewLink
             text="Sign up"
-            {...(type === "modal"
-              ? { callback: () => setView!(VIEWS.REGISTER) }
-              : { href: "/sign-up" })}
+            view={VIEWS.REGISTER}
+            type={type}
+            setView={setView}
           />
         </div>
       </div>

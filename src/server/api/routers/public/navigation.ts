@@ -1,17 +1,12 @@
-import { eq } from "drizzle-orm";
-
+import { getConfigData } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { config } from "@/server/db/schema";
 
 export const publicNavigationRouter = createTRPCRouter({
-  getNavigation: publicProcedure.query(async ({ ctx }) => {
-    const data = await ctx.db.query.config.findFirst({
-      columns: {
-        data: true,
-      },
-      where: eq(config.configType, "header_navigation"),
-    });
-
-    return (data?.data as HeaderNavigation) ?? [];
-  }),
+  getNavigation: publicProcedure.query(
+    async ({ ctx }) =>
+      ((await getConfigData(
+        ctx.db,
+        "header_navigation",
+      )) as HeaderNavigation) ?? [],
+  ),
 });

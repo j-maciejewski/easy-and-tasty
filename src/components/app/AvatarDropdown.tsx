@@ -24,12 +24,20 @@ import { clearOfflinePages } from "@/lib/pwa";
 const itemClassName =
   "focus:bg-muted focus:text-foreground gap-3 rounded-xl px-3 py-2.5 font-medium";
 
-interface AvatarDropdownProps {
-  user: Session["user"];
-}
+const links = [
+  { href: "/dashboard", icon: Dashboard, label: "Dashboard", staffOnly: true },
+  { href: "/bookmarks", icon: Bookmark, label: "Saved recipes" },
+  { href: "/recently-viewed", icon: History, label: "Recently viewed" },
+];
 
-export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
-  const initial = user.name ? user.name.charAt(0).toUpperCase() : "";
+export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
+  const avatar = (
+    <Avatar className="size-10">
+      <AvatarFallback className="bg-primary/10 text-primary font-display font-medium">
+        {user.name ? user.name.charAt(0).toUpperCase() : ""}
+      </AvatarFallback>
+    </Avatar>
+  );
 
   return (
     <DropdownMenu modal={false}>
@@ -39,11 +47,7 @@ export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
           className="data-[state=open]:ring-primary/30 hover:ring-primary/20 relative size-10 rounded-full p-0 ring-0 transition-shadow hover:ring-4 data-[state=open]:ring-4"
           aria-label="Open user menu"
         >
-          <Avatar className="size-10">
-            <AvatarFallback className="bg-primary/10 text-primary font-display font-medium">
-              {initial}
-            </AvatarFallback>
-          </Avatar>
+          {avatar}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -53,11 +57,7 @@ export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
         forceMount
       >
         <DropdownMenuLabel className="flex items-center gap-3 px-3 py-2.5 font-normal">
-          <Avatar className="size-10">
-            <AvatarFallback className="bg-primary/10 text-primary font-display font-medium">
-              {initial}
-            </AvatarFallback>
-          </Avatar>
+          {avatar}
           <div className="flex min-w-0 flex-col gap-1">
             <p className="font-display truncate text-sm leading-none font-medium">
               {user.name}
@@ -68,26 +68,17 @@ export const AvatarDropdown = ({ user }: AvatarDropdownProps) => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="mx-1 my-1.5" />
-        {user.role !== "viewer" && (
-          <DropdownMenuItem asChild className={itemClassName}>
-            <Link href="/dashboard">
-              <Dashboard />
-              Dashboard
-            </Link>
-          </DropdownMenuItem>
+        {links.map(
+          ({ href, icon: Icon, label, staffOnly }) =>
+            (!staffOnly || user.role !== "viewer") && (
+              <DropdownMenuItem key={href} asChild className={itemClassName}>
+                <Link href={href}>
+                  <Icon />
+                  {label}
+                </Link>
+              </DropdownMenuItem>
+            ),
         )}
-        <DropdownMenuItem asChild className={itemClassName}>
-          <Link href="/bookmarks">
-            <Bookmark />
-            Saved recipes
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild className={itemClassName}>
-          <Link href="/recently-viewed">
-            <History />
-            Recently viewed
-          </Link>
-        </DropdownMenuItem>
         <DropdownMenuSeparator className="mx-1 my-1.5" />
         <DropdownMenuItem
           variant="destructive"

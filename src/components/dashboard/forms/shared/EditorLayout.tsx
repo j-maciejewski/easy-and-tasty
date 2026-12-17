@@ -4,25 +4,79 @@ import { ExternalLink, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import {
+  type FieldValues,
+  type UseFormReturn,
+  useFormState,
+} from "react-hook-form";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { StatusBadge } from "@/components/dashboard/tables/shared/StatusBadge";
 import { Button } from "@/components/ui";
-import { useUnsavedChangesWarning } from "@/utils/dashboard";
+import {
+  useReturnTo,
+  useUnsavedChangesWarning,
+  withReturnTo,
+} from "@/utils/dashboard";
 
 import { PreviewActions, type PreviewTarget } from "./PreviewActions";
+
+interface UseEditorSubmitOptions<V extends FieldValues> {
+  form: UseFormReturn<V>;
+  id?: number;
+  listPath: string;
+  getEditPath: (id: number) => string;
+  onCreate: (values: V, onSuccess: (id?: number) => void) => unknown;
+  onUpdate: (id: number, values: V, onSuccess: () => void) => unknown;
+  onSubmit?: () => void;
+}
+
+// Creating navigates to the new entity's editor, keeping the list it came from
+// as the return target.
+export function useEditorSubmit<V extends FieldValues>({
+  form,
+  id,
+  listPath,
+  getEditPath,
+  onCreate,
+  onUpdate,
+  onSubmit,
+}: UseEditorSubmitOptions<V>) {
+  const router = useRouter();
+  const returnTo = useReturnTo(listPath);
+
+  return {
+    onCancel: () => router.push(returnTo),
+    onSubmit: form.handleSubmit(async (values) => {
+      const done = () => {
+        form.reset(values);
+        onSubmit?.();
+      };
+
+      if (id !== undefined) {
+        await onUpdate(id, values, done);
+      } else {
+        await onCreate(values, (newId) => {
+          done();
+          router.replace(
+            newId ? withReturnTo(getEditPath(newId), returnTo) : returnTo,
+          );
+        });
+      }
+    }),
+  };
+}
 
 interface EditorLayoutProps {
   title: string;
   isPublished?: boolean;
   viewHref?: string;
   preview?: PreviewTarget;
-  isDirty: boolean;
-  isSubmitting: boolean;
   submitLabel?: string;
   onCancel: () => void;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   children: React.ReactNode;
+  sidebar: React.ReactNode;
 }
 
 export const EditorLayout = ({
@@ -30,14 +84,14 @@ export const EditorLayout = ({
   isPublished,
   viewHref,
   preview,
-  isDirty,
-  isSubmitting,
   submitLabel = "Save",
   onCancel,
   onSubmit,
   children,
+  sidebar,
 }: EditorLayoutProps) => {
   const router = useRouter();
+  const { isDirty, isSubmitting } = useFormState();
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
 
   useUnsavedChangesWarning(isDirty, (href) =>
@@ -92,7 +146,10 @@ export const EditorLayout = ({
           )}
         </div>
 
-        {children}
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="min-w-0 space-y-6 lg:col-span-2">{children}</div>
+          <div className="min-w-0 space-y-6">{sidebar}</div>
+        </div>
 
         <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky bottom-0 z-10 -mx-6 flex items-center justify-end gap-2 border-t px-6 py-4 backdrop-blur">
           {isDirty && (

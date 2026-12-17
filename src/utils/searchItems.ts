@@ -8,10 +8,10 @@ export function searchItems<T>(
   return items.filter((item) =>
     keys.some((key) => {
       const value = item[key];
-      if (typeof value === "string") {
-        return value.toLowerCase().includes(lowerCaseSearchTerm);
-      }
-      return false;
+      return (
+        typeof value === "string" &&
+        value.toLowerCase().includes(lowerCaseSearchTerm)
+      );
     }),
   );
 }

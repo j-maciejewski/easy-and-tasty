@@ -1,26 +1,46 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useFormContext } from "react-hook-form";
 
-import { Button, FormItem, FormMessage } from "@/components/ui";
-import { type PageSection, pageSectionSchema } from "@/constants";
+import { Button, FormItem, FormMessage, Label } from "@/components/ui";
+import {
+  type PageSection,
+  pageSectionSchema,
+  pageSectionTypeEnum,
+  randomRecipeFeed,
+} from "@/constants";
+import { cn } from "@/lib/utils";
 
-import { FormSection } from "../shared";
-import { createDefaultSection } from "./helpers";
-import { SectionDialog } from "./SectionDialog";
-import { SectionsList } from "./SectionsList";
-import type { PageFormValues, SectionDraft } from "./types";
+import { SortableList } from "../../SortableList";
+import { FormSection, MarkdownEditor } from "../shared";
+import {
+  createSectionFactory,
+  moveItem,
+  SectionDialog,
+  SectionRow,
+  sharedSectionDefaults,
+  useSectionDraft,
+} from "../shared/sections";
+import type { PageFormValues, PageSectionDraft } from "./types";
+
+export const createDefaultSection = createSectionFactory<PageSection>(() => ({
+  ...sharedSectionDefaults(),
+  markdown: { content: "## New section\n\nStart writing here." },
+  recipe_grid: { offset: 0, limit: 3, recipeFeed: randomRecipeFeed() },
+  recipes_list: {
+    heading: "More recipes",
+    subheading: "Browse related recipes",
+    recipeFeed: randomRecipeFeed(),
+  },
+}));
 
 export const SectionsField = () => {
   const form = useFormContext<PageFormValues>();
-
-  const [draft, setDraft] = useState<SectionDraft | null>(null);
-  const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
-
   const sections = form.watch("sections");
+  const [isSplit, setIsSplit] = useState(false);
+  const contentId = useId();
 
   function setSections(nextSections: PageSection[]) {
     form.setValue("sections", nextSections, {
@@ -30,81 +50,92 @@ export const SectionsField = () => {
     });
   }
 
-  function openAddDialog() {
-    setDraft(createDefaultSection("markdown"));
-    setEditingSectionId(null);
-    setDialogOpen(true);
-  }
-
-  function openEditDialog(section: PageSection) {
-    setDraft({ ...section });
-    setEditingSectionId(section.id);
-    setDialogOpen(true);
-  }
-
-  function handleDraftTypeChange(type: PageSection["type"]) {
-    if (!draft) return;
-
-    const nextSection = createDefaultSection(type);
-    setDraft({ ...nextSection, id: draft.id });
-  }
-
-  function saveDraft() {
-    if (!draft) return;
-
-    const parsed = pageSectionSchema.safeParse(draft);
-
-    if (!parsed.success) {
-      form.setError("sections", {
-        message: parsed.error.issues[0]?.message ?? "Invalid section data.",
-      });
-      return;
-    }
-
-    const section = parsed.data;
-
-    if (editingSectionId) {
+  const { openAdd, openEdit, dialogProps } = useSectionDraft<
+    PageSectionDraft,
+    PageSection
+  >({
+    schema: pageSectionSchema,
+    createDefault: createDefaultSection,
+    defaultType: "markdown",
+    onSave: (section, editingId) =>
       setSections(
-        sections.map((item) => (item.id === editingSectionId ? section : item)),
-      );
-    } else {
-      setSections([...sections, section]);
-    }
+        editingId
+          ? sections.map((item) => (item.id === editingId ? section : item))
+          : [...sections, section],
+      ),
+    onError: (message) => form.setError("sections", { message }),
+  });
+  const { draft, setDraft, open } = dialogProps;
+  const isMarkdown = draft?.type === "markdown";
 
-    setDialogOpen(false);
-    setEditingSectionId(null);
-    setDraft(null);
-  }
+  // The editor remounts in write mode when the dialog reopens or the type
+  // changes, so drop the widened layout with it.
+  useEffect(() => {
+    if (!open || !isMarkdown) setIsSplit(false);
+  }, [open, isMarkdown]);
 
   return (
     <FormSection
       title="Sections"
       description="Build the article body from reorderable blocks"
       action={
-        <Button type="button" variant="outline" onClick={openAddDialog}>
+        <Button type="button" variant="outline" onClick={openAdd}>
           <Plus />
           Add section
         </Button>
       }
     >
       <FormItem>
-        <SectionsList
-          sections={sections}
-          onChange={setSections}
-          onEdit={openEditDialog}
+        <SortableList
+          items={sections}
+          onReorder={setSections}
+          className="min-w-0 space-y-2 rounded-lg border p-3"
+          itemClassName="bg-card rounded-md border"
+          renderItem={(section, index, dragHandle) => (
+            <SectionRow
+              section={section}
+              dragHandle={dragHandle}
+              isFirst={index === 0}
+              isLast={index === sections.length - 1}
+              canDelete={sections.length > 1}
+              onMove={(offset) =>
+                setSections(moveItem(sections, index, offset))
+              }
+              onEdit={() => openEdit(section)}
+              onDelete={() =>
+                setSections(sections.filter((item) => item.id !== section.id))
+              }
+              className="gap-1 px-3 py-2 sm:gap-2"
+              actionsClassName="gap-1 sm:gap-2"
+            />
+          )}
         />
         <FormMessage>{form.formState.errors.sections?.message}</FormMessage>
       </FormItem>
 
       <SectionDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        isEditing={!!editingSectionId}
-        draft={draft}
-        setDraft={setDraft}
-        onTypeChange={handleDraftTypeChange}
-        onSave={saveDraft}
-      />
+        {...dialogProps}
+        types={pageSectionTypeEnum.options}
+        className={cn(
+          isMarkdown && "sm:max-w-3xl",
+          isMarkdown && isSplit && "sm:max-w-6xl",
+        )}
+      >
+        {draft?.type === "markdown" && (
+          <div className="space-y-2">
+            <Label htmlFor={contentId}>Content</Label>
+            <MarkdownEditor
+              id={contentId}
+              height="360px"
+              onModeChange={(mode) => setIsSplit(mode === "split")}
+              value={draft.content ?? ""}
+              onChange={(content) =>
+                setDraft((prev) => ({ ...prev!, content }))
+              }
+            />
+          </div>
+        )}
+      </SectionDialog>
     </FormSection>
   );
 };

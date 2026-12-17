@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { unstable_cache as next_cache } from "next/cache";
 import { cache } from "react";
 
+import { APP_DESCRIPTION } from "@/consts";
 import { CACHE_TAGS } from "@/lib/cacheTags";
+import { parseMetadata } from "@/lib/metadata";
 import { reviveDates } from "@/lib/reviveDates";
 import { staticPageTypeEnum } from "@/server/db/schema";
 import { api } from "@/trpc/server";
@@ -30,14 +33,38 @@ const cached = <T>(
   return () => cachedFn().then(reviveDates);
 };
 
-export const getSeo = cache(
-  (type: (typeof staticPageTypeEnum.enumValues)[number]) =>
-    cached(
-      () => api.public.seo.getSeo(type),
-      [`seo-${type}`],
-      [CACHE_TAGS.seo],
-    )(),
-);
+/** {@link cached} for queries with arguments, memoized per request by React `cache` */
+const cachedBy = <A extends unknown[], T>(
+  build: (
+    ...args: A
+  ) => [fn: () => Promise<T>, keyParts: string[], tags: string[]],
+) => cache((...args: A) => cached(...build(...args))());
+
+type StaticPageType = (typeof staticPageTypeEnum.enumValues)[number];
+
+const getSeo = cachedBy((type: StaticPageType) => [
+  () => api.public.seo.getSeo(type),
+  [`seo-${type}`],
+  [CACHE_TAGS.seo],
+]);
+
+/** Metadata for a static page, from its editable SEO entry when one exists */
+export async function getSeoMetadata(
+  type: StaticPageType,
+  fallbackTitle: string,
+  slug: string,
+): Promise<Metadata> {
+  const seo = await getSeo(type);
+
+  if (!seo) return parseMetadata(fallbackTitle, APP_DESCRIPTION, slug);
+
+  return parseMetadata(
+    seo.title ?? fallbackTitle,
+    seo.description,
+    slug,
+    seo.image,
+  );
+}
 
 export const getNavigation = cache(
   cached(
@@ -55,21 +82,17 @@ export const getHomeSections = cache(
   ),
 );
 
-export const getRecipe = cache((slug: string) =>
-  cached(
-    () => api.public.recipe.getRecipeBySlug(slug),
-    [`${slug}-recipe`],
-    [CACHE_TAGS.recipe(slug)],
-  )(),
-);
+export const getRecipe = cachedBy((slug: string) => [
+  () => api.public.recipe.getRecipeBySlug(slug),
+  [`${slug}-recipe`],
+  [CACHE_TAGS.recipe(slug)],
+]);
 
-export const getArticle = cache((slug: string) =>
-  cached(
-    () => api.public.article.getArticle(slug),
-    [`${slug}-article`],
-    [CACHE_TAGS.article(slug)],
-  )(),
-);
+export const getArticle = cachedBy((slug: string) => [
+  () => api.public.article.getArticle(slug),
+  [`${slug}-article`],
+  [CACHE_TAGS.article(slug)],
+]);
 
 export const getTotalArticlesCount = cache(
   cached(
@@ -79,57 +102,47 @@ export const getTotalArticlesCount = cache(
   ),
 );
 
-export const getLatestArticles = cache((limit: number, excludeSlug?: string) =>
-  cached(
+export const getLatestArticles = cachedBy(
+  (limit: number, excludeSlug?: string) => [
     () => api.public.article.getLatestArticles({ limit, excludeSlug }),
     [`latest-articles-${limit}`, excludeSlug ?? ""],
     [articles],
-  )(),
+  ],
 );
 
 export const SUGGESTED_RECIPES_COUNT = 6;
 
 // The cached random set is shared by every recipe page, so it carries one spare
 // for the page to drop its own recipe and still show a full list.
-export const getSuggestedRecipes = cache((key: string) =>
-  cached(
-    () => api.public.recipe.getRandomRecipes(SUGGESTED_RECIPES_COUNT + 1),
-    [key],
-    [recipes],
-  )(),
-);
+export const getSuggestedRecipes = cachedBy((key: string) => [
+  () => api.public.recipe.getRandomRecipes(SUGGESTED_RECIPES_COUNT + 1),
+  [key],
+  [recipes],
+]);
 
-export const getRecipesByCuisine = cache((slug: string) =>
-  cached(
-    () => api.public.recipe.getRecipesByCuisine({ slug, limit: 6 }),
-    [`${slug}-recipes`],
-    [recipes, CACHE_TAGS.cuisine(slug)],
-  )(),
-);
+export const getRecipesByCuisine = cachedBy((slug: string) => [
+  () => api.public.recipe.getRecipesByCuisine({ slug, limit: 6 }),
+  [`${slug}-recipes`],
+  [recipes, CACHE_TAGS.cuisine(slug)],
+]);
 
-export const getRecipesByCategory = cache((slug: string) =>
-  cached(
-    () => api.public.recipe.getRecipesByCategory({ slug, limit: 6 }),
-    [`${slug}-recipes`],
-    [recipes, CACHE_TAGS.category(slug)],
-  )(),
-);
+export const getRecipesByCategory = cachedBy((slug: string) => [
+  () => api.public.recipe.getRecipesByCategory({ slug, limit: 6 }),
+  [`${slug}-recipes`],
+  [recipes, CACHE_TAGS.category(slug)],
+]);
 
-export const getCategory = cache((slug: string) =>
-  cached(
-    () => api.public.category.getCategoryBySlug(slug),
-    [`${slug}-category`],
-    [CACHE_TAGS.category(slug)],
-  )(),
-);
+export const getCategory = cachedBy((slug: string) => [
+  () => api.public.category.getCategoryBySlug(slug),
+  [`${slug}-category`],
+  [CACHE_TAGS.category(slug)],
+]);
 
-export const getCuisine = cache((slug: string) =>
-  cached(
-    () => api.public.cuisine.getCuisineBySlug(slug),
-    [`${slug}-cuisine`],
-    [CACHE_TAGS.cuisine(slug)],
-  )(),
-);
+export const getCuisine = cachedBy((slug: string) => [
+  () => api.public.cuisine.getCuisineBySlug(slug),
+  [`${slug}-cuisine`],
+  [CACHE_TAGS.cuisine(slug)],
+]);
 
 export const getTotalRecipesCount = cache(
   cached(
@@ -139,21 +152,17 @@ export const getTotalRecipesCount = cache(
   ),
 );
 
-export const getCategoryRecipesCount = cache((slug: string) =>
-  cached(
-    () => api.public.recipe.getRecipesByCategoryCount(slug),
-    [`${slug}-category-recipes-count`],
-    [recipes, CACHE_TAGS.category(slug)],
-  )(),
-);
+export const getCategoryRecipesCount = cachedBy((slug: string) => [
+  () => api.public.recipe.getRecipesByCategoryCount(slug),
+  [`${slug}-category-recipes-count`],
+  [recipes, CACHE_TAGS.category(slug)],
+]);
 
-export const getCuisineRecipesCount = cache((slug: string) =>
-  cached(
-    () => api.public.recipe.getRecipesByCuisineCount(slug),
-    [`${slug}-cuisine-recipes-count`],
-    [recipes, CACHE_TAGS.cuisine(slug)],
-  )(),
-);
+export const getCuisineRecipesCount = cachedBy((slug: string) => [
+  () => api.public.recipe.getRecipesByCuisineCount(slug),
+  [`${slug}-cuisine-recipes-count`],
+  [recipes, CACHE_TAGS.cuisine(slug)],
+]);
 
 export const getCategories = cache(
   cached(
@@ -167,91 +176,81 @@ export const getCuisines = cache(
   cached(() => api.public.cuisine.getCuisines(), ["cuisines"], [cuisines]),
 );
 
-export const getAlsoViewedRecipes = cache((recipeId: number, slug: string) =>
-  cached(
+export const getAlsoViewedRecipes = cachedBy(
+  (recipeId: number, slug: string) => [
     () => api.public.recipe.getAlsoViewed(recipeId),
     [`${recipeId}-also-viewed`],
     [recipes, CACHE_TAGS.recipe(slug)],
-  )(),
+  ],
 );
 
-export type RecipeSortBy = "createdAt" | "title";
+type RecipeSortBy = "createdAt" | "title";
 
-export const getFirstAllRecipesPage = cache((sortBy: RecipeSortBy) =>
-  cached(
-    () => api.public.recipe.getInfiniteAllRecipes({ sortBy }),
-    [`all-recipes-first-page-${sortBy}`],
-    [recipes, categories],
-  )(),
+export const getFirstAllRecipesPage = cachedBy((sortBy: RecipeSortBy) => [
+  () => api.public.recipe.getInfiniteAllRecipes({ sortBy }),
+  [`all-recipes-first-page-${sortBy}`],
+  [recipes, categories],
+]);
+
+export const getFirstCategoryRecipesPage = cachedBy(
+  (slug: string, sortBy: RecipeSortBy) => [
+    () => api.public.recipe.getInfiniteRecipesByCategory({ slug, sortBy }),
+    [`${slug}-category-recipes-first-page-${sortBy}`],
+    [recipes, CACHE_TAGS.category(slug)],
+  ],
 );
 
-export const getFirstCategoryRecipesPage = cache(
-  (slug: string, sortBy: RecipeSortBy) =>
-    cached(
-      () => api.public.recipe.getInfiniteRecipesByCategory({ slug, sortBy }),
-      [`${slug}-category-recipes-first-page-${sortBy}`],
-      [recipes, CACHE_TAGS.category(slug)],
-    )(),
+export const getFirstCuisineRecipesPage = cachedBy(
+  (slug: string, sortBy: RecipeSortBy) => [
+    () => api.public.recipe.getInfiniteRecipesByCuisine({ slug, sortBy }),
+    [`${slug}-cuisine-recipes-first-page-${sortBy}`],
+    [recipes, CACHE_TAGS.cuisine(slug)],
+  ],
 );
 
-export const getFirstCuisineRecipesPage = cache(
-  (slug: string, sortBy: RecipeSortBy) =>
-    cached(
-      () => api.public.recipe.getInfiniteRecipesByCuisine({ slug, sortBy }),
-      [`${slug}-cuisine-recipes-first-page-${sortBy}`],
-      [recipes, CACHE_TAGS.cuisine(slug)],
-    )(),
-);
-
-export const getFirstArticlesPage = cache(() =>
-  cached(
-    () => api.public.article.getInfiniteArticles({ sortBy: "createdAt" }),
-    ["articles-first-page"],
-    [articles],
-  )(),
-);
+export const getFirstArticlesPage = cachedBy(() => [
+  () => api.public.article.getInfiniteArticles({ sortBy: "createdAt" }),
+  ["articles-first-page"],
+  [articles],
+]);
 
 type RecipesForSectionInput = Parameters<
   typeof api.public.recipe.getRecipesForSection
 >[0];
 
 // Keyed per section so two "random" sections with the same input don't share one cached pick
-export const getRecipesForSection = cache(
-  (sectionId: string, input: RecipesForSectionInput) =>
-    cached(
-      () => api.public.recipe.getRecipesForSection(input),
-      [`${sectionId}-recipes-section`, JSON.stringify(input)],
-      [recipes],
-    )(),
+export const getRecipesForSection = cachedBy(
+  (sectionId: string, input: RecipesForSectionInput) => [
+    () => api.public.recipe.getRecipesForSection(input),
+    [`${sectionId}-recipes-section`, JSON.stringify(input)],
+    [recipes],
+  ],
 );
 
 type ArticlesForSectionInput = Parameters<
   typeof api.public.article.getArticlesForSection
 >[0];
 
-export const getArticlesForSection = cache(
-  (sectionId: string, input: ArticlesForSectionInput) =>
-    cached(
-      () => api.public.article.getArticlesForSection(input),
-      [`${sectionId}-articles-section`, JSON.stringify(input)],
-      [articles],
-    )(),
+export const getArticlesForSection = cachedBy(
+  (sectionId: string, input: ArticlesForSectionInput) => [
+    () => api.public.article.getArticlesForSection(input),
+    [`${sectionId}-articles-section`, JSON.stringify(input)],
+    [articles],
+  ],
 );
 
-export const getSitemapSlugs = cache(() =>
-  cached(
-    async () => {
-      const [recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs] =
-        await Promise.all([
-          api.public.recipe.getRecipesSlugs(),
-          api.public.category.getCategoriesSlugs(),
-          api.public.cuisine.getCuisinesSlugs(),
-          api.public.article.getArticlesSlugs(),
-        ]);
+export const getSitemapSlugs = cachedBy(() => [
+  async () => {
+    const [recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs] =
+      await Promise.all([
+        api.public.recipe.getRecipesSlugs(),
+        api.public.category.getCategoriesSlugs(),
+        api.public.cuisine.getCuisinesSlugs(),
+        api.public.article.getArticlesSlugs(),
+      ]);
 
-      return { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs };
-    },
-    ["sitemap-slugs"],
-    [recipes, categories, cuisines, articles],
-  )(),
-);
+    return { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs };
+  },
+  ["sitemap-slugs"],
+  [recipes, categories, cuisines, articles],
+]);

@@ -2,12 +2,11 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
 
-import type { RouterOutputs } from "@/trpc/react";
-import { api } from "@/trpc/react";
+import { api, type RouterOutputs } from "@/trpc/react";
 
 import { ArticlesList } from "./ArticlesList";
+import { useLoadMore } from "./useLoadMore";
 
 type ArticlesPage = RouterOutputs["public"]["article"]["getInfiniteArticles"];
 
@@ -18,7 +17,6 @@ export const InfiniteArticleList = ({
   initialPage?: ArticlesPage;
 }) => {
   const searchParams = useSearchParams();
-  const loadMoreRef = useRef<HTMLDivElement>(null);
   const sortBy = searchParams.get("sortBy") || "createdAt";
   const initialData =
     initialPage && sortBy === "createdAt"
@@ -34,36 +32,17 @@ export const InfiniteArticleList = ({
     fetchNextPage,
     hasNextPage,
   } = api.public.article.getInfiniteArticles.useInfiniteQuery(
-    {
-      sortBy: sortBy as "title" | "createdAt",
-    },
+    { sortBy: sortBy as "title" | "createdAt" },
     {
       getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
       initialData,
     },
   );
 
-  useEffect(() => {
-    const loadMore = loadMoreRef.current;
-
-    if (!loadMore || !hasNextPage || isFetchingNextPage) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          fetchNextPage();
-        }
-      },
-      { rootMargin: "400px" },
-    );
-
-    observer.observe(loadMore);
-    return () => {
-      observer.disconnect();
-    };
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const loadMoreRef = useLoadMore(
+    fetchNextPage,
+    !!hasNextPage && !isFetchingNextPage,
+  );
 
   if (isLoading) {
     return (

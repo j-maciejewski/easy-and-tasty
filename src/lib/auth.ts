@@ -29,9 +29,7 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials, req) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
+        if (!credentials?.email || !credentials?.password) return null;
 
         // Checked before the bcrypt compare, so throttled guesses cost no hashing
         if (!limitLogin(getClientIp(req?.headers), credentials.email).allowed) {
@@ -42,18 +40,8 @@ export const authOptions: NextAuthOptions = {
           where: userEmailEquals(credentials.email),
         });
 
-        if (!user?.password) {
-          return null;
-        }
-
-        const isPasswordValid = await compare(
-          credentials.password,
-          user.password,
-        );
-
-        if (!isPasswordValid) {
-          return null;
-        }
+        if (!user?.password) return null;
+        if (!(await compare(credentials.password, user.password))) return null;
 
         // Surfaced to the client as `error` in the signIn() result
         if (!user.emailVerified) {

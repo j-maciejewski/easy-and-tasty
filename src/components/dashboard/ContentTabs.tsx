@@ -1,9 +1,10 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import { useReplaceSearchParams } from "@/utils/dashboard";
 
 const tabTriggerClassName =
   "data-[state=active]:bg-card data-[state=active]:text-foreground px-4";
@@ -17,21 +18,15 @@ export const ContentTabs = ({
   recipes: ReactNode;
   articles: ReactNode;
 }) => {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const replaceSearchParams = useReplaceSearchParams();
   const tab = searchParams.get("tab") === "articles" ? "articles" : "recipes";
 
-  const handleTabChange = (value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === "articles") params.set("tab", value);
-    else params.delete("tab");
-
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
+  const handleTabChange = (value: string) =>
+    replaceSearchParams((params) => {
+      if (value === "articles") params.set("tab", value);
+      else params.delete("tab");
     });
-  };
 
   return (
     <Tabs value={tab} onValueChange={handleTabChange}>

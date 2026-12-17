@@ -1,27 +1,10 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  ne,
-  sql,
-} from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { z } from "zod";
 
 import { verifyPreviewToken } from "@/lib/preview";
+import { cursorPage, cursorSchema, getNextCursor } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { articles } from "@/server/db/schema";
-
-// Cursor pagination needs a unique sort key, so articles sharing a createdAt
-// or title are tie-broken by id. createdAt is passed around as Postgres text
-// to keep its microsecond precision.
-const articleCursorSchema = z.object({
-  value: z.string(),
-  id: z.number(),
-});
 
 export const publicArticleRouter = createTRPCRouter({
   getArticle: publicProcedure
@@ -114,53 +97,42 @@ export const publicArticleRouter = createTRPCRouter({
         createdAt: true,
       } as const;
 
-      if (input.mode === "specific") {
-        if (!input.articleIds.length) {
-          return [];
-        }
-
-        return ctx.db.query.articles.findMany({
-          columns,
-          where: and(
-            isNotNull(articles.publishedAt),
-            inArray(articles.id, input.articleIds),
-          ),
-          orderBy: [desc(articles.createdAt)],
-          limit: input.limit,
-        });
+      if (input.mode === "specific" && !input.articleIds.length) {
+        return [];
       }
 
       return ctx.db.query.articles.findMany({
         columns,
-        where: isNotNull(articles.publishedAt),
+        where: and(
+          isNotNull(articles.publishedAt),
+          input.mode === "specific"
+            ? inArray(articles.id, input.articleIds)
+            : undefined,
+        ),
         orderBy: [desc(articles.createdAt)],
         limit: input.limit,
       });
     }),
 
   getTotalArticlesCount: publicProcedure.query(async ({ ctx }) => {
-    return (
-      (
-        await ctx.db
-          .select({
-            count: count(),
-          })
-          .from(articles)
-          .where(isNotNull(articles.publishedAt))
-      )[0]?.count ?? 0
-    );
+    const [row] = await ctx.db
+      .select({ count: count() })
+      .from(articles)
+      .where(isNotNull(articles.publishedAt));
+
+    return row?.count ?? 0;
   }),
 
   getInfiniteArticles: publicProcedure
     .input(
       z.object({
         limit: z.number().int().min(1).max(48).default(12),
-        cursor: articleCursorSchema.optional(),
+        cursor: cursorSchema.optional(),
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),
     )
     .query(async ({ ctx, input }) => {
-      const { cursor, sortBy } = input;
+      const page = cursorPage(articles, input.sortBy, input.cursor);
 
       const results = await ctx.db
         .select({
@@ -171,42 +143,16 @@ export const publicArticleRouter = createTRPCRouter({
           slug: articles.slug,
           createdAt: articles.createdAt,
           publishedAt: articles.publishedAt,
-          createdAtCursor: sql<string>`${articles.createdAt}::text`,
+          createdAtCursor: page.createdAtCursor,
         })
         .from(articles)
-        .where(
-          and(
-            isNotNull(articles.publishedAt),
-            cursor
-              ? sortBy === "createdAt"
-                ? sql`(${articles.createdAt}, ${articles.id}) < (${cursor.value}::timestamptz, ${cursor.id})`
-                : sql`(${articles.title}, ${articles.id}) > (${cursor.value}, ${cursor.id})`
-              : undefined,
-          ),
-        )
-        .orderBy(
-          ...(sortBy === "createdAt"
-            ? [desc(articles.createdAt), desc(articles.id)]
-            : [asc(articles.title), asc(articles.id)]),
-        )
+        .where(and(isNotNull(articles.publishedAt), page.where))
+        .orderBy(...page.orderBy)
         .limit(input.limit);
-
-      const lastResult = results[results.length - 1];
-
-      const nextCursor =
-        lastResult && results.length >= input.limit
-          ? {
-              value:
-                sortBy === "createdAt"
-                  ? lastResult.createdAtCursor
-                  : lastResult.title,
-              id: lastResult.id,
-            }
-          : null;
 
       return {
         articles: results,
-        nextCursor,
+        nextCursor: getNextCursor(input.sortBy, results, input.limit),
       };
     }),
 });

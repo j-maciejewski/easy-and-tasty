@@ -1,0 +1,391 @@
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
+import {
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useId,
+  useState,
+} from "react";
+import type { z } from "zod";
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui";
+import {
+  type HomeSection,
+  type PageSection,
+  randomRecipeFeed,
+} from "@/constants";
+import { cn } from "@/lib/utils";
+
+import {
+  ArticleFeedFields,
+  BannerFields,
+  HeadingFields,
+  RecipeFeedFields,
+  RecipeGridFields,
+  type SharedSectionDraft,
+} from "../../sections/editors";
+
+type AnySection = HomeSection | PageSection;
+type SectionType = AnySection["type"];
+
+export type SectionDraftBase = SharedSectionDraft & {
+  id: string;
+  type: SectionType;
+};
+
+const sectionLabels: Record<SectionType, string> = {
+  markdown: "Markdown",
+  banner: "Banner",
+  recipe_full_card: "Recipe Full Card",
+  recipe_grid: "Recipe Grid",
+  recipe_carousel: "Recipe Carousel",
+  articles_list: "Articles List",
+  cta: "Call To Action",
+  scrollable_recipes: "Scrollable Recipes",
+  separator: "Separator",
+  recipes_list: "Recipes List",
+  taxonomy_grid: "Categories / Cuisines Grid",
+  recipes_group: "Category / Cuisine Recipes",
+};
+
+export type SectionDefaults<S extends AnySection> = {
+  [K in S["type"]]: Omit<Extract<S, { type: K }>, "id" | "type">;
+};
+
+export const sharedSectionDefaults = () => ({
+  banner: {
+    title: "New banner title",
+    text: "Banner description",
+    image: "/mock/banner.png",
+    href: "/",
+  },
+  recipe_full_card: { recipeFeed: randomRecipeFeed() },
+  recipe_carousel: { recipeFeed: randomRecipeFeed() },
+  articles_list: {
+    heading: "Latest articles",
+    subheading: "Stay up to date with our latest posts",
+    articleFeed: { mode: "most_recent" as const, articleIds: [], limit: 6 },
+  },
+  scrollable_recipes: {
+    heading: "Featured recipes",
+    subheading: "Curated picks from the latest additions",
+    recipeFeed: randomRecipeFeed(),
+  },
+  separator: {},
+});
+
+export const createSectionFactory =
+  <S extends AnySection>(defaults: () => SectionDefaults<S>) =>
+  (type: S["type"]) =>
+    ({ id: crypto.randomUUID(), type, ...defaults()[type] }) as unknown as S;
+
+export function getSectionSummary(section: AnySection) {
+  const recipeMode =
+    ("recipeFeed" in section && section.recipeFeed?.mode) || "random";
+
+  switch (section.type) {
+    case "markdown":
+      return section.content.slice(0, 80);
+    case "banner":
+      return `${section.title} -> ${section.href}`;
+    case "recipe_full_card":
+      return `${recipeMode} | Full cards from fetched recipes`;
+    case "recipe_grid":
+      return `${recipeMode} | From index ${section.offset}, show ${section.limit}`;
+    case "recipe_carousel":
+      return `${recipeMode} | Featured carousel`;
+    case "articles_list":
+      return `${section.articleFeed?.mode ?? "most_recent"} | ${section.heading}`;
+    case "cta":
+      return `${section.title} (${section.tone})`;
+    case "scrollable_recipes":
+    case "recipes_list":
+      return `${recipeMode} | ${section.heading}`;
+    case "separator":
+      return "Horizontal divider";
+    case "taxonomy_grid":
+      return `${section.taxonomy} | ${section.heading}`;
+    case "recipes_group":
+      return `${section.taxonomy} | ${section.slug}`;
+  }
+}
+
+export function moveItem<T>(items: T[], index: number, offset: -1 | 1) {
+  const nextIndex = index + offset;
+  if (nextIndex < 0 || nextIndex >= items.length) return items;
+
+  const clone = [...items];
+  [clone[index], clone[nextIndex]] = [clone[nextIndex]!, clone[index]!];
+
+  return clone;
+}
+
+interface SectionRowProps {
+  section: AnySection;
+  summary?: string;
+  dragHandle: ReactNode;
+  isFirst: boolean;
+  isLast: boolean;
+  canDelete?: boolean;
+  onMove: (offset: -1 | 1) => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  className: string;
+  actionsClassName: string;
+}
+
+export const SectionRow = ({
+  section,
+  summary = getSectionSummary(section),
+  dragHandle,
+  isFirst,
+  isLast,
+  canDelete = true,
+  onMove,
+  onEdit,
+  onDelete,
+  className,
+  actionsClassName,
+}: SectionRowProps) => {
+  const actions = [
+    {
+      label: "Move section up",
+      icon: ArrowUp,
+      onClick: () => onMove(-1),
+      disabled: isFirst,
+    },
+    {
+      label: "Move section down",
+      icon: ArrowDown,
+      onClick: () => onMove(1),
+      disabled: isLast,
+    },
+    { label: "Edit section", icon: Pencil, onClick: onEdit, disabled: false },
+    {
+      label: "Delete section",
+      icon: Trash2,
+      onClick: onDelete,
+      disabled: !canDelete,
+    },
+  ];
+
+  return (
+    <div className={cn("flex items-center", className)}>
+      {dragHandle}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">
+          {sectionLabels[section.type]}
+        </p>
+        <p className="text-foreground/70 truncate text-xs">{summary}</p>
+      </div>
+      <div className={cn("flex items-center", actionsClassName)}>
+        {actions.map(({ label, icon: Icon, onClick, disabled }) => (
+          <Button
+            key={label}
+            type="button"
+            variant="ghost"
+            size="icon"
+            disabled={disabled}
+            onClick={onClick}
+            aria-label={label}
+          >
+            <Icon className="size-4" />
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+interface UseSectionDraftOptions<D extends SectionDraftBase, S extends D> {
+  schema: z.ZodType<S>;
+  createDefault: (type: D["type"]) => S;
+  defaultType: D["type"];
+  onSave: (section: S, editingId: string | null) => void;
+  onError: (message: string) => void;
+}
+
+export function useSectionDraft<D extends SectionDraftBase, S extends D>({
+  schema,
+  createDefault,
+  defaultType,
+  onSave,
+  onError,
+}: UseSectionDraftOptions<D, S>) {
+  const [draft, setDraft] = useState<D | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+
+  function openDialog(nextDraft: D, id: string | null) {
+    setDraft(nextDraft);
+    setEditingId(id);
+    setOpen(true);
+  }
+
+  function onSaveDraft() {
+    if (!draft) return;
+
+    const parsed = schema.safeParse(draft);
+
+    if (!parsed.success) {
+      onError(parsed.error.issues[0]?.message ?? "Invalid section data.");
+      return;
+    }
+
+    onSave(parsed.data, editingId);
+    setOpen(false);
+    setEditingId(null);
+    setDraft(null);
+  }
+
+  return {
+    openAdd: () => openDialog(createDefault(defaultType), null),
+    openEdit: (section: S) => openDialog({ ...section }, section.id),
+    dialogProps: {
+      open,
+      onOpenChange: setOpen,
+      isEditing: !!editingId,
+      draft,
+      setDraft,
+      onTypeChange: (type: D["type"]) =>
+        draft && setDraft({ ...createDefault(type), id: draft.id }),
+      onSave: onSaveDraft,
+    },
+  };
+}
+
+const recipeFeedTypes: SectionType[] = [
+  "recipe_full_card",
+  "recipe_grid",
+  "recipe_carousel",
+  "scrollable_recipes",
+  "recipes_list",
+];
+
+const headingTypes: SectionType[] = [
+  "scrollable_recipes",
+  "recipes_list",
+  "articles_list",
+];
+
+interface SectionDialogProps<D extends SectionDraftBase> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isEditing: boolean;
+  draft: D | null;
+  setDraft: Dispatch<SetStateAction<D | null>>;
+  types: readonly D["type"][];
+  onTypeChange: (type: D["type"]) => void;
+  onSave: () => void;
+  className?: string;
+  gridDefaultOffset?: number;
+  // Fields for section types that only one of the editors supports
+  children?: ReactNode;
+}
+
+export const SectionDialog = <D extends SectionDraftBase>({
+  open,
+  onOpenChange,
+  isEditing,
+  draft,
+  setDraft,
+  types,
+  onTypeChange,
+  onSave,
+  className,
+  gridDefaultOffset,
+  children,
+}: SectionDialogProps<D>) => {
+  const typeId = useId();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className={cn(
+          "max-h-[calc(100%-4rem)] overflow-auto sm:max-w-xl",
+          className,
+        )}
+      >
+        <DialogHeader>
+          <DialogTitle>
+            {isEditing ? "Edit section" : "Add section"}
+          </DialogTitle>
+          <DialogDescription>
+            Choose a section type and fill in its content.
+          </DialogDescription>
+        </DialogHeader>
+
+        {draft && (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor={typeId}>Section type</Label>
+              <Select
+                value={draft.type}
+                onValueChange={(value) => onTypeChange(value as D["type"])}
+              >
+                <SelectTrigger id={typeId}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {types.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {sectionLabels[type]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {children}
+            {draft.type === "banner" && (
+              <BannerFields draft={draft} setDraft={setDraft} />
+            )}
+            {draft.type === "recipe_grid" && (
+              <RecipeGridFields
+                draft={draft}
+                setDraft={setDraft}
+                defaultOffset={gridDefaultOffset}
+              />
+            )}
+            {recipeFeedTypes.includes(draft.type) && (
+              <RecipeFeedFields draft={draft} setDraft={setDraft} />
+            )}
+            {draft.type === "articles_list" && (
+              <ArticleFeedFields draft={draft} setDraft={setDraft} />
+            )}
+            {headingTypes.includes(draft.type) && (
+              <HeadingFields draft={draft} setDraft={setDraft} />
+            )}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button type="button" onClick={onSave}>
+            Save section
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};

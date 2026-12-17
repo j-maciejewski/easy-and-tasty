@@ -1,35 +1,13 @@
-import { Metadata } from "next";
-import { Suspense } from "react";
-
-import {
-  Breadcrumbs,
-  EmptyState,
-  InfiniteRecipeList,
-  PageHeading,
-  RecipeGrid,
-  SortSelect,
-} from "@/components/app";
-import { APP_DESCRIPTION } from "@/consts";
 import {
   getFirstAllRecipesPage,
-  getSeo,
+  getSeoMetadata,
   getTotalRecipesCount,
 } from "@/lib/data";
-import { parseMetadata } from "@/lib/metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSeo("recipes");
+import { RecipeListing } from "../taxonomy";
 
-  if (!seo)
-    return parseMetadata("All recipes", APP_DESCRIPTION, "/all-recipes");
-
-  return parseMetadata(
-    seo.title ?? "All recipes",
-    seo.description,
-    "/all-recipes",
-    seo.image,
-  );
-}
+export const generateMetadata = () =>
+  getSeoMetadata("recipes", "All recipes", "/all-recipes");
 
 export default async function () {
   const [recipesCount, newestPage, alphabeticalPage] = await Promise.all([
@@ -39,41 +17,17 @@ export default async function () {
   ]);
 
   return (
-    <div className="w-full">
-      <Breadcrumbs
-        paths={[{ label: "All recipes", href: "/all-recipes", active: true }]}
-      />
-      <PageHeading
-        title={"All recipes"}
-        description={
-          "Every recipe on the site, newest first. Sort them however suits you."
-        }
-      >
-        {recipesCount !== 0 && (
-          <Suspense>
-            <SortSelect />
-          </Suspense>
-        )}
-      </PageHeading>
-      {recipesCount !== 0 ? (
-        <>
-          <p className="text-muted-foreground mb-6 text-sm">
-            {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
-          </p>
-          <Suspense fallback={<RecipeGrid recipes={newestPage.recipes} />}>
-            <InfiniteRecipeList
-              type="all"
-              initialPages={{ createdAt: newestPage, title: alphabeticalPage }}
-            />
-          </Suspense>
-        </>
-      ) : (
-        <EmptyState
-          title="No recipes here yet"
-          description="New recipes are added regularly. Browse everything we have in the meantime."
-          action={{ label: "Browse all recipes", href: "/all-recipes" }}
-        />
-      )}
-    </div>
+    <RecipeListing
+      breadcrumbs={[
+        { label: "All recipes", href: "/all-recipes", active: true },
+      ]}
+      title="All recipes"
+      description="Every recipe on the site, newest first. Sort them however suits you."
+      recipesCount={recipesCount}
+      list={{
+        type: "all",
+        initialPages: { createdAt: newestPage, title: alphabeticalPage },
+      }}
+    />
   );
 }

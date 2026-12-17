@@ -5,16 +5,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import {
-  Button,
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  Input,
-} from "@/components/ui";
+import { Button, Form } from "@/components/ui";
+
+import { TextField } from "./shared/fields";
 
 const formSchema = z.object({
   label: z.string().min(2, {
@@ -51,14 +44,8 @@ export function NavigationItemForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     values: data
-      ? {
-          label: data.label,
-          href: data.href,
-        }
-      : {
-          label: "",
-          href: "",
-        },
+      ? { label: data.label, href: data.href }
+      : { label: "", href: "" },
   });
 
   return (
@@ -67,32 +54,8 @@ export function NavigationItemForm({
         onSubmit={form.handleSubmit(handleSubmit)}
         className="min-w-1 space-y-6"
       >
-        <FormField
-          control={form.control}
-          name="label"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Label</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="href"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Link</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <TextField control={form.control} name="label" label="Label" />
+        <TextField control={form.control} name="href" label="Link" />
         <Button type="submit">{data ? "Update" : "Create"}</Button>
       </form>
     </Form>

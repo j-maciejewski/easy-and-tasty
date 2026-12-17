@@ -22,46 +22,44 @@ const linkGroups = [
   },
 ];
 
-export const Footer = () => {
-  return (
-    <footer className="bg-ink w-full pt-14 pb-8 text-white/70 print:hidden">
-      <div className="width-content mx-auto px-4">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[2fr_1fr_1fr]">
-          <div className="max-w-md">
-            <p className="font-display text-2xl font-medium tracking-tight text-white">
-              Home cooking, without the fuss
-            </p>
-            <p className="mt-3 text-sm leading-relaxed">
-              We're home cooks sharing the recipes we make again and again, from
-              quick weeknight dinners to slow weekend feasts.
-            </p>
+export const Footer = () => (
+  <footer className="bg-ink w-full pt-14 pb-8 text-white/70 print:hidden">
+    <div className="width-content mx-auto px-4">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="max-w-md">
+          <p className="font-display text-2xl font-medium tracking-tight text-white">
+            Home cooking, without the fuss
+          </p>
+          <p className="mt-3 text-sm leading-relaxed">
+            We're home cooks sharing the recipes we make again and again, from
+            quick weeknight dinners to slow weekend feasts.
+          </p>
+        </div>
+
+        {linkGroups.map((group) => (
+          <div key={group.heading}>
+            <h3 className="mb-2 text-sm font-semibold text-white md:mb-4">
+              {group.heading}
+            </h3>
+            <ul className="text-sm md:space-y-2.5">
+              {group.links.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-10 items-center underline-offset-4 hover:text-white hover:underline md:min-h-0"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          {linkGroups.map((group) => (
-            <div key={group.heading}>
-              <h3 className="mb-2 text-sm font-semibold text-white md:mb-4">
-                {group.heading}
-              </h3>
-              <ul className="text-sm md:space-y-2.5">
-                {group.links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="inline-flex min-h-10 items-center underline-offset-4 hover:text-white hover:underline md:min-h-0"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 border-t border-white/15 pt-6 text-sm">
-          &copy; {new Date().getFullYear()} easy and tasty. All rights reserved.
-        </div>
+        ))}
       </div>
-    </footer>
-  );
-};
+
+      <div className="mt-12 border-t border-white/15 pt-6 text-sm">
+        &copy; {new Date().getFullYear()} easy and tasty. All rights reserved.
+      </div>
+    </div>
+  </footer>
+);

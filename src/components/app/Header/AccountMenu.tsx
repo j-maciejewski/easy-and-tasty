@@ -13,22 +13,21 @@ import {
   DialogTrigger,
 } from "@/components/ui";
 
+const AvatarPlaceholder = () => (
+  <div className="bg-muted size-10 animate-pulse rounded-full" />
+);
+
 // The dropdown (radix menu + floating-ui) is only shown to signed-in users
 const AvatarDropdown = dynamic(
   () => import("@/components/app/AvatarDropdown").then((m) => m.AvatarDropdown),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="bg-muted size-10 animate-pulse rounded-full" />
-    ),
-  },
+  { ssr: false, loading: AvatarPlaceholder },
 );
 
 export const AccountMenu = () => {
   const session = useSession();
 
   if (session.status === "loading") {
-    return <div className="bg-muted size-10 animate-pulse rounded-full" />;
+    return <AvatarPlaceholder />;
   }
 
   if (session.status === "authenticated") {

@@ -7,7 +7,6 @@ import CodeMirror, {
 } from "@uiw/react-codemirror";
 import { Columns2, Eye, ImagePlus, Pencil, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { MarkdownContent } from "@/components/app";
 import {
@@ -24,6 +23,7 @@ import { useTheme } from "@/context";
 import { cn } from "@/lib/utils";
 
 import { MediaPickerDialog } from "../../media/MediaPickerDialog";
+import { type UploadedImage, uploadImage } from "./uploadImage";
 
 export type MarkdownEditorMode = "write" | "preview" | "split";
 
@@ -41,11 +41,6 @@ interface MarkdownEditorProps
   onModeChange?: (mode: MarkdownEditorMode) => void;
 }
 
-type UploadedImage = { name: string; url: string };
-
-type UploadResponse =
-  { data: UploadedImage; error: null } | { data: null; error: string };
-
 // Narrowest editor that still fits side-by-side panes.
 const SPLIT_MIN_WIDTH = 840;
 // Viewport width a parent needs to widen the editor to SPLIT_MIN_WIDTH.
@@ -58,36 +53,6 @@ const getImageFiles = (data: { files: FileList | null } | null) =>
   Array.from(data?.files ?? []).filter((file) =>
     file.type.startsWith("image/"),
   );
-
-async function uploadImage(file: File) {
-  const toastId = toast.loading(`Uploading ${file.name}...`);
-
-  try {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const response = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-    const message = (await response
-      .json()
-      .catch(() => null)) as UploadResponse | null;
-
-    if (response.ok && message?.data) {
-      toast.dismiss(toastId);
-      return message.data;
-    }
-
-    toast.error(message?.error ?? `Couldn't upload ${file.name}`, {
-      id: toastId,
-    });
-  } catch {
-    toast.error(`Couldn't upload ${file.name}`, { id: toastId });
-  }
-
-  return null;
-}
 
 // Inserts at `from`, or replaces the current selection, and puts the
 // cursor after the image so further images land in order.

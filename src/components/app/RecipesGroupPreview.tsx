@@ -6,46 +6,21 @@ import { getRecipesByCategory, getRecipesByCuisine } from "@/lib/data";
 
 import { SectionHeading } from "./SectionHeading";
 
-interface CategoryPreview {
-  category: {
-    name: string;
-    slug: string;
-    description?: string;
-  };
+interface Group {
+  name: string;
+  slug: string;
+  description?: string;
 }
 
-interface CuisinePreview {
-  cuisine: {
-    name: string;
-    slug: string;
-    description?: string;
-  };
-}
-
-type RecipesGroupPreviewProps = CategoryPreview | CuisinePreview;
+type RecipesGroupPreviewProps = { category: Group } | { cuisine: Group };
 
 export const RecipesGroupPreview = async (props: RecipesGroupPreviewProps) => {
-  const { name, description, slug, type, href } = (() => {
-    if ("cuisine" in props) {
-      return {
-        name: props.cuisine.name,
-        description: props.cuisine.description,
-        href: `/cuisines/${props.cuisine.slug}`,
-        slug: props.cuisine.slug,
-        type: "cuisine",
-      };
-    }
-
-    return {
-      name: props.category.name,
-      description: props.category.description,
-      href: `/categories/${props.category.slug}`,
-      slug: props.category.slug,
-      type: "category",
-    };
-  })();
-
-  const recipes = await (type === "cuisine"
+  const isCuisine = "cuisine" in props;
+  const { name, description, slug } = isCuisine
+    ? props.cuisine
+    : props.category;
+  const href = `/${isCuisine ? "cuisines" : "categories"}/${slug}`;
+  const recipes = await (isCuisine
     ? getRecipesByCuisine(slug)
     : getRecipesByCategory(slug));
 
