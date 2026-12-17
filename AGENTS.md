@@ -24,6 +24,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - New worktree or checkout: `scripts/agent/setup.sh` (deps, `.env`, the shared local Docker DB, schema + seed) in one call. Don't set these up by hand.
 - Verify: `scripts/agent/verify.sh` (typecheck, lint, test, knip; `--build` adds the build) prints `ok <step>` or only the failure's tail. Prefer it to running the steps one by one.
 - Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test && bun run knip`. `bun run build` only when routes/caching/config changed.
+- Bundle size: `bun run analyze [route…]` builds with Turbopack's analyzer and prints initial client JS per route (framework vs app + deps, top owners). Run it before and after changes that add client code.
 - Format/fix: `bunx biome check --write <paths>`. Lint only covers `./src`. A lefthook pre-commit hook (installed by `bun install`) runs it on staged `src/` files.
 - e2e: `bun run build && bunx playwright test`, against the local Docker DB (`bun db:up`). Needs `DATABASE_URL=postgres://postgres:postgres@localhost:5432/easy_and_tasty`; never run against a remote DB.
   - Tiers: untagged tests are basic (read-only smoke); tests that write data, need the service worker or are slow go in a `test.describe(..., { tag: "@advanced" })`. Small changes: `bun run test:e2e:basic`. Changes to the DB, server, caching, auth, the dashboard, config or dependencies: the full suite. CI picks the tier from the changed paths (`.github/workflows/e2e.yml`); the `e2e:full` PR label forces the full suite.
