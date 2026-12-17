@@ -18,5 +18,8 @@ tables=$(dc exec -T db psql -U postgres -d easy_and_tasty -Atc \
   "select count(*) from information_schema.tables where table_name like 'easy-and-tasty_%'")
 if [[ $tables == 0 ]]; then
   DATABASE_URL=$url bun db:setup 2>&1 | tail -2
+else
+  # an existing DB may predate migrations merged since; this applies only the missing ones
+  DATABASE_URL=$url bun db:migrate 2>&1 | tail -1
 fi
 echo "ready (db: $url)"
