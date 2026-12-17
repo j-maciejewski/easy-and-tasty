@@ -9,7 +9,6 @@ export {
   RESERVED_SLUGS,
   recipeContentSchema,
   recipeFormSchema,
-  recipeImageSchema,
   recipeTitleSchema,
   seoFormSchema,
   slugSchema,

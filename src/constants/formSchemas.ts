@@ -70,10 +70,6 @@ export const imageSchema = z
   .string()
   .max(FIELD_LIMITS.image, maxMessage("Image URL", FIELD_LIMITS.image));
 
-export const recipeImageSchema = imageSchema.min(1, {
-  message: "Add an image.",
-});
-
 export const descriptionSchema = (max: number) =>
   z
     .string()
@@ -103,7 +99,7 @@ export const categoryFormSchema = z.object({
 
 export const recipeFormSchema = z.object({
   title: recipeTitleSchema,
-  image: recipeImageSchema,
+  image: imageSchema,
   description: descriptionSchema(FIELD_LIMITS.description),
   content: recipeContentSchema,
   difficulty: z.enum(difficultyEnum.enumValues),

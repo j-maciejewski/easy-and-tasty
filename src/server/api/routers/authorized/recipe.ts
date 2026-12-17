@@ -13,9 +13,9 @@ import { z } from "zod";
 import {
   descriptionSchema,
   FIELD_LIMITS,
+  imageSchema,
   positiveIntSchema,
   recipeContentSchema,
-  recipeImageSchema,
   recipeTitleSchema,
 } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
@@ -189,7 +189,7 @@ const linkIdsInput = z
 
 const recipeInput = z.object({
   title: recipeTitleSchema,
-  image: recipeImageSchema,
+  image: imageSchema,
   description: descriptionSchema(FIELD_LIMITS.description),
   content: recipeContentSchema,
   categories: linkIdsInput,

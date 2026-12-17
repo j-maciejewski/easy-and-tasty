@@ -34,8 +34,4 @@ describe("recipeFormSchema", () => {
   it("accepts a valid recipe", () => {
     expect(fails({})).toBe(false);
   });
-
-  it("rejects an empty image", () => {
-    expect(fails({ image: "" })).toBe(true);
-  });
 });
