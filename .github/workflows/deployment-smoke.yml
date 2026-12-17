@@ -1,0 +1,54 @@
+name: Deployment smoke
+
+# Vercel reports each finished deployment back to GitHub. Smoke-test the real
+# deployment: it catches what local builds can't, such as missing env vars or
+# runtime-only failures.
+on: deployment_status
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployment-smoke-${{ github.event.deployment.environment }}-${{ github.event.deployment.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Smoke test deployment
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - name: Check the bypass secret
+        id: secret
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET not set; deployments are protected, so skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.secret.outputs.ok == 'true'
+        uses: actions/checkout@v7
+
+      - if: steps.secret.outputs.ok == 'true'
+        uses: oven-sh/setup-bun@v2
+
+      - if: steps.secret.outputs.ok == 'true'
+        run: bun install --frozen-lockfile
+
+      - if: steps.secret.outputs.ok == 'true'
+        name: Run smoke tests
+        run: bunx playwright test -c playwright.preview.config.ts
+
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployment-smoke-traces
+          path: test-results/
+          retention-days: 14
