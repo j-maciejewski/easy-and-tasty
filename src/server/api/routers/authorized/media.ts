@@ -11,6 +11,8 @@ import { revalidateMedia } from "@/server/revalidate";
 
 const LIST_FILES_PAGE_SIZE = 500;
 const MEDIA_REVALIDATE_TIME = 300;
+// A just-uploaded image may sit in an unsaved form and look unused, so bulk delete leaves it alone.
+const RECENT_UPLOAD_GRACE_MS = 60 * 60 * 1000;
 
 type MediaUsage =
   | { type: "recipe" | "article"; id: number; title: string }
@@ -189,16 +191,26 @@ export const authorizedMediaRouter = createTRPCRouter({
       ]);
 
       const existingKeys = new Set(files.map(({ key }) => key));
+      const recentCutoff = Date.now() - RECENT_UPLOAD_GRACE_MS;
+      const recentFiles =
+        "keys" in input
+          ? []
+          : files.filter(({ uploadedAt }) => uploadedAt > recentCutoff);
       const requestedKeys =
         "keys" in input
           ? [...new Set(input.keys)]
-          : files.map(({ key }) => key);
+          : files
+              .filter(({ uploadedAt }) => uploadedAt <= recentCutoff)
+              .map(({ key }) => key);
 
       const deletableKeys = requestedKeys.filter(
         (key) => existingKeys.has(key) && findUsages(key).length === 0,
       );
       const skipped =
-        "keys" in input ? requestedKeys.length - deletableKeys.length : 0;
+        "keys" in input
+          ? requestedKeys.length - deletableKeys.length
+          : recentFiles.filter(({ key }) => findUsages(key).length === 0)
+              .length;
 
       if (!deletableKeys.length) return { deleted: 0, skipped };
 

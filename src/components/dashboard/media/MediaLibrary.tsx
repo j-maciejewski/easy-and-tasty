@@ -153,7 +153,7 @@ export const MediaLibrary = () => {
         return {
           title: `Delete all ${unusedCount} unused ${unusedCount === 1 ? "file" : "files"}?`,
           description:
-            "Every file not referenced by recipes, articles, SEO or page configs will be permanently removed. This action cannot be undone.",
+            "Every file not referenced by recipes, articles, SEO or page configs will be permanently removed, except files uploaded in the last hour. This action cannot be undone.",
         };
       default:
         return { title: "" };
