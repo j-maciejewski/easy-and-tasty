@@ -22,8 +22,8 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 
 ## Commands
 - New worktree or checkout: `scripts/agent/setup.sh` (deps, `.env`, the shared local Docker DB, schema + seed) in one call. Don't set these up by hand.
-- Verify: `scripts/agent/verify.sh` (typecheck, lint, test; `--build` adds the build) prints `ok <step>` or only the failure's tail. Prefer it to running the steps one by one.
-- Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test`. `bun run build` only when routes/caching/config changed.
+- Verify: `scripts/agent/verify.sh` (typecheck, lint, test, knip; `--build` adds the build) prints `ok <step>` or only the failure's tail. Prefer it to running the steps one by one.
+- Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test && bun run knip`. `bun run build` only when routes/caching/config changed.
 - Format/fix: `bunx biome check --write <paths>`. Lint only covers `./src`.
 - e2e: `bun run build && bunx playwright test`, against the local Docker DB (`bun db:up`). Needs `DATABASE_URL=postgres://postgres:postgres@localhost:5432/easy_and_tasty`; never run against a remote DB.
   - Tiers: untagged tests are basic (read-only smoke); tests that write data, need the service worker or are slow go in a `test.describe(..., { tag: "@advanced" })`. Small changes: `bun run test:e2e:basic`. Changes to the DB, server, caching, auth, the dashboard, config or dependencies: the full suite. CI picks the tier from the changed paths (`.github/workflows/e2e.yml`); the `e2e:full` PR label forces the full suite.
@@ -39,7 +39,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - Cached server reads: `src/lib/data.ts` (`unstable_cache` + tags from `src/lib/cacheTags.ts`); invalidate via `src/server/revalidate.ts`.
 - Dashboard tables: `src/components/dashboard/tables/shared/{TableShell,PublishableTable,TaxonomyTable}`; per-entity actions from `src/utils/dashboard/createPublishableActions.ts`.
 - Forms: zod schemas in `src/constants/formSchemas.ts`; shared fields in `src/components/dashboard/forms/shared/`. Page/home sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
-- Global ambient types (Recipe, Category, Session…) in `src/types/global.ts` — knip calls it unused; it isn't.
+- Global ambient types (Recipe, Category, Session…) in `src/types/global.ts` (a knip entry in `knip.json`, since nothing imports it).
 - Unit tests sit next to code as `*.test.ts` (vitest; files importing `server-only` can't be tested directly).
 
 ## Conventions
