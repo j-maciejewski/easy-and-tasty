@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { seoFormSchema } from "@/constants";
 import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { seo, staticPageTypeEnum } from "@/server/db/schema";
@@ -19,10 +20,8 @@ export const authorizedSeoRouter = createTRPCRouter({
 
   updateSeoConfig: authorizedProcedure
     .input(
-      z.object({
-        title: z.string(),
-        description: z.string(),
-        image: z.string().optional(),
+      seoFormSchema.extend({
+        image: seoFormSchema.shape.image.optional(),
         pageType: z.enum(staticPageTypeEnum.enumValues),
       }),
     )

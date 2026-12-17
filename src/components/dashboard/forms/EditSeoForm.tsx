@@ -4,22 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { Button, Form } from "@/components/ui";
+import { seoFormSchema } from "@/constants";
 import { api } from "@/trpc/react";
 
 import { ImageField, TextField } from "./shared/fields";
-
-const formSchema = z.object({
-  title: z.string().min(2, {
-    message: "Title must be at least 2 characters.",
-  }),
-  description: z.string().min(2, {
-    message: "Description must be at least 2 characters.",
-  }),
-  image: z.string(),
-});
 
 export namespace EditSeoForm {
   export interface Props {
@@ -33,7 +24,7 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
   const utils = api.useUtils();
   const updateSeoConfig = api.authorized.seo.updateSeoConfig.useMutation();
 
-  async function handleSubmit(values: z.infer<typeof formSchema>) {
+  async function handleSubmit(values: z.infer<typeof seoFormSchema>) {
     try {
       await updateSeoConfig.mutateAsync({ ...values, pageType });
       await utils.authorized.seo.getSeoConfig.invalidate();
@@ -49,8 +40,8 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
     }
   }
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof seoFormSchema>>({
+    resolver: zodResolver(seoFormSchema),
     values: {
       title: data?.title ?? "",
       description: data?.description ?? "",

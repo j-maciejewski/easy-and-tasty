@@ -280,7 +280,7 @@ export const recipe_categories = createTable(
       .references(() => recipes.id),
   },
   (link) => [
-    index("recipe_category_category_recipe_idx").on(
+    uniqueIndex("recipe_category_category_recipe_idx").on(
       link.categoryId,
       link.recipeId,
     ),
@@ -300,7 +300,7 @@ export const recipe_cuisines = createTable(
       .references(() => recipes.id),
   },
   (link) => [
-    index("recipe_cuisine_cuisine_recipe_idx").on(
+    uniqueIndex("recipe_cuisine_cuisine_recipe_idx").on(
       link.cuisineId,
       link.recipeId,
     ),
@@ -332,7 +332,7 @@ export const articles = createTable(
     image: varchar("image", { length: 1024 }),
     slug: varchar("slug", { length: 256 }).notNull().unique(),
     description: varchar("description", { length: 1024 }).notNull(),
-    content: varchar("content", { length: 8192 }).notNull(),
+    content: text("content").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -356,7 +356,7 @@ export const staticPageTypeEnum = pgEnum("staticPageType", [
 
 export const seo = createTable("seo", {
   pageType: staticPageTypeEnum("staticPageType").notNull().unique(),
-  title: varchar("title", { length: 256 }).notNull().unique(),
+  title: varchar("title", { length: 256 }).notNull(),
   description: varchar("description", { length: 256 }).notNull(),
   image: varchar("image", { length: 1024 }),
 });

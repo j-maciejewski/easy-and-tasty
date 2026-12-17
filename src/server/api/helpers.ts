@@ -34,6 +34,8 @@ import {
   recipes,
 } from "@/server/db/schema";
 
+import { uniqueViolationField } from "./uniqueViolation";
+
 export type Database = typeof db;
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -94,6 +96,23 @@ export const bulkPublishWhere = (
     inArray(table.id, ids),
     published ? isNull(table.publishedAt) : undefined,
   );
+
+/** Turns a unique violation into a CONFLICT naming the field instead of a 500. */
+export const withUniqueConflict = async <T>(write: () => Promise<T>) => {
+  try {
+    return await write();
+  } catch (error) {
+    const field = uniqueViolationField(error);
+
+    if (!field) throw error;
+
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: `Another item with this ${field} already exists.`,
+      cause: error,
+    });
+  }
+};
 
 export const getPreviewLink = (
   type: "recipe" | "article",
