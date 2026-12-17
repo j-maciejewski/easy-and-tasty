@@ -1,9 +1,13 @@
 version: 2
+# Skip releases younger than 3 days, so a compromised or broken publish
+# is usually yanked before it can auto-merge.
 updates:
   - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
     groups:
       minor-and-patch:
@@ -13,6 +17,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     groups:
       actions:
         patterns: ["*"]
@@ -22,6 +28,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     ignore:
       - dependency-name: postgres
         update-types: [version-update:semver-major]
