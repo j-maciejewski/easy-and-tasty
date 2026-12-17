@@ -27,8 +27,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
 };
 
 const SUCCESS_MESSAGES: Record<string, string> = {
-  registered:
-    "Account created successfully. Check your inbox to confirm your email, then sign in.",
+  registered: "Check your inbox to confirm your email, then sign in.",
   reset: "Your password has been updated. You can now sign in.",
   verified: "Your email has been confirmed. You can now sign in.",
 };

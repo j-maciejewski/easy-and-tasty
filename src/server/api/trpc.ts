@@ -64,7 +64,8 @@ export const createTRPCRouter = t.router;
 const isAuthenticated = middleware(async ({ ctx, next }) => {
   const session = await ctx.getSession();
 
-  if (!session) {
+  // role is undefined when the jwt callback couldn't confirm the user
+  if (!session?.user.role) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "You must be logged in to access this resource",

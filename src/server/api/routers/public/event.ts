@@ -17,6 +17,7 @@ import {
   events,
   eventTypeEnum,
   recipes,
+  users,
 } from "@/server/db/schema";
 
 const EVENTS_PER_VISITOR_PER_MINUTE = 30;
@@ -148,7 +149,9 @@ export const publicEventRouter = createTRPCRouter({
 
       // Single round trip: the published check and dedupe run inside the
       // INSERT. Params are cast because INSERT ... SELECT doesn't infer
-      // their types from the target columns.
+      // their types from the target columns. The user id goes through a
+      // lookup because getToken skips the jwt callback, so a deleted user's
+      // cookie still carries their id and would violate the foreign key.
       await ctx.db.execute(sql`
         INSERT INTO ${events} (
           ${sql.identifier(events.type.name)},
@@ -163,7 +166,7 @@ export const publicEventRouter = createTRPCRouter({
           ${input.type}::${sql.identifier(eventTypeEnum.enumName)},
           ${entity?.entityType ?? null}::${sql.identifier(eventEntityTypeEnum.enumName)},
           ${entity?.entityId ?? null}::integer,
-          ${userId}::text,
+          (SELECT ${users.id} FROM ${users} WHERE ${users.id} = ${userId}::text),
           ${visitorHash}::varchar,
           ${source}::varchar,
           ${meta === null ? null : JSON.stringify(meta)}::jsonb
