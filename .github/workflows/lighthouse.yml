@@ -65,6 +65,17 @@ jobs:
           bunx drizzle-kit push --force
           bun db:seed
 
+      # Turbopack's persistent cache cuts warm builds from ~20 s to ~6 s.
+      # Only the turbopack dir: fetch-cache holds build-time DB reads.
+      - name: Restore Turbopack build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache/turbopack
+          key: turbopack-${{ github.workflow }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            turbopack-${{ github.workflow }}-${{ hashFiles('bun.lock') }}-
+            turbopack-${{ github.workflow }}-
+
       - name: Build
         run: bun run build
 
