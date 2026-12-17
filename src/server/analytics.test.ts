@@ -126,12 +126,12 @@ describe("getVisitorHash", () => {
     expect(hash).not.toContain(IP_A);
   });
 
-  it("matches the documented salt|ip|user-agent construction", () => {
+  it("matches the documented salt|ip construction", () => {
     const salt = createHmac("sha256", "test-secret")
       .update("2026-06-01")
       .digest("hex");
     const expected = createHash("sha256")
-      .update(`${salt}|${IP_A}|${CHROME}`)
+      .update(`${salt}|${IP_A}`)
       .digest("hex");
 
     expect(getVisitorHash(visitor)).toBe(expected);
@@ -166,7 +166,7 @@ describe("getVisitorHash", () => {
     expect(getVisitorHash(visitor)).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("distinguishes visitors by IP and by user agent", () => {
+  it("distinguishes visitors by IP but not by user agent", () => {
     const base = getVisitorHash(visitor);
 
     expect(
@@ -178,7 +178,7 @@ describe("getVisitorHash", () => {
       getVisitorHash(
         headers({ "x-forwarded-for": IP_A, "user-agent": FIREFOX }),
       ),
-    ).not.toBe(base);
+    ).toBe(base);
   });
 
   it("uses the client (first) address of a proxy chain", () => {

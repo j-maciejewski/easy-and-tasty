@@ -83,7 +83,7 @@ const getRatingsLateral = (db: typeof database) =>
 const getInfiniteRecipes = async (
   db: typeof database,
   input: z.infer<typeof infiniteRecipesInput>,
-  filter: SQL,
+  filter?: SQL,
 ) => {
   const ratings = getRatingsLateral(db);
   const page = cursorPage(recipes, input.sortBy, input.cursor);
@@ -185,6 +185,7 @@ const getRecipesByTaxonomy = (
     .innerJoin(table, eq(linkColumn, table.id))
     .where(publishedInTaxonomy(table, input.slug))
     .groupBy(recipes.id)
+    .orderBy(desc(recipes.createdAt), desc(recipes.id))
     .offset(input.offset)
     .limit(input.limit);
 
@@ -571,13 +572,7 @@ export const publicRecipeRouter = createTRPCRouter({
 
   getInfiniteAllRecipes: publicProcedure
     .input(infiniteRecipesInput)
-    .query(({ ctx, input }) =>
-      getInfiniteRecipes(
-        ctx.db,
-        input,
-        inPublishedTaxonomy(ctx.db, taxonomies.category),
-      ),
-    ),
+    .query(({ ctx, input }) => getInfiniteRecipes(ctx.db, input)),
 
   getTotalRecipesCount: publicProcedure.query(async ({ ctx }) => {
     const [row] = await ctx.db

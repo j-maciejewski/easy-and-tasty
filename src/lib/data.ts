@@ -88,11 +88,17 @@ export const getRecipe = cachedBy((slug: string) => [
   [CACHE_TAGS.recipe(slug)],
 ]);
 
-export const getArticle = cachedBy((slug: string) => [
-  () => api.public.article.getArticle(slug),
-  [`${slug}-article`],
-  [CACHE_TAGS.article(slug)],
-]);
+// The router matches lowercase slugs, so key and tag must too or unpublish
+// can't expire entries cached under a mixed-case URL.
+export const getArticle = cachedBy((rawSlug: string) => {
+  const slug = rawSlug.toLowerCase();
+
+  return [
+    () => api.public.article.getArticle(slug),
+    [`${slug}-article`],
+    [CACHE_TAGS.article(slug)],
+  ];
+});
 
 export const getTotalArticlesCount = cache(
   cached(
