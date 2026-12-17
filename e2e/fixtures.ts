@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 // Accounts created by scripts/db/seed.ts: the first is the editor, the rest
 // are viewers. Specs that change a user's data use their own account so they
@@ -15,4 +15,62 @@ export const logIn = async (
   await scope.getByLabel("Email").fill(email);
   await scope.getByLabel("Password").fill(password);
   await scope.getByRole("button", { name: "Log in", exact: true }).click();
+};
+
+/** Creates a recipe through the dashboard form and leaves the page on its edit screen. */
+export const createRecipe = async (
+  page: Page,
+  title: string,
+  { publish = true } = {},
+) => {
+  await page.goto("/dashboard/recipes/new");
+  await expect(
+    page.getByRole("heading", { name: "New recipe", level: 1 }),
+  ).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Title" }).fill(title);
+  await page
+    .getByRole("textbox", { name: "Description" })
+    .fill("A quick red lentil soup.");
+  await page
+    .getByRole("tabpanel", { name: "Write" })
+    .getByRole("textbox")
+    .fill(
+      "### Ingredients:\n- 200 g red lentils\n- 1 l vegetable stock\n\n### Steps:\n1. Simmer for 20 minutes.",
+    );
+
+  await page.getByRole("combobox", { name: "Difficulty" }).click();
+  await page.getByRole("option", { name: "Easy" }).click();
+  await page.getByRole("spinbutton", { name: "Time (min)" }).fill("25");
+  await page.getByRole("spinbutton", { name: "Servings" }).fill("4");
+
+  await page.getByRole("button", { name: "Add cuisines" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Indian" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Add categories" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Soups" }).click();
+  await page.keyboard.press("Escape");
+
+  if (publish) {
+    const toggle = page.getByRole("switch", { name: "Publish" });
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+  }
+
+  await page.getByRole("button", { name: "Create recipe" }).click();
+
+  await expect(page.getByText("Recipe was added.")).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard\/recipes\/\d+/);
+  await expect(
+    page.getByRole("heading", { name: title, level: 1 }),
+  ).toBeVisible();
+};
+
+/** Dashboard searchboxes ignore typing that lands before hydration, so retry until the URL picks it up. */
+export const fillSearch = async (page: Page, name: string, text: string) => {
+  const box = page.getByRole("searchbox", { name });
+  await expect(async () => {
+    await box.fill(text);
+    await expect(page).toHaveURL(/[?&]q=/, { timeout: 1000 });
+  }).toPass();
 };
