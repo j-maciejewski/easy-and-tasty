@@ -16,7 +16,7 @@ import { getArticle, getLatestArticles } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getArticleStructuredData } from "@/lib/structuredData";
-import { getImageTransitionName } from "@/lib/utils";
+import { getImageTransitionName, withPlaceholderParam } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
 import { loadSectionFeeds, renderFeedSection } from "../sections";
@@ -63,9 +63,10 @@ export async function generateMetadata(
 export async function generateStaticParams() {
   const pages = await api.public.article.getArticlesSlugs();
 
-  return pages.map((page) => ({
-    slug: page.slug.split("/"),
-  }));
+  return withPlaceholderParam(
+    pages.map((page) => ({ slug: page.slug.split("/") })),
+    { slug: ["_"] },
+  );
 }
 
 export default async function (props: ArticlePageProps) {

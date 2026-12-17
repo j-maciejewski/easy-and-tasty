@@ -1,6 +1,6 @@
 /**
- * Tags attached to the `unstable_cache` entries in `@/lib/data`. Mutations invalidate them through
- * `@/server/revalidate` so published changes show up immediately instead of after `REVALIDATE_TIME`.
+ * Tags attached to the `use cache` entries in `@/lib/data`. Mutations invalidate them through
+ * `@/server/revalidate` so published changes show up immediately instead of after the `content` cacheLife profile's revalidate time.
  *
  * List entries carry the plural tag (`recipes`, `categories`, ...); single-entity entries carry only
  * their per-slug tag, so editing one item doesn't drop every other item's cached page.

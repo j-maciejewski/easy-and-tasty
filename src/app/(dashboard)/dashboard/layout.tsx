@@ -21,7 +21,9 @@ export const metadata: Metadata = {
   icons: [{ rel: "icon", url: "/favicon-dashboard.png" }],
 };
 
-export const dynamic = "force-dynamic";
+// Every dashboard page depends on the session, so there is no useful static
+// shell to prerender: block on it instead of streaming.
+export const instant = false;
 
 export default async function ({ children }: React.PropsWithChildren) {
   const session = await getServerSession(authOptions);

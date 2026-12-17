@@ -4,9 +4,6 @@ import { Path } from "@/config/paths";
 import { env } from "@/env";
 import { getSitemapSlugs } from "@/lib/data";
 
-// Safety net only: content mutations expire the sitemap through its cache tags.
-export const revalidate = 3600;
-
 const lastModifiedOf = ({
   updatedAt,
   publishedAt,

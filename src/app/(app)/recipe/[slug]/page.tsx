@@ -29,7 +29,7 @@ import {
 import { parseMetadata } from "@/lib/metadata";
 import { getPagePreview, getPreviewPath } from "@/lib/preview";
 import { getRecipeStructuredData } from "@/lib/structuredData";
-import { getImageTransitionName } from "@/lib/utils";
+import { getImageTransitionName, withPlaceholderParam } from "@/lib/utils";
 import { api } from "@/trpc/server";
 import { parseRecipeContent } from "@/utils";
 
@@ -69,12 +69,16 @@ export async function generateMetadata(
     : metadata;
 }
 
-export const generateStaticParams = () => api.public.recipe.getRecipesSlugs();
+export const generateStaticParams = async () =>
+  withPlaceholderParam(
+    (await api.public.recipe.getRecipesSlugs()).map(({ slug }) => ({ slug })),
+    { slug: "_" },
+  );
 
 export default async function (props: RecipePageProps) {
   const [{ recipe, preview }, suggestedRecipes] = await Promise.all([
     loadRecipe(props),
-    getSuggestedRecipes("recipe-page"),
+    getSuggestedRecipes(),
   ]);
 
   if (!recipe) {

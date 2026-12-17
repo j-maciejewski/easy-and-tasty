@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 
 import { Path } from "@/config/paths";
@@ -21,6 +22,14 @@ const linkGroups = [
     ],
   },
 ];
+
+// Prerendered pages can't read the clock at render time. Refreshed daily; the
+// long expire keeps it from shortening the expiry of every page that shows it.
+async function CopyrightYear() {
+  "use cache";
+  cacheLife({ revalidate: 86400, expire: 31536000 });
+  return new Date().getFullYear();
+}
 
 export const Footer = () => (
   <footer className="bg-ink w-full pt-14 pb-8 text-white/70 print:hidden">
@@ -58,7 +67,7 @@ export const Footer = () => (
       </div>
 
       <div className="mt-12 border-t border-white/15 pt-6 text-sm">
-        &copy; {new Date().getFullYear()} easy and tasty. All rights reserved.
+        &copy; <CopyrightYear /> easy and tasty. All rights reserved.
       </div>
     </div>
   </footer>

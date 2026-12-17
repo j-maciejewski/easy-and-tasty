@@ -40,3 +40,9 @@ export function safeCallbackUrl(
     return fallback;
   }
 }
+
+// Cache Components fails the build when generateStaticParams returns nothing
+// (e.g. an empty CI database); the placeholder just prerenders a 404.
+export function withPlaceholderParam<T>(params: T[], placeholder: T) {
+  return params.length > 0 ? params : [placeholder];
+}

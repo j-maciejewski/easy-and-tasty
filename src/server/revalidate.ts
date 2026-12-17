@@ -22,7 +22,7 @@ export function revalidateContent(...tags: string[]) {
 /**
  * Expire a single recipe's cached detail after a user rates it. Expired immediately rather than
  * stale-while-revalidate, because the rater refreshes the page right away and expects their rating
- * reflected in the average. Listings that show ratings catch up within `REVALIDATE_TIME`.
+ * reflected in the average. Listings that show ratings catch up within the `content` cacheLife profile's revalidate time.
  */
 export function revalidateRecipeRating(slug: string) {
   revalidateTag(CACHE_TAGS.recipe(slug), { expire: 0 });

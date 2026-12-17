@@ -136,7 +136,14 @@ export const EditorLayout = ({
               {preview && <PreviewActions {...preview} isDirty={isDirty} />}
               {viewHref && (
                 <Button asChild variant="outline" size="sm">
-                  <Link href={viewHref} target="_blank" rel="noopener">
+                  {/* Opens a new tab, so a prefetch is wasted work: it would
+                      render the public page before the edit being made. */}
+                  <Link
+                    href={viewHref}
+                    target="_blank"
+                    rel="noopener"
+                    prefetch={false}
+                  >
                     <ExternalLink />
                     View on site
                   </Link>
