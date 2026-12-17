@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { and, isNotNull, lt, or } from "drizzle-orm";
+import { and, inArray, isNotNull, lt, or } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { env } from "@/env";
@@ -18,8 +18,9 @@ const isAuthorized = (request: NextRequest) => {
   );
 };
 
-// Keeps old events for aggregate counts but removes anything that ties them
-// to a visitor or account.
+// Deletes old search/engaged events (search terms are free text and neither
+// feeds long-term stats); keeps the rest for aggregate counts but removes
+// anything that ties them to a visitor or account.
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -28,6 +29,16 @@ export async function GET(request: NextRequest) {
   const cutoff = new Date(
     Date.now() - EVENT_RETENTION_DAYS * 24 * 60 * 60 * 1000,
   );
+
+  const deleted = await db
+    .delete(events)
+    .where(
+      and(
+        lt(events.createdAt, cutoff),
+        inArray(events.type, ["search", "engaged"]),
+      ),
+    )
+    .returning({ id: events.id });
 
   const anonymized = await db
     .update(events)
@@ -40,5 +51,8 @@ export async function GET(request: NextRequest) {
     )
     .returning({ id: events.id });
 
-  return NextResponse.json({ anonymized: anonymized.length });
+  return NextResponse.json({
+    deleted: deleted.length,
+    anonymized: anonymized.length,
+  });
 }

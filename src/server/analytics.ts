@@ -25,10 +25,10 @@ export const getVisitorHash = (headers: Headers) => {
     headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     headers.get("x-real-ip")?.trim() ||
     "";
-  const userAgent = headers.get("user-agent") ?? "";
 
+  // IP only: the user agent is client-controlled, so rotating it would mint new visitors.
   return createHash("sha256")
-    .update(`${getDailySalt()}|${ipAddress}|${userAgent}`)
+    .update(`${getDailySalt()}|${ipAddress}`)
     .digest("hex");
 };
 

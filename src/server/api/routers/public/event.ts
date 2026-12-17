@@ -19,6 +19,8 @@ import {
   recipes,
 } from "@/server/db/schema";
 
+const EVENTS_PER_VISITOR_PER_MINUTE = 30;
+
 const entitySchema = z.object({
   entityType: z.enum(["recipe", "article"]),
   entityId: z.number().int().positive(),
@@ -115,6 +117,20 @@ export const publicEventRouter = createTRPCRouter({
           ),
         );
 
+      // OFFSET finds the Nth recent row via the (visitor_hash, created_at) index
+      // without counting the rest.
+      const overRateLimit = ctx.db
+        .select({ id: events.id })
+        .from(events)
+        .where(
+          and(
+            eq(events.visitorHash, visitorHash),
+            gte(events.createdAt, new Date(Date.now() - 60 * 1000)),
+          ),
+        )
+        .offset(EVENTS_PER_VISITOR_PER_MINUTE - 1)
+        .limit(1);
+
       const table = entity?.entityType === "article" ? articles : recipes;
       const isPublished = entity
         ? exists(
@@ -151,7 +167,7 @@ export const publicEventRouter = createTRPCRouter({
           ${visitorHash}::varchar,
           ${source}::varchar,
           ${meta === null ? null : JSON.stringify(meta)}::jsonb
-        WHERE ${and(isPublished, notExists(recentEvent))}
+        WHERE ${and(isPublished, notExists(recentEvent), notExists(overRateLimit))}
       `);
     }),
 });
