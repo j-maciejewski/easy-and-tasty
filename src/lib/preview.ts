@@ -1,6 +1,5 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { draftMode } from "next/headers";
 
 import { env } from "@/env";
 
@@ -12,7 +11,6 @@ type PreviewPayload = {
   exp: number;
 };
 
-export const PREVIEW_PARAM = "preview";
 export const PREVIEW_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const getSecret = () => {
@@ -75,23 +73,5 @@ export const verifyPreviewToken = (
   }
 };
 
-export const getPreviewPath = (
-  type: PreviewType,
-  slug: string,
-  token: string,
-) =>
-  `${type === "recipe" ? `/recipe/${slug}` : `/${slug}`}?${PREVIEW_PARAM}=${encodeURIComponent(token)}`;
-
-// Only touches searchParams while Draft Mode is on, so the static/ISR
-// rendering of regular visits is left untouched.
-export const getPagePreview = async (
-  searchParams: Promise<Record<string, string | string[] | undefined>>,
-  type: PreviewType,
-) => {
-  if (!(await draftMode()).isEnabled) return null;
-
-  const token = (await searchParams)[PREVIEW_PARAM];
-  const payload = verifyPreviewToken(typeof token === "string" ? token : null);
-
-  return payload?.type === type ? { ...payload, token: token as string } : null;
-};
+export const getPreviewPath = (type: PreviewType, token: string) =>
+  `/preview/${type}/${encodeURIComponent(token)}`;

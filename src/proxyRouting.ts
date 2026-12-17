@@ -1,7 +1,6 @@
 import { Path } from "./config/paths";
 
 const PREVIEW_QUERY_KEY = "preview";
-export const DRAFT_MODE_COOKIE = "__prerender_bypass";
 
 const SIGNED_IN_REDIRECT_PATHS: string[] = [
   Path.LOGIN,
@@ -13,7 +12,6 @@ type ProxyRequest = {
   pathname: string;
   /** The raw query string, including the leading `?` when present. */
   search: string;
-  hasDraftModeCookie: boolean;
 };
 
 // Structural, so the decrypted next-auth JWT can be passed in as is.
@@ -23,27 +21,21 @@ const isDashboardPath = (lowerPath: string) =>
   lowerPath === Path.DASHBOARD || lowerPath.startsWith(`${Path.DASHBOARD}/`);
 
 /**
- * /api/preview verifies the token, turns on draft mode and redirects back, so
- * a request that already carries the draft-mode cookie is let through.
+ * Preview links used to be the public URL plus `?preview=<token>`. Previews now
+ * live at /preview/<type>/<token>, so links shared before the move still work.
  */
 export const getPreviewRedirect = ({
   pathname,
   search,
-  hasDraftModeCookie,
 }: ProxyRequest): string | null => {
   const previewToken = new URLSearchParams(search).get(PREVIEW_QUERY_KEY);
+  const lowerPath = pathname.toLowerCase();
 
-  if (
-    !previewToken ||
-    hasDraftModeCookie ||
-    isDashboardPath(pathname.toLowerCase())
-  ) {
-    return null;
-  }
+  if (!previewToken || isDashboardPath(lowerPath)) return null;
 
-  const params = new URLSearchParams({ token: previewToken, path: pathname });
+  const type = lowerPath.startsWith("/recipe/") ? "recipe" : "article";
 
-  return `/api/preview?${params}`;
+  return `/preview/${type}/${encodeURIComponent(previewToken)}`;
 };
 
 /** Whether the request's routing depends on the session token. */

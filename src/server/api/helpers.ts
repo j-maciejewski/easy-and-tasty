@@ -127,7 +127,7 @@ export const getPreviewLink = (
   }
 
   return {
-    url: getPreviewPath(type, item.slug, createPreviewToken({ type, id })),
+    url: getPreviewPath(type, createPreviewToken({ type, id })),
     expiresAt: new Date(Date.now() + PREVIEW_TTL_SECONDS * 1000),
   };
 };

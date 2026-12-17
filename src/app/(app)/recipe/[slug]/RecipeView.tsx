@@ -1,0 +1,188 @@
+import Link from "next/link";
+import { Suspense } from "react";
+
+import {
+  AlsoViewedRecipes,
+  Breadcrumbs,
+  CookModeButton,
+  getIngredientGroups,
+  JsonLd,
+  PreviewBanner,
+  RateRecipe,
+  RecipeComments,
+  RecipeContent,
+  RecipeInformation,
+  RecipesList,
+  ServingsProvider,
+  ServingsStepper,
+  SharedHeroImage,
+  Tracker,
+} from "@/components/app";
+import { env } from "@/env";
+import {
+  type getRecipe,
+  type getSuggestedRecipes,
+  SUGGESTED_RECIPES_COUNT,
+} from "@/lib/data";
+import { getRecipeStructuredData } from "@/lib/structuredData";
+import { getImageTransitionName } from "@/lib/utils";
+import { parseRecipeContent } from "@/utils";
+
+interface RecipeViewProps {
+  recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>;
+  suggestedRecipes: Awaited<ReturnType<typeof getSuggestedRecipes>>;
+  preview?: boolean;
+}
+
+/** The recipe page, shared by the public route and the editor preview */
+export const RecipeView = ({
+  recipe,
+  suggestedRecipes,
+  preview = false,
+}: RecipeViewProps) => {
+  const recipes = suggestedRecipes
+    .filter(({ id }) => id !== recipe.id)
+    .slice(0, SUGGESTED_RECIPES_COUNT);
+
+  const { instructions } = parseRecipeContent(recipe.content);
+  const ingredientGroups = getIngredientGroups(recipe.content);
+
+  // Dates are objects, so `!==` would compare references and always differ
+  const wasUpdated =
+    !!recipe.updatedAt &&
+    recipe.updatedAt.getTime() !== recipe.createdAt.getTime();
+
+  const formatDate = (date: Date) =>
+    new Date(date).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+
+  return (
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+      {preview ? (
+        <PreviewBanner
+          type="recipe"
+          isPublished={!!recipe.publishedAt}
+          path={recipe.publishedAt ? `/recipe/${recipe.slug}` : "/"}
+        />
+      ) : (
+        <>
+          <Tracker entityType="recipe" entityId={recipe.id} />
+          <JsonLd data={getRecipeStructuredData(recipe)} />
+        </>
+      )}
+      <div className="min-w-0">
+        <Breadcrumbs
+          paths={[
+            { label: "All recipes", href: "/all-recipes" },
+            {
+              label: recipe.title,
+              href: `/recipe/${recipe.slug}`,
+              active: true,
+            },
+          ]}
+          shareConfig={{
+            path: `/recipe/${recipe.slug}`,
+            text: "A recipe from Easy and Tasty",
+            type: "recipe",
+            id: recipe.id,
+          }}
+          recipeId={recipe.id}
+          printable
+          structuredData={!preview}
+        />
+        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
+          {recipe.title}
+        </h1>
+        {recipe.description && (
+          <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
+            {recipe.description}
+          </p>
+        )}
+        {recipe.createdAt && (
+          <p className="text-muted-foreground mt-3 text-sm">
+            Added {formatDate(recipe.createdAt)}
+            {wasUpdated && `, updated ${formatDate(recipe.updatedAt!)}`}
+          </p>
+        )}
+        <SharedHeroImage
+          name={getImageTransitionName(`recipe/${recipe.slug}`)}
+          containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl print:mt-6 print:max-w-[12cm] print:rounded-xl"
+          src={recipe.image}
+          width={1200}
+          height={800}
+          alt={recipe.title}
+          sizes="(max-width: 1024px) 100vw, 900px"
+          preload
+          fetchPriority="high"
+          className="aspect-3/2 w-full object-cover"
+        />
+        <RecipeInformation recipe={recipe} className="mt-4 print:border" />
+        <ServingsProvider baseServings={recipe.servings}>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
+            <ServingsStepper />
+            {instructions.length > 0 && (
+              <CookModeButton
+                title={recipe.title}
+                steps={instructions}
+                ingredientGroups={ingredientGroups}
+              />
+            )}
+          </div>
+          <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
+            {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
+            <h2 className="sr-only">Recipe</h2>
+            <RecipeContent>{recipe.content}</RecipeContent>
+          </article>
+        </ServingsProvider>
+        {(recipe.categories.length > 0 || recipe.cuisines.length > 0) && (
+          <ul
+            aria-label="Categories and cuisines"
+            className="mt-10 flex flex-wrap gap-2 text-sm print:hidden"
+          >
+            {(["categories", "cuisines"] as const).flatMap((taxonomy) =>
+              recipe[taxonomy].map(({ name, slug }) => (
+                <li key={`${taxonomy}/${slug}`}>
+                  <Link
+                    href={`/${taxonomy}/${slug}`}
+                    className="border-basil/30 text-basil hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
+                  >
+                    {name}
+                  </Link>
+                </li>
+              )),
+            )}
+          </ul>
+        )}
+        {!preview && (
+          <div className="print:hidden">
+            <RateRecipe recipeId={recipe.id} />
+            <RecipeComments recipeId={recipe.id} />
+          </div>
+        )}
+        <p className="text-muted-foreground mt-8 hidden border-t pt-3 text-sm print:block">
+          Find this recipe online at{" "}
+          {`${env.NEXT_PUBLIC_APP_URL}/recipe/${recipe.slug}`.replace(
+            /^https?:\/\//,
+            "",
+          )}
+        </p>
+      </div>
+      <aside className="lg:sticky lg:top-28 lg:self-start print:hidden">
+        <RecipesList heading="Cook this next" recipes={recipes} />
+        {!preview && (
+          <Suspense>
+            <AlsoViewedRecipes
+              recipeId={recipe.id}
+              slug={recipe.slug}
+              className="mt-12"
+            />
+          </Suspense>
+        )}
+      </aside>
+    </div>
+  );
+};
