@@ -68,8 +68,7 @@ function findDurations(text: string): Duration[] {
     const unitSeconds =
       UNIT_SECONDS.find(([pattern]) => pattern.test(unit!))?.[1] ?? 60;
 
-    // "a minute", "a second layer" are idioms far more often than durations
-    if (article && unitSeconds !== 3600) continue;
+    // "a second layer", "one second" are ordinals/idioms far more often than durations
     if (unitSeconds === 1 && !/\d/.test(amount ?? "")) continue;
 
     const base = half ? 0.5 : article ? 1 : parseAmount(amount!);
