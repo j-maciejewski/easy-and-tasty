@@ -67,14 +67,16 @@ jobs:
 
       # Turbopack's persistent cache cuts warm builds from ~20 s to ~6 s.
       # Only the turbopack dir: fetch-cache holds build-time DB reads.
+      # Restore only: CI saves one entry per main commit, shared by all
+      # workflows, so PR runs don't fill the 10 GB quota with their own.
       - name: Restore Turbopack build cache
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: .next/cache/turbopack
-          key: turbopack-${{ github.workflow }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          key: turbopack-${{ hashFiles('bun.lock') }}-${{ github.sha }}
           restore-keys: |
-            turbopack-${{ github.workflow }}-${{ hashFiles('bun.lock') }}-
-            turbopack-${{ github.workflow }}-
+            turbopack-${{ hashFiles('bun.lock') }}-
+            turbopack-
 
       # After seeding, so generateStaticParams prerenders the seeded pages
       # the way production does.
