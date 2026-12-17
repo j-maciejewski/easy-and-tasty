@@ -51,12 +51,13 @@ const parseForm = <S extends z.ZodObject>(schema: S, formData: FormData) =>
 
 /** Applies the rate limit, then runs `action`, logging and reporting any error */
 const runLimited = async (
-  limit: RateLimitResult,
+  limit: Promise<RateLimitResult>,
   failure: { log: string; message: string },
   action: () => Promise<FormState>,
 ): Promise<FormState> => {
-  if (!limit.allowed) {
-    return formError(tooManyAttemptsMessage(limit.retryAfterMs));
+  const result = await limit;
+  if (!result.allowed) {
+    return formError(tooManyAttemptsMessage(result.retryAfterMs));
   }
 
   try {

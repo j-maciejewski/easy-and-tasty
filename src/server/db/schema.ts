@@ -371,6 +371,12 @@ export const config = createTable("config", {
   data: json("data").notNull(),
 });
 
+export const rateLimits = createTable("rate_limit", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 export const accounts = createTable(
   "account",
   {

@@ -1,11 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
-import { and, inArray, isNotNull, lt, or } from "drizzle-orm";
+import { and, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { env } from "@/env";
 import { EVENT_RETENTION_DAYS } from "@/server/analytics";
 import { db } from "@/server/db";
-import { events } from "@/server/db/schema";
+import { events, rateLimits } from "@/server/db/schema";
 
 const isAuthorized = (request: NextRequest) => {
   if (!env.CRON_SECRET) return false;
@@ -50,6 +50,8 @@ export async function GET(request: NextRequest) {
       ),
     )
     .returning({ id: events.id });
+
+  await db.delete(rateLimits).where(lt(rateLimits.expiresAt, sql`now()`));
 
   return NextResponse.json({
     deleted: deleted.length,
