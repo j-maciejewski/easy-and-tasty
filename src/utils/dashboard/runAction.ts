@@ -1,4 +1,12 @@
+import { TRPCClientError } from "@trpc/client";
 import { toast } from "sonner";
+
+const USER_FACING_CODES = new Set(["CONFLICT", "FORBIDDEN", "NOT_FOUND"]);
+
+const getErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof TRPCClientError && USER_FACING_CODES.has(error.data?.code)
+    ? error.message
+    : fallback;
 
 export const runAction = async <T>(
   action: () => Promise<T>,
@@ -11,6 +19,6 @@ export const runAction = async <T>(
     toast.success(typeof success === "string" ? success : success(result));
     onSuccess?.(result);
   } catch (error) {
-    toast.error((error as Error)?.message ?? errorMessage);
+    toast.error(getErrorMessage(error, errorMessage));
   }
 };

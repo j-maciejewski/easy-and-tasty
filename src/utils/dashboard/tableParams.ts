@@ -63,7 +63,6 @@ const getBaseTableInput = ({ sort, pagination }: TableState) => ({
 export const getRecipesTableInput = (state: StatusTableState) => ({
   ...getBaseTableInput(state),
   title: state.query,
-  orderDir: state.sort.order,
   status: state.status,
 });
 
