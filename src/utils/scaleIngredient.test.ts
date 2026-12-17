@@ -192,6 +192,41 @@ describe("scaleIngredient", () => {
     );
   });
 
+  it("scales a secondary amount in parentheses or after a slash", () => {
+    expect(scaleIngredient("1 cup (240 ml) milk", 2)).toBe(
+      "2 cups (480 ml) milk",
+    );
+    expect(scaleIngredient("250 g / 9 oz flour", 2)).toBe(
+      "500 g / 18 oz flour",
+    );
+    expect(scaleIngredient("250 g (9 oz) flour", 0.5)).toBe(
+      "125 g (4½ oz) flour",
+    );
+    expect(scaleIngredient("2 tbsp / 30 ml oil", 2)).toBe("4 tbsp / 60 ml oil");
+  });
+
+  it("leaves per-item sizes in parentheses alone", () => {
+    expect(scaleIngredient("1 (14 oz) can tomatoes", 2)).toBe(
+      "2 (14 oz) can tomatoes",
+    );
+    expect(scaleIngredient("1 can (400 g) tomatoes", 2)).toBe(
+      "2 cans (400 g) tomatoes",
+    );
+    expect(scaleIngredient("1 cup (packed) brown sugar", 2)).toBe(
+      "2 cups (packed) brown sugar",
+    );
+  });
+
+  it("doesn't read percentages or hyphenated words as amounts", () => {
+    expect(scaleIngredient("2% milk", 2)).toBe("2% milk");
+    expect(scaleIngredient("1-inch piece ginger", 2)).toBe(
+      "1-inch piece ginger",
+    );
+    expect(scaleIngredient("3-ingredient sauce", 2)).toBe("3-ingredient sauce");
+    expect(scaleIngredient("12-inch tortillas", 2)).toBe("12-inch tortillas");
+    expect(scaleIngredient("2-3 cups flour", 2)).toBe("4–6 cups flour");
+  });
+
   it("keeps leading whitespace", () => {
     expect(scaleIngredient("  2 eggs", 2)).toBe("  4 eggs");
   });

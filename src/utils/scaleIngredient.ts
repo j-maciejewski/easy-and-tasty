@@ -86,7 +86,9 @@ const METRIC_UNIT_PATTERN = Object.values(METRIC_UNITS)
 
 const LEADING_QUANTITY = new RegExp(
   `^\\s*(${NUMBER_PATTERN})(?:(${RANGE_SEPARATOR_PATTERN})(${NUMBER_PATTERN}))?` +
-    `(?:\\s*(${METRIC_UNIT_PATTERN})(?![\\p{L}\\d]))?`,
+    `(?:\\s*(${METRIC_UNIT_PATTERN})(?![\\p{L}\\d]))?` +
+    // Not "2% milk" or "1-inch piece"; a digit means backtracking cut "12" short
+    "(?![%\\d]|-\\p{L})",
   "iu",
 );
 
@@ -296,8 +298,63 @@ function inflect(rest: string, plural: boolean): string {
 
 const RANGE_DASH = "–";
 
+/** Scaled text of a parsed quantity, and its scaled values */
+function formatQuantity(quantity: ParsedQuantity, factor: number) {
+  const values = [quantity.min, quantity.max]
+    .filter((value) => value !== null)
+    .map((value) => value * factor);
+
+  if (quantity.unit) {
+    const { family, base } = METRIC_UNITS[quantity.unit];
+    const { numbers, unit } = formatMetric(
+      values.map((value) => value * base),
+      family,
+      quantity.unit,
+    );
+    return {
+      text: `${[...new Set(numbers)].join(RANGE_DASH)} ${unit}`,
+      values,
+    };
+  }
+
+  return {
+    text: [...new Set(values.map(formatFraction))].join(RANGE_DASH),
+    values,
+  };
+}
+
+/** Units whose amount follows the recipe's servings, unlike "1 can (400 g)" */
+const MEASURE_WORD =
+  /^(?:cups?|tbsp|tsp|tbs|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?)$/i;
+
 /**
- * Scales the quantity at the start of an ingredient line.
+ * Scales the equivalent amount after the leading unit: "(240 ml)" in
+ * "1 cup (240 ml) milk" or "/ 9 oz" in "250 g / 9 oz flour". Left alone when
+ * the leading unit isn't a measure, as the amount may then be per item.
+ *
+ * shortcut: the secondary's unit word isn't inflected ("(1 cups)"), when that shows up
+ */
+function scaleSecondary(rest: string, hasMetricUnit: boolean, factor: number) {
+  const opener = rest.match(/^(\s*\p{L}*)(\s*[(/]\s*)/u);
+  if (!opener) return rest;
+
+  const word = opener[1]!.trim();
+  if (word ? !MEASURE_WORD.test(word) : !hasMetricUnit) return rest;
+
+  const tail = rest.slice(opener[0].length);
+  const secondary = parseQuantity(tail);
+  if (!secondary) return rest;
+
+  return (
+    opener[0] +
+    formatQuantity(secondary, factor).text +
+    tail.slice(secondary.end)
+  );
+}
+
+/**
+ * Scales the quantity at the start of an ingredient line, and the equivalent
+ * amount after its unit when there is one.
  *
  * Metric weights and volumes are rounded to kitchen precision and normalised
  * (g ↔ kg, ml ↔ l, cl and dl to ml); counts and spoon or cup measures use
@@ -309,6 +366,7 @@ const RANGE_DASH = "–";
  * - ("1 1/2 tbsp oil", 2) → "3 tbsp oil"
  * - ("1 onion, diced", 2) → "2 onions, diced"
  * - ("2-3 cloves garlic", 2) → "4–6 cloves garlic"
+ * - ("1 cup (240 ml) milk", 2) → "2 cups (480 ml) milk"
  */
 export function scaleIngredient(line: string, factor: number): string {
   if (factor === 1 || !Number.isFinite(factor) || factor <= 0) return line;
@@ -317,26 +375,18 @@ export function scaleIngredient(line: string, factor: number): string {
   if (!quantity) return line;
 
   const leading = line.match(/^\s*/)![0];
-  const values = [quantity.min, quantity.max]
-    .filter((value) => value !== null)
-    .map((value) => value * factor);
-  let rest = line.slice(quantity.end);
+  const { text, values } = formatQuantity(quantity, factor);
+  let rest = scaleSecondary(
+    line.slice(quantity.end),
+    quantity.unit !== null,
+    factor,
+  );
 
-  if (quantity.unit) {
-    const { family, base } = METRIC_UNITS[quantity.unit];
-    const formatted = formatMetric(
-      values.map((value) => value * base),
-      family,
-      quantity.unit,
-    );
-    const numbers = [...new Set(formatted.numbers)];
-    return `${leading}${numbers.join(RANGE_DASH)} ${formatted.unit}${rest}`;
+  if (!quantity.unit) {
+    const wasPlural = (quantity.max ?? quantity.min) > 1;
+    const isPlural = values.at(-1)! > 1;
+    if (wasPlural !== isPlural) rest = inflect(rest, isPlural);
   }
 
-  const numbers = [...new Set(values.map(formatFraction))];
-  const wasPlural = (quantity.max ?? quantity.min) > 1;
-  const isPlural = values.at(-1)! > 1;
-  if (wasPlural !== isPlural) rest = inflect(rest, isPlural);
-
-  return `${leading}${numbers.join(RANGE_DASH)}${rest}`;
+  return `${leading}${text}${rest}`;
 }
