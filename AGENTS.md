@@ -1,0 +1,49 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+# Easy and Tasty — agent guide
+
+Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), tRPC v11, drizzle + Postgres, next-auth v5, UploadThing, shadcn/ui (radix-ui), Tailwind v4, biome, bun. Deployed on Vercel (serverless, many instances).
+
+## Commands
+- Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test`. `bun run build` only when routes/caching/config changed.
+- Format/fix: `bunx biome check --write <paths>`. Lint only covers `./src`.
+- e2e: `bun run build && bunx playwright test`, against the local Docker DB (`bun db:up`). Needs `DATABASE_URL=postgres://postgres:postgres@localhost:5432/easy_and_tasty`; never run against a remote DB.
+- DB: `db:setup`, `db:seed`, `db:reset` are guarded to localhost; `db:push` is NOT. Don't run it unless `DATABASE_URL` is local.
+
+## Where things are
+- `src/app/(app)` public pages; `src/app/(dashboard)/dashboard` admin; `src/app/api` (auth, trpc, upload, preview, cron).
+- `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / editor. Shared helpers: `src/server/api/helpers.ts`; recipe+article admin procedures: `authorized/contentAdmin.ts`; category+cuisine routers are built by `{authorized,public}/taxonomy.ts`.
+- `src/server/db/schema.ts` tables (prefix `easy-and-tasty_`); migrations in `drizzle/` (never hand-edit snapshots).
+- Cached server reads: `src/lib/data.ts` (`unstable_cache` + tags from `src/lib/cacheTags.ts`); invalidate via `src/server/revalidate.ts`.
+- Dashboard tables: `src/components/dashboard/tables/shared/{TableShell,PublishableTable,TaxonomyTable}`; per-entity actions from `src/utils/dashboard/createPublishableActions.ts`.
+- Forms: zod schemas in `src/constants/formSchemas.ts`; shared fields in `src/components/dashboard/forms/shared/`. Page/home sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
+- Global ambient types (Recipe, Category, Session…) in `src/types/global.ts` — knip calls it unused; it isn't.
+- Unit tests sit next to code as `*.test.ts` (vitest; files importing `server-only` can't be tested directly).
+
+## Conventions
+- Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports only (`export *` is a lint error: it bloats bundles).
+- tRPC procedure names/inputs/outputs are inferred by clients; changing them breaks types across the repo.
+- Comments only for non-obvious "why".
+- `.env` must point at the local DB; production env vars live only in Vercel (every var must exist on Production and Preview, `src/env.js` validates them).
+
+## Token-saving tips
+- Don't read `drizzle/meta/*.json` or `drizzle/seed/data.ts` (huge, generated/data).
+- Grep before reading; most files are <250 lines, routers are the largest (`public/recipe.ts`, `authorized/recipe.ts`).
+- `src/components/ui` is shadcn; rarely the place to look for app logic.
+- Known open issues (audit 2026-12): no Vercel cron for `/api/cron/anonymize-events`; in-memory rate limits per instance; recipe slugs via `parseSlug` (strips non-ASCII) vs `slugify` elsewhere.
