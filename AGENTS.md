@@ -32,7 +32,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 ## Where things are
 - `src/app/(app)` public pages; `src/app/(dashboard)/dashboard` admin; `src/app/api` (auth, trpc, upload, preview, cron).
 - `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / editor. Shared helpers: `src/server/api/helpers.ts`; recipe+article admin procedures: `authorized/contentAdmin.ts`; category+cuisine routers are built by `{authorized,public}/taxonomy.ts`.
-- `src/server/db/schema.ts` tables (prefix `easy-and-tasty_`); migrations in `drizzle/` (never hand-edit snapshots). Production migrations are applied by hand, never on deploy: a PR that adds one must not merge until it has run on production.
+- `src/server/db/schema.ts` tables (prefix `easy-and-tasty_`); migrations in `drizzle/` (never hand-edit snapshots). Production migrations are applied by hand, never on deploy: a PR that adds one must not merge until it has run on production (the required `migration-guard.yml` check fails until the PR has the `migration-applied` label).
 - Cached server reads: `src/lib/data.ts` (`unstable_cache` + tags from `src/lib/cacheTags.ts`); invalidate via `src/server/revalidate.ts`.
 - Dashboard tables: `src/components/dashboard/tables/shared/{TableShell,PublishableTable,TaxonomyTable}`; per-entity actions from `src/utils/dashboard/createPublishableActions.ts`.
 - Forms: zod schemas in `src/constants/formSchemas.ts`; shared fields in `src/components/dashboard/forms/shared/`. Page/home sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
