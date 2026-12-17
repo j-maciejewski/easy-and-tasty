@@ -231,6 +231,6 @@ bunx @lhci/cli@0.15.1 assert --no-lighthouserc --budgetsFile=budget.json
 - `bun db:seed` - Seed the local database
 - `bun db:pull-prod` - Copy production content into the local database
 - `bun db:generate` - Generate database migrations
-- `bun db:push` - Push database changes
+- `bun db:push` - Push database changes (local database only)
 - `bun db:migrate` - Apply database migrations
 - `bun db:studio` - Open Drizzle Studio
