@@ -47,9 +47,9 @@ jobs:
       UPLOADTHING_TOKEN: ci-not-a-token
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
@@ -73,7 +73,7 @@ jobs:
       # audit.
       - name: Run Lighthouse
         id: lhci
-        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
+        uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
         with:
           configPath: ./lighthouserc.json
           temporaryPublicStorage: true
@@ -83,12 +83,12 @@ jobs:
       # budget.json in a second pass over the same saved runs.
       - name: Check script budget
         if: ${{ !cancelled() && steps.lhci.outputs.resultsPath }}
-        run: npx --yes @lhci/cli@0.15.1 assert --no-lighthouserc --budgetsFile=budget.json
+        run: npx --yes @lhci/cli@0.17.0 assert --no-lighthouserc --budgetsFile=budget.json
 
       # Fork PRs get a read-only token, so only comment on same-repo PRs.
       - name: Comment scores on the PR
         if: ${{ !cancelled() && steps.lhci.outputs.resultsPath && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           RESULTS_PATH: ${{ steps.lhci.outputs.resultsPath }}
         with:
