@@ -78,7 +78,7 @@ Markdown editor, side by side with the rendered preview:
   - Drag-and-drop navigation and homepage section editors
   - Reader analytics: views, engaged reads, prints, shares and copies; traffic sources; trending content; views by category and cuisine; top and zero-result searches
   - Per-recipe and per-article stats pages, and CSV export
-  - Privacy-friendly tracking: no raw IPs stored, bots filtered, events anonymized after 90 days via `/api/cron/anonymize-events` (call daily with `Authorization: Bearer $CRON_SECRET`)
+  - Privacy-friendly tracking: no raw IPs stored, bots filtered, events anonymized after 90 days via `/api/cron/anonymize-events` (scheduled daily via `vercel.json`; Vercel sends `Authorization: Bearer $CRON_SECRET`)
 
 ## Tech Stack
 
