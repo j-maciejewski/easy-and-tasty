@@ -176,6 +176,17 @@ describe("scaleIngredient", () => {
     expect(scaleIngredient("1 pinch of salt", 2)).toBe("2 pinches of salt");
     expect(scaleIngredient("1 tin of tomatoes", 2)).toBe("2 tins of tomatoes");
     expect(scaleIngredient("4 tomatoes", 0.25)).toBe("1 tomato");
+    expect(scaleIngredient("1 can tomatoes", 2)).toBe("2 cans tomatoes");
+    expect(scaleIngredient("1 pack pasta", 2)).toBe("2 packs pasta");
+    expect(scaleIngredient("1 small bunch parsley", 2)).toBe(
+      "2 small bunches parsley",
+    );
+    expect(scaleIngredient("1 pound butter", 2)).toBe("2 pounds butter");
+  });
+
+  it("doesn't inflect the ingredient after an imperial abbreviation", () => {
+    expect(scaleIngredient("1 lb butter", 2)).toBe("2 lb butter");
+    expect(scaleIngredient("1 oz cheese", 3)).toBe("3 oz cheese");
   });
 
   it("only scales the count of a multiplied pack", () => {

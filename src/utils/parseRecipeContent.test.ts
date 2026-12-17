@@ -100,6 +100,34 @@ describe("parseRecipeContent", () => {
     });
   });
 
+  it("keeps deeper sub-headings inside a section", () => {
+    const content = md(
+      "### Instructions",
+      "#### Dough",
+      "1. Mix",
+      "#### Sauce",
+      "2. Simmer",
+      "### Notes",
+      "- Freezes well",
+    );
+
+    expect(parseRecipeContent(content).instructions).toEqual(["Mix", "Simmer"]);
+  });
+
+  it("recognises headings decorated with emoji", () => {
+    const content = md(
+      "## 🥕 Ingredients",
+      "- carrot",
+      "## 🍳 Steps",
+      "1. Peel",
+    );
+
+    expect(parseRecipeContent(content)).toEqual({
+      ingredients: ["carrot"],
+      instructions: ["Peel"],
+    });
+  });
+
   it("appends to the same list when a section appears twice", () => {
     const content = md(
       "## Ingredients",

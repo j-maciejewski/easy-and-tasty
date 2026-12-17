@@ -12,8 +12,6 @@ export type DetectedTimer = {
 };
 
 const NUMBER_WORDS: Record<string, number> = {
-  a: 1,
-  an: 1,
   one: 1,
   two: 2,
   three: 3,
@@ -44,8 +42,8 @@ const AMOUNT = `(?:${NUMBER_PATTERN}|${Object.keys(NUMBER_WORDS)
   .join("|")})`;
 
 const DURATION = new RegExp(
-  `(?<![\\p{L}\\d/.,])(?:(half\\s+an?)|(${AMOUNT})(?:${RANGE_SEPARATOR_PATTERN}(${AMOUNT}))?)` +
-    "(?:\\s*|-)(hours?|hrs?|minutes?|mins?|seconds?|secs?)(?![\\p{L}])",
+  `(?<![\\p{L}\\d/.,])(?:(half\\s+an?)|(an?)|(${AMOUNT})(?:${RANGE_SEPARATOR_PATTERN}(${AMOUNT}))?)` +
+    "(?:\\s*|-)(hours?|hrs?|minutes?|mins?|seconds?|secs?)(?![\\p{L}])(\\s+and\\s+a\\s+half\\b)?",
   "giu",
 );
 
@@ -66,11 +64,15 @@ function findDurations(text: string): Duration[] {
   const durations: Duration[] = [];
 
   for (const match of text.matchAll(DURATION)) {
-    const [whole, half, amount, rangeEnd, unit] = match;
+    const [whole, half, article, amount, rangeEnd, unit, andAHalf] = match;
     const unitSeconds =
       UNIT_SECONDS.find(([pattern]) => pattern.test(unit!))?.[1] ?? 60;
 
-    const min = half ? 0.5 : parseAmount(amount!);
+    // "a second layer", "one second" are ordinals/idioms far more often than durations
+    if (unitSeconds === 1 && !/\d/.test(amount ?? "")) continue;
+
+    const base = half ? 0.5 : article ? 1 : parseAmount(amount!);
+    const min = base !== null && andAHalf && !rangeEnd ? base + 0.5 : base;
     const max = rangeEnd ? parseAmount(rangeEnd) : null;
     if (min === null || min <= 0 || (rangeEnd && (max === null || max <= min)))
       continue;

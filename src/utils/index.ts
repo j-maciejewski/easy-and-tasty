@@ -1,7 +1,10 @@
 export { diffIds } from "./diffIds";
 export { getDifficultyIcon } from "./getDifficultyIcon";
 export { getPaginationTiles } from "./getPaginationTiles";
-export { parseRecipeContent } from "./parseRecipeContent";
+export {
+  INGREDIENTS_HEADING,
+  parseRecipeContent,
+} from "./parseRecipeContent";
 export { parseSlug } from "./parseSlug";
 export {
   NUMBER_PATTERN,

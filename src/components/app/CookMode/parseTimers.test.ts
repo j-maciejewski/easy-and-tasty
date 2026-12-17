@@ -29,6 +29,8 @@ describe("parseTimers", () => {
     ["Leave for half an hour", "half an hour", 1800],
     ["Rest for an hour", "an hour", 3600],
     ["Fry for a minute", "a minute", 60],
+    ["Bake an hour and a half", "an hour and a half", 5400],
+    ["Bake 2 hours and a half", "2 hours and a half", 9000],
     ["Chill for twenty minutes", "twenty minutes", 1200],
     ["Boil 5-minute eggs", "5-minute", 300],
   ])("finds the duration in %j", (text, match, seconds) => {
@@ -82,6 +84,8 @@ describe("parseTimers", () => {
     expect(parseTimers("Serve with pizza minutes later")).toEqual([]);
     expect(parseTimers("Reduce for 0 minutes")).toEqual([]);
     expect(parseTimers("Age for 30 hours")).toEqual([]);
+    expect(parseTimers("Add a second layer of cheese")).toEqual([]);
+    expect(parseTimers("Give it one second")).toEqual([]);
   });
 });
 
