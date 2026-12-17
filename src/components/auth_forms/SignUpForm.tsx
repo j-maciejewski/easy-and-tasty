@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 
 import { register } from "@/actions/auth";
 import { Button, Label } from "@/components/ui";
@@ -19,15 +18,10 @@ import {
 } from "./shared";
 
 export const SignUpForm = ({ setView, type, notice }: AuthFormProps) => {
-  const router = useRouter();
   const callbackUrl = useCallbackUrl(type);
   const [state, formAction, isPending] = useActionState(register, undefined);
   const formError = state?.errors?._form?.[0];
   const fieldErrors = state?.errors;
-
-  useEffect(() => {
-    if (state?.success) router.push("/login?registered=true");
-  }, [state?.success, router.push]);
 
   return (
     <AuthFormWrapper

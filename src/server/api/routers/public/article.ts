@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { z } from "zod";
 
 import { verifyPreviewToken } from "@/lib/preview";
@@ -114,14 +114,9 @@ export const publicArticleRouter = createTRPCRouter({
       });
     }),
 
-  getTotalArticlesCount: publicProcedure.query(async ({ ctx }) => {
-    const [row] = await ctx.db
-      .select({ count: count() })
-      .from(articles)
-      .where(isNotNull(articles.publishedAt));
-
-    return row?.count ?? 0;
-  }),
+  getTotalArticlesCount: publicProcedure.query(({ ctx }) =>
+    ctx.db.$count(articles, isNotNull(articles.publishedAt)),
+  ),
 
   getInfiniteArticles: publicProcedure
     .input(

@@ -2,8 +2,10 @@
 
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import type { z } from "zod";
 
+import { Path } from "@/config/paths";
 import {
   FormState,
   RegisterFormSchema,
@@ -87,7 +89,7 @@ export async function register(
 
   const { name, email, password } = validatedFields.data;
 
-  return runLimited(
+  const result = await runLimited(
     limitRegistration(await getRequestIp()),
     {
       log: "Registration error",
@@ -129,6 +131,10 @@ export async function register(
       return { success: true };
     },
   );
+
+  // Outside runLimited's try/catch, which would swallow the redirect.
+  if (result?.success) redirect(`${Path.LOGIN}?registered=true`);
+  return result;
 }
 
 export async function resendVerificationEmail(
@@ -199,7 +205,7 @@ export async function resetPassword(
 
   const { token, password } = validatedFields.data;
 
-  return runLimited(
+  const result = await runLimited(
     limitTokenUse(await getRequestIp()),
     {
       log: "Password reset error",
@@ -226,6 +232,9 @@ export async function resetPassword(
       return { success: true };
     },
   );
+
+  if (result?.success) redirect(`${Path.LOGIN}?reset=true`);
+  return result;
 }
 
 export async function verifyEmail(
@@ -239,7 +248,7 @@ export async function verifyEmail(
 
   if (typeof token !== "string" || !token) return invalid;
 
-  return runLimited(
+  const result = await runLimited(
     limitTokenUse(await getRequestIp()),
     {
       log: "Email verification error",
@@ -257,4 +266,7 @@ export async function verifyEmail(
       return { success: true };
     },
   );
+
+  if (result?.success) redirect(`${Path.LOGIN}?verified=true`);
+  return result;
 }

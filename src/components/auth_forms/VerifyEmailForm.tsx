@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 
 import { verifyEmail } from "@/actions/auth";
 import { Button } from "@/components/ui";
@@ -14,15 +13,10 @@ import { FormAlert } from "./shared";
 // The token is only consumed when the user submits the form, so link scanners
 // and prefetchers that GET the page can't use it up before the user's own click.
 export const VerifyEmailForm = ({ token }: { token?: string }) => {
-  const router = useRouter();
   const [state, formAction, isPending] = useActionState(verifyEmail, undefined);
   const formError = token
     ? state?.errors?._form?.[0]
     : "This confirmation link is invalid or has expired.";
-
-  useEffect(() => {
-    if (state?.success) router.push(`${Path.LOGIN}?verified=true`);
-  }, [state?.success, router.push]);
 
   if (formError) {
     return (
@@ -53,7 +47,7 @@ export const VerifyEmailForm = ({ token }: { token?: string }) => {
         <Button
           type="submit"
           className="w-full font-semibold"
-          disabled={isPending || state?.success}
+          disabled={isPending}
         >
           Confirm email
         </Button>

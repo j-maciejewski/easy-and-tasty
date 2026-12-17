@@ -574,14 +574,9 @@ export const publicRecipeRouter = createTRPCRouter({
     .input(infiniteRecipesInput)
     .query(({ ctx, input }) => getInfiniteRecipes(ctx.db, input)),
 
-  getTotalRecipesCount: publicProcedure.query(async ({ ctx }) => {
-    const [row] = await ctx.db
-      .select({ count: count() })
-      .from(recipes)
-      .where(isNotNull(recipes.publishedAt));
-
-    return row?.count ?? 0;
-  }),
+  getTotalRecipesCount: publicProcedure.query(({ ctx }) =>
+    ctx.db.$count(recipes, isNotNull(recipes.publishedAt)),
+  ),
 
   getRecipesByCategory: category.list,
   getInfiniteRecipesByCategory: category.infinite,

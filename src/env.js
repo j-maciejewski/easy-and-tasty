@@ -3,13 +3,13 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.url(),
     // Set to "false" behind a transaction-mode pooler (PgBouncer, Supavisor :6543)
     DATABASE_PREPARE: z
       .enum(["true", "false"])
       .default("true")
       .transform((v) => v === "true"),
-    APP_URL: z.string().url(),
+    APP_URL: z.url(),
     UPLOADTHING_TOKEN: z.string(),
     NEXTAUTH_SECRET:
       process.env.NODE_ENV === "production"
@@ -32,7 +32,7 @@ export const env = createEnv({
       process.env.NODE_ENV === "production"
         ? z.string()
         : z.string().optional(),
-    NEXTAUTH_URL: z.string().url().optional(),
+    NEXTAUTH_URL: z.url().optional(),
     // Google login is enabled only when both are set (see src/lib/auth.ts)
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
@@ -44,7 +44,7 @@ export const env = createEnv({
 
   client: {
     // Falls back to APP_URL when unset (also inlined for the client in next.config.js)
-    NEXT_PUBLIC_APP_URL: z.string().url(),
+    NEXT_PUBLIC_APP_URL: z.url(),
   },
 
   runtimeEnv: {
