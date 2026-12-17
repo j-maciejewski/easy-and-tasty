@@ -53,7 +53,7 @@ const parseIds = (value: string) =>
     .map((id) => Number(id.trim()))
     .filter((id) => Number.isInteger(id) && id > 0);
 
-export const Field = ({
+const Field = ({
   label,
   children,
 }: {

@@ -213,13 +213,15 @@ export function formatFraction(value: number): string {
 }
 
 /** Abbreviations that read the same in the singular and the plural */
-const INVARIANT_UNITS = /^(?:tbsp|tbs|tsp|tbl|pkg|x|×|cm|mm)$/i;
+const INVARIANT_UNITS =
+  /^(?:tbsp|tbs|tsp|tbl|pkg|x|×|cm|mm|lbs?|oz|pt|qt|gal)$/i;
 
 /** Countable measures that are the noun to inflect: "1 cup flour" */
 const COUNTABLE_UNITS = new Set(
-  `bag bottle breast bulb bunch can clove cube cup dash drop fillet glass
-  handful head jar knob leaf packet piece pinch rasher sheet slice splash
-  sprig stalk stick tablespoon teaspoon thigh tin`.split(/\s+/),
+  `bag bottle breast bulb bunch can clove cube cup dash drop fillet gallon
+  glass handful head jar knob leaf ounce pack packet piece pinch pint pound
+  quart rasher sheet slice splash sprig stalk stick tablespoon teaspoon thigh
+  tin`.split(/\s+/),
 );
 
 const IRREGULAR_PLURALS: Record<string, string> = {
@@ -269,7 +271,9 @@ function findCountedNoun(rest: string): { start: number; word: string } | null {
   const phraseEnd = rest.search(NOUN_PHRASE_END);
   const phrase = rest.slice(0, phraseEnd === -1 ? undefined : phraseEnd);
   const words = [...phrase.matchAll(/\S+/g)];
-  const first = words[0];
+  // "1 small bunch parsley": the measure comes after a size
+  const sized = /^(?:small|medium|large)$/i.test(words[0]?.[0] ?? "");
+  const first = words[sized ? 1 : 0];
   if (!first) return null;
 
   if (INVARIANT_UNITS.test(first[0])) return null;

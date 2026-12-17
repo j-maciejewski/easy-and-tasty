@@ -1,4 +1,4 @@
-import { parseRecipeContent } from "@/utils";
+import { INGREDIENTS_HEADING, parseRecipeContent } from "@/utils";
 
 type RecipeSections = {
   before: string;
@@ -8,7 +8,6 @@ type RecipeSections = {
 };
 
 const HEADING = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
-const INGREDIENTS_TITLE = /^\W*ingredients?\W*$/i;
 
 /**
  * Splits recipe markdown around its ingredients section so only that part is
@@ -34,7 +33,7 @@ export function splitIngredientsSection(markdown: string): RecipeSections {
     const headingLevel = heading[1]!.length;
     if (start === -1) {
       const title = heading[2]!.replace(/[*_`]/g, "");
-      if (INGREDIENTS_TITLE.test(title)) {
+      if (INGREDIENTS_HEADING.test(title)) {
         start = index;
         level = headingLevel;
       }

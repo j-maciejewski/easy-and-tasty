@@ -3,7 +3,7 @@
 import { LoaderCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 
 import { Input } from "@/components/ui";
 import { useSearchTracking } from "@/hooks";
@@ -26,14 +26,15 @@ export const Searchbar = () => {
       router.push(getSearchPath(query));
     }
   };
+  const q = debouncedValue.trim();
   const { data, error, isLoading } =
-    api.public.recipe.getRecipesByQuery.useQuery(debouncedValue, {
-      enabled: debouncedValue.length >= MIN_SEARCH_LENGTH,
+    api.public.recipe.getRecipesByQuery.useQuery(q, {
+      enabled: q.length >= MIN_SEARCH_LENGTH,
     });
 
-  useSearchTracking(debouncedValue, data?.length);
+  useSearchTracking(q, data?.length);
 
-  const SearchResults = useMemo(() => {
+  const renderResults = () => {
     if (isLoading || query !== debouncedValue) {
       return (
         <LoaderCircle className="text-muted-foreground mx-auto my-3 animate-spin" />
@@ -70,15 +71,15 @@ export const Searchbar = () => {
         ))}
         <div className="mt-1 border-t pt-1">
           <Link
-            href={getSearchPath(debouncedValue)}
+            href={getSearchPath(q)}
             className="text-primary hover:bg-accent focus-visible:bg-accent block rounded-xl px-3 py-2.5 text-sm font-medium"
           >
-            See all results for "{debouncedValue.trim()}"
+            See all results for "{q}"
           </Link>
         </div>
       </>
     );
-  }, [isLoading, data, error, query, debouncedValue]);
+  };
 
   return (
     <form role="search" onSubmit={handleSubmit} className="relative">
@@ -91,10 +92,10 @@ export const Searchbar = () => {
         value={query}
         onChange={(evt) => setQuery(evt.target.value)}
       />
-      {query.length >= MIN_SEARCH_LENGTH && (
+      {query.trim().length >= MIN_SEARCH_LENGTH && (
         <div className="absolute top-full right-0 z-50 hidden w-80 peer-focus/input:block hover:block">
           <div className="bg-popover mt-2 max-h-80 overflow-auto rounded-2xl border p-1.5 shadow-lg">
-            {SearchResults}
+            {renderResults()}
           </div>
         </div>
       )}

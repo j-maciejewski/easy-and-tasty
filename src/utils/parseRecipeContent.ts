@@ -3,8 +3,9 @@ type ParsedRecipeContent = {
   instructions: string[];
 };
 
-const INGREDIENTS_HEADING = /^ingredients?$/i;
-const INSTRUCTIONS_HEADING = /^(instructions?|directions?|method|steps?)$/i;
+export const INGREDIENTS_HEADING = /^\W*ingredients?\W*$/i;
+const INSTRUCTIONS_HEADING =
+  /^\W*(?:instructions?|directions?|method|steps?)\W*$/i;
 
 // Strips inline markdown (bold, italics, code, links) down to plain text
 const toPlainText = (text: string) =>
@@ -23,7 +24,9 @@ const toPlainText = (text: string) =>
  *
  * A section starts at any heading (`#`–`######`) whose text, ignoring a
  * trailing colon and inline formatting, is "Ingredients" or
- * "Instructions"/"Directions"/"Method"/"Steps", and ends at the next heading.
+ * "Instructions"/"Directions"/"Method"/"Steps", and ends at the next heading
+ * of the same or a higher level, so "#### Dough" inside "### Instructions"
+ * stays in it.
  * Only list items (`*`, `-`, `+` or `1.`/`1)`) are collected; sub-headings
  * written as bold paragraphs (`**For the sauce:**`) and prose are skipped.
  * Wrapped list items (indented continuation lines) are joined.
@@ -40,19 +43,25 @@ const toPlainText = (text: string) =>
 export function parseRecipeContent(markdown: string): ParsedRecipeContent {
   const result: ParsedRecipeContent = { ingredients: [], instructions: [] };
   let current: string[] | null = null;
+  let level = 0;
   let lastItemIndex = -1;
 
   for (const line of markdown.split(/\r?\n/)) {
-    const heading = line.match(/^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/);
+    const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
     if (heading) {
-      const title = toPlainText(heading[1] ?? "")
+      const headingLevel = heading[1]!.length;
+      const title = toPlainText(heading[2] ?? "")
         .replace(/:$/, "")
         .trim();
-      current = INGREDIENTS_HEADING.test(title)
+      const section = INGREDIENTS_HEADING.test(title)
         ? result.ingredients
         : INSTRUCTIONS_HEADING.test(title)
           ? result.instructions
           : null;
+      if (section || !current || headingLevel <= level) {
+        current = section;
+        level = headingLevel;
+      }
       lastItemIndex = -1;
       continue;
     }
