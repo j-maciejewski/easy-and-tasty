@@ -89,6 +89,6 @@
   },
   "packageManager": "bun@1.4.4",
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   }
 }

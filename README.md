@@ -99,7 +99,7 @@ Markdown editor, side by side with the rendered preview:
 
 ### Prerequisites
 
-- Node.js 24 (see `.nvmrc`)
+- Node.js 26 (see `.nvmrc`)
 - Bun package manager
 - Docker with Compose, for the local PostgreSQL 16 database (production runs Postgres 16 too)
 
