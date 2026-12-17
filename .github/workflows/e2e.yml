@@ -91,7 +91,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') }}
         run: |
-          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml)'
+          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/|src/constants/formSchemas\.ts|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml)'
           if [ "$EVENT" != pull_request ] || [ "$FULL_LABEL" = true ] \
             || git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE "$full_paths"; then
             echo "args=" >> "$GITHUB_OUTPUT"
