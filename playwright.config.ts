@@ -23,7 +23,11 @@ export default defineConfig({
     { name: "setup", testMatch: /.*\.setup\.ts/ },
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      // CI uses the runner's preinstalled Chrome so no browser or apt deps install.
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: process.env.CI ? "chrome" : undefined,
+      },
       dependencies: ["setup"],
     },
   ],
