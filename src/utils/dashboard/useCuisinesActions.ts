@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { cuisineFormSchema } from "@/constants";
+import type { categoryFormSchema } from "@/constants";
 import { useRefreshCuisines } from "@/context";
 import { api } from "@/trpc/react";
 
@@ -11,7 +11,7 @@ export const useCuisinesActions = () => {
   const utils = api.useUtils();
   const { cuisine } = api.authorized;
 
-  const actions = createPublishableActions<z.infer<typeof cuisineFormSchema>>({
+  const actions = createPublishableActions<z.infer<typeof categoryFormSchema>>({
     noun: "cuisine",
     plural: "cuisines",
     mutations: {

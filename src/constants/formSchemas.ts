@@ -91,8 +91,6 @@ export const categoryFormSchema = z.object({
   published: z.boolean(),
 });
 
-export const cuisineFormSchema = categoryFormSchema;
-
 export const recipeFormSchema = z.object({
   title: titleSchema,
   image: imageSchema,

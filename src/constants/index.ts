@@ -1,7 +1,6 @@
 export {
   articleSlugSchema,
   categoryFormSchema,
-  cuisineFormSchema,
   descriptionSchema,
   FIELD_LIMITS,
   imageSchema,
