@@ -70,6 +70,16 @@ const config = {
         ],
       },
       {
+        // The page has no per-user content (the session is read client-side)
+        source: "/search",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=60, stale-while-revalidate=300",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: securityHeaders,
       },
