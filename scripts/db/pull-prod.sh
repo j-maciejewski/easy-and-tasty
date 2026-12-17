@@ -2,6 +2,8 @@
 # Copies published content (recipes, categories, cuisines, articles, SEO and
 # site config) from production into the local Docker database. Users, auth
 # tables, comments, ratings, bookmarks and tracking events are never copied.
+# The local tables are truncated with CASCADE first, which also deletes local
+# comments, ratings and bookmarks (they reference the replaced recipes).
 # Reads production only; pg_dump and psql run inside the db container, so the
 # dump matches its Postgres 16 and no host client tools are needed.
 set -euo pipefail
@@ -20,7 +22,9 @@ done
 dump=$(mktemp)
 trap 'rm -f "$dump"' EXIT
 
-docker compose exec -T db pg_dump "$PROD_DATABASE_URL" \
+export PROD_DATABASE_URL
+# Passed via the environment, not argv, so the URL stays out of `ps`.
+docker compose exec -T -e PROD_DATABASE_URL db sh -c 'exec pg_dump "$PROD_DATABASE_URL" "$@"' sh \
   --data-only --no-owner --no-privileges "${dump_args[@]}" >"$dump"
 
 {

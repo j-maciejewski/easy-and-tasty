@@ -24,7 +24,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test`. `bun run build` only when routes/caching/config changed.
 - Format/fix: `bunx biome check --write <paths>`. Lint only covers `./src`.
 - e2e: `bun run build && bunx playwright test`, against the local Docker DB (`bun db:up`). Needs `DATABASE_URL=postgres://postgres:postgres@localhost:5432/easy_and_tasty`; never run against a remote DB.
-- DB: `db:setup`, `db:seed`, `db:reset` are guarded to localhost; `db:push` is NOT. Don't run it unless `DATABASE_URL` is local.
+- DB: `db:setup`, `db:seed`, `db:reset`, `db:push` are guarded to localhost (CI runs `drizzle-kit push` directly).
 
 ## Where things are
 - `src/app/(app)` public pages; `src/app/(dashboard)/dashboard` admin; `src/app/api` (auth, trpc, upload, preview, cron).
