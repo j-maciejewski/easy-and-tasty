@@ -13,8 +13,41 @@ permissions:
   contents: read
 
 jobs:
+  # A PR that only touches tests, docs or other workflows can't change what
+  # Lighthouse measures, so skip the ~3 min audit. A skipped job still
+  # satisfies the required "Lighthouse budgets" check.
+  scope:
+    name: Decide whether to audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      audit: ${{ steps.files.outputs.audit }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          skip='^(e2e/|docs/|\.github/|\.claude/|.*\.md$|.*\.test\.tsx?$|playwright\.config\.ts$)'
+          own='^\.github/workflows/lighthouse\.yml$'
+          # Audit on main pushes, when the file list is unavailable, or when
+          # any file outside the skip list (or this workflow) changed.
+          if [ "$EVENT" != pull_request ] \
+            || ! files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY") \
+            || printf '%s\n' "$files" | grep -qE "$own" \
+            || printf '%s\n' "$files" | grep -vqE "$skip"; then
+            echo "audit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "audit=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lighthouse:
     name: Lighthouse budgets
+    needs: scope
+    if: needs.scope.outputs.audit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
