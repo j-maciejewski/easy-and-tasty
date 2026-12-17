@@ -123,6 +123,8 @@ const fetchPage = (event, cacheable) =>
       (await event.preloadResponse) || (await fetch(event.request));
     if (cacheable && isCacheableResponse(response)) {
       await putInCache(PAGES_CACHE, event.request, response.clone(), MAX_PAGES);
+    } else if (cacheable && (response.status === 404 || response.status === 410)) {
+      await (await caches.open(PAGES_CACHE)).delete(event.request);
     }
     return response;
   })();
@@ -242,13 +244,15 @@ self.addEventListener("message", (event) => {
       const cache = await caches.open(PAGES_CACHE);
       for (const href of event.data.urls.slice(0, MAX_PAGES)) {
         const url = new URL(href, self.location.origin);
-        if (!isCacheablePage(url) || (await cache.match(url.href))) continue;
+        if (!isCacheablePage(url)) continue;
         try {
           const response = await fetch(url.href, {
             credentials: "same-origin",
           });
           if (isCacheableResponse(response))
             await cache.put(url.href, response);
+          else if (response.status === 404 || response.status === 410)
+            await cache.delete(url.href);
         } catch {
           // Offline or failed; it will be cached when the page is next opened.
         }
