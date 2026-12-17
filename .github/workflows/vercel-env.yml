@@ -1,0 +1,41 @@
+name: Vercel env
+
+# Every variable src/env.js requires must exist on both Vercel targets, or the
+# deploy fails at build time. Checks daily, since variables change outside git.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/env.js
+      - scripts/ci/check-vercel-env.ts
+      - .github/workflows/vercel-env.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Required variables on Production and Preview
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: prj_lnSiGbOPYZnrsF0VmNVNu7f4XrlA
+      VERCEL_TEAM_ID: team_pQjn4MOUJwKX9OBVoNWaUFvL
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Dependabot and fork PRs get no secrets.
+      - name: Check
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::VERCEL_TOKEN secret not set; skipping."
+            exit 0
+          fi
+          bun scripts/ci/check-vercel-env.ts
