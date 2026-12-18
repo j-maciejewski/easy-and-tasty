@@ -10,6 +10,8 @@ import { useSearchTracking } from "@/hooks";
 import { api } from "@/trpc/react";
 import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 
+import { SearchResultItem } from "./SearchResultItem";
+
 export const Searchbar = () => {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -61,13 +63,7 @@ export const Searchbar = () => {
     return (
       <>
         {data?.map((recipe) => (
-          <Link
-            key={recipe.id}
-            href={`/recipe/${recipe.slug}`}
-            className="hover:bg-accent focus-visible:bg-accent block rounded-xl px-3 py-2.5 text-sm"
-          >
-            {recipe.title}
-          </Link>
+          <SearchResultItem key={recipe.id} recipe={recipe} query={q} compact />
         ))}
         <div className="mt-1 border-t pt-1">
           <Link
@@ -100,7 +96,7 @@ export const Searchbar = () => {
         />
         {query.trim().length >= MIN_SEARCH_LENGTH && (
           <div className="absolute top-full right-0 z-50 hidden w-80 peer-focus/input:block hover:block">
-            <div className="bg-popover mt-2 max-h-80 overflow-auto rounded-2xl border p-1.5 shadow-lg">
+            <div className="bg-popover mt-2 max-h-[28rem] overflow-auto rounded-2xl border p-1.5 shadow-lg">
               {renderResults()}
             </div>
           </div>

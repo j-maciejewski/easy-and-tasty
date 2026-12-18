@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChefHat,
-  History,
-  Search,
-  Timer,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, History, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -29,7 +21,7 @@ import {
   SEARCH_SUGGESTIONS_LIMIT,
 } from "@/utils";
 
-import { RetryImage } from "../RetryImage";
+import { SearchResultItem } from "./SearchResultItem";
 
 const RECENT_SEARCHES_KEY = "recent-searches";
 const MAX_RECENT_SEARCHES = 6;
@@ -53,23 +45,6 @@ const writeRecentSearches = (searches: string[]) => {
   } catch {
     // Storage can be unavailable (private mode); recents are a convenience.
   }
-};
-
-// Wraps the first case-insensitive match of the query so readers can see why
-// a recipe showed up.
-const highlightMatch = (text: string, query: string): ReactNode => {
-  const index = text.toLowerCase().indexOf(query.toLowerCase());
-  if (!query || index === -1) return text;
-
-  return (
-    <>
-      {text.slice(0, index)}
-      <mark className="text-primary bg-transparent font-semibold">
-        {text.slice(index, index + query.length)}
-      </mark>
-      {text.slice(index + query.length)}
-    </>
-  );
 };
 
 interface SectionProps {
@@ -308,34 +283,11 @@ export const MobileSearch = ({ handleClose }: CloseProps) => {
         <ul className="px-2">
           {data.map((recipe) => (
             <li key={recipe.id}>
-              <Link
-                href={`/recipe/${recipe.slug}`}
+              <SearchResultItem
+                recipe={recipe}
+                query={trimmedQuery}
                 onClick={openResultsPage}
-                className="hover:bg-muted active:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-2xl px-2 py-2 outline-none focus-visible:ring-[3px]"
-              >
-                <RetryImage
-                  src={recipe.image}
-                  alt=""
-                  width={112}
-                  height={112}
-                  className="bg-muted size-14 shrink-0 rounded-xl object-cover"
-                />
-                <div className="min-w-0 grow">
-                  <p className="line-clamp-2 text-base leading-snug font-medium">
-                    {highlightMatch(recipe.title, trimmedQuery)}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 flex items-center gap-3 text-sm">
-                    <span className="flex items-center gap-1">
-                      <Timer className="size-3.5" aria-hidden />
-                      {recipe.time} min
-                    </span>
-                    <span className="flex items-center gap-1 capitalize">
-                      <ChefHat className="size-3.5" aria-hidden />
-                      {recipe.difficulty}
-                    </span>
-                  </p>
-                </div>
-              </Link>
+              />
             </li>
           ))}
         </ul>
