@@ -39,7 +39,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
     section.type === "markdown" ? (
       <div
         key={section.id}
-        className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono max-w-[68ch]"
+        className="link-slide prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono max-w-[68ch]"
       >
         <MarkdownContent>{section.content}</MarkdownContent>
       </div>
