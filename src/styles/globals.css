@@ -95,6 +95,24 @@
   }
 }
 
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility read-progress {
+  display: none;
+
+  @supports (animation-timeline: scroll()) {
+    display: block;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
 @layer base {
   :has([data-view="app"]) {
     --background: oklch(0.972 0.007 80);
