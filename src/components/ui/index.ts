@@ -27,6 +27,7 @@ export {
 } from "./card";
 export {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,

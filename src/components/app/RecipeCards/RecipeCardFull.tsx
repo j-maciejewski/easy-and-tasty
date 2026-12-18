@@ -8,7 +8,10 @@ import { SharedImage } from "../SharedImage";
 import type { RecipeCardProps } from "./RecipeCard";
 import { RecipeMeta } from "./RecipeMeta";
 
-export const RecipeCardFull = ({ recipe }: Pick<RecipeCardProps, "recipe">) => (
+export const RecipeCardFull = ({
+  recipe,
+  loading = "lazy",
+}: Pick<RecipeCardProps, "recipe"> & { loading?: "eager" | "lazy" }) => (
   <div data-shared-image-scope className="contents">
     <div className="bg-card grid overflow-hidden rounded-3xl md:grid-cols-[3fr_2fr]">
       <Link
@@ -24,7 +27,7 @@ export const RecipeCardFull = ({ recipe }: Pick<RecipeCardProps, "recipe">) => (
             sizes="(min-width: 768px) 750px, 100vw"
             height={560}
             alt={recipe.title}
-            loading="lazy"
+            loading={loading}
             className="absolute inset-0 size-full object-cover"
           />
         </SharedImage>
