@@ -110,10 +110,12 @@ for (const { path, heading, card } of [
     const first = page.getByRole("main").locator(card).first();
     const href = await first.getAttribute("href");
 
-    // A click that lands mid-hydration can be dropped by Link; click again.
+    // A click that lands mid-hydration can be dropped by Link; click again. Each
+    // click restarts the navigation, so give it time: items just created by
+    // parallel tests aren't prerendered and render on demand.
     await expect(async () => {
       await first.click();
-      await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 2_000 });
+      await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 10_000 });
     }).toPass();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
