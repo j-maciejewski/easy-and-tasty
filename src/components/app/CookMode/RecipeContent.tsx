@@ -42,8 +42,15 @@ function scaleLeadingText(children: ReactNode): ReactNode {
   return children;
 }
 
+// A visually hidden checkbox lets readers tick off what they've gathered
+// without shipping any client code.
 const IngredientItem = ({ children, ...props }: React.ComponentProps<"li">) => (
-  <li {...props}>{scaleLeadingText(children)}</li>
+  <li {...props}>
+    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm has-checked:line-through has-focus-visible:ring-2 motion-safe:transition-colors">
+      <input type="checkbox" className="sr-only" />
+      {scaleLeadingText(children)}
+    </label>
+  </li>
 );
 
 const markdownOptions = { wrapper: Fragment };
