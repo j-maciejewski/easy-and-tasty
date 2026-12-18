@@ -82,23 +82,30 @@ export const Searchbar = () => {
   };
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="relative">
-      <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
-      <Input
-        type="search"
-        aria-label="Search recipes"
-        placeholder="Search recipes"
-        className="peer/input bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-60 rounded-full border-transparent pl-10 shadow-none transition-colors duration-150 xl:w-72"
-        value={query}
-        onChange={(evt) => setQuery(evt.target.value)}
-      />
-      {query.trim().length >= MIN_SEARCH_LENGTH && (
-        <div className="absolute top-full right-0 z-50 hidden w-80 peer-focus/input:block hover:block">
-          <div className="bg-popover mt-2 max-h-80 overflow-auto rounded-2xl border p-1.5 shadow-lg">
-            {renderResults()}
+    // The slot keeps the header layout fixed; the form widens leftwards over the nav's free space.
+    <div className="relative h-10 w-60 xl:w-72">
+      <form
+        role="search"
+        onSubmit={handleSubmit}
+        className="absolute top-0 right-0 w-full focus-within:w-[calc(100%+3rem)] motion-safe:transition-[width] motion-safe:duration-200"
+      >
+        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
+        <Input
+          type="search"
+          aria-label="Search recipes"
+          placeholder="Search recipes"
+          className="peer/input bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-full rounded-full border-transparent pl-10 shadow-none transition-colors duration-150"
+          value={query}
+          onChange={(evt) => setQuery(evt.target.value)}
+        />
+        {query.trim().length >= MIN_SEARCH_LENGTH && (
+          <div className="absolute top-full right-0 z-50 hidden w-80 peer-focus/input:block hover:block">
+            <div className="bg-popover mt-2 max-h-80 overflow-auto rounded-2xl border p-1.5 shadow-lg">
+              {renderResults()}
+            </div>
           </div>
-        </div>
-      )}
-    </form>
+        )}
+      </form>
+    </div>
   );
 };
