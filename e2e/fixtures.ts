@@ -47,9 +47,13 @@ export const createRecipe = async (
   await page.getByRole("button", { name: "Add cuisines" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Indian" }).click();
   await page.keyboard.press("Escape");
+  // Once its close animation ends, the menu refocuses its trigger, which would
+  // dismiss a menu opened in the meantime
+  await expect(page.getByRole("menu")).toBeHidden();
   await page.getByRole("button", { name: "Add categories" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Soups" }).click();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toBeHidden();
 
   if (publish) {
     const toggle = page.getByRole("switch", { name: "Publish" });
