@@ -49,6 +49,13 @@
   --animate-highlight: highlight 1s ease-out;
   --animate-wiggle: wiggle 0.6s ease-in-out 2;
   --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-image-fade: image-fade 300ms ease-out;
+
+  @keyframes image-fade {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes shimmer {
     to {
