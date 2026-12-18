@@ -228,7 +228,6 @@ bunx @lhci/cli@0.17.0 assert --no-lighthouserc --budgetsFile=budget.json
 - `bun lint` - Run Biome checks without writing changes
 - `bun lint:fix` - Run Biome checks and apply safe fixes
 - `bun typecheck` - Generate Next.js route types and type-check with `tsc --noEmit` (needs a `.env`, or `SKIP_ENV_VALIDATION=1`)
-- `bun tsc` - Run TypeScript compiler
 - `bun run test` - Run the Vitest unit tests (`bun test` would run Bun's own runner instead)
 - `bun test:e2e` / `bun test:e2e:basic` - Run the Playwright suite, or only the read-only smoke tests (needs a build and the local database)
 - `bun knip` - Find unused files, exports and dependencies
