@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import {
   AlsoViewedRecipes,
+  BackToTop,
   Breadcrumbs,
   CookModeButton,
   getIngredientGroups,
@@ -183,6 +184,7 @@ export const RecipeView = ({
           </Suspense>
         )}
       </aside>
+      {!preview && <BackToTop />}
     </div>
   );
 };

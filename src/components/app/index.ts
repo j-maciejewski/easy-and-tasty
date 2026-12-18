@@ -1,5 +1,6 @@
 export { AlsoViewedRecipes } from "./AlsoViewedRecipes";
 export { ArticlesList } from "./ArticlesList";
+export { BackToTop } from "./BackToTop";
 export { Banner } from "./Banner";
 export { Breadcrumbs } from "./Breadcrumbs";
 export { ArticleComments, RecipeComments } from "./Comments";
