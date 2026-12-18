@@ -11,17 +11,18 @@ import {
 } from "@/server/api/helpers";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { users } from "@/server/db/schema";
+import { revalidateComments } from "@/server/revalidate";
 
 const commentTypeSchema = z.enum(["recipe", "article"]);
 
-const deleteWhere = (
+const deleteWhere = async (
   db: Database,
   type: z.infer<typeof commentTypeSchema>,
   where: (source: (typeof commentSources)[typeof type]) => SQL,
 ) => {
   const source = commentSources[type];
 
-  return db.transaction(async (tx) => {
+  const count = await db.transaction(async (tx) => {
     await tx
       .delete(source.likes)
       .where(
@@ -39,8 +40,11 @@ const deleteWhere = (
       .where(where(source))
       .returning({ id: source.comments.id });
 
-    return { count: deleted.length };
+    return deleted.length;
   });
+
+  if (type === "recipe" && count > 0) revalidateComments();
+  return { count };
 };
 
 export const authorizedCommentRouter = createTRPCRouter({

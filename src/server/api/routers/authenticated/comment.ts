@@ -14,6 +14,7 @@ import {
   comment_likes,
   comments,
 } from "@/server/db/schema";
+import { revalidateComments } from "@/server/revalidate";
 
 const commentText = z.string().min(1).max(256);
 
@@ -60,6 +61,8 @@ const commentProcedures = (
             .delete(source.comments)
             .where(ownComment(commentId, ctx.user.id));
         });
+
+        if (type === "recipe") revalidateComments();
       }),
 
     like: authenticatedProcedure
