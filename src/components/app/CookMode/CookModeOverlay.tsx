@@ -338,16 +338,23 @@ export default function CookModeOverlay({
                                 id={id}
                                 checked={isChecked}
                                 onCheckedChange={() => toggleIngredient(key)}
-                                className="mt-1 size-5 rounded-md"
+                                className="data-[state=checked]:motion-safe:animate-check-pop [&_path]:motion-safe:animate-check-draw mt-1 size-5 rounded-md motion-safe:transition-colors"
                               />
                               <span
                                 className={cn(
-                                  "text-lg leading-snug motion-safe:transition-colors",
-                                  isChecked &&
-                                    "text-muted-foreground line-through",
+                                  "text-lg leading-snug motion-safe:transition-colors motion-safe:duration-300",
+                                  isChecked && "text-muted-foreground",
                                 )}
                               >
-                                {scaleIngredient(item, factor)}
+                                {/* inline so the strike is drawn on every wrapped line */}
+                                <span
+                                  className={cn(
+                                    "bg-[linear-gradient(currentColor,currentColor)] box-decoration-clone bg-size-[0%_2px] bg-position-[0_55%] bg-no-repeat motion-safe:transition-[background-size] motion-safe:duration-300",
+                                    isChecked && "bg-size-[100%_2px]",
+                                  )}
+                                >
+                                  {scaleIngredient(item, factor)}
+                                </span>
                               </span>
                             </label>
                           </li>
