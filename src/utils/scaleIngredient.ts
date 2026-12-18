@@ -163,17 +163,18 @@ function formatMetric(
     };
   }
 
-  if (largest >= 1000) {
+  // Rounded first, so 999 g (which rounds to 1000) is shown as 1 kg
+  const rounded = values.map(roundMetricBase);
+
+  if (Math.max(...rounded) >= 1000) {
     return {
-      numbers: values.map((value) =>
-        trimNumber(roundMetricBase(value) / 1000, 2),
-      ),
+      numbers: rounded.map((value) => trimNumber(value / 1000, 2)),
       unit: large,
     };
   }
 
   return {
-    numbers: values.map((value) => trimNumber(roundMetricBase(value), 1)),
+    numbers: rounded.map((value) => trimNumber(value, 1)),
     unit: small,
   };
 }
