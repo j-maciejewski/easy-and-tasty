@@ -357,7 +357,7 @@ export default function CookModeOverlay({
                     className={cn(
                       "flex shrink-0 items-center gap-1 rounded-full py-1 pr-1 pl-4",
                       timer.done
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-primary text-primary-foreground motion-safe:animate-wiggle"
                         : "bg-muted",
                     )}
                   >

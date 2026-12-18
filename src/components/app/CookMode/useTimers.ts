@@ -69,7 +69,7 @@ export function useTimers({ onDone }: { onDone: (timer: CookTimer) => void }) {
     );
 
     if (audioRef.current) playChime(audioRef.current);
-    navigator.vibrate?.([300, 150, 300, 150, 300]);
+    navigator.vibrate?.([200, 100, 200]);
     for (const timer of finished) onDone(timer);
   }, [now, timers, onDone]);
 
