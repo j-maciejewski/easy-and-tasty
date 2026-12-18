@@ -36,7 +36,7 @@ Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), t
 - `.env` must point at the local DB; production env vars live only in Vercel (every var must exist on Production and Preview, `src/env.js` validates them).
 
 ## Token-saving tips
-- Next.js docs (the block above): grep `node_modules/next/dist/docs/` for the API you are changing and read only that section, once per thread. Don't read whole guides; agents here read them hundreds of times a month.
+- Next.js 16 differs from older versions: before writing Next code, grep `node_modules/next/dist/docs/` for the API you are changing and read only that section, once per thread. Don't read whole guides; agents here read them hundreds of times a month.
 - Don't read `drizzle/meta/*.json` or `drizzle/seed/data.ts` (huge, generated/data).
 - Grep before reading; most files are <250 lines, routers are the largest (`public/recipe.ts`, `authorized/recipe.ts`).
 - `src/components/ui` is shadcn; rarely the place to look for app logic.
