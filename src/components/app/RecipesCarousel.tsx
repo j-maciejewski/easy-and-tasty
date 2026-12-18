@@ -22,7 +22,7 @@ export const RecipesCarousel = ({
   <Carousel
     className="overflow-hidden rounded-3xl"
     opts={{ duration: 75, loop: true }}
-    plugins={[Autoplay({ delay: 5000 })]}
+    plugins={[Autoplay({ delay: 5000, stopOnInteraction: false })]}
   >
     <CarouselContent>
       {recipes.map((recipe) => (
