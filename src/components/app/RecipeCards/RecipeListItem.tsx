@@ -20,7 +20,7 @@ export const RecipeListItem = ({ recipe }: Pick<RecipeCardProps, "recipe">) => (
         height={96}
         alt={recipe.title}
         loading="lazy"
-        className="size-20 shrink-0 rounded-xl object-cover"
+        className="size-20 shrink-0 rounded-xl object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
       />
     </SharedImage>
     <div className="min-w-0">

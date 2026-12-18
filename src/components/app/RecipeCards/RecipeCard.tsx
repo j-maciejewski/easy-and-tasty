@@ -28,7 +28,7 @@ export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => (
           alt={recipe.title}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
-          className="size-full object-cover"
+          className="size-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
         />
       </div>
     </SharedImage>
