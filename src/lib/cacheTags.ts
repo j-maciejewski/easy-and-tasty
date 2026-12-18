@@ -14,6 +14,7 @@ export const CACHE_TAGS = {
   categories: "categories",
   cuisines: "cuisines",
   media: "media",
+  comments: "comments",
   recipe: (slug: string) => `recipe:${slug}`,
   article: (slug: string) => `article:${slug}`,
   category: (slug: string) => `category:${slug}`,

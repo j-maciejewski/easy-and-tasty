@@ -214,11 +214,11 @@ export async function getArticlesForSection(
   return api.public.article.getArticlesForSection(input);
 }
 
-// shortcut: comment writes don't expire a tag, so new comments show after the
-// `content` profile's revalidate (1h); add a comments tag if that's too slow.
+// shortcut: only deletes expire the comments tag, so new comments show after
+// the `content` profile's revalidate (1h); expire it on add if that's too slow.
 export async function getRecentRecipeComments(limit: number) {
   "use cache: remote";
-  tagged(recipes);
+  tagged(recipes, CACHE_TAGS.comments);
   return api.public.comment.getRecentRecipeComments(limit);
 }
 

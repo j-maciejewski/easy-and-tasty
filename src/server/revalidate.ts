@@ -28,6 +28,11 @@ export function revalidateRecipeRating(slug: string) {
   revalidateTag(CACHE_TAGS.recipe(slug), { expire: 0 });
 }
 
+/** Expire the recent-comments section, so deleted comments disappear right away. */
+export function revalidateComments() {
+  revalidateTag(CACHE_TAGS.comments, { expire: 0 });
+}
+
 /** Expire the media library listing after files are uploaded, deleted or renamed. */
 export function revalidateMedia() {
   revalidateTag(CACHE_TAGS.media, { expire: 0 });
