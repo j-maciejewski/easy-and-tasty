@@ -115,6 +115,8 @@ export function useTimers({ onDone }: { onDone: (timer: CookTimer) => void }) {
       setTimers((current) =>
         current.map((timer) => {
           if (timer.id !== id || timer.done) return timer;
+          // Already at zero: leave it running so the finish effect chimes and marks it done
+          if (timer.endsAt !== null && timer.endsAt <= at) return timer;
           return timer.endsAt === null
             ? { ...timer, endsAt: at + timer.remaining }
             : { ...timer, endsAt: null, remaining: remainingMs(timer, at) };
