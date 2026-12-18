@@ -12,6 +12,7 @@ export const homeSectionTypeEnum = z.enum([
   "recipes_list",
   "taxonomy_grid",
   "recipes_group",
+  "callout",
 ]);
 
 export const recipeFeedModeEnum = z.enum([
@@ -31,6 +32,8 @@ const recipeFeedSchema = z.object({
 });
 
 export const taxonomyEnum = z.enum(["categories", "cuisines"]);
+
+export const calloutVariantEnum = z.enum(["tip", "note", "warning"]);
 
 export const articleFeedModeEnum = z.enum(["most_recent", "specific"]);
 
@@ -92,6 +95,13 @@ export const sharedSectionSchemas = [
     recipeFeed: recipeFeedSchema.optional(),
   }),
   z.object({ ...sectionBase, type: z.literal("separator") }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("callout"),
+    variant: calloutVariantEnum,
+    title: z.string().optional(),
+    text: z.string().min(2, { message: "Add the callout text." }),
+  }),
 ] as const;
 
 export const homeSectionSchema = z.discriminatedUnion("type", [

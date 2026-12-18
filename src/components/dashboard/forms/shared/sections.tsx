@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import {
   ArticleFeedFields,
   BannerFields,
+  CalloutFields,
   HeadingFields,
   RecipeFeedFields,
   RecipeGridFields,
@@ -60,6 +61,7 @@ const sectionLabels: Record<SectionType, string> = {
   recipes_list: "Recipes List",
   taxonomy_grid: "Categories / Cuisines Grid",
   recipes_group: "Category / Cuisine Recipes",
+  callout: "Callout",
 };
 
 export type SectionDefaults<S extends AnySection> = {
@@ -86,6 +88,7 @@ export const sharedSectionDefaults = () => ({
     recipeFeed: randomRecipeFeed(),
   },
   separator: {},
+  callout: { variant: "tip" as const, title: "", text: "" },
 });
 
 export const createSectionFactory =
@@ -121,6 +124,8 @@ export function getSectionSummary(section: AnySection) {
       return `${section.taxonomy} | ${section.heading}`;
     case "recipes_group":
       return `${section.taxonomy} | ${section.slug}`;
+    case "callout":
+      return `${section.variant} | ${section.title || section.text.slice(0, 60)}`;
   }
 }
 
@@ -366,6 +371,9 @@ export const SectionDialog = <D extends SectionDraftBase>({
             )}
             {draft.type === "articles_list" && (
               <ArticleFeedFields draft={draft} setDraft={setDraft} />
+            )}
+            {draft.type === "callout" && (
+              <CalloutFields draft={draft} setDraft={setDraft} />
             )}
             {headingTypes.includes(draft.type) && (
               <HeadingFields draft={draft} setDraft={setDraft} />

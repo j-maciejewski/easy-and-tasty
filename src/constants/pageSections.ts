@@ -12,6 +12,7 @@ export const pageSectionTypeEnum = z.enum([
   "scrollable_recipes",
   "recipes_list",
   "separator",
+  "callout",
 ]);
 
 export const pageSectionSchema = z.discriminatedUnion("type", [

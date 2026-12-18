@@ -17,7 +17,11 @@ import {
   SelectValue,
   Textarea,
 } from "@/components/ui";
-import type { articleFeedModeEnum, recipeFeedModeEnum } from "@/constants";
+import type {
+  articleFeedModeEnum,
+  calloutVariantEnum,
+  recipeFeedModeEnum,
+} from "@/constants";
 
 // Fields the shared section editors read and write. Both the page form and the
 // home sections editor drafts are supersets of this shape.
@@ -40,6 +44,7 @@ export type SharedSectionDraft = {
     articleIds: number[];
     limit: number;
   };
+  variant?: (typeof calloutVariantEnum.options)[number];
 };
 
 export interface SectionEditorProps<T extends SharedSectionDraft> {
@@ -302,3 +307,43 @@ export const RecipeFeedFields = <T extends SharedSectionDraft>(
 export const ArticleFeedFields = <T extends SharedSectionDraft>(
   props: SectionEditorProps<T>,
 ) => <FeedFields {...props} type="article" />;
+
+const calloutOptions = [
+  ["tip", "Tip"],
+  ["note", "Note"],
+  ["warning", "Warning"],
+] as const;
+
+export const CalloutFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const patch = draftPatcher(setDraft);
+
+  return (
+    <>
+      <SelectField
+        label="Variant"
+        value={draft.variant ?? "tip"}
+        options={calloutOptions}
+        onChange={(variant) =>
+          patch({ variant: variant as SharedSectionDraft["variant"] })
+        }
+      />
+      <InputField
+        label="Title (optional)"
+        value={draft.title ?? ""}
+        onChange={(evt) => patch({ title: evt.target.value })}
+      />
+      <Field label="Text">
+        {(id) => (
+          <Textarea
+            id={id}
+            value={draft.text ?? ""}
+            onChange={(evt) => patch({ text: evt.target.value })}
+          />
+        )}
+      </Field>
+    </>
+  );
+};
