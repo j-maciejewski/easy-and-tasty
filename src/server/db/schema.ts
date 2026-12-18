@@ -2,6 +2,7 @@ import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
   customType,
+  foreignKey,
   index,
   integer,
   json,
@@ -93,12 +94,15 @@ export const recipe_ratings = createTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id),
-    recipeId: integer("recipe_id")
-      .notNull()
-      .references(() => recipes.id),
+    recipeId: integer("recipe_id").notNull(),
     score: smallint("score").notNull(),
   },
   (rating) => [
+    foreignKey({
+      name: "recipe_rating_recipe_id_fk",
+      columns: [rating.recipeId],
+      foreignColumns: [recipes.id],
+    }),
     uniqueIndex("recipe_rating_user_recipe_idx").on(
       rating.userId,
       rating.recipeId,
@@ -141,11 +145,14 @@ export const comment_likes = createTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id),
-    commentId: integer("comment_id")
-      .notNull()
-      .references(() => comments.id),
+    commentId: integer("comment_id").notNull(),
   },
   (like) => [
+    foreignKey({
+      name: "comment_like_comment_id_fk",
+      columns: [like.commentId],
+      foreignColumns: [comments.id],
+    }),
     uniqueIndex("comment_like_user_comment_idx").on(
       like.userId,
       like.commentId,
@@ -159,18 +166,24 @@ export const article_comments = createTable(
   {
     id: serial("id").primaryKey(),
     text: varchar("text", { length: 256 }).notNull(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id),
-    articleId: integer("article_id")
-      .notNull()
-      .references(() => articles.id),
+    userId: text("user_id").notNull(),
+    articleId: integer("article_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     updatedAt: timestamp("updatedAt", { withTimezone: true }),
   },
   (comment) => [
+    foreignKey({
+      name: "article_comment_user_id_fk",
+      columns: [comment.userId],
+      foreignColumns: [users.id],
+    }),
+    foreignKey({
+      name: "article_comment_article_id_fk",
+      columns: [comment.articleId],
+      foreignColumns: [articles.id],
+    }),
     index("article_comment_article_idx").on(
       comment.articleId,
       comment.createdAt,
@@ -187,14 +200,20 @@ export const article_comment_likes = createTable(
   "article_comment_like",
   {
     id: serial("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id),
-    articleCommentId: integer("article_comment_id")
-      .notNull()
-      .references(() => article_comments.id),
+    userId: text("user_id").notNull(),
+    articleCommentId: integer("article_comment_id").notNull(),
   },
   (like) => [
+    foreignKey({
+      name: "article_comment_like_user_id_fk",
+      columns: [like.userId],
+      foreignColumns: [users.id],
+    }),
+    foreignKey({
+      name: "article_comment_like_article_comment_id_fk",
+      columns: [like.articleCommentId],
+      foreignColumns: [article_comments.id],
+    }),
     uniqueIndex("article_comment_like_user_comment_idx").on(
       like.userId,
       like.articleCommentId,
@@ -207,17 +226,23 @@ export const recipe_bookmarks = createTable(
   "recipe_bookmark",
   {
     id: serial("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id),
-    recipeId: integer("recipe_id")
-      .notNull()
-      .references(() => recipes.id),
+    userId: text("user_id").notNull(),
+    recipeId: integer("recipe_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
   },
   (bookmark) => [
+    foreignKey({
+      name: "recipe_bookmark_user_id_fk",
+      columns: [bookmark.userId],
+      foreignColumns: [users.id],
+    }),
+    foreignKey({
+      name: "recipe_bookmark_recipe_id_fk",
+      columns: [bookmark.recipeId],
+      foreignColumns: [recipes.id],
+    }),
     uniqueIndex("recipe_bookmark_user_recipe_idx").on(
       bookmark.userId,
       bookmark.recipeId,
@@ -283,14 +308,20 @@ export const recipe_categories = createTable(
   "recipe_category",
   {
     id: serial("id").primaryKey(),
-    categoryId: integer("category_id")
-      .notNull()
-      .references(() => categories.id),
-    recipeId: integer("recipe_id")
-      .notNull()
-      .references(() => recipes.id),
+    categoryId: integer("category_id").notNull(),
+    recipeId: integer("recipe_id").notNull(),
   },
   (link) => [
+    foreignKey({
+      name: "recipe_category_category_id_fk",
+      columns: [link.categoryId],
+      foreignColumns: [categories.id],
+    }),
+    foreignKey({
+      name: "recipe_category_recipe_id_fk",
+      columns: [link.recipeId],
+      foreignColumns: [recipes.id],
+    }),
     uniqueIndex("recipe_category_category_recipe_idx").on(
       link.categoryId,
       link.recipeId,
@@ -303,14 +334,20 @@ export const recipe_cuisines = createTable(
   "recipe_cuisine",
   {
     id: serial("id").primaryKey(),
-    cuisineId: integer("cuisine_id")
-      .notNull()
-      .references(() => cuisines.id),
-    recipeId: integer("recipe_id")
-      .notNull()
-      .references(() => recipes.id),
+    cuisineId: integer("cuisine_id").notNull(),
+    recipeId: integer("recipe_id").notNull(),
   },
   (link) => [
+    foreignKey({
+      name: "recipe_cuisine_cuisine_id_fk",
+      columns: [link.cuisineId],
+      foreignColumns: [cuisines.id],
+    }),
+    foreignKey({
+      name: "recipe_cuisine_recipe_id_fk",
+      columns: [link.recipeId],
+      foreignColumns: [recipes.id],
+    }),
     uniqueIndex("recipe_cuisine_cuisine_recipe_idx").on(
       link.cuisineId,
       link.recipeId,
