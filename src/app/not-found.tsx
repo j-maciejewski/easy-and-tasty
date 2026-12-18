@@ -2,9 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui";
+import { getSuggestedRecipes } from "@/lib/data";
 import Image404 from "@/public/404-image.png";
 
-export default function () {
+export default async function () {
+  const recipes = (await getSuggestedRecipes()).slice(0, 3);
+
   return (
     <div className="width-content mx-auto flex w-full grow flex-col items-center justify-center max-xl:max-w-250 max-sm:p-4 md:p-6">
       <Image
@@ -23,6 +26,25 @@ export default function () {
       <Button asChild size="lg" className="rounded-full px-6 font-semibold">
         <Link href="/">Back to home</Link>
       </Button>
+      {recipes.length > 0 && (
+        <nav aria-label="Recipe suggestions" className="mt-10 text-center">
+          <p className="text-muted-foreground mb-3 text-sm">
+            Or follow your nose to one of these:
+          </p>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {recipes.map((recipe) => (
+              <li key={recipe.id}>
+                <Link
+                  href={`/recipe/${recipe.slug}`}
+                  className="bg-muted hover:bg-accent focus-visible:bg-accent block rounded-full px-4 py-2 text-sm font-medium transition-colors"
+                >
+                  {recipe.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }
