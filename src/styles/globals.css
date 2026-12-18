@@ -338,3 +338,32 @@ html.dark [data-view="dashboard"] [data-slot="card"] {
     animation-delay: 0s;
   }
 }
+
+/* Keeps a faint underline at rest so links never rely on color alone. */
+@utility link-slide {
+  & a {
+    text-decoration: none;
+    background-image:
+      linear-gradient(currentColor, currentColor),
+      linear-gradient(
+        color-mix(in oklab, currentColor 35%, transparent),
+        color-mix(in oklab, currentColor 35%, transparent)
+      );
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size:
+      0% 1px,
+      100% 1px;
+
+    @variant motion-safe {
+      transition: background-size 250ms ease-out;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background-size:
+        100% 1px,
+        100% 1px;
+    }
+  }
+}
