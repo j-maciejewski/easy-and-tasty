@@ -121,6 +121,7 @@ describe("scaleIngredient", () => {
     expect(scaleIngredient("200 g spaghetti", 2.5)).toBe("500 g spaghetti");
     expect(scaleIngredient("600 g flour", 2)).toBe("1.2 kg flour");
     expect(scaleIngredient("1 kg potatoes", 0.5)).toBe("500 g potatoes");
+    expect(scaleIngredient("333 g flour", 3)).toBe("1 kg flour");
     expect(scaleIngredient("200g butter", 2)).toBe("400 g butter");
   });
 
