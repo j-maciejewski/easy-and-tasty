@@ -5,6 +5,7 @@ export {
   INGREDIENTS_HEADING,
   parseRecipeContent,
 } from "./parseRecipeContent";
+export { readingMinutes } from "./readingTime";
 export {
   NUMBER_PATTERN,
   parseNumber,
