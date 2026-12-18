@@ -27,8 +27,9 @@ export const NUMBER_PATTERN = [
   `\\d+\\s+\\d+\\s*${SLASH}\\s*\\d+`,
   `\\d+\\s*${SLASH}\\s*\\d+`,
   `\\d+\\s*${VULGAR}`,
-  // A comma followed by exactly three digits is a thousands separator
-  "\\d+(?:,\\d{3}(?!\\d))+(?:\\.\\d+)?",
+  // A comma followed by exactly three digits is a thousands separator,
+  // unless the number starts with 0 ("0,250" is a decimal comma)
+  "[1-9]\\d*(?:,\\d{3}(?!\\d))+(?:\\.\\d+)?",
   "\\d+(?:[.,]\\d+)?",
   VULGAR,
 ].join("|");
@@ -51,7 +52,7 @@ export function parseNumber(text: string): number | null {
     return Number(withVulgar[1] || 0) + (VULGAR_FRACTIONS[withVulgar[2]!] ?? 0);
   }
 
-  if (/^\d+(?:,\d{3})+(?:\.\d+)?$/.test(value)) {
+  if (/^[1-9]\d*(?:,\d{3})+(?:\.\d+)?$/.test(value)) {
     return Number(value.replaceAll(",", ""));
   }
 

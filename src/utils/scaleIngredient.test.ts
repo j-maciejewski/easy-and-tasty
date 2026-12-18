@@ -15,6 +15,7 @@ describe("parseNumber", () => {
     ["1.5", 1.5],
     ["1,5", 1.5],
     ["1,000", 1000],
+    ["0,250", 0.25],
     ["1/2", 0.5],
     ["3 / 4", 0.75],
     ["1 1/2", 1.5],
@@ -122,6 +123,7 @@ describe("scaleIngredient", () => {
     expect(scaleIngredient("600 g flour", 2)).toBe("1.2 kg flour");
     expect(scaleIngredient("1 kg potatoes", 0.5)).toBe("500 g potatoes");
     expect(scaleIngredient("333 g flour", 3)).toBe("1 kg flour");
+    expect(scaleIngredient("0,250 kg flour", 2)).toBe("500 g flour");
     expect(scaleIngredient("200g butter", 2)).toBe("400 g butter");
   });
 
