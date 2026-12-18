@@ -1,27 +1,43 @@
 import clsx from "clsx";
 import { Info, Lightbulb, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 
 import {
   ArticlesList,
   Banner,
   FullWidthWrapper,
+  JsonLd,
   RecipeCard,
   RecipeCardFull,
   RecipesCarousel,
+  RecipesGroupPreview,
   RecipesList,
+  RetryImage,
   ScrollableRecipes,
+  SectionHeading,
+  TaxonomyGrid,
 } from "@/components/app";
 import { Separator } from "@/components/ui";
 import { getYoutubeId, type HomeSection, type PageSection } from "@/constants";
-import { getArticlesForSection, getRecipesForSection } from "@/lib/data";
+import {
+  getArticlesForSection,
+  getCategories,
+  getCuisines,
+  getRecentRecipeComments,
+  getRecipesForSection,
+} from "@/lib/data";
 
 type Section = HomeSection | PageSection;
 type Recipes = Awaited<ReturnType<typeof getRecipesForSection>>;
 type Articles = Awaited<ReturnType<typeof getArticlesForSection>>;
+type Comments = Awaited<ReturnType<typeof getRecentRecipeComments>>;
+type TaxonomyItems = Awaited<ReturnType<typeof getCategories>>;
 
 export type SectionFeeds = {
   recipes: Map<string, Recipes>;
   articles: Map<string, Articles>;
+  comments: Map<string, Comments>;
+  taxonomies: { categories: TaxonomyItems; cuisines: TaxonomyItems };
 };
 
 const RECIPE_SECTION_TYPES = [
@@ -44,10 +60,36 @@ export async function loadSectionFeeds(
   sections: Section[],
   excludeArticleSlug?: string,
 ): Promise<SectionFeeds> {
-  const feeds: SectionFeeds = { recipes: new Map(), articles: new Map() };
+  const usesTaxonomy = (taxonomy: "categories" | "cuisines") =>
+    sections.some(
+      (section) =>
+        (section.type === "taxonomy_grid" ||
+          section.type === "recipes_group") &&
+        section.taxonomy === taxonomy,
+    );
+
+  const [categories, cuisines] = await Promise.all([
+    usesTaxonomy("categories") ? getCategories() : [],
+    usesTaxonomy("cuisines") ? getCuisines() : [],
+  ]);
+
+  const feeds: SectionFeeds = {
+    recipes: new Map(),
+    articles: new Map(),
+    comments: new Map(),
+    taxonomies: { categories, cuisines },
+  };
 
   await Promise.all(
     sections.map(async (section) => {
+      if (section.type === "recent_comments") {
+        feeds.comments.set(
+          section.id,
+          await getRecentRecipeComments(section.limit),
+        );
+        return;
+      }
+
       if (section.type === "articles_list") {
         const articles = await getArticlesForSection(section.id, {
           mode: section.articleFeed?.mode ?? "most_recent",
@@ -71,6 +113,8 @@ export async function loadSectionFeeds(
           section.type === "recipe_grid"
             ? Math.max(feedLimit, section.offset + section.limit)
             : feedLimit,
+        maxTime: section.recipeFeed?.maxTime,
+        difficulty: section.recipeFeed?.difficulty,
       });
       feeds.recipes.set(section.id, recipes);
     }),
@@ -158,12 +202,83 @@ export function renderFeedSection(
       );
     case "separator":
       return <Separator key={section.id} orientation="horizontal" />;
+    case "taxonomy_grid": {
+      const items = feeds.taxonomies[section.taxonomy].slice(0, section.limit);
+      if (!items.length) return null;
+      return (
+        <div key={section.id} className="flex flex-col">
+          <SectionHeading
+            heading={section.heading}
+            subheading={section.subheading}
+          />
+          <TaxonomyGrid items={items} basePath={`/${section.taxonomy}`} />
+        </div>
+      );
+    }
+    case "recipes_group": {
+      const group = feeds.taxonomies[section.taxonomy].find(
+        ({ slug }) => slug === section.slug,
+      );
+      if (!group) return null;
+      return section.taxonomy === "cuisines" ? (
+        <RecipesGroupPreview key={section.id} cuisine={group} />
+      ) : (
+        <RecipesGroupPreview key={section.id} category={group} />
+      );
+    }
+    case "faq":
+      return <FaqSection key={section.id} section={section} />;
     case "callout":
       return <Callout key={section.id} section={section} />;
     case "video":
       return <VideoEmbed key={section.id} section={section} />;
+    case "recent_comments":
+      return (
+        <RecentComments
+          key={section.id}
+          section={section}
+          comments={feeds.comments.get(section.id) ?? []}
+        />
+      );
   }
 }
+
+type SectionOf<T extends Section["type"]> = Extract<Section, { type: T }>;
+
+const FaqSection = ({ section }: { section: SectionOf<"faq"> }) => (
+  <section className="flex flex-col">
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: section.items.map(({ question, answer }) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
+      }}
+    />
+    <SectionHeading heading={section.heading} subheading={section.subheading} />
+    <div className="divide-border border-border divide-y border-y">
+      {section.items.map(({ question, answer }) => (
+        <details key={question} className="group py-4">
+          <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+            {question}
+            <span
+              aria-hidden
+              className="text-muted-foreground text-2xl leading-none transition-transform group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <p className="text-muted-foreground mt-3 max-w-[68ch] whitespace-pre-line">
+            {answer}
+          </p>
+        </details>
+      ))}
+    </div>
+  </section>
+);
 
 const calloutVariants = {
   tip: { icon: Lightbulb, label: "Tip", className: "bg-basil/10 border-basil" },
@@ -175,11 +290,7 @@ const calloutVariants = {
   },
 } as const;
 
-const Callout = ({
-  section,
-}: {
-  section: Extract<Section, { type: "callout" }>;
-}) => {
+const Callout = ({ section }: { section: SectionOf<"callout"> }) => {
   const { icon: Icon, label, className } = calloutVariants[section.variant];
   return (
     <aside
@@ -197,11 +308,7 @@ const Callout = ({
   );
 };
 
-const VideoEmbed = ({
-  section,
-}: {
-  section: Extract<Section, { type: "video" }>;
-}) => (
+const VideoEmbed = ({ section }: { section: SectionOf<"video"> }) => (
   <figure className="flex flex-col gap-3">
     <iframe
       src={`https://www.youtube-nocookie.com/embed/${getYoutubeId(section.url)}`}
@@ -216,3 +323,50 @@ const VideoEmbed = ({
     </figcaption>
   </figure>
 );
+
+const RecentComments = ({
+  section,
+  comments,
+}: {
+  section: SectionOf<"recent_comments">;
+  comments: Comments;
+}) => {
+  if (!comments.length) return null;
+  return (
+    <section className="flex flex-col">
+      <SectionHeading
+        heading={section.heading}
+        subheading={section.subheading}
+      />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {comments.map((comment) => (
+          <li key={comment.id}>
+            <Link
+              href={`/recipe/${comment.recipe.slug}`}
+              className="bg-card hover:bg-muted flex h-full gap-4 rounded-2xl border p-4 transition-colors"
+            >
+              <RetryImage
+                src={comment.recipe.image}
+                width={64}
+                height={64}
+                sizes="64px"
+                alt=""
+                loading="lazy"
+                className="size-16 shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0">
+                <p className="line-clamp-3">“{comment.text}”</p>
+                <p className="text-muted-foreground mt-2 truncate text-sm">
+                  {comment.userName ?? "A cook"} on{" "}
+                  <span className="text-foreground font-medium">
+                    {comment.recipe.title}
+                  </span>
+                </p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};

@@ -12,6 +12,9 @@ export const pageSectionTypeEnum = z.enum([
   "scrollable_recipes",
   "recipes_list",
   "separator",
+  "taxonomy_grid",
+  "recipes_group",
+  "faq",
   "callout",
   "video",
 ]);

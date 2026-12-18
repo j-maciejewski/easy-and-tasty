@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { commentSources, type Database } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { users } from "@/server/db/schema";
+import { comments, recipes, users } from "@/server/db/schema";
 
 // Hard cap until the comment lists get pagination.
 const MAX_COMMENTS = 200;
@@ -54,4 +54,27 @@ export const publicCommentRouter = createTRPCRouter({
   getCommentsByArticleId: publicProcedure
     .input(z.object({ articleId: z.number().positive() }))
     .query(({ ctx, input }) => getComments(ctx, "article", input.articleId)),
+
+  getRecentRecipeComments: publicProcedure
+    .input(z.number().int().min(1).max(12))
+    .query(({ ctx, input: limit }) =>
+      ctx.db
+        .select({
+          id: comments.id,
+          text: comments.text,
+          createdAt: comments.createdAt,
+          userName: users.name,
+          recipe: {
+            title: recipes.title,
+            slug: recipes.slug,
+            image: recipes.image,
+          },
+        })
+        .from(comments)
+        .innerJoin(recipes, eq(recipes.id, comments.recipeId))
+        .leftJoin(users, eq(users.id, comments.userId))
+        .where(isNotNull(recipes.publishedAt))
+        .orderBy(desc(comments.createdAt))
+        .limit(limit),
+    ),
 });

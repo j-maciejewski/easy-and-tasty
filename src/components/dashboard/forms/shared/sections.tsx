@@ -34,10 +34,13 @@ import {
   ArticleFeedFields,
   BannerFields,
   CalloutFields,
+  FaqFields,
   HeadingFields,
   RecipeFeedFields,
   RecipeGridFields,
+  RecipesGroupFields,
   type SharedSectionDraft,
+  TaxonomyGridFields,
   VideoFields,
 } from "../../sections/editors";
 
@@ -62,8 +65,10 @@ const sectionLabels: Record<SectionType, string> = {
   recipes_list: "Recipes List",
   taxonomy_grid: "Categories / Cuisines Grid",
   recipes_group: "Category / Cuisine Recipes",
+  faq: "FAQ",
   callout: "Callout",
   video: "Video",
+  recent_comments: "Recent Comments",
 };
 
 export type SectionDefaults<S extends AnySection> = {
@@ -90,6 +95,18 @@ export const sharedSectionDefaults = () => ({
     recipeFeed: randomRecipeFeed(),
   },
   separator: {},
+  taxonomy_grid: {
+    heading: "Browse by category",
+    subheading: "Pick a meal type or occasion",
+    taxonomy: "categories" as const,
+    limit: 6,
+  },
+  recipes_group: { taxonomy: "cuisines" as const, slug: "" },
+  faq: {
+    heading: "Frequently asked questions",
+    subheading: "",
+    items: [{ question: "", answer: "" }],
+  },
   callout: { variant: "tip" as const, title: "", text: "" },
   video: { title: "", url: "" },
 });
@@ -127,10 +144,14 @@ export function getSectionSummary(section: AnySection) {
       return `${section.taxonomy} | ${section.heading}`;
     case "recipes_group":
       return `${section.taxonomy} | ${section.slug}`;
+    case "faq":
+      return `${section.items.length} questions | ${section.heading}`;
     case "callout":
       return `${section.variant} | ${section.title || section.text.slice(0, 60)}`;
     case "video":
       return `${section.title} -> ${section.url}`;
+    case "recent_comments":
+      return `${section.limit} comments | ${section.heading}`;
   }
 }
 
@@ -290,6 +311,9 @@ const headingTypes: SectionType[] = [
   "scrollable_recipes",
   "recipes_list",
   "articles_list",
+  "taxonomy_grid",
+  "faq",
+  "recent_comments",
 ];
 
 interface SectionDialogProps<D extends SectionDraftBase> {
@@ -377,6 +401,12 @@ export const SectionDialog = <D extends SectionDraftBase>({
             {draft.type === "articles_list" && (
               <ArticleFeedFields draft={draft} setDraft={setDraft} />
             )}
+            {draft.type === "taxonomy_grid" && (
+              <TaxonomyGridFields draft={draft} setDraft={setDraft} />
+            )}
+            {draft.type === "recipes_group" && (
+              <RecipesGroupFields draft={draft} setDraft={setDraft} />
+            )}
             {draft.type === "callout" && (
               <CalloutFields draft={draft} setDraft={setDraft} />
             )}
@@ -385,6 +415,9 @@ export const SectionDialog = <D extends SectionDraftBase>({
             )}
             {headingTypes.includes(draft.type) && (
               <HeadingFields draft={draft} setDraft={setDraft} />
+            )}
+            {draft.type === "faq" && (
+              <FaqFields draft={draft} setDraft={setDraft} />
             )}
           </div>
         )}

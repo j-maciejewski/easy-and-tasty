@@ -12,8 +12,10 @@ export const homeSectionTypeEnum = z.enum([
   "recipes_list",
   "taxonomy_grid",
   "recipes_group",
+  "faq",
   "callout",
   "video",
+  "recent_comments",
 ]);
 
 export const recipeFeedModeEnum = z.enum([
@@ -23,20 +25,25 @@ export const recipeFeedModeEnum = z.enum([
   "most_viewed",
   "most_bookmarked",
   "trending",
+  "daily",
   "specific",
 ]);
+
+export const recipeDifficultyEnum = z.enum(["easy", "medium", "hard"]);
 
 const recipeFeedSchema = z.object({
   mode: recipeFeedModeEnum,
   recipeIds: z.array(z.number().int().positive()),
   limit: z.number().int().min(1).max(24),
+  maxTime: z.number().int().min(1).max(1440).optional(),
+  difficulty: recipeDifficultyEnum.optional(),
 });
 
 export const taxonomyEnum = z.enum(["categories", "cuisines"]);
 
 export const calloutVariantEnum = z.enum(["tip", "note", "warning"]);
 
-// youtube.com/watch?v=, youtu.be/, /shorts/ and /embed/ links
+// youtube.com/watch?v=, youtu.be/ and /shorts/ links
 const youtubeIdPattern =
   /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
 
@@ -104,6 +111,33 @@ export const sharedSectionSchemas = [
   z.object({ ...sectionBase, type: z.literal("separator") }),
   z.object({
     ...sectionBase,
+    type: z.literal("taxonomy_grid"),
+    ...headingFields,
+    taxonomy: taxonomyEnum,
+    limit: z.number().int().min(1).max(24),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("recipes_group"),
+    taxonomy: taxonomyEnum,
+    slug: z.string().min(1, { message: "Select a category or cuisine." }),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("faq"),
+    ...headingFields,
+    items: z
+      .array(
+        z.object({
+          question: z.string().min(2, { message: "Add a question." }),
+          answer: z.string().min(2, { message: "Add an answer." }),
+        }),
+      )
+      .min(1, { message: "Add at least one question." })
+      .max(20),
+  }),
+  z.object({
+    ...sectionBase,
     type: z.literal("callout"),
     variant: calloutVariantEnum,
     title: z.string().optional(),
@@ -130,16 +164,9 @@ export const homeSectionSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     ...sectionBase,
-    type: z.literal("taxonomy_grid"),
+    type: z.literal("recent_comments"),
     ...headingFields,
-    taxonomy: taxonomyEnum,
-    limit: z.number().int().min(1).max(24),
-  }),
-  z.object({
-    ...sectionBase,
-    type: z.literal("recipes_group"),
-    taxonomy: taxonomyEnum,
-    slug: z.string().min(1, { message: "Select a category or cuisine." }),
+    limit: z.number().int().min(1).max(12),
   }),
 ]);
 
