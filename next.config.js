@@ -35,6 +35,9 @@ const config = {
   reactCompiler: true,
   cacheComponents: true,
   partialPrefetching: true,
+  // Stop `next dev` from writing its own instructions into AGENTS.md
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   cacheLife: {
     // Content loaders in src/lib/data.ts. Mutations expire their tags, so the
     // timed revalidation is only a safety net.
