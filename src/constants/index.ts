@@ -14,6 +14,7 @@ export {
   articleFeedModeEnum,
   calloutVariantEnum,
   defaultHomeSections,
+  getYoutubeId,
   type HomeSection,
   homeSectionSchema,
   homeSectionsSchema,

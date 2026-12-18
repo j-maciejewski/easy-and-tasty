@@ -38,6 +38,7 @@ import {
   RecipeFeedFields,
   RecipeGridFields,
   type SharedSectionDraft,
+  VideoFields,
 } from "../../sections/editors";
 
 type AnySection = HomeSection | PageSection;
@@ -62,6 +63,7 @@ const sectionLabels: Record<SectionType, string> = {
   taxonomy_grid: "Categories / Cuisines Grid",
   recipes_group: "Category / Cuisine Recipes",
   callout: "Callout",
+  video: "Video",
 };
 
 export type SectionDefaults<S extends AnySection> = {
@@ -89,6 +91,7 @@ export const sharedSectionDefaults = () => ({
   },
   separator: {},
   callout: { variant: "tip" as const, title: "", text: "" },
+  video: { title: "", url: "" },
 });
 
 export const createSectionFactory =
@@ -126,6 +129,8 @@ export function getSectionSummary(section: AnySection) {
       return `${section.taxonomy} | ${section.slug}`;
     case "callout":
       return `${section.variant} | ${section.title || section.text.slice(0, 60)}`;
+    case "video":
+      return `${section.title} -> ${section.url}`;
   }
 }
 
@@ -374,6 +379,9 @@ export const SectionDialog = <D extends SectionDraftBase>({
             )}
             {draft.type === "callout" && (
               <CalloutFields draft={draft} setDraft={setDraft} />
+            )}
+            {draft.type === "video" && (
+              <VideoFields draft={draft} setDraft={setDraft} />
             )}
             {headingTypes.includes(draft.type) && (
               <HeadingFields draft={draft} setDraft={setDraft} />

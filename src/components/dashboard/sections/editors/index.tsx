@@ -45,6 +45,7 @@ export type SharedSectionDraft = {
     limit: number;
   };
   variant?: (typeof calloutVariantEnum.options)[number];
+  url?: string;
 };
 
 export interface SectionEditorProps<T extends SharedSectionDraft> {
@@ -344,6 +345,28 @@ export const CalloutFields = <T extends SharedSectionDraft>({
           />
         )}
       </Field>
+    </>
+  );
+};
+
+export const VideoFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const patch = draftPatcher(setDraft);
+
+  return (
+    <>
+      <InputField
+        label="YouTube link"
+        value={draft.url ?? ""}
+        onChange={(evt) => patch({ url: evt.target.value })}
+      />
+      <InputField
+        label="Caption"
+        value={draft.title ?? ""}
+        onChange={(evt) => patch({ title: evt.target.value })}
+      />
     </>
   );
 };

@@ -18,7 +18,9 @@ describe("buildContentSecurityPolicy", () => {
     expect(policy.get("object-src")).toEqual(["'none'"]);
     expect(policy.get("base-uri")).toEqual(["'self'"]);
     expect(policy.get("connect-src")).toEqual(["'self'"]);
-    expect(policy.get("frame-src")).toEqual(["'none'"]);
+    expect(policy.get("frame-src")).toEqual([
+      "https://www.youtube-nocookie.com",
+    ]);
     expect(policy.has("upgrade-insecure-requests")).toBe(true);
   });
 
@@ -75,8 +77,10 @@ describe("buildContentSecurityPolicy", () => {
       "https://vercel.live",
       "wss://ws-us3.pusher.com",
     ]);
-    // 'none' is dropped once a directive gains a real source
-    expect(policy.get("frame-src")).toEqual(["https://vercel.live"]);
+    expect(policy.get("frame-src")).toEqual([
+      "https://www.youtube-nocookie.com",
+      "https://vercel.live",
+    ]);
     expect(policy.get("frame-ancestors")).toEqual(["'none'"]);
   });
 

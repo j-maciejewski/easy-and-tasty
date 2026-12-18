@@ -13,6 +13,7 @@ export const pageSectionTypeEnum = z.enum([
   "recipes_list",
   "separator",
   "callout",
+  "video",
 ]);
 
 export const pageSectionSchema = z.discriminatedUnion("type", [
