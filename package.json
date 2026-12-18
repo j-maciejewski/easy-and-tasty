@@ -22,7 +22,7 @@
     "db:up": "docker compose up -d --wait",
     "dev": "next dev --turbopack",
     "lint": "biome check ./src",
-    "knip": "knip",
+    "knip": "SKIP_ENV_VALIDATION=1 knip",
     "lint:fix": "biome check --write ./src",
     "prepare": "lefthook install || true",
     "start": "next start",
