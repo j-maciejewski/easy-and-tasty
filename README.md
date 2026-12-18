@@ -1,6 +1,6 @@
 # Easy and Tasty
 
-A modern recipe sharing platform built with Next.js 16, React 19, and TypeScript. This application allows users to discover, share, and manage recipes with a clean and intuitive interface.
+A recipe site with an editor dashboard, built with Next.js 16, React 19 and TypeScript.
 
 ## Screenshots
 
@@ -65,13 +65,16 @@ Markdown editor, side by side with the rendered preview:
 - 🔐 Authentication with NextAuth.js (email/password and Google), with email confirmation and password reset (resetting a password signs out every other session; sign-up never reveals whether an email is registered)
 - 📱 Responsive design for all devices
 - 🎨 Dark/Light theme support
-- 🍲 Recipe pages with ratings, comments, bookmarks and a print view
+- 🍲 Recipe pages with ratings, comments, bookmarks, sharing, a print view and tappable ingredients to tick off
+- 👩‍🍳 Cook mode: one step at a time, servings scaling, step timers, and the screen kept awake
+- 📶 Installable PWA with offline access to pages already visited
 - 🕒 Recently viewed recipes and "People also viewed" suggestions
 - 🗂️ Category, cuisine and article browsing with infinite scroll
 - 🔍 Full-text recipe search across titles, descriptions and content, with a results page
-- 🎯 SEO optimization with a generated sitemap
+- 🎯 SEO: schema.org `Recipe` JSON-LD, a generated sitemap and per-page metadata
+- 🧩 Editable home page and article sections (recipe groups, callouts, YouTube videos)
 - 🛠️ Editor dashboard:
-  - Recipe and article management with Markdown editing and preview
+  - Recipe and article management with Markdown editing, side-by-side preview and shareable draft preview links
   - Comment moderation and bulk actions
   - Media library with image uploads (UploadThing, compressed with sharp)
   - Category, cuisine and user management
@@ -82,18 +85,19 @@ Markdown editor, side by side with the rendered preview:
 
 ## Tech Stack
 
-- **Framework:** Next.js 16
+- **Framework:** Next.js 16 (App Router, Cache Components, React Compiler)
 - **Language:** TypeScript
 - **Database:** PostgreSQL with Drizzle ORM
 - **Authentication:** NextAuth.js v4
 - **Styling:** Tailwind CSS v4
 - **State Management:** TanStack Query (React Query)
 - **API:** tRPC
-- **UI Components:** Custom components with Tailwind
+- **UI Components:** shadcn/ui (Radix)
 - **Form Handling:** React Hook Form with Zod
 - **File Uploads:** UploadThing
 - **Email:** Nodemailer
-- **Linting:** Biome
+- **Linting:** Biome, knip
+- **Testing:** Vitest, Playwright
 
 ## Getting Started
 
@@ -189,7 +193,7 @@ Use the direct Neon connection string, not the pooled `-pooler` host. `pg_dump` 
 
 To change the schema, edit `src/server/db/schema.ts`, run `bun db:generate` to write a migration, and apply it locally with `bun db:migrate`.
 
-Migrations are not applied on deploy. Before merging a pull request that adds one, apply it to production with the direct (non-pooled) connection string passed inline:
+Migrations are not applied on deploy. Before merging a pull request that adds one, apply it to production (then add the `migration-applied` label, which the `migration-guard` check requires) with the direct (non-pooled) connection string passed inline:
 
 ```bash
 SKIP_ENV_VALIDATION=1 DATABASE_URL='postgres://…' bun db:migrate
@@ -212,8 +216,8 @@ bun start
 Every pull request runs Lighthouse on `/`, `/all-recipes`, `/articles` and a seeded recipe, and fails if a page misses the budgets in `lighthouserc.json` and `budget.json`. To run the same audit locally against a seeded database and a fresh build:
 
 ```bash
-bunx @lhci/cli@0.15.1 autorun
-bunx @lhci/cli@0.15.1 assert --no-lighthouserc --budgetsFile=budget.json
+bunx @lhci/cli@0.17.0 autorun
+bunx @lhci/cli@0.17.0 assert --no-lighthouserc --budgetsFile=budget.json
 ```
 
 ### Scripts
@@ -225,6 +229,10 @@ bunx @lhci/cli@0.15.1 assert --no-lighthouserc --budgetsFile=budget.json
 - `bun lint:fix` - Run Biome checks and apply safe fixes
 - `bun typecheck` - Generate Next.js route types and type-check with `tsc --noEmit` (needs a `.env`, or `SKIP_ENV_VALIDATION=1`)
 - `bun tsc` - Run TypeScript compiler
+- `bun run test` - Run the Vitest unit tests (`bun test` would run Bun's own runner instead)
+- `bun test:e2e` / `bun test:e2e:basic` - Run the Playwright suite, or only the read-only smoke tests (needs a build and the local database)
+- `bun knip` - Find unused files, exports and dependencies
+- `bun analyze [route…]` - Report initial client JS per route
 - `bun db:up` / `bun db:down` - Start or stop the local database
 - `bun db:setup` - Create the local schema and seed it
 - `bun db:reset` - Recreate the local database from scratch
