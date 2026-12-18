@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 
 const AvatarPlaceholder = () => (
-  <div className="bg-muted size-10 animate-pulse rounded-full" />
+  <div className="skeleton size-10 rounded-full" />
 );
 
 // The dropdown (radix menu + floating-ui) is only shown to signed-in users

@@ -132,10 +132,10 @@ const ResultSkeleton = () => (
   <ul aria-hidden className="px-2 pt-3">
     {[...Array(5)].map((_, i) => (
       <li key={i} className="flex items-center gap-3 px-2 py-2">
-        <div className="bg-muted size-14 shrink-0 animate-pulse rounded-xl" />
+        <div className="skeleton size-14 shrink-0 rounded-xl" />
         <div className="flex grow flex-col gap-2">
-          <div className="bg-muted h-4 w-3/4 animate-pulse rounded-full" />
-          <div className="bg-muted h-3 w-1/3 animate-pulse rounded-full" />
+          <div className="skeleton h-4 w-3/4 rounded-full" />
+          <div className="skeleton h-3 w-1/3 rounded-full" />
         </div>
       </li>
     ))}
