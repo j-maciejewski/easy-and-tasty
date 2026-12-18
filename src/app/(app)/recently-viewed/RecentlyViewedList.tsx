@@ -47,8 +47,8 @@ export function RecentlyViewedList() {
       return (
         <EmptyState
           icon={History}
-          title="Nothing here yet"
-          description="Open a recipe and it will show up here."
+          title="No recipes viewed yet"
+          description="Open any recipe and it will turn up here, so you can find your way back to it."
           action={{ label: "Browse all recipes", href: "/all-recipes" }}
         />
       );

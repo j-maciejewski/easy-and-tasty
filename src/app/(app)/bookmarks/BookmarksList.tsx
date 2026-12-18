@@ -67,7 +67,7 @@ export function BookmarksList() {
         <EmptyState
           icon={Bookmark}
           title="No saved recipes yet"
-          description="Tap the bookmark icon on any recipe to keep it here."
+          description="Tap the bookmark on anything that looks tasty and it will wait for you here."
           action={{ label: "Browse all recipes", href: "/all-recipes" }}
         />
       );

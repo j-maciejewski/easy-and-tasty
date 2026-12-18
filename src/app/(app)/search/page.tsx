@@ -91,7 +91,7 @@ async function SearchContent({
         <EmptyState
           icon={Search}
           title={`No recipes for “${query}”`}
-          description="Check the spelling, try fewer words, or search for a single ingredient, like “chicken”."
+          description="Try fewer words, check the spelling, or search for a single ingredient, like “chicken”. Or just wander through everything we have."
           action={{ label: "Browse all recipes", href: "/all-recipes" }}
         />
       );
