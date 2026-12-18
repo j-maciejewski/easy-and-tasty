@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Bookmark } from "lucide-react";
+import { Bookmark, BookmarkMinus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
@@ -46,7 +46,14 @@ export const BookmarkButton = ({
   ) => ({
     scope: { id: scopeId },
     onSuccess: () => {
-      toast.success(successMessage, { id: scopeId });
+      toast.success(successMessage, {
+        id: scopeId,
+        icon: nextValue ? (
+          <Bookmark className="size-4 fill-current" />
+        ) : (
+          <BookmarkMinus className="size-4" />
+        ),
+      });
     },
     onMutate: async () => {
       await utils.authenticated.recipe.isRecipeBookmarked.cancel(recipeId);

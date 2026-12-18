@@ -65,7 +65,9 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
 
   const handlers = (successMessage: string, errorMessage: string) => ({
     onSuccess: () => {
-      toast.success(successMessage);
+      toast.success(successMessage, {
+        icon: <Star className="fill-saffron text-saffron size-4" />,
+      });
     },
     onError: (
       error: { message: string },
