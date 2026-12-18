@@ -12,6 +12,7 @@ import { type PageSection, parsePageSections } from "@/constants";
 import { type getArticle, getLatestArticles } from "@/lib/data";
 import { getArticleStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
+import { readingMinutes } from "@/utils";
 
 import { loadSectionFeeds, renderFeedSection } from "../sections";
 
@@ -34,6 +35,12 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
     day: "numeric",
     year: "numeric",
   }).format(new Date(page.createdAt));
+
+  const minutes = readingMinutes(
+    sections
+      .map((section) => (section.type === "markdown" ? section.content : ""))
+      .join(" "),
+  );
 
   const renderSection = (section: PageSection, index: number) =>
     section.type === "markdown" ? (
@@ -80,12 +87,13 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
         <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
           {page.title}
         </h1>
-        <time
-          dateTime={new Date(page.createdAt).toISOString()}
-          className="text-muted-foreground mt-4 block text-sm"
-        >
-          {formattedCreatedAt}
-        </time>
+        <p className="text-muted-foreground mt-4 text-sm">
+          <time dateTime={new Date(page.createdAt).toISOString()}>
+            {formattedCreatedAt}
+          </time>
+          <span aria-hidden> · </span>
+          <span>{minutes} min read</span>
+        </p>
         {page.image && (
           <SharedHeroImage
             name={getImageTransitionName(page.slug)}
