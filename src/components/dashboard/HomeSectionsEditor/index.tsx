@@ -27,8 +27,7 @@ import { SortableList } from "../SortableList";
 import {
   CtaFields,
   type HomeSectionDraft,
-  RecipesGroupFields,
-  TaxonomyGridFields,
+  RecentCommentsFields,
 } from "./editors";
 
 const createDefaultSection = createSectionFactory<HomeSection>(() => ({
@@ -44,13 +43,11 @@ const createDefaultSection = createSectionFactory<HomeSection>(() => ({
     subtitle: "Find your next favorite dish",
     tone: "tomato",
   },
-  taxonomy_grid: {
-    heading: "Browse by category",
-    subheading: "Pick a meal type or occasion",
-    taxonomy: "categories",
+  recent_comments: {
+    heading: "What people are cooking",
+    subheading: "Fresh notes from our community",
     limit: 6,
   },
-  recipes_group: { taxonomy: "cuisines", slug: "" },
 }));
 
 function getHomeSectionSummary(section: HomeSection) {
@@ -175,11 +172,8 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
         {draft?.type === "cta" && (
           <CtaFields draft={draft} setDraft={setDraft} />
         )}
-        {draft?.type === "taxonomy_grid" && (
-          <TaxonomyGridFields draft={draft} setDraft={setDraft} />
-        )}
-        {draft?.type === "recipes_group" && (
-          <RecipesGroupFields draft={draft} setDraft={setDraft} />
+        {draft?.type === "recent_comments" && (
+          <RecentCommentsFields draft={draft} setDraft={setDraft} />
         )}
       </SectionDialog>
     </div>

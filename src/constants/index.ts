@@ -20,6 +20,7 @@ export {
   homeSectionsSchema,
   homeSectionTypeEnum,
   randomRecipeFeed,
+  recipeDifficultyEnum,
   recipeFeedModeEnum,
   taxonomyEnum,
 } from "./homeSections";

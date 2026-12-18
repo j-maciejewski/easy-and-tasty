@@ -26,6 +26,7 @@ export { RecipeInformation } from "./RecipeInformation";
 export { RecipesCarousel } from "./RecipesCarousel";
 export { RecipesGroupPreview } from "./RecipesGroupPreview";
 export { RecipesList } from "./RecipesList";
+export { RetryImage } from "./RetryImage";
 export { ScrollableRecipes } from "./ScrollableRecipes";
 export { SectionHeading } from "./SectionHeading";
 export { ServiceWorkerRegistration } from "./ServiceWorkerRegistration";

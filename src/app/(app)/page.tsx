@@ -2,19 +2,9 @@ import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import {
-  RecipesGroupPreview,
-  SectionHeading,
-  TaxonomyGrid,
-} from "@/components/app";
 import { Path } from "@/config/paths";
 import type { HomeSection } from "@/constants";
-import {
-  getCategories,
-  getCuisines,
-  getHomeSections,
-  getSeoMetadata,
-} from "@/lib/data";
+import { getHomeSections, getSeoMetadata } from "@/lib/data";
 
 import { loadSectionFeeds, renderFeedSection } from "./sections";
 
@@ -29,21 +19,7 @@ const ctaToneClasses: Record<"tomato" | "sage" | "amber", string> = {
 export default async function () {
   const homeSections = await getHomeSections();
 
-  const usesTaxonomy = (taxonomy: "categories" | "cuisines") =>
-    homeSections.some(
-      (section) =>
-        (section.type === "taxonomy_grid" ||
-          section.type === "recipes_group") &&
-        section.taxonomy === taxonomy,
-    );
-
-  const [categories, cuisines, feeds] = await Promise.all([
-    usesTaxonomy("categories") ? getCategories() : [],
-    usesTaxonomy("cuisines") ? getCuisines() : [],
-    loadSectionFeeds(homeSections),
-  ]);
-
-  const taxonomyItems = { categories, cuisines };
+  const feeds = await loadSectionFeeds(homeSections);
 
   function renderSection(section: HomeSection, index: number) {
     switch (section.type) {
@@ -73,32 +49,6 @@ export default async function () {
             </Link>
           </section>
         );
-      case "taxonomy_grid": {
-        const items = taxonomyItems[section.taxonomy].slice(0, section.limit);
-        if (!items.length) return null;
-
-        return (
-          <div key={section.id} className="flex flex-col">
-            <SectionHeading
-              heading={section.heading}
-              subheading={section.subheading}
-            />
-            <TaxonomyGrid items={items} basePath={`/${section.taxonomy}`} />
-          </div>
-        );
-      }
-      case "recipes_group": {
-        const group = taxonomyItems[section.taxonomy].find(
-          ({ slug }) => slug === section.slug,
-        );
-        if (!group) return null;
-
-        return section.taxonomy === "cuisines" ? (
-          <RecipesGroupPreview key={section.id} cuisine={group} />
-        ) : (
-          <RecipesGroupPreview key={section.id} category={group} />
-        );
-      }
       default:
         return renderFeedSection(section, index, feeds, {
           banner: "first:-mt-4",

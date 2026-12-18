@@ -8,6 +8,7 @@ import {
 
 import { ImageUploadField } from "@/components/dashboard/forms";
 import {
+  Button,
   Input,
   Label,
   Select,
@@ -20,8 +21,11 @@ import {
 import type {
   articleFeedModeEnum,
   calloutVariantEnum,
+  recipeDifficultyEnum,
   recipeFeedModeEnum,
+  taxonomyEnum,
 } from "@/constants";
+import { useCategories, useCuisines } from "@/context";
 
 // Fields the shared section editors read and write. Both the page form and the
 // home sections editor drafts are supersets of this shape.
@@ -38,15 +42,22 @@ export type SharedSectionDraft = {
     mode: (typeof recipeFeedModeEnum.options)[number];
     recipeIds: number[];
     limit: number;
+    maxTime?: number;
+    difficulty?: (typeof recipeDifficultyEnum.options)[number];
   };
   articleFeed?: {
     mode: (typeof articleFeedModeEnum.options)[number];
     articleIds: number[];
     limit: number;
   };
+  taxonomy?: Taxonomy;
+  slug?: string;
+  items?: { question: string; answer: string }[];
   variant?: (typeof calloutVariantEnum.options)[number];
   url?: string;
 };
+
+type Taxonomy = (typeof taxonomyEnum.options)[number];
 
 export interface SectionEditorProps<T extends SharedSectionDraft> {
   draft: T;
@@ -229,6 +240,7 @@ const feeds = {
       ["most_viewed", "Most viewed"],
       ["most_bookmarked", "Most bookmarked"],
       ["trending", "Trending this week"],
+      ["daily", "Recipe of the day"],
       ["specific", "Specific recipes"],
     ],
   },
@@ -286,20 +298,71 @@ const FeedFields = <T extends SharedSectionDraft>({
           }
         />
       ) : (
-        <InputField
-          label={`Fetched ${type}s count`}
-          type="number"
-          min={1}
-          max={24}
-          value={feed?.limit ?? 6}
-          onChange={(evt) =>
-            update({ limit: Number(evt.target.value) }, defaultMode)
-          }
-        />
+        <>
+          <InputField
+            label={`Fetched ${type}s count`}
+            type="number"
+            min={1}
+            max={24}
+            value={feed?.limit ?? 6}
+            onChange={(evt) =>
+              update({ limit: Number(evt.target.value) }, defaultMode)
+            }
+          />
+          {type === "recipe" && (
+            <RecipeFilterFields
+              feed={draft.recipeFeed}
+              onChange={(next) => update(next, defaultMode)}
+            />
+          )}
+        </>
       )}
     </>
   );
 };
+
+const difficultyOptions = [
+  ["any", "Any"],
+  ["easy", "Easy"],
+  ["medium", "Medium"],
+  ["hard", "Hard"],
+] as const;
+
+const RecipeFilterFields = ({
+  feed,
+  onChange,
+}: {
+  feed: SharedSectionDraft["recipeFeed"];
+  onChange: (
+    next: Partial<NonNullable<SharedSectionDraft["recipeFeed"]>>,
+  ) => void;
+}) => (
+  <div className="grid grid-cols-2 gap-3">
+    <InputField
+      label="Max time (min, optional)"
+      type="number"
+      min={1}
+      max={1440}
+      value={feed?.maxTime ?? ""}
+      onChange={(evt) =>
+        onChange({ maxTime: Number(evt.target.value) || undefined })
+      }
+    />
+    <SelectField
+      label="Difficulty"
+      value={feed?.difficulty ?? "any"}
+      options={difficultyOptions}
+      onChange={(value) =>
+        onChange({
+          difficulty:
+            value === "any"
+              ? undefined
+              : (value as NonNullable<typeof feed>["difficulty"]),
+        })
+      }
+    />
+  </div>
+);
 
 export const RecipeFeedFields = <T extends SharedSectionDraft>(
   props: SectionEditorProps<T>,
@@ -308,6 +371,128 @@ export const RecipeFeedFields = <T extends SharedSectionDraft>(
 export const ArticleFeedFields = <T extends SharedSectionDraft>(
   props: SectionEditorProps<T>,
 ) => <FeedFields {...props} type="article" />;
+
+const taxonomyOptions = [
+  ["categories", "Categories"],
+  ["cuisines", "Cuisines"],
+] as const;
+
+export const TaxonomyGridFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const patch = draftPatcher(setDraft);
+
+  return (
+    <>
+      <SelectField
+        label="Source"
+        value={draft.taxonomy ?? "categories"}
+        options={taxonomyOptions}
+        onChange={(taxonomy) => patch({ taxonomy: taxonomy as Taxonomy })}
+      />
+      <InputField
+        label="Items count"
+        type="number"
+        min={1}
+        max={24}
+        value={draft.limit ?? 6}
+        onChange={(evt) => patch({ limit: Number(evt.target.value) })}
+      />
+    </>
+  );
+};
+
+export const RecipesGroupFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const patch = draftPatcher(setDraft);
+  const { categories } = useCategories();
+  const { cuisines } = useCuisines();
+  const options = [
+    ...(draft.taxonomy === "categories" ? categories : cuisines).values(),
+  ]
+    .filter(({ publishedAt }) => publishedAt !== null)
+    .map(({ name, slug }) => [slug, name] as const);
+
+  return (
+    <>
+      <SelectField
+        label="Source"
+        value={draft.taxonomy ?? "categories"}
+        options={taxonomyOptions}
+        onChange={(taxonomy) =>
+          patch({ taxonomy: taxonomy as Taxonomy, slug: "" })
+        }
+      />
+      <SelectField
+        label={draft.taxonomy === "categories" ? "Category" : "Cuisine"}
+        value={draft.slug ?? ""}
+        options={options}
+        placeholder="Select"
+        onChange={(slug) => patch({ slug })}
+      />
+    </>
+  );
+};
+
+export const FaqFields = <T extends SharedSectionDraft>({
+  draft,
+  setDraft,
+}: SectionEditorProps<T>) => {
+  const patch = draftPatcher(setDraft);
+  const items = draft.items ?? [];
+  const setItem = (index: number, next: Partial<(typeof items)[number]>) =>
+    patch({
+      items: items.map((item, i) =>
+        i === index ? { ...item, ...next } : item,
+      ),
+    });
+
+  return (
+    <div className="space-y-4">
+      {items.map((item, index) => (
+        <div key={index} className="space-y-2 rounded-lg border p-3">
+          <InputField
+            label={`Question ${index + 1}`}
+            value={item.question}
+            onChange={(evt) => setItem(index, { question: evt.target.value })}
+          />
+          <Field label="Answer">
+            {(id) => (
+              <Textarea
+                id={id}
+                value={item.answer}
+                onChange={(evt) => setItem(index, { answer: evt.target.value })}
+              />
+            )}
+          </Field>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              patch({ items: items.filter((_, i) => i !== index) })
+            }
+          >
+            Remove question
+          </Button>
+        </div>
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() =>
+          patch({ items: [...items, { question: "", answer: "" }] })
+        }
+      >
+        Add question
+      </Button>
+    </div>
+  );
+};
 
 const calloutOptions = [
   ["tip", "Tip"],

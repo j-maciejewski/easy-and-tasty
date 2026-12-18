@@ -7,12 +7,14 @@ import {
   gte,
   inArray,
   isNotNull,
+  lte,
   type SQL,
   sql,
 } from "drizzle-orm";
 import { alias, unionAll } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
+import { recipeDifficultyEnum, recipeFeedModeEnum } from "@/constants";
 import { verifyPreviewToken } from "@/lib/preview";
 import {
   cursorPage,
@@ -476,20 +478,14 @@ export const publicRecipeRouter = createTRPCRouter({
   getRecipesForSection: publicProcedure
     .input(
       z.object({
-        mode: z.enum([
-          "random",
-          "most_recent",
-          "most_liked",
-          "most_viewed",
-          "most_bookmarked",
-          "trending",
-          "specific",
-        ]),
+        mode: recipeFeedModeEnum,
         recipeIds: z
           .array(z.number().int().positive())
           .max(MAX_SECTION_IDS)
           .default([]),
         limit: z.number().int().min(1).max(24).default(6),
+        maxTime: z.number().int().min(1).max(1440).optional(),
+        difficulty: recipeDifficultyEnum.optional(),
       }),
     )
     .query(({ ctx, input }) => {
@@ -521,6 +517,10 @@ export const publicRecipeRouter = createTRPCRouter({
             input.mode === "specific"
               ? inArray(recipes.id, input.recipeIds)
               : undefined,
+            input.maxTime ? lte(recipes.time, input.maxTime) : undefined,
+            input.difficulty
+              ? eq(recipes.difficulty, input.difficulty)
+              : undefined,
           ),
         );
 
@@ -550,6 +550,8 @@ export const publicRecipeRouter = createTRPCRouter({
           newest,
         ],
         random: [sql`RANDOM()`],
+        // Seeded by the DB date, so the pick holds all day across cache refreshes
+        daily: [sql`md5(${recipes.id}::text || CURRENT_DATE::text)`],
       };
 
       return baseQuery.orderBy(...orderings[input.mode]).limit(input.limit);
