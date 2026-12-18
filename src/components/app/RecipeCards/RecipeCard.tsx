@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import Link from "next/link";
 
 import { getImageTransitionName } from "@/lib/utils";
@@ -13,6 +14,9 @@ export interface RecipeCardProps {
   /** Load the image eagerly at high priority, for cards likely above the fold */
   priority?: boolean;
 }
+const chip =
+  "bg-background/85 text-foreground flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur-sm [&_svg]:size-3.5";
+
 export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => (
   <Link
     data-shared-image-scope
@@ -31,12 +35,13 @@ export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => (
           fetchPriority={priority ? "high" : undefined}
           className="size-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-4 bg-linear-to-t from-black/70 to-transparent px-3 pt-8 pb-2.5 text-[0.8125rem] text-white capitalize opacity-0 transition-[opacity,translate] duration-300 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100 group-focus-visible:delay-300 motion-safe:translate-y-2 motion-safe:group-hover:translate-y-0 motion-safe:group-focus-visible:translate-y-0">
-          <span className="flex items-center gap-1.5">
+        <div className="pointer-events-none absolute bottom-3 left-3 flex gap-1.5 opacity-0 transition-[opacity,translate] duration-300 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100 group-focus-visible:delay-300 motion-safe:translate-y-1 motion-safe:group-hover:translate-y-0 motion-safe:group-focus-visible:translate-y-0">
+          <span className={chip}>
             {getDifficultyIcon(recipe.difficulty)}
-            {recipe.difficulty}
+            <span className="capitalize">{recipe.difficulty}</span>
           </span>
-          <span className="normal-case">
+          <span className={chip}>
+            <Users className="size-3.5" strokeWidth={1.75} aria-hidden />
             {recipe.servings} {recipe.servings === 1 ? "serving" : "servings"}
           </span>
         </div>
