@@ -1,3 +1,6 @@
+import clsx from "clsx";
+import { Info, Lightbulb, TriangleAlert } from "lucide-react";
+
 import {
   ArticlesList,
   Banner,
@@ -155,5 +158,39 @@ export function renderFeedSection(
       );
     case "separator":
       return <Separator key={section.id} orientation="horizontal" />;
+    case "callout":
+      return <Callout key={section.id} section={section} />;
   }
 }
+
+const calloutVariants = {
+  tip: { icon: Lightbulb, label: "Tip", className: "bg-basil/10 border-basil" },
+  note: { icon: Info, label: "Note", className: "bg-muted border-border" },
+  warning: {
+    icon: TriangleAlert,
+    label: "Heads up",
+    className: "bg-saffron/15 border-saffron",
+  },
+} as const;
+
+const Callout = ({
+  section,
+}: {
+  section: Extract<Section, { type: "callout" }>;
+}) => {
+  const { icon: Icon, label, className } = calloutVariants[section.variant];
+  return (
+    <aside
+      className={clsx(
+        "flex max-w-[68ch] gap-4 rounded-2xl border-l-4 px-5 py-4",
+        className,
+      )}
+    >
+      <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
+      <div>
+        <p className="font-medium">{section.title || label}</p>
+        <p className="mt-1 whitespace-pre-line">{section.text}</p>
+      </div>
+    </aside>
+  );
+};

@@ -12,6 +12,7 @@ export {
 } from "./formSchemas";
 export {
   articleFeedModeEnum,
+  calloutVariantEnum,
   defaultHomeSections,
   type HomeSection,
   homeSectionSchema,

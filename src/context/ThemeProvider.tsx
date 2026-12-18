@@ -41,7 +41,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyTheme();
     media.addEventListener("change", applyTheme);
 
-    return () => media.removeEventListener("change", applyTheme);
+    // <html> outlives the dashboard layout on client navigation, so the app would keep the class.
+    return () => {
+      media.removeEventListener("change", applyTheme);
+      document.documentElement.classList.remove("light", "dark");
+    };
   }, [theme]);
 
   const setTheme = (nextTheme: Theme) => {
