@@ -35,12 +35,14 @@ function useCarousel() {
 function Carousel({
   opts,
   plugins,
+  setApi,
   className,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   opts?: UseCarouselParameters[0];
   plugins?: UseCarouselParameters[1];
+  setApi?: (api: CarouselApi) => void;
 }) {
   const [carouselRef, api] = useEmblaCarousel({ ...opts, axis: "x" }, plugins);
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
@@ -52,17 +54,14 @@ function Carousel({
     setCanScrollNext(api.canScrollNext());
   }, []);
 
-  // Blocks prev/next until the current slide transition settles.
-  const isMoving = React.useRef(false);
-
   const scrollPrev = React.useCallback(() => {
-    if (!api || isMoving.current) return;
+    if (!api) return;
     api.scrollPrev();
     api.plugins().autoplay?.reset();
   }, [api]);
 
   const scrollNext = React.useCallback(() => {
-    if (!api || isMoving.current) return;
+    if (!api) return;
     api.scrollNext();
     api.plugins().autoplay?.reset();
   }, [api]);
@@ -85,21 +84,16 @@ function Carousel({
     onSelect(api);
     api.on("reInit", onSelect);
     api.on("select", onSelect);
-    const onMoveStart = () => {
-      isMoving.current = true;
-    };
-    const onSettle = () => {
-      isMoving.current = false;
-    };
-    api.on("select", onMoveStart);
-    api.on("settle", onSettle);
 
     return () => {
+      api.off("reInit", onSelect);
       api.off("select", onSelect);
-      api.off("select", onMoveStart);
-      api.off("settle", onSettle);
     };
   }, [api, onSelect]);
+
+  React.useEffect(() => {
+    if (api) setApi?.(api);
+  }, [api, setApi]);
 
   return (
     <CarouselContext.Provider
@@ -134,7 +128,10 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
       className="overflow-hidden"
       data-slot="carousel-content"
     >
-      <div className={cn("-ml-4 flex", className)} {...props} />
+      <div
+        className={cn("-ml-4 flex touch-pan-y touch-pinch-zoom", className)}
+        {...props}
+      />
     </div>
   );
 }
@@ -203,6 +200,7 @@ function CarouselNext({
 
 export {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
