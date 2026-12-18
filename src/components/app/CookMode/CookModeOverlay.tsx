@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  CircleCheck,
   ListChecks,
   Pause,
   Play,
@@ -284,6 +285,17 @@ export default function CookModeOverlay({
                 >
                   {segmentStep(steps[step] ?? "").map(renderSegment)}
                 </p>
+                {step === lastStep && (
+                  <p className="text-muted-foreground mt-8 flex items-center gap-2 text-lg">
+                    <CircleCheck
+                      className="text-primary motion-safe:animate-in motion-safe:zoom-in-50 size-6 motion-safe:duration-500"
+                      aria-hidden
+                    />
+                    <span className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:fill-mode-backwards motion-safe:delay-200 motion-safe:duration-500">
+                      Enjoy your meal!
+                    </span>
+                  </p>
+                )}
               </div>
             </section>
 
