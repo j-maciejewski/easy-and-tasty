@@ -3,6 +3,8 @@ name: easy-and-tasty
 services:
   db:
     image: postgres:16-alpine
+    # Hide NOTICEs ("already exists, skipping") that drizzle-kit prints as raw objects
+    command: postgres -c client_min_messages=warning
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
