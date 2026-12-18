@@ -22,7 +22,9 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
   <Star
     className={cn(
       "h-6 w-6 transition-colors",
-      filled ? "fill-saffron text-saffron" : "text-muted-foreground/50",
+      filled
+        ? "fill-saffron text-saffron motion-safe:animate-in motion-safe:zoom-in-75"
+        : "text-muted-foreground/50",
     )}
   />
 );
@@ -194,7 +196,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
               tabIndex={star === tabStop ? 0 : -1}
               variant="ghost"
               size="icon"
-              className="h-8 w-8 p-0 hover:bg-transparent"
+              className="h-8 w-8 p-0 hover:bg-transparent motion-safe:hover:scale-125"
               onMouseEnter={() => setPreviewStar(star)}
               onFocus={() => setPreviewStar(star)}
               onBlur={() => setPreviewStar(null)}

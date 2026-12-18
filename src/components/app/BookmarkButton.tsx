@@ -112,7 +112,13 @@ export const BookmarkButton = ({
 
   const icon = (
     <Bookmark
-      className={cn("absolute size-4", isBookmarked && "fill-current")}
+      // Remount on toggle so the pop replays each time.
+      key={String(isBookmarked)}
+      className={cn(
+        "absolute size-4",
+        isBookmarked &&
+          "motion-safe:animate-in motion-safe:zoom-in-50 fill-current motion-safe:duration-300",
+      )}
     />
   );
 
