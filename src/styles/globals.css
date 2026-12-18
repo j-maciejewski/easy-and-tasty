@@ -46,6 +46,17 @@
   --color-basil: #355e3b;
   --color-saffron: #f2b53a;
   --color-ink: #2a211c;
+  --animate-highlight: highlight 1s ease-out;
+
+  @keyframes highlight {
+    from {
+      background-color: color-mix(
+        in oklab,
+        var(--color-saffron) 45%,
+        transparent
+      );
+    }
+  }
 }
 
 @layer base {
