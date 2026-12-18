@@ -196,7 +196,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
               tabIndex={star === tabStop ? 0 : -1}
               variant="ghost"
               size="icon"
-              className="h-8 w-8 p-0 hover:bg-transparent motion-safe:hover:scale-125"
+              className="h-8 w-8 p-0 hover:bg-transparent motion-safe:hover:scale-110"
               onMouseEnter={() => setPreviewStar(star)}
               onFocus={() => setPreviewStar(star)}
               onBlur={() => setPreviewStar(null)}
