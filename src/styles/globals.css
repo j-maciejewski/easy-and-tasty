@@ -50,6 +50,26 @@
   --animate-wiggle: wiggle 0.6s ease-in-out 2;
   --animate-shimmer: shimmer 1.8s linear infinite;
   --animate-image-fade: image-fade 300ms ease-out;
+  --animate-check-draw: check-draw 250ms ease-out;
+  --animate-check-pop: check-pop 250ms ease-out;
+
+  /* lucide's check path is ~23 units long */
+  @keyframes check-draw {
+    from {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes check-pop {
+    50% {
+      transform: scale(1.15);
+    }
+  }
 
   @keyframes image-fade {
     from {
