@@ -1,4 +1,5 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import type { NextRequest } from "next/server";
 
 import { env } from "@/env";
@@ -12,13 +13,16 @@ const handler = (req: NextRequest) =>
     router: appRouter,
     createContext: () => createTRPCContext({ headers: req.headers }),
     onError: ({ path, error }) => {
-      if (env.NODE_ENV === "development") {
-        console.error(
-          `❌ tRPC failed on ${path ?? "<no-path>"}: ${error.message}`,
-        );
+      const where = `tRPC failed on ${path ?? "<no-path>"}`;
+      // Client errors (CONFLICT, UNAUTHORIZED…) are expected; their stack traces are noise
+      if (
+        env.NODE_ENV === "development" ||
+        getHTTPStatusCodeFromError(error) < 500
+      ) {
+        console.error(`${where}: ${error.code} ${error.message}`);
         return;
       }
-      console.error(`tRPC failed on ${path ?? "<no-path>"}`, error);
+      console.error(where, error);
     },
   });
 
