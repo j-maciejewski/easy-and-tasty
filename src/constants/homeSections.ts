@@ -13,6 +13,7 @@ export const homeSectionTypeEnum = z.enum([
   "taxonomy_grid",
   "recipes_group",
   "callout",
+  "video",
 ]);
 
 export const recipeFeedModeEnum = z.enum([
@@ -34,6 +35,12 @@ const recipeFeedSchema = z.object({
 export const taxonomyEnum = z.enum(["categories", "cuisines"]);
 
 export const calloutVariantEnum = z.enum(["tip", "note", "warning"]);
+
+// youtube.com/watch?v=, youtu.be/, /shorts/ and /embed/ links
+const youtubeIdPattern =
+  /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+
+export const getYoutubeId = (url: string) => url.match(youtubeIdPattern)?.[1];
 
 export const articleFeedModeEnum = z.enum(["most_recent", "specific"]);
 
@@ -101,6 +108,14 @@ export const sharedSectionSchemas = [
     variant: calloutVariantEnum,
     title: z.string().optional(),
     text: z.string().min(2, { message: "Add the callout text." }),
+  }),
+  z.object({
+    ...sectionBase,
+    type: z.literal("video"),
+    title: z.string().min(2),
+    url: z.string().refine((url) => !!getYoutubeId(url), {
+      message: "Use a YouTube video link.",
+    }),
   }),
 ] as const;
 

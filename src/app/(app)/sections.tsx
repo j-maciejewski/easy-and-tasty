@@ -12,7 +12,7 @@ import {
   ScrollableRecipes,
 } from "@/components/app";
 import { Separator } from "@/components/ui";
-import type { HomeSection, PageSection } from "@/constants";
+import { getYoutubeId, type HomeSection, type PageSection } from "@/constants";
 import { getArticlesForSection, getRecipesForSection } from "@/lib/data";
 
 type Section = HomeSection | PageSection;
@@ -160,6 +160,8 @@ export function renderFeedSection(
       return <Separator key={section.id} orientation="horizontal" />;
     case "callout":
       return <Callout key={section.id} section={section} />;
+    case "video":
+      return <VideoEmbed key={section.id} section={section} />;
   }
 }
 
@@ -194,3 +196,23 @@ const Callout = ({
     </aside>
   );
 };
+
+const VideoEmbed = ({
+  section,
+}: {
+  section: Extract<Section, { type: "video" }>;
+}) => (
+  <figure className="flex flex-col gap-3">
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${getYoutubeId(section.url)}`}
+      title={section.title}
+      loading="lazy"
+      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowFullScreen
+      className="bg-muted aspect-video w-full rounded-3xl"
+    />
+    <figcaption className="text-muted-foreground text-sm">
+      {section.title}
+    </figcaption>
+  </figure>
+);

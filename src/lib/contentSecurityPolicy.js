@@ -29,7 +29,8 @@ const baseDirectives = {
   // public/sw.js
   "worker-src": ["'self'"],
   "manifest-src": ["'self'"],
-  "frame-src": ["'none'"],
+  // Video sections embed YouTube's privacy-enhanced player
+  "frame-src": ["https://www.youtube-nocookie.com"],
   "frame-ancestors": ["'none'"],
   "object-src": ["'none'"],
   "base-uri": ["'self'"],
