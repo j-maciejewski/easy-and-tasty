@@ -47,6 +47,7 @@
   --color-saffron: #f2b53a;
   --color-ink: #2a211c;
   --animate-highlight: highlight 1s ease-out;
+  --animate-wiggle: wiggle 0.6s ease-in-out 2;
 
   @keyframes highlight {
     from {
@@ -55,6 +56,19 @@
         var(--color-saffron) 45%,
         transparent
       );
+    }
+  }
+
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-3deg);
+    }
+    75% {
+      transform: rotate(3deg);
     }
   }
 }
