@@ -67,6 +67,10 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
           />
         ) : (
           <>
+            <div
+              aria-hidden
+              className="read-progress bg-primary pointer-events-none fixed inset-x-0 top-0 z-60 h-[3px] print:hidden"
+            />
             <Tracker entityType="article" entityId={page.id} />
             <JsonLd data={getArticleStructuredData(page)} />
           </>
