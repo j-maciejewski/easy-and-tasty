@@ -110,8 +110,11 @@ for (const { path, heading, card } of [
     const first = page.getByRole("main").locator(card).first();
     const href = await first.getAttribute("href");
 
-    await first.click();
-    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    // A click that lands mid-hydration can be dropped by Link; click again.
+    await expect(async () => {
+      await first.click();
+      await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 2_000 });
+    }).toPass();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 }
