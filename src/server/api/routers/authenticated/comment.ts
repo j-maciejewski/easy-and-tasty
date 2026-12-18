@@ -8,6 +8,8 @@ import {
 } from "@/server/api/engagement";
 import { commentSources, type Database } from "@/server/api/helpers";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { tooManyAttemptsMessage } from "@/server/auth/authRateLimits";
+import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
 import {
   article_comment_likes,
   article_comments,
@@ -15,7 +17,24 @@ import {
   comments,
 } from "@/server/db/schema";
 
-const commentText = z.string().min(1).max(256);
+const commentText = z.string().trim().min(1).max(256);
+
+// Comments go live without moderation, so cap how fast one account can post
+const commentsByUser = createRateLimiter({
+  name: "commentByUser",
+  limit: 10,
+  windowMs: 10 * 60 * 1000,
+});
+
+const limitComments = async (userId: string) => {
+  const result = await consumeAll([[commentsByUser, userId]]);
+  if (!result.allowed) {
+    throw new TRPCError({
+      code: "TOO_MANY_REQUESTS",
+      message: tooManyAttemptsMessage(result.retryAfterMs),
+    });
+  }
+};
 
 /** Edit, delete and (un)like procedures that recipe and article comments share. */
 const commentProcedures = (
@@ -100,6 +119,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
     .input(z.object({ text: commentText, recipeId: z.number().positive() }))
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "recipe", input.recipeId);
+      await limitComments(ctx.user.id);
       await ctx.db.insert(comments).values({
         text: input.text,
         recipeId: input.recipeId,
@@ -116,6 +136,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
     .input(z.object({ text: commentText, articleId: z.number().positive() }))
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "article", input.articleId);
+      await limitComments(ctx.user.id);
       await ctx.db.insert(article_comments).values({
         text: input.text,
         articleId: input.articleId,
