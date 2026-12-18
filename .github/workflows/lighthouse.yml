@@ -94,9 +94,7 @@ jobs:
       # Seeded content, so the audited pages render real recipes and images
       # instead of empty lists. See ci.yml for why this is push, not migrate.
       - name: Create and seed database
-        run: |
-          bunx drizzle-kit push --force
-          bun db:seed
+        run: bun db:setup
 
       # Turbopack's persistent cache cuts warm builds from ~20 s to ~6 s.
       # Only the turbopack dir: fetch-cache holds build-time DB reads.

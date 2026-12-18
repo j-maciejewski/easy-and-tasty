@@ -56,11 +56,23 @@ export const authorizedCommentRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const source = commentSources[input.type];
 
+      // Every branch filters the comments table, so Postgres can BitmapOr the
+      // text trigram index with the target and user indexes; an OR across the
+      // joined tables is only checked after the joins, on every row.
+      // `= any(array(…))` rather than `in (…)`: a subquery IN can't drive an
+      // index scan (200k comments: 104 ms → 1–28 ms).
+      const pattern = `%${input.query}%`;
       const where = input.query
         ? or(
-            ilike(source.comments.text, `%${input.query}%`),
-            ilike(source.target.title, `%${input.query}%`),
-            ilike(users.name, `%${input.query}%`),
+            ilike(source.comments.text, pattern),
+            sql`${source.targetId} = any(array(${ctx.db
+              .select({ id: source.target.id })
+              .from(source.target)
+              .where(ilike(source.target.title, pattern))}))`,
+            sql`${source.comments.userId} = any(array(${ctx.db
+              .select({ id: users.id })
+              .from(users)
+              .where(ilike(users.name, pattern))}))`,
           )
         : undefined;
 
@@ -106,21 +118,12 @@ export const authorizedCommentRouter = createTRPCRouter({
           )
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
-        ctx.db
-          .select({ total: sql<number>`CAST(COUNT(*) as int)` })
-          .from(source.comments)
-          .innerJoin(source.target, eq(source.targetId, source.target.id))
-          .innerJoin(users, eq(source.comments.userId, users.id))
-          .where(where),
+        ctx.db.$count(source.comments, where),
       ]);
 
       return {
         results,
-        pagination: toPagination(
-          totalResults[0]?.total ?? 0,
-          input.page,
-          input.limit,
-        ),
+        pagination: toPagination(totalResults, input.page, input.limit),
       };
     }),
 

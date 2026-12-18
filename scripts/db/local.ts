@@ -20,6 +20,17 @@ export const localDatabaseUrl = () => {
   return url;
 };
 
+// drizzle-kit push doesn't create extensions, and the schema's trigram indexes
+// need pg_trgm (production gets it from the migration that added them).
+export const createExtensions = async () => {
+  const { conn } = connectLocal();
+  try {
+    await conn`create extension if not exists pg_trgm`;
+  } finally {
+    await conn.end();
+  }
+};
+
 export const connectLocal = () => {
   const conn = postgres(localDatabaseUrl(), { max: 1, onnotice: () => {} });
   return { conn, db: drizzle(conn, { schema }) };
