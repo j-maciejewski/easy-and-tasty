@@ -121,7 +121,7 @@ export const RecipeView = ({
           fetchPriority="high"
           className="aspect-3/2 w-full object-cover"
         />
-        <RecipeInformation recipe={recipe} className="mt-4 print:border" />
+        <RecipeInformation recipe={recipe} className="mt-4" />
         <ServingsProvider baseServings={recipe.servings}>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
             <ServingsStepper />
