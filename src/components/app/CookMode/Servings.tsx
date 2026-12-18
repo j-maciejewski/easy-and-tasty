@@ -59,7 +59,16 @@ export const ServingsProvider = ({
 /** An ingredient line whose leading quantity follows the chosen servings */
 export const ScaledIngredient = ({ text }: { text: string }) => {
   const { factor } = useServings();
-  return <>{scaleIngredient(text, factor)}</>;
+  // Keyed on factor so the highlight replays on each change; skipped at the
+  // original amount so it doesn't flash on page load.
+  return (
+    <span
+      key={factor}
+      className={cn(factor !== 1 && "motion-safe:animate-highlight rounded-sm")}
+    >
+      {scaleIngredient(text, factor)}
+    </span>
+  );
 };
 
 const stepButton =
