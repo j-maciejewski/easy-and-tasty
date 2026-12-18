@@ -13,6 +13,7 @@ import {
   ResetPasswordFormSchema,
 } from "@/lib/definitions";
 import { normalizeEmail } from "@/lib/email";
+import { uniqueViolationField } from "@/server/api/uniqueViolation";
 import {
   getClientIp,
   limitEmailRequest,
@@ -70,13 +71,6 @@ const runLimited = async (
   }
 };
 
-// Postgres unique_violation, raised when a concurrent registration wins the race
-const isUniqueViolation = (error: unknown) =>
-  typeof error === "object" &&
-  error !== null &&
-  "code" in error &&
-  error.code === "23505";
-
 export async function register(
   _: unknown,
   formData: FormData,
@@ -115,7 +109,7 @@ export async function register(
           password: hashedPassword,
         });
       } catch (error) {
-        if (isUniqueViolation(error)) return notifyExisting();
+        if (uniqueViolationField(error)) return notifyExisting();
         throw error;
       }
 
