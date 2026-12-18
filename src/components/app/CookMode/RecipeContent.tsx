@@ -46,7 +46,7 @@ function scaleLeadingText(children: ReactNode): ReactNode {
 // without shipping any client code.
 const IngredientItem = ({ children, ...props }: React.ComponentProps<"li">) => (
   <li {...props}>
-    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm has-checked:line-through has-focus-visible:ring-2 motion-safe:transition-colors">
+    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm has-checked:line-through has-focus-visible:ring-2 motion-safe:transition-colors print:has-checked:text-inherit print:has-checked:no-underline">
       <input type="checkbox" className="sr-only" />
       {scaleLeadingText(children)}
     </label>
