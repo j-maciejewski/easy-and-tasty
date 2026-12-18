@@ -3,7 +3,13 @@
 import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 
 import { AuthDialogContent } from "@/components/auth_forms";
@@ -29,6 +35,23 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
   />
 );
 
+const BURST_ANGLES = [0, 60, 120, 180, 240, 300];
+
+const StarBurst = () => (
+  <span
+    aria-hidden
+    className="pointer-events-none absolute inset-0 motion-reduce:hidden"
+  >
+    {BURST_ANGLES.map((angle) => (
+      <Star
+        key={angle}
+        className="fill-saffron text-saffron animate-star-burst absolute top-1/2 left-1/2 size-3"
+        style={{ "--angle": `${angle}deg` } as CSSProperties}
+      />
+    ))}
+  </span>
+);
+
 const StarRow = () => (
   <div className="flex items-center" aria-hidden>
     {STARS.map((star) => (
@@ -43,6 +66,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
   const { status } = useSession();
   const isAuthenticated = status === "authenticated";
   const [previewStar, setPreviewStar] = useState<number | null>(null);
+  const [burstCount, setBurstCount] = useState(0);
   const starRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingId = useId();
   const router = useRouter();
@@ -104,6 +128,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
       setPreviewStar(null);
       unrateRecipe.mutate(recipeId);
     } else {
+      if (score === STARS.length) setBurstCount((count) => count + 1);
       rateRecipe.mutate({ recipeId, score });
     }
   };
@@ -198,7 +223,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
               tabIndex={star === tabStop ? 0 : -1}
               variant="ghost"
               size="icon"
-              className="h-8 w-8 p-0 hover:bg-transparent motion-safe:hover:scale-110"
+              className="relative h-8 w-8 p-0 hover:bg-transparent motion-safe:hover:scale-110"
               onMouseEnter={() => setPreviewStar(star)}
               onFocus={() => setPreviewStar(star)}
               onBlur={() => setPreviewStar(null)}
@@ -206,6 +231,9 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
               onClick={() => handleRating(star)}
             >
               <StarIcon filled={star <= displayRating} />
+              {star === STARS.length && burstCount > 0 && (
+                <StarBurst key={burstCount} />
+              )}
             </Button>
           ))}
         </div>

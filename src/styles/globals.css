@@ -52,6 +52,7 @@
   --animate-image-fade: image-fade 300ms ease-out;
   --animate-check-draw: check-draw 250ms ease-out;
   --animate-check-pop: check-pop 250ms ease-out;
+  --animate-star-burst: star-burst 650ms ease-out forwards;
 
   /* lucide's check path is ~23 units long */
   @keyframes check-draw {
@@ -68,6 +69,19 @@
   @keyframes check-pop {
     50% {
       transform: scale(1.15);
+    }
+  }
+
+  @keyframes star-burst {
+    from {
+      transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0)
+        scale(0.4);
+      opacity: 1;
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-1.75rem)
+        scale(1);
+      opacity: 0;
     }
   }
 
