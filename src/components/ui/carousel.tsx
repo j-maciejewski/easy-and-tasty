@@ -52,12 +52,19 @@ function Carousel({
     setCanScrollNext(api.canScrollNext());
   }, []);
 
+  // Blocks prev/next until the current slide transition settles.
+  const isMoving = React.useRef(false);
+
   const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev();
+    if (!api || isMoving.current) return;
+    api.scrollPrev();
+    api.plugins().autoplay?.reset();
   }, [api]);
 
   const scrollNext = React.useCallback(() => {
-    api?.scrollNext();
+    if (!api || isMoving.current) return;
+    api.scrollNext();
+    api.plugins().autoplay?.reset();
   }, [api]);
 
   const handleKeyDown = React.useCallback(
@@ -78,9 +85,19 @@ function Carousel({
     onSelect(api);
     api.on("reInit", onSelect);
     api.on("select", onSelect);
+    const onMoveStart = () => {
+      isMoving.current = true;
+    };
+    const onSettle = () => {
+      isMoving.current = false;
+    };
+    api.on("select", onMoveStart);
+    api.on("settle", onSettle);
 
     return () => {
       api.off("select", onSelect);
+      api.off("select", onMoveStart);
+      api.off("settle", onSettle);
     };
   }, [api, onSelect]);
 
