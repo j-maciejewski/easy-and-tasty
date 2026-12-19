@@ -5,9 +5,15 @@ import Image from "next/image";
 import { type ReactNode, useState } from "react";
 
 import { EditSeoForm } from "@/components/dashboard/forms";
+import { PageHeader } from "@/components/dashboard/PageHeader";
 import { TabsCardSkeleton } from "@/components/dashboard/Skeletons";
 import {
   Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -41,9 +47,11 @@ const SeoField = ({
   empty: string;
   children: ReactNode;
 }) => (
-  <div className="space-y-2">
-    <h6 className="text-base font-semibold">{label}</h6>
-    {children || <p className="text-foreground/75 text-sm italic">{empty}</p>}
+  <div className="space-y-1">
+    <h3 className="text-muted-foreground text-xs font-medium">{label}</h3>
+    {children || (
+      <p className="text-muted-foreground text-sm italic">{empty}</p>
+    )}
   </div>
 );
 
@@ -60,29 +68,27 @@ const SeoSection = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h2 className="font-display text-xl font-medium">{label}</h2>
+      <Card>
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <div>
+            <CardTitle>{label}</CardTitle>
+            <CardDescription>
+              Shown in search results and link previews.
+            </CardDescription>
+          </div>
           <DialogTrigger asChild>
-            <Button
-              variant="ghost"
-              className="size-6"
-              aria-label={`Edit SEO for ${label}`}
-            >
-              <Pencil className="size-4" />
+            <Button size="sm" aria-label={`Edit SEO for ${label}`}>
+              <Pencil />
+              Edit
             </Button>
           </DialogTrigger>
-        </div>
-        <div className="space-y-4">
+        </CardHeader>
+        <CardContent className="space-y-4">
           <SeoField label="Title" empty="No title">
-            {data?.title && (
-              <p className="text-foreground/75 text-sm">{data.title}</p>
-            )}
+            {data?.title && <p className="text-sm">{data.title}</p>}
           </SeoField>
           <SeoField label="Description" empty="No description">
-            {data?.description && (
-              <p className="text-foreground/75 text-sm">{data.description}</p>
-            )}
+            {data?.description && <p className="text-sm">{data.description}</p>}
           </SeoField>
           <SeoField label="Image" empty="No image">
             {data?.image && (
@@ -95,7 +101,7 @@ const SeoSection = ({
               />
             )}
           </SeoField>
-        </div>
+        </CardContent>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit {label}?</DialogTitle>
@@ -110,7 +116,7 @@ const SeoSection = ({
             onSubmit={() => setOpen(false)}
           />
         </DialogContent>
-      </div>
+      </Card>
     </Dialog>
   );
 };
@@ -119,22 +125,34 @@ export const SeoContent = () => {
   const { data: seoConfig, isLoading } =
     api.authorized.seo.getSeoConfig.useQuery();
 
-  if (isLoading) return <TabsCardSkeleton tabs={4} />;
-
   return (
-    <Tabs defaultValue="home" className="gap-4">
-      <TabsList className="h-auto w-full justify-start overflow-x-auto">
-        {pages.map(([type, label]) => (
-          <TabsTrigger key={type} value={type}>
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {pages.map(([type, label]) => (
-        <TabsContent key={type} value={type}>
-          <SeoSection label={label} type={type} data={seoConfig?.[type]} />
-        </TabsContent>
-      ))}
-    </Tabs>
+    <>
+      <PageHeader
+        title="SEO"
+        description="Search metadata for the static pages."
+      />
+      {isLoading ? (
+        <TabsCardSkeleton tabs={pages.length} />
+      ) : (
+        <Tabs defaultValue="home">
+          <TabsList className="h-10 max-w-full justify-start overflow-x-auto p-1">
+            {pages.map(([type, label]) => (
+              <TabsTrigger
+                key={type}
+                value={type}
+                className="data-[state=active]:bg-card px-4"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {pages.map(([type, label]) => (
+            <TabsContent key={type} value={type} className="mt-2">
+              <SeoSection label={label} type={type} data={seoConfig?.[type]} />
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
+    </>
   );
 };

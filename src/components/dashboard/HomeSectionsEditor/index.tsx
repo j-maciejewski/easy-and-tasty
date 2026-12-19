@@ -1,9 +1,10 @@
 "use client";
 
-import { Plus, Save } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { ListSkeleton } from "@/components/dashboard/Skeletons";
+import { AddButton } from "@/components/dashboard/tables/shared";
 import { Button } from "@/components/ui";
 import {
   defaultHomeSections,
@@ -24,6 +25,7 @@ import {
   sharedSectionDefaults,
   useSectionDraft,
 } from "../forms/shared/sections";
+import { PageHeader } from "../PageHeader";
 import { SortableList } from "../SortableList";
 import {
   CtaFields,
@@ -94,29 +96,36 @@ export function HomeSectionsEditor() {
     }
   }
 
-  if (isLoading) return <ListSkeleton />;
-
-  const addButton = (
-    <Button variant="outline" onClick={openAdd}>
-      <Plus />
-      Add section
-    </Button>
-  );
-
   return (
-    <div className="min-w-0 space-y-4">
-      <div className="flex justify-end">{addButton}</div>
+    <div className="min-w-0">
+      <PageHeader
+        title="Home sections"
+        description="Blocks shown on the home page. Drag to reorder, then save."
+      >
+        <AddButton onClick={openAdd} label="New section" />
+        <Button
+          disabled={isLoading || !sectionsChanged || updateSections.isPending}
+          onClick={handleSaveSections}
+        >
+          {updateSections.isPending && (
+            <LoaderCircle className="animate-spin" />
+          )}
+          Save
+        </Button>
+      </PageHeader>
 
-      {sections.length === 0 ? (
-        <p className="bg-background text-foreground/70 rounded-lg border p-4 text-sm italic">
-          No sections yet. Add your first section.
+      {isLoading ? (
+        <ListSkeleton />
+      ) : sections.length === 0 ? (
+        <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+          No sections yet.
         </p>
       ) : (
         <SortableList
           items={sections}
           onReorder={setSections}
-          className="bg-background divide-y rounded-lg border"
-          itemClassName="bg-background first:rounded-t-lg last:rounded-b-lg"
+          className="bg-card divide-y rounded-lg border"
+          itemClassName="bg-card first:rounded-t-lg last:rounded-b-lg"
           renderItem={(section, index, dragHandle) => (
             <SectionRow
               section={section}
@@ -139,11 +148,6 @@ export function HomeSectionsEditor() {
           )}
         />
       )}
-
-      <Button disabled={!sectionsChanged} onClick={handleSaveSections}>
-        <Save />
-        Save sections
-      </Button>
 
       <SectionDialog
         {...dialogProps}
