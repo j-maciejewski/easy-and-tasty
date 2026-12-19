@@ -4,14 +4,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { use } from "react";
 
-import {
-  Badge,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
 import {
@@ -25,6 +18,7 @@ import {
 import {
   ActiveFilter,
   DateCell,
+  FilterSelect,
   getTableEmptyState,
   TableColumn,
   TableShell,
@@ -37,38 +31,8 @@ const statusVariants = {
   skipped: "outline",
 } as const;
 
-interface FilterSelectProps<T extends string> {
-  label: string;
-  allLabel: string;
-  options: readonly T[];
-  value: T | undefined;
-  onChange: (value: T | undefined) => void;
-}
-
-const FilterSelect = <T extends string>({
-  label,
-  allLabel,
-  options,
-  value,
-  onChange,
-}: FilterSelectProps<T>) => (
-  <Select
-    value={value ?? "all"}
-    onValueChange={(next) => onChange(next === "all" ? undefined : (next as T))}
-  >
-    <SelectTrigger className="bg-card w-40" aria-label={label}>
-      <SelectValue />
-    </SelectTrigger>
-    <SelectContent className="bg-card">
-      <SelectItem value="all">{allLabel}</SelectItem>
-      {options.map((option) => (
-        <SelectItem key={option} value={option}>
-          {option}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-);
+const toOptions = <T extends string>(values: readonly T[]) =>
+  values.map((value) => ({ value, label: value }));
 
 export const EmailsTable = () => {
   const { pagination, sort } = use(PaginationContext)!;
@@ -154,14 +118,14 @@ export const EmailsTable = () => {
           <FilterSelect
             label="Filter by type"
             allLabel="All types"
-            options={EMAIL_TYPES}
+            options={toOptions(EMAIL_TYPES)}
             value={emailType}
             onChange={setEmailType}
           />
           <FilterSelect
             label="Filter by status"
             allLabel="All statuses"
-            options={EMAIL_STATUSES}
+            options={toOptions(EMAIL_STATUSES)}
             value={emailStatus}
             onChange={setEmailStatus}
           />

@@ -14,12 +14,15 @@ import { api } from "@/trpc/react";
 import {
   getRecipesTableInput,
   useRecipesActions,
+  useRecipeTaxonomyFilters,
   useWithReturnTo,
 } from "@/utils/dashboard";
 
 import {
+  ActiveFilter,
   BadgeList,
   DateCell,
+  FilterSelect,
   PublishableTable,
   slugColumn,
   statusColumn,
@@ -38,7 +41,15 @@ const toOptions = (
 export const RecipesTable = () => {
   const { categories, categoriesLoading } = useCategories();
   const { cuisines, cuisinesLoading } = useCuisines();
-  const table = usePublishableTable();
+  const {
+    categoryId,
+    cuisineId,
+    setCategory,
+    clearCategory,
+    setCuisine,
+    clearCuisine,
+  } = useRecipeTaxonomyFilters();
+  const table = usePublishableTable([categoryId, cuisineId]);
   const { search, status, sort, pagination } = table;
   const { selectedKeys, clearSelection } = table.selection;
 
@@ -58,6 +69,8 @@ export const RecipesTable = () => {
       sort,
       pagination,
       status,
+      categoryId,
+      cuisineId,
     }),
     { placeholderData: keepPreviousData },
   );
@@ -66,6 +79,13 @@ export const RecipesTable = () => {
   });
 
   const actions = useRecipesActions();
+  const toFilterOptions = (items: typeof categories) =>
+    toOptions(items).map(({ value, label }) => ({
+      value: String(value),
+      label,
+    }));
+  const categoryName = categoryId && categories?.get(categoryId)?.name;
+  const cuisineName = cuisineId && cuisines?.get(cuisineId)?.name;
 
   return (
     <PublishableTable
@@ -93,6 +113,47 @@ export const RecipesTable = () => {
             ),
         },
       ]}
+      extraFilters={{
+        controls: (
+          <>
+            <FilterSelect
+              label="Filter by category"
+              allLabel="All categories"
+              options={toFilterOptions(categories)}
+              value={categoryId?.toString()}
+              onChange={setCategory}
+            />
+            <FilterSelect
+              label="Filter by cuisine"
+              allLabel="All cuisines"
+              options={toFilterOptions(cuisines)}
+              value={cuisineId?.toString()}
+              onChange={setCuisine}
+            />
+          </>
+        ),
+        active: (
+          <>
+            {categoryId && (
+              <ActiveFilter
+                content={<>Category: {categoryName ?? categoryId}</>}
+                onClear={clearCategory}
+              />
+            )}
+            {cuisineId && (
+              <ActiveFilter
+                content={<>Cuisine: {cuisineName ?? cuisineId}</>}
+                onClear={clearCuisine}
+              />
+            )}
+          </>
+        ),
+        isActive: !!(categoryId || cuisineId),
+        clear: () => {
+          clearCategory();
+          clearCuisine();
+        },
+      }}
       bulkActions={[
         {
           label: "Assign category",

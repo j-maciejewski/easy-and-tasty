@@ -3,6 +3,7 @@ export { AddButton } from "./AddButton";
 export { BadgeList } from "./BadgeList";
 export { DateCell } from "./DateCell";
 export { getTableEmptyState } from "./EmptyState";
+export { FilterSelect } from "./FilterSelect";
 export {
   PublishableTable,
   slugColumn,

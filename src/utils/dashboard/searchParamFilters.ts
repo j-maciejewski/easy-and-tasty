@@ -8,6 +8,7 @@ import {
   parseCommentType,
   parseEmailStatus,
   parseEmailType,
+  parseId,
   parseStatus,
   parseUserView,
   type UserView,
@@ -105,6 +106,27 @@ export const useMediaFilter = () => {
 };
 
 const parseOptional = (value: string | null) => value || undefined;
+
+export const useRecipeTaxonomyFilters = () => {
+  const [category, setCategory, clearCategory] = useSearchParamFilter(
+    "category",
+    parseOptional,
+    undefined,
+  );
+  const [cuisine, setCuisine, clearCuisine] = useSearchParamFilter(
+    "cuisine",
+    parseOptional,
+    undefined,
+  );
+  return {
+    categoryId: parseId(category),
+    cuisineId: parseId(cuisine),
+    setCategory,
+    clearCategory,
+    setCuisine,
+    clearCuisine,
+  };
+};
 
 export const useAuditFilters = () => {
   const [userId, setUserId, clearUserId] = useSearchParamFilter(
