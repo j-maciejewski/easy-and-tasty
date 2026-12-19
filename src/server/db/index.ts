@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
@@ -23,5 +24,8 @@ const conn =
     prepare: env.DATABASE_PREPARE,
   });
 if (env.NODE_ENV !== "production") globalForDb.conn = conn;
+// Vercel suspends idle functions with sockets still open; a resumed instance
+// would hang or fail on those dead connections. This closes them first.
+attachDatabasePool(conn);
 
 export const db = drizzle(conn, { schema });
