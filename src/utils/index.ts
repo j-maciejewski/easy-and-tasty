@@ -1,6 +1,7 @@
 export { diffIds } from "./diffIds";
 export { getDifficultyIcon } from "./getDifficultyIcon";
 export { getPaginationTiles } from "./getPaginationTiles";
+export { maskEmail, maskEmailIn } from "./maskEmail";
 export {
   INGREDIENTS_HEADING,
   parseRecipeContent,

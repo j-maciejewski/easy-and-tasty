@@ -55,6 +55,10 @@ test.describe("as an editor", () => {
       ready: { role: "searchbox", name: "Search users" },
     },
     {
+      path: "/dashboard/emails",
+      ready: { role: "searchbox", name: "Exact email address" },
+    },
+    {
       path: "/dashboard/comments",
       ready: { role: "searchbox", name: "Search comments" },
     },
@@ -151,6 +155,46 @@ test.describe("as an editor", () => {
     await expect(
       page.getByRole("cell", { name: "test2@mail.com" }),
     ).toBeVisible();
+  });
+
+  // Reads the rows scripts/db/seed.ts adds to the email log. Filtered to their
+  // address first, so emails other tests send can't push them off the page.
+  test("email log masks recipients and filters by type and status", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard/emails");
+    await fillSearch(page, "Exact email address", "SEED.Reader@mail.com");
+    const rows = page
+      .getByRole("table")
+      .getByRole("rowgroup")
+      .nth(1)
+      .getByRole("row");
+    const cell = (name: string) =>
+      page.getByRole("cell", { name, exact: true });
+
+    await expect(rows).toHaveCount(2);
+    await expect(cell("s***@mail.com")).toHaveCount(2);
+    await expect(page.getByText("550 <s***@mail.com>")).toBeVisible();
+    await expect(
+      page.getByRole("table").getByText(/seed\.reader@/i),
+    ).toHaveCount(0);
+
+    await page.getByRole("combobox", { name: "Filter by status" }).click();
+    await page.getByRole("option", { name: "failed" }).click();
+    await expect(page).toHaveURL(/[?&]status=failed/);
+    await expect(rows).toHaveCount(1);
+    await expect(cell("password-reset")).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Clear filter" })
+      .filter({ hasText: "Status" })
+      .click();
+    await expect(page).not.toHaveURL(/[?&]status=/);
+    await page.getByRole("combobox", { name: "Filter by type" }).click();
+    await page.getByRole("option", { name: "verification" }).click();
+    await expect(page).toHaveURL(/[?&]type=verification/);
+    await expect(rows).toHaveCount(1);
+    await expect(cell("sent")).toBeVisible();
   });
 });
 

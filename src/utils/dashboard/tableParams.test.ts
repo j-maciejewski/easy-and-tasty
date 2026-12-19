@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getArticlesTableInput,
   getCommentsTableInput,
+  getEmailsTableInput,
   getRecipesTableInput,
   getUsersTableInput,
   MAX_ITEMS_PER_PAGE,
@@ -229,5 +230,34 @@ describe("table inputs", () => {
       orderBy: "title",
       orderDir: "asc",
     });
+  });
+});
+
+describe("email table params", () => {
+  it("reads type and status from the URL and drops unknown values", () => {
+    expect(parseTableState(params("type=test&status=failed"))).toMatchObject({
+      emailType: "test",
+      emailStatus: "failed",
+    });
+    expect(parseTableState(params("type=recipe&status=draft"))).toMatchObject({
+      emailType: undefined,
+      emailStatus: undefined,
+    });
+  });
+
+  it("sends the search box as the exact email filter, newest first", () => {
+    const state = parseTableState(params("q=jane@example.com&type=newsletter"));
+    expect(getEmailsTableInput(state)).toEqual({
+      orderBy: "createdAt",
+      orderDir: "desc",
+      page: 1,
+      limit: 10,
+      email: "jane@example.com",
+      type: "newsletter",
+      status: undefined,
+    });
+    expect(getEmailsTableInput(parseTableState(params())).email).toBe(
+      undefined,
+    );
   });
 });

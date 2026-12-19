@@ -261,6 +261,7 @@ export const authorizedUserRouter = createTRPCRouter({
       }
 
       await sendEmail({
+        type: "custom",
         to: user.email,
         ...buildCustomEmail(input.subject, input.body),
       });

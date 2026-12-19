@@ -5,7 +5,10 @@ import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/env";
 import { EVENT_RETENTION_DAYS } from "@/server/analytics";
 import { db } from "@/server/db";
-import { events, rateLimits } from "@/server/db/schema";
+import { emailLog, events, rateLimits } from "@/server/db/schema";
+
+const EMAIL_LOG_RETENTION_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const isAuthorized = (request: NextRequest) => {
   if (!env.CRON_SECRET) return false;
@@ -20,15 +23,14 @@ const isAuthorized = (request: NextRequest) => {
 
 // Deletes old search/engaged events (search terms are free text and neither
 // feeds long-term stats); keeps the rest for aggregate counts but removes
-// anything that ties them to a visitor or account.
+// anything that ties them to a visitor or account. Also drops expired rate
+// limits and email log rows (recipients are PII).
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const cutoff = new Date(
-    Date.now() - EVENT_RETENTION_DAYS * 24 * 60 * 60 * 1000,
-  );
+  const cutoff = new Date(Date.now() - EVENT_RETENTION_DAYS * DAY_MS);
 
   const deleted = await db
     .delete(events)
@@ -52,6 +54,14 @@ export async function GET(request: NextRequest) {
     .returning({ id: events.id });
 
   await db.delete(rateLimits).where(lt(rateLimits.expiresAt, sql`now()`));
+  await db
+    .delete(emailLog)
+    .where(
+      lt(
+        emailLog.createdAt,
+        new Date(Date.now() - EMAIL_LOG_RETENTION_DAYS * DAY_MS),
+      ),
+    );
 
   return NextResponse.json({
     deleted: deleted.length,

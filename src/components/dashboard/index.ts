@@ -11,6 +11,7 @@ export {
   CategoriesTable,
   CommentsTable,
   CuisinesTable,
+  EmailsTable,
   RecipesTable,
   UsersTable,
 } from "./tables";

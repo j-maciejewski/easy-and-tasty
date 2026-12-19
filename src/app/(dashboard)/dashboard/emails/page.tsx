@@ -1,7 +1,22 @@
-import { redirect } from "next/navigation";
+import { EmailsTable } from "@/components/dashboard";
+import { HydrateClient, trpc } from "@/trpc/server";
+import {
+  getEmailsTableInput,
+  parseTableState,
+  toURLSearchParams,
+} from "@/utils/dashboard";
 
-import { Path } from "@/config/paths";
+export default async function ({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const state = parseTableState(toURLSearchParams(await searchParams));
+  await trpc.authorized.email.getEmails.prefetch(getEmailsTableInput(state));
 
-export default function () {
-  redirect(Path.DASHBOARD_EMAIL_TEMPLATES);
+  return (
+    <HydrateClient>
+      <EmailsTable />
+    </HydrateClient>
+  );
 }

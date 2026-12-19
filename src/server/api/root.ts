@@ -50,6 +50,7 @@ export const appRouter = createTRPCRouter({
     category: authorizedCategoryRouter,
     comment: authorizedCommentRouter,
     cuisine: authorizedCuisineRouter,
+    email: authorizedEmailRouter,
     recipe: authorizedRecipeRouter,
     user: authorizedUserRouter,
     navigation: authorizedNavigationRouter,
@@ -58,7 +59,6 @@ export const appRouter = createTRPCRouter({
     seo: authorizedSeoRouter,
     media: authorizedMediaRouter,
     analytics: authorizedAnalyticsRouter,
-    email: authorizedEmailRouter,
   },
 });
 

@@ -9,6 +9,7 @@ import {
   FileText,
   Ham,
   Images,
+  Inbox,
   Mail,
   MessageSquare,
   Navigation,
@@ -80,6 +81,12 @@ const groups: { label: string; items: SidebarItem[] }[] = [
         label: "Navigation",
         url: Path.DASHBOARD_NAVIGATION,
         icon: Navigation,
+      },
+      {
+        label: "Emails",
+        url: Path.DASHBOARD_EMAILS,
+        icon: Inbox,
+        exact: true,
       },
       {
         label: "Email templates",
