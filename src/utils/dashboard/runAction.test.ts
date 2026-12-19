@@ -12,9 +12,21 @@ const fail = (code: string, message: string) => () =>
   );
 
 describe("runAction", () => {
-  it("shows the server message for user-facing codes", async () => {
-    await runAction(fail("CONFLICT", "Slug taken"), "ok", "Failed");
-    expect(toast.error).toHaveBeenLastCalledWith("Slug taken");
+  it.each(["CONFLICT", "TOO_MANY_REQUESTS"])(
+    "shows the server message for %s",
+    async (code) => {
+      await runAction(fail(code, "Server says no"), "ok", "Failed");
+      expect(toast.error).toHaveBeenLastCalledWith("Server says no");
+    },
+  );
+
+  it("builds the success message from the result", async () => {
+    await runAction(
+      () => Promise.resolve(2),
+      (deleted) => `${deleted} deleted`,
+      "Failed",
+    );
+    expect(toast.success).toHaveBeenLastCalledWith("2 deleted");
   });
 
   it("falls back for other errors", async () => {

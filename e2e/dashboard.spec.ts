@@ -88,6 +88,70 @@ test.describe("as an editor", () => {
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText("Gyoza");
   });
+
+  test("email templates render a preview of each email", async ({ page }) => {
+    await page.goto("/dashboard/emails/templates");
+
+    for (const { tab, subject, cta, path } of [
+      {
+        tab: "Email verification",
+        subject: "Confirm your email",
+        cta: "Confirm email",
+        path: "/verify-email",
+      },
+      {
+        tab: "Account exists",
+        subject: "You already have an account",
+        cta: "Reset password",
+        path: "/reset-password",
+      },
+      {
+        tab: "Password reset",
+        subject: "Reset your password",
+        cta: "Reset password",
+        path: "/reset-password",
+      },
+    ]) {
+      await page.getByRole("tab", { name: tab }).click();
+      const panel = page.getByRole("tabpanel", { name: tab });
+      await expect(panel.getByText(subject, { exact: true })).toBeVisible();
+      await expect(
+        panel
+          .frameLocator(`iframe[title="${tab} HTML preview"]`)
+          .getByRole("link", { name: cta }),
+      ).toHaveAttribute("href", new RegExp(`${path}\\?token=preview-token$`));
+      await expect(panel.locator("pre")).toContainText(
+        `${path}?token=preview-token`,
+      );
+    }
+  });
+
+  test("users can be filtered to unverified ones", async ({ page }) => {
+    await page.goto("/dashboard/users?q=test2%40mail.com");
+    await expect(
+      page.getByRole("cell", { name: "test2@mail.com" }),
+    ).toBeVisible();
+    await page.getByRole("combobox", { name: "Filter users" }).click();
+    await page.getByRole("option", { name: "Unverified" }).click();
+
+    await expect(page).toHaveURL(/[?&]view=unverified/);
+    // Seeded accounts are all verified
+    await expect(
+      page.getByRole("heading", { name: "No results" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Delete older than 30 days" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Clear filter" })
+      .filter({ hasText: "Unverified" })
+      .click();
+    await expect(page).not.toHaveURL(/view=/);
+    await expect(
+      page.getByRole("cell", { name: "test2@mail.com" }),
+    ).toBeVisible();
+  });
 });
 
 test("anonymous visitors are sent to log in", async ({ page }) => {
