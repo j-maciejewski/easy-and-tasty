@@ -13,6 +13,7 @@ import {
   Mail,
   MessageSquare,
   Navigation,
+  ScrollText,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -93,6 +94,7 @@ const groups: { label: string; items: SidebarItem[] }[] = [
         url: Path.DASHBOARD_EMAIL_TEMPLATES,
         icon: Mail,
       },
+      { label: "Audit log", url: Path.DASHBOARD_AUDIT, icon: ScrollText },
     ],
   },
 ];

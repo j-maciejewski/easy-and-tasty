@@ -21,6 +21,7 @@ const sectionLabels: Record<string, string> = {
   tracking: "Tracking",
   emails: "Emails",
   templates: "Templates",
+  audit: "Audit log",
   new: "New",
   stats: "Stats",
 };

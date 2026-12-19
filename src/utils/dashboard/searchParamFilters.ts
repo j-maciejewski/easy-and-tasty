@@ -103,3 +103,26 @@ export const useMediaFilter = () => {
   );
   return { filter, setFilter, clearFilter };
 };
+
+const parseOptional = (value: string | null) => value || undefined;
+
+export const useAuditFilters = () => {
+  const [userId, setUserId, clearUserId] = useSearchParamFilter(
+    "user",
+    parseOptional,
+    undefined,
+  );
+  const [entityType, setEntityType, clearEntityType] = useSearchParamFilter(
+    "entity",
+    parseOptional,
+    undefined,
+  );
+  return {
+    userId,
+    setUserId,
+    clearUserId,
+    entityType,
+    setEntityType,
+    clearEntityType,
+  };
+};

@@ -5,7 +5,9 @@ import { ZodError } from "zod";
 
 import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
+import { toAuditEntry } from "@/server/api/audit";
 import { db } from "@/server/db";
+import { audit_log } from "@/server/db/schema";
 
 export const createTRPCContext = async (opts: { headers: Headers }) => {
   // Every getServerSession call runs the jwt callback, which queries the
@@ -91,7 +93,26 @@ const isAuthorized = isAuthenticated.unstable_pipe(({ ctx, next }) => {
   return next({ ctx });
 });
 
+const withAuditLog = isAuthorized.unstable_pipe(
+  async ({ ctx, type, path, getRawInput, next }) => {
+    const result = await next();
+    if (type !== "mutation" || !result.ok) return result;
+
+    try {
+      const entry = toAuditEntry(path, await getRawInput(), result.data);
+      if (entry)
+        await ctx.db
+          .insert(audit_log)
+          .values({ ...entry, userId: ctx.user.id });
+    } catch (error) {
+      console.error("Failed to write audit log entry", path, error);
+    }
+
+    return result;
+  },
+);
+
 export const publicProcedure = t.procedure;
 
 export const authenticatedProcedure = t.procedure.use(isAuthenticated);
-export const authorizedProcedure = t.procedure.use(isAuthorized);
+export const authorizedProcedure = t.procedure.use(withAuditLog);
