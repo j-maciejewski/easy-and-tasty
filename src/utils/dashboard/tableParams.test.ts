@@ -210,16 +210,19 @@ describe("table inputs", () => {
     });
   });
 
-  it("filters users to unverified ones in that view", () => {
-    expect(
-      getUsersTableInput(parseTableState(params("view=unverified"))),
-    ).toMatchObject({ unverified: true });
+  it("filters users by verification in the verified and unverified views", () => {
+    const view = (value: string) =>
+      getUsersTableInput(parseTableState(params(`view=${value}`))).verified;
+    expect(view("verified")).toBe(true);
+    expect(view("unverified")).toBe(false);
+    expect(view("all")).toBeUndefined();
+    expect(view("bogus")).toBeUndefined();
   });
 
   it("shows the newest users first until a column is sorted", () => {
     expect(getUsersTableInput(unsorted)).toEqual({
       query: "soup",
-      unverified: false,
+      verified: undefined,
       orderBy: "createdAt",
       orderDir: "desc",
       page: 2,
