@@ -1,4 +1,4 @@
-import { AuditTable } from "@/components/dashboard";
+import { AuditTable, PageHeader } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getAuditTableInput,
@@ -19,6 +19,10 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader
+        title="Audit log"
+        description="Who changed what, newest first."
+      />
       <AuditTable />
     </HydrateClient>
   );

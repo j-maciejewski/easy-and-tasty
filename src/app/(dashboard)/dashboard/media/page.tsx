@@ -1,7 +1,15 @@
 "use client";
 
-import { MediaLibrary } from "@/components/dashboard";
+import { MediaLibrary, PageHeader } from "@/components/dashboard";
 
 export default function () {
-  return <MediaLibrary />;
+  return (
+    <>
+      <PageHeader
+        title="Media"
+        description="Uploaded images and where they are used."
+      />
+      <MediaLibrary />
+    </>
+  );
 }

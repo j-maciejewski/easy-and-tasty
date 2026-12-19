@@ -1,4 +1,4 @@
-import { EmailsTable } from "@/components/dashboard";
+import { EmailsTable, PageHeader } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getEmailsTableInput,
@@ -16,6 +16,10 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader
+        title="Emails"
+        description="Every email the site sent, with recipients masked."
+      />
       <EmailsTable />
     </HydrateClient>
   );

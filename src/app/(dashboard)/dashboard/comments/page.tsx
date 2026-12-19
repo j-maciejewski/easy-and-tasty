@@ -1,4 +1,4 @@
-import { CommentsTable } from "@/components/dashboard";
+import { CommentsTable, PageHeader } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getCommentsTableInput,
@@ -18,6 +18,10 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader
+        title="Comments"
+        description="Moderate what readers write under recipes."
+      />
       <CommentsTable />
     </HydrateClient>
   );

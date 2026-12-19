@@ -16,7 +16,7 @@ test.describe("newsletter dashboard", () => {
     await page.goto("/dashboard/emails/newsletter");
 
     await expect(
-      page.getByRole("heading", { name: "Weekly digest", level: 1 }),
+      page.getByRole("heading", { name: "Newsletter", level: 1 }),
     ).toBeVisible();
     await expect(page.getByText("Subscribers", { exact: true })).toBeVisible();
     // Data-agnostic: the preview only exists if a recipe was published this week

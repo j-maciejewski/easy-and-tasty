@@ -9,6 +9,7 @@ import { api } from "@/trpc/react";
 
 import { BroadcastForm } from "./BroadcastForm";
 import { GenericConfirmModal } from "./modals/GenericConfirmModal";
+import { PageHeader } from "./PageHeader";
 
 const skipReasons = {
   "recently-sent": "A digest already went out in the past 6 days.",
@@ -38,64 +39,94 @@ export const NewsletterOverview = () => {
     },
   });
 
+  const header = (
+    <PageHeader
+      title="Newsletter"
+      description="The weekly digest of new recipes, and one-off emails to every subscriber."
+    >
+      <Button disabled={!data} onClick={() => setConfirmOpen(true)}>
+        <Send />
+        Send digest now
+      </Button>
+    </PageHeader>
+  );
+
   if (error) {
-    return <p className="text-destructive">Failed to load the newsletter.</p>;
+    return (
+      <>
+        {header}
+        <p className="text-destructive text-sm">
+          Failed to load the newsletter.
+        </p>
+      </>
+    );
   }
-  if (!data) return <Skeleton className="h-64 w-full rounded-xl" />;
+  if (!data) {
+    return (
+      <>
+        {header}
+        <div role="status" aria-label="Loading" className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-22 rounded-xl" />
+            ))}
+          </div>
+          <Skeleton className="h-[600px] rounded-xl" />
+        </div>
+      </>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Weekly digest</h1>
-        <Button onClick={() => setConfirmOpen(true)}>
-          <Send />
-          Send now
-        </Button>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Subscribers" value={String(data.subscribers)} />
-        <Stat
-          label="Last sent"
-          value={
-            data.lastSentAt
-              ? data.lastSentAt.toLocaleDateString(undefined, {
-                  dateStyle: "medium",
-                })
-              : "Never"
-          }
-        />
-        <Stat
-          label="Last recipients"
-          value={data.lastSentAt ? String(data.recipients) : "–"}
-        />
-      </div>
-      <section className="space-y-2">
-        <h2 className="font-medium">
-          Next digest preview ({data.recipeCount} recipes from the last 7 days)
-        </h2>
-        {data.preview ? (
-          <iframe
-            title="Next digest preview"
-            sandbox=""
-            srcDoc={data.preview}
-            className="h-[600px] w-full rounded-xl border bg-white"
+    <>
+      {header}
+      <div className="space-y-6">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Stat label="Subscribers" value={String(data.subscribers)} />
+          <Stat
+            label="Last sent"
+            value={
+              data.lastSentAt
+                ? data.lastSentAt.toLocaleDateString(undefined, {
+                    dateStyle: "medium",
+                  })
+                : "Never"
+            }
           />
-        ) : (
-          <p className="text-muted-foreground">
-            No recipes were published in the last 7 days, so no digest will be
-            sent.
-          </p>
-        )}
-      </section>
-      <BroadcastForm subscribers={data.subscribers} />
-      <GenericConfirmModal
-        open={confirmOpen}
-        title="Send the weekly digest now?"
-        description="It goes to every subscriber, and the weekly cron then skips the next 6 days. Nothing is sent if a digest already went out in that time."
-        confirmText="Send"
-        handleClose={() => setConfirmOpen(false)}
-        handleConfirm={() => send.mutateAsync()}
-      />
-    </div>
+          <Stat
+            label="Last recipients"
+            value={data.lastSentAt ? String(data.recipients) : "–"}
+          />
+        </div>
+        <section className="space-y-2">
+          <h2 className="font-medium">
+            Next digest preview ({data.recipeCount} recipes from the last 7
+            days)
+          </h2>
+          {data.preview ? (
+            <iframe
+              title="Next digest preview"
+              sandbox=""
+              srcDoc={data.preview}
+              className="h-[600px] w-full rounded-xl border bg-white"
+            />
+          ) : (
+            <p className="text-muted-foreground">
+              No recipes were published in the last 7 days, so no digest will be
+              sent.
+            </p>
+          )}
+        </section>
+        <BroadcastForm subscribers={data.subscribers} />
+        <GenericConfirmModal
+          open={confirmOpen}
+          title="Send the weekly digest now?"
+          description="It goes to every subscriber, and the weekly cron then skips the next 6 days. Nothing is sent if a digest already went out in that time."
+          confirmText="Send"
+          handleClose={() => setConfirmOpen(false)}
+          handleConfirm={() => send.mutateAsync()}
+        />
+      </div>
+    </>
   );
 };

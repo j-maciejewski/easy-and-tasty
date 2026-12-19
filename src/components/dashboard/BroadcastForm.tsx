@@ -38,7 +38,9 @@ export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Send email to all subscribers</h2>
+      <h2 className="font-display text-xl font-medium">
+        Send email to all subscribers
+      </h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(setPending)} className="space-y-6">

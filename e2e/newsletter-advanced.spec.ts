@@ -101,13 +101,13 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
     await setDigestOptIn(page, true);
   });
 
-  test("Send now sends the digest once", async ({ page }) => {
+  test("Send digest now sends the digest once", async ({ page }) => {
     await createRecipe(page, `E2E Digest Soup ${Date.now()}`);
     await page.goto("/dashboard/emails/newsletter");
     await expect(page.getByTitle("Next digest preview")).toBeVisible();
 
     const sendNow = async () => {
-      await page.getByRole("button", { name: "Send now" }).click();
+      await page.getByRole("button", { name: "Send digest now" }).click();
       const dialog = page.getByRole("alertdialog");
       await dialog.getByRole("button", { name: "Send", exact: true }).click();
       await expect(dialog).toBeHidden();

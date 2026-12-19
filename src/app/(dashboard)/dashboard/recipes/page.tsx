@@ -1,4 +1,4 @@
-import { RecipesTable } from "@/components/dashboard";
+import { PageHeader, RecipesTable } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getRecipesTableInput,
@@ -16,6 +16,10 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader
+        title="Recipes"
+        description="Create, edit and publish recipes."
+      />
       <RecipesTable />
     </HydrateClient>
   );

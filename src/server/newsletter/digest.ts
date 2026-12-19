@@ -150,7 +150,7 @@ type DigestRecipe = {
   image: string;
 };
 
-// Rounded to the hour so the cron, the dashboard preview and "Send now" share a cache entry.
+// Rounded to the hour so the cron, the dashboard preview and "Send digest now" share a cache entry.
 const getDigestRecipes = async (now: number): Promise<DigestRecipe[]> => {
   // Imported lazily: @/lib/data -> @/trpc/server -> the tRPC root, which imports this module.
   const { getRecipesPublishedSince } = await import("@/lib/data");
