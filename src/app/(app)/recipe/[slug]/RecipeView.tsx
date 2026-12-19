@@ -6,6 +6,7 @@ import {
   BackToTop,
   Breadcrumbs,
   CookModeButton,
+  CopyIngredientsButton,
   getIngredientGroups,
   JsonLd,
   PreviewBanner,
@@ -125,13 +126,21 @@ export const RecipeView = ({
         <ServingsProvider baseServings={recipe.servings}>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
             <ServingsStepper />
-            {instructions.length > 0 && (
-              <CookModeButton
-                title={recipe.title}
-                steps={instructions}
-                ingredientGroups={ingredientGroups}
-              />
-            )}
+            <div className="flex flex-wrap gap-3">
+              {ingredientGroups.length > 0 && (
+                <CopyIngredientsButton
+                  title={recipe.title}
+                  ingredientGroups={ingredientGroups}
+                />
+              )}
+              {instructions.length > 0 && (
+                <CookModeButton
+                  title={recipe.title}
+                  steps={instructions}
+                  ingredientGroups={ingredientGroups}
+                />
+              )}
+            </div>
           </div>
           <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
             {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
