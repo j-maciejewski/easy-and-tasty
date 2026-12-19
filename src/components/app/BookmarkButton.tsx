@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Bookmark, BookmarkMinus } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { AuthDialogContent } from "@/components/auth_forms";
@@ -17,6 +18,8 @@ import {
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
+import { StarBurst } from "./StarBurst";
+
 export const BookmarkButton = ({
   recipeId,
   className,
@@ -27,6 +30,8 @@ export const BookmarkButton = ({
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const utils = api.useUtils();
+  // Only bumped by a click, so a bookmark loading in doesn't set off the burst
+  const [burstCount, setBurstCount] = useState(0);
 
   const { data: isBookmarked = false } =
     api.authenticated.recipe.isRecipeBookmarked.useQuery(recipeId, {
@@ -113,6 +118,7 @@ export const BookmarkButton = ({
     if (current) {
       unbookmarkRecipe.mutate(recipeId);
     } else {
+      setBurstCount((count) => count + 1);
       bookmarkRecipe.mutate(recipeId);
     }
   };
@@ -161,12 +167,13 @@ export const BookmarkButton = ({
       <TooltipTrigger asChild>
         <Button
           variant="ghost"
-          className={cn("size-6", className)}
+          className={cn("relative size-6", className)}
           onClick={handleBookmarkToggle}
           aria-pressed={isBookmarked}
           aria-label={label}
         >
           {icon}
+          {isBookmarked && burstCount > 0 && <StarBurst key={burstCount} />}
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
