@@ -83,6 +83,17 @@ test.describe("as an editor", () => {
     });
   }
 
+  test("sidebar navigates away from the navigation editor", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard/navigation");
+    await expect(
+      page.getByRole("main").getByRole("button", { name: "New item" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Recipes", exact: true }).click();
+    await page.waitForURL("**/dashboard/recipes");
+  });
+
   test("recipes table search filters rows", async ({ page }) => {
     await page.goto("/dashboard/recipes");
     await fillSearch(page, "Search recipes", "gyoza");
