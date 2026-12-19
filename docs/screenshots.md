@@ -2,7 +2,7 @@
 
 Taken with the local seed data.
 
-- [Site](#site): [home and browsing](#home-and-browsing), [recipes](#recipes), [search](#search), [articles](#articles), [mobile](#mobile)
+- [Site](#site): [home and browsing](#home-and-browsing), [recipes](#recipes), [search](#search), [articles](#articles), [mobile](#mobile), [dark theme](#dark-theme)
 - [Dashboard](#dashboard): [analytics](#analytics), [editing content](#editing-content), [media and taxonomy](#media-and-taxonomy)
 
 ## Site
@@ -49,6 +49,20 @@ Cook mode: one step at a time, with the ingredients to tick off beside it.
 | Home | Recipe | Cook mode | Search |
 | --- | --- | --- | --- |
 | <img src="../.github/screenshots/mobile-home.png" alt="Home page on mobile" width="200"> | <img src="../.github/screenshots/mobile-recipe.png" alt="Recipe page on mobile" width="200"> | <img src="../.github/screenshots/mobile-cook-mode.png" alt="Cook mode on mobile" width="200"> | <img src="../.github/screenshots/mobile-search.png" alt="Recipe search on mobile" width="200"> |
+
+### Dark theme
+
+The site follows the system setting; the theme button in the header (and in the mobile menu) cycles through light, dark and system. Print stays light.
+
+![Home page in the dark theme](../.github/screenshots/dark-home.png)
+
+| Recipe | Cook mode |
+| --- | --- |
+| ![Recipe page in the dark theme](../.github/screenshots/dark-recipe.png) | ![Cook mode in the dark theme](../.github/screenshots/dark-cook-mode.png) |
+
+| Article | Mobile home | Mobile recipe |
+| --- | --- | --- |
+| ![Article page in the dark theme](../.github/screenshots/dark-article.png) | <img src="../.github/screenshots/dark-mobile-home.png" alt="Home page on mobile in the dark theme" width="200"> | <img src="../.github/screenshots/dark-mobile-recipe.png" alt="Recipe page on mobile in the dark theme" width="200"> |
 
 ## Dashboard
 
