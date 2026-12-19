@@ -9,6 +9,7 @@ export {
   recipeFormSchema,
   recipeTitleSchema,
   seoFormSchema,
+  userEmailFormSchema,
 } from "./formSchemas";
 export {
   articleFeedModeEnum,

@@ -157,4 +157,36 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(viewer.getByText(comment)).toHaveCount(0);
     await viewer.context().close();
   });
+
+  test("sending an email to a user validates the form", async ({ page }) => {
+    await openRowMenu(page, "users", "test3@mail.com");
+    await page.getByRole("menuitem", { name: "Send email" }).click();
+
+    const dialog = page.getByRole("dialog");
+    const subject = dialog.getByRole("textbox", { name: "Subject" });
+    const message = dialog.getByRole("textbox", { name: "Message" });
+    const send = dialog.getByRole("button", { name: "Send email" });
+
+    await subject.fill(" ");
+    await message.fill(" \n ");
+    await send.click();
+    await expect(dialog.getByText("Subject is required.")).toBeVisible();
+    await expect(dialog.getByText("Message is required.")).toBeVisible();
+
+    await subject.fill("x".repeat(257));
+    await message.fill("x".repeat(5001));
+    await send.click();
+    await expect(
+      dialog.getByText("Subject must be at most 256 characters."),
+    ).toBeVisible();
+    await expect(
+      dialog.getByText("Message must be at most 5000 characters."),
+    ).toBeVisible();
+
+    await subject.fill(unique("E2E Email"));
+    await message.fill("Hello <b>there</b>,\n\nThanks for cooking with us.");
+    await send.click();
+    await expect(page.getByText("Email sent to Marcella Huels.")).toBeVisible();
+    await expect(dialog).toBeHidden();
+  });
 });

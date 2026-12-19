@@ -11,18 +11,46 @@ const escapeHtml = (value: string) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 
-const renderEmail = (message: string, cta: string, link: string) => `
+const renderLayout = (content: string, footer?: string) => `
   <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
     <h2>Easy and Tasty</h2>
-    <p>${message}</p>
-    <p>
-      <a href="${escapeHtml(link)}" style="display: inline-block; padding: 10px 16px; background: #b9512e; color: #fff; text-decoration: none; border-radius: 6px;">${cta}</a>
-    </p>
-    <p style="color: #666; font-size: 12px;">If you didn't request this, you can safely ignore this email.</p>
+    ${content}${footer ? `\n    <p style="color: #666; font-size: 12px;">${footer}</p>` : ""}
   </div>
 `;
+
+const renderEmail = (message: string, cta: string, link: string) =>
+  renderLayout(
+    `<p>${message}</p>
+    <p>
+      <a href="${escapeHtml(link)}" style="display: inline-block; padding: 10px 16px; background: #b9512e; color: #fff; text-decoration: none; border-radius: 6px;">${cta}</a>
+    </p>`,
+    "If you didn't request this, you can safely ignore this email.",
+  );
+
+/** Plain text to HTML: blank lines separate paragraphs, single newlines become <br>. */
+export const renderPlainText = (text: string) =>
+  text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map(
+      (paragraph) => `<p>${escapeHtml(paragraph).replaceAll("\n", "<br>")}</p>`,
+    )
+    .join("\n    ");
+
+/** A one-off message an editor writes from the dashboard; `body` is plain text. */
+export const buildCustomEmail = (
+  subject: string,
+  body: string,
+): EmailContent => ({
+  subject,
+  text: body,
+  html: renderLayout(renderPlainText(body)),
+});
 
 const buildEmail = (
   subject: string,

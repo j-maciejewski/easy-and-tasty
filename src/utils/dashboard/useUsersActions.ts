@@ -25,6 +25,7 @@ export const useUsersActions = () => {
       utils.authorized.recipe.getRecipes.invalidate(),
       utils.authorized.article.getSummaryStats.invalidate(),
     ]);
+  const sendEmail = api.authorized.user.sendEmail.useMutation();
 
   const handleSetUserRole = (
     user: ActionUser,
@@ -49,6 +50,18 @@ export const useUsersActions = () => {
       },
       `${getDisplayName(user.name)} was deleted.`,
       "There was an error while deleting the user.",
+      onSuccess,
+    );
+
+  const handleSendEmail = (
+    user: ActionUser,
+    email: { subject: string; body: string },
+    onSuccess?: () => void,
+  ) =>
+    runAction(
+      () => sendEmail.mutateAsync({ id: user.id, ...email }),
+      `Email sent to ${getDisplayName(user.name)}.`,
+      "There was an error while sending the email.",
       onSuccess,
     );
 
@@ -78,5 +91,6 @@ export const useUsersActions = () => {
     handleDeleteUser,
     handleResendVerification,
     handleDeleteStaleUnverified,
+    handleSendEmail,
   };
 };
