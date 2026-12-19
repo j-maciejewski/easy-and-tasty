@@ -1,14 +1,31 @@
 # Screenshots
 
-All screenshots use the local seed data.
+Taken with the local seed data.
+
+- [Site](#site): [home and browsing](#home-and-browsing), [recipes](#recipes), [search](#search), [articles](#articles), [mobile](#mobile)
+- [Dashboard](#dashboard): [analytics](#analytics), [editing content](#editing-content), [media and taxonomy](#media-and-taxonomy)
 
 ## Site
 
+### Home and browsing
+
 ![Home page](../.github/screenshots/home.png)
 
-| Recipe page | All recipes |
+| All recipes | Categories |
 | --- | --- |
-| ![Recipe page](../.github/screenshots/recipe.png) | ![All recipes](../.github/screenshots/all-recipes.png) |
+| ![All recipes](../.github/screenshots/all-recipes.png) | ![Categories](../.github/screenshots/categories.png) |
+
+| Cuisine | Recently viewed |
+| --- | --- |
+| ![Italian cuisine page](../.github/screenshots/cuisine.png) | ![Recently viewed recipes](../.github/screenshots/recently-viewed.png) |
+
+### Recipes
+
+![Recipe page](../.github/screenshots/recipe.png)
+
+Cook mode: one step at a time, with the ingredients to tick off beside it.
+
+![Cook mode](../.github/screenshots/cook-mode.png)
 
 <details>
 <summary>Full recipe page</summary>
@@ -17,38 +34,50 @@ All screenshots use the local seed data.
 
 </details>
 
-| Categories | Cuisine |
-| --- | --- |
-| ![Categories](../.github/screenshots/categories.png) | ![Italian cuisine page](../.github/screenshots/cuisine.png) |
+### Search
+
+![Search results for "chicken"](../.github/screenshots/search.png)
+
+### Articles
 
 | Articles | Article |
 | --- | --- |
 | ![Articles](../.github/screenshots/articles.png) | ![Article page](../.github/screenshots/article.png) |
 
-![Recently viewed recipes](../.github/screenshots/recently-viewed.png)
-
 ### Mobile
 
-<img src="../.github/screenshots/mobile-home.png" alt="Home page on mobile" width="260"> <img src="../.github/screenshots/mobile-recipe.png" alt="Recipe page on mobile" width="260"> <img src="../.github/screenshots/mobile-search.png" alt="Recipe search on mobile" width="260">
+| Home | Recipe | Cook mode | Search |
+| --- | --- | --- | --- |
+| <img src="../.github/screenshots/mobile-home.png" alt="Home page on mobile" width="200"> | <img src="../.github/screenshots/mobile-recipe.png" alt="Recipe page on mobile" width="200"> | <img src="../.github/screenshots/mobile-cook-mode.png" alt="Cook mode on mobile" width="200"> | <img src="../.github/screenshots/mobile-search.png" alt="Recipe search on mobile" width="200"> |
 
 ## Dashboard
+
+### Analytics
 
 | Summary | Reader tracking |
 | --- | --- |
 | ![Dashboard summary](../.github/screenshots/dashboard.png) | ![Reader tracking](../.github/screenshots/dashboard-tracking.png) |
 
-| Recipe editor | Recipe stats |
+![Recipe stats](../.github/screenshots/dashboard-recipe-stats.png)
+
+### Editing content
+
+| Recipes (dark theme) | Recipe editor |
 | --- | --- |
-| ![Recipe editor](../.github/screenshots/dashboard-recipe-editor.png) | ![Recipe stats](../.github/screenshots/dashboard-recipe-stats.png) |
+| ![Recipe management in dark theme](../.github/screenshots/dashboard-recipes.png) | ![Recipe editor](../.github/screenshots/dashboard-recipe-editor.png) |
 
 Markdown editor, side by side with the rendered preview:
 
 ![Markdown recipe editor in side-by-side mode](../.github/screenshots/dashboard-markdown-editor.png)
 
-| Recipes (dark theme) | Media library |
-| --- | --- |
-| ![Recipe management in dark theme](../.github/screenshots/dashboard-recipes.png) | ![Media library](../.github/screenshots/dashboard-media.png) |
+Article editor, built from reorderable sections:
 
-| Categories | Navigation editor |
+![Article editor](../.github/screenshots/dashboard-article-editor.png)
+
+### Media and taxonomy
+
+| Media library | Categories |
 | --- | --- |
-| ![Category management](../.github/screenshots/dashboard-categories.png) | ![Navigation editor](../.github/screenshots/dashboard-navigation.png) |
+| ![Media library](../.github/screenshots/dashboard-media.png) | ![Category management](../.github/screenshots/dashboard-categories.png) |
+
+![Navigation editor](../.github/screenshots/dashboard-navigation.png)
