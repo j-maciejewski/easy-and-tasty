@@ -10,6 +10,7 @@ import {
   authorizedCategoryRouter,
   authorizedCommentRouter,
   authorizedCuisineRouter,
+  authorizedEmailRouter,
   authorizedHomeRouter,
   authorizedMediaRouter,
   authorizedNavigationRouter,
@@ -57,6 +58,7 @@ export const appRouter = createTRPCRouter({
     seo: authorizedSeoRouter,
     media: authorizedMediaRouter,
     analytics: authorizedAnalyticsRouter,
+    email: authorizedEmailRouter,
   },
 });
 

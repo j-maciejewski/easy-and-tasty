@@ -19,6 +19,8 @@ const sectionLabels: Record<string, string> = {
   comments: "Comments",
   media: "Media",
   tracking: "Tracking",
+  emails: "Emails",
+  templates: "Templates",
   new: "New",
   stats: "Stats",
 };
