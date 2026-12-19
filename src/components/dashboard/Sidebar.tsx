@@ -103,7 +103,7 @@ export const Sidebar = () => {
             >
               <Link href={Path.HOME}>
                 <ChefHat className="text-sidebar-primary hidden size-4! group-data-[collapsible=icon]:block" />
-                <Logo className="h-6 group-data-[collapsible=icon]:hidden" />
+                <Logo className="h-6! w-auto! group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
