@@ -100,31 +100,34 @@ const assertNotLastEditor = async (tx: Transaction, id: string) => {
   }
 };
 
-/** Deletes the user and everything tied to them. Returns slugs of recipes they rated. */
+/** Deletes the users and everything tied to them. Returns slugs of recipes they rated. */
 const deleteUserData = async (
   tx: Transaction,
-  { id, email }: { id: string; email: string },
+  targets: { id: string; email: string }[],
 ) => {
+  if (!targets.length) return [];
+  const ids = targets.map((user) => user.id);
+
   const ratedRecipes = await tx
     .selectDistinct({ slug: recipes.slug })
     .from(recipe_ratings)
     .innerJoin(recipes, eq(recipes.id, recipe_ratings.recipeId))
-    .where(eq(recipe_ratings.userId, id));
+    .where(inArray(recipe_ratings.userId, ids));
 
   const userCommentIds = tx
     .select({ id: comments.id })
     .from(comments)
-    .where(eq(comments.userId, id));
+    .where(inArray(comments.userId, ids));
   const userArticleCommentIds = tx
     .select({ id: article_comments.id })
     .from(article_comments)
-    .where(eq(article_comments.userId, id));
+    .where(inArray(article_comments.userId, ids));
 
   await tx
     .delete(comment_likes)
     .where(
       or(
-        eq(comment_likes.userId, id),
+        inArray(comment_likes.userId, ids),
         inArray(comment_likes.commentId, userCommentIds),
       ),
     );
@@ -132,22 +135,31 @@ const deleteUserData = async (
     .delete(article_comment_likes)
     .where(
       or(
-        eq(article_comment_likes.userId, id),
+        inArray(article_comment_likes.userId, ids),
         inArray(article_comment_likes.articleCommentId, userArticleCommentIds),
       ),
     );
-  await tx.delete(comments).where(eq(comments.userId, id));
-  await tx.delete(article_comments).where(eq(article_comments.userId, id));
-  await tx.delete(recipe_ratings).where(eq(recipe_ratings.userId, id));
-  await tx.delete(recipe_bookmarks).where(eq(recipe_bookmarks.userId, id));
-  await tx.update(events).set({ userId: null }).where(eq(events.userId, id));
+  await tx.delete(comments).where(inArray(comments.userId, ids));
+  await tx
+    .delete(article_comments)
+    .where(inArray(article_comments.userId, ids));
+  await tx.delete(recipe_ratings).where(inArray(recipe_ratings.userId, ids));
+  await tx
+    .delete(recipe_bookmarks)
+    .where(inArray(recipe_bookmarks.userId, ids));
+  await tx
+    .update(events)
+    .set({ userId: null })
+    .where(inArray(events.userId, ids));
   await tx.delete(verificationTokens).where(
     inArray(
       verificationTokens.identifier,
-      TOKEN_PURPOSES.map((purpose) => getIdentifier(purpose, email)),
+      targets.flatMap(({ email }) =>
+        TOKEN_PURPOSES.map((purpose) => getIdentifier(purpose, email)),
+      ),
     ),
   );
-  await tx.delete(users).where(eq(users.id, id));
+  await tx.delete(users).where(inArray(users.id, ids));
 
   return ratedRecipes.map(({ slug }) => slug);
 };
@@ -300,7 +312,7 @@ export const authorizedUserRouter = createTRPCRouter({
 
         if (user.role === "editor") await assertNotLastEditor(tx, id);
 
-        return deleteUserData(tx, user);
+        return deleteUserData(tx, [user]);
       });
 
       // The user's ratings are gone, which changes cached recipe ratings.
@@ -357,10 +369,12 @@ export const authorizedUserRouter = createTRPCRouter({
           .where(staleUnverifiedUsers(input.olderThanDays))
           .for("update");
 
-        const slugs: string[] = [];
-        for (const user of stale)
-          slugs.push(...(await deleteUserData(tx, user)));
-        return { slugs, count: stale.length };
+        const slugs = new Set<string>();
+        // Batched so the IN lists stay well under Postgres's 65535-parameter limit.
+        for (let i = 0; i < stale.length; i += 1000)
+          for (const slug of await deleteUserData(tx, stale.slice(i, i + 1000)))
+            slugs.add(slug);
+        return { slugs: [...slugs], count: stale.length };
       });
 
       revalidateContent(...recipeCacheTags(result.slugs));
