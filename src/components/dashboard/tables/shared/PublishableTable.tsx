@@ -173,7 +173,12 @@ export const PublishableTable = <T extends PublishableRow>({
         description: deleteDescriptions.single,
         confirmText: "Delete",
         confirmVariant: "destructive" as const,
-        handleConfirm: () => actions.handleDelete(confirmAction.id),
+        handleConfirm: () =>
+          actions.handleDelete(confirmAction.id, () =>
+            setSelectedKeys(
+              selectedKeys.filter((key) => key !== confirmAction.id),
+            ),
+          ),
       },
     }[confirmAction.type];
 
