@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { FormSkeleton } from "@/components/dashboard/Skeletons";
 import { Button, Form } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { categoryFormSchema } from "@/constants";
@@ -76,9 +77,7 @@ function TaxonomyForm({
   const handleSlugChange = useSlugAutofill(form, "name", !isEditMode);
 
   if (isEditMode && isLoading) {
-    return (
-      <LoaderCircle className="text-muted-foreground mx-auto my-2 animate-spin" />
-    );
+    return <FormSkeleton fields={4} />;
   }
 
   if (isEditMode && !data) {

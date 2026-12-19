@@ -1,7 +1,9 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
+import { TabsCardSkeleton } from "@/components/dashboard";
 import {
   Button,
   Card,
@@ -24,7 +26,7 @@ export default function () {
     onError: (error) => toast.error(error.message),
   });
 
-  if (isLoading || !templates) return "Loading...";
+  if (isLoading || !templates) return <TabsCardSkeleton />;
 
   return (
     <Tabs defaultValue={templates[0]?.id}>
@@ -50,6 +52,9 @@ export default function () {
                 disabled={sendTest.isPending}
                 onClick={() => sendTest.mutate(template.id)}
               >
+                {sendTest.isPending && (
+                  <LoaderCircle className="animate-spin" />
+                )}
                 Send test to me
               </Button>
             </CardHeader>
