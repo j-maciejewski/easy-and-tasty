@@ -78,6 +78,13 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
   const { servings, setServings, baseServings, min, max } = useServings();
   const isScaled = servings !== baseServings;
   const labelId = useId();
+  // Null until the first change, so the number doesn't roll in on page load
+  const [direction, setDirection] = useState<"up" | "down" | null>(null);
+
+  const change = (value: number) => {
+    setDirection(value > servings ? "up" : "down");
+    setServings(value);
+  };
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
@@ -92,7 +99,7 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
         <button
           type="button"
           className={stepButton}
-          onClick={() => setServings(servings - 1)}
+          onClick={() => change(servings - 1)}
           disabled={servings <= min}
           aria-label="Fewer servings"
         >
@@ -100,9 +107,20 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
         </button>
         <output
           aria-live="polite"
-          className="min-w-8 text-center font-mono text-base font-medium tabular-nums"
+          className="min-w-8 overflow-hidden text-center font-mono text-base font-medium tabular-nums"
         >
-          {servings}
+          <span
+            key={servings}
+            className={cn(
+              "inline-block",
+              direction &&
+                "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200",
+              direction === "up" && "motion-safe:slide-in-from-bottom-3",
+              direction === "down" && "motion-safe:slide-in-from-top-3",
+            )}
+          >
+            {servings}
+          </span>
           <span className="sr-only">
             {servings === 1 ? " serving" : " servings"}
           </span>
@@ -110,7 +128,7 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
         <button
           type="button"
           className={stepButton}
-          onClick={() => setServings(servings + 1)}
+          onClick={() => change(servings + 1)}
           disabled={servings >= max}
           aria-label="More servings"
         >
@@ -120,7 +138,7 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
       {isScaled && (
         <button
           type="button"
-          onClick={() => setServings(baseServings)}
+          onClick={() => change(baseServings)}
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm outline-none focus-visible:ring-[3px]"
         >
           <RotateCcw className="size-3.5" aria-hidden />
