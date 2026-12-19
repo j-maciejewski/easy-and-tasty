@@ -172,7 +172,9 @@ export const authorizedUserRouter = createTRPCRouter({
           : undefined,
         input.verified === undefined
           ? undefined
-          : (input.verified ? isNotNull : isNull)(users.emailVerified),
+          : input.verified
+            ? or(isNotNull(users.emailVerified), isNull(users.password))
+            : and(isNull(users.emailVerified), isNotNull(users.password)),
       );
 
       const sortColumn =
