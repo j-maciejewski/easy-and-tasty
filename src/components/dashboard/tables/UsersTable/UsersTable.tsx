@@ -1,20 +1,32 @@
 "use client";
 
 import { keepPreviousData } from "@tanstack/react-query";
-import { use } from "react";
+import { use, useState } from "react";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals";
-import { Badge } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui";
 import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
 import {
   getUsersTableInput,
+  type UserView,
   useDebouncedSearchQuery,
   useModalAction,
   useUsersActions,
+  useUserViewFilter,
 } from "@/utils/dashboard";
 
 import {
+  ActiveFilter,
   DateCell,
   TableColumn,
   TableDropdownActions,
@@ -22,14 +34,27 @@ import {
   useSyncTotalItems,
 } from "../shared";
 
-type UserModalAction = {
-  type: "role" | "delete";
-  user: { id: string; name: string | null; role: "viewer" | "editor" };
+type UserModalAction =
+  | {
+      type: "role" | "delete";
+      user: { id: string; name: string | null; role: "viewer" | "editor" };
+    }
+  | { type: "deleteStale"; olderThanDays: number };
+
+const DAY = 24 * 60 * 60 * 1000;
+const DEFAULT_STALE_DAYS = 30;
+
+const formatWaiting = (createdAt: Date) => {
+  const days = Math.floor((Date.now() - createdAt.getTime()) / DAY);
+  return days === 1 ? "1 day" : `${days} days`;
 };
 
 export const UsersTable = () => {
   const { pagination, sort, handleChangePage } = use(PaginationContext)!;
   const search = useDebouncedSearchQuery(() => handleChangePage(1));
+  const { view, setView } = useUserViewFilter();
+  const unverifiedView = view === "unverified";
+  const [staleDays, setStaleDays] = useState(DEFAULT_STALE_DAYS);
 
   const {
     data: users,
@@ -37,13 +62,23 @@ export const UsersTable = () => {
     isFetching,
     error,
   } = api.authorized.user.getUsers.useQuery(
-    getUsersTableInput({ query: search.debouncedQuery, sort, pagination }),
+    getUsersTableInput({
+      query: search.debouncedQuery,
+      sort,
+      pagination,
+      view,
+    }),
     { placeholderData: keepPreviousData },
   );
 
   const { data: currentUser } = api.authorized.user.getCurrentUser.useQuery();
   const { action, setAction, clearAction } = useModalAction<UserModalAction>();
-  const { handleSetUserRole, handleDeleteUser } = useUsersActions();
+  const {
+    handleSetUserRole,
+    handleDeleteUser,
+    handleResendVerification,
+    handleDeleteStaleUnverified,
+  } = useUsersActions();
 
   useSyncTotalItems(users?.pagination?.hitsCount, { trigger: users });
 
@@ -81,6 +116,14 @@ export const UsersTable = () => {
       sortKey: "createdAt",
       render: ({ createdAt }) => <DateCell date={createdAt} />,
     },
+    ...(unverifiedView
+      ? [
+          {
+            label: "Waiting",
+            render: ({ createdAt }: UserItem) => formatWaiting(createdAt),
+          },
+        ]
+      : []),
     {
       label: "Updated at",
       sortKey: "updatedAt",
@@ -89,13 +132,21 @@ export const UsersTable = () => {
     },
     {
       label: "Actions",
-      render: ({ id, name, role }) =>
+      render: ({ id, name, role, emailVerified }) =>
         !currentUser || id === currentUser.id ? (
           // keeps the row as tall as rows that have the actions menu
           <div aria-hidden className="size-8" />
         ) : (
           <TableDropdownActions
             actions={[
+              ...(emailVerified
+                ? []
+                : [
+                    {
+                      label: "Resend verification",
+                      onClick: () => handleResendVerification({ id, name }),
+                    },
+                  ]),
               {
                 label: role === "editor" ? "Make viewer" : "Make editor",
                 onClick: () =>
@@ -113,13 +164,56 @@ export const UsersTable = () => {
     },
   ];
 
-  const actionUserName = action?.user.name || "this user";
+  const actionUser = action && "user" in action ? action.user : undefined;
+  const actionUserName = actionUser?.name || "this user";
 
   return (
     <TableShell
       search={search}
       searchPlaceholder="Search users"
       error={error}
+      filters={
+        <Select
+          value={view}
+          onValueChange={(next) => setView(next as UserView)}
+        >
+          <SelectTrigger className="bg-card w-40" aria-label="Filter users">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-card">
+            <SelectItem value="all">All users</SelectItem>
+            <SelectItem value="unverified">Unverified</SelectItem>
+          </SelectContent>
+        </Select>
+      }
+      activeFilters={
+        unverifiedView && (
+          <ActiveFilter content="Unverified" onClear={() => setView("all")} />
+        )
+      }
+      actions={
+        unverifiedView && (
+          <div className="flex items-center gap-2">
+            <Input
+              type="number"
+              min={1}
+              value={staleDays}
+              onChange={(event) => setStaleDays(event.target.valueAsNumber)}
+              className="bg-card w-20"
+              aria-label="Days since signup"
+            />
+            <Button
+              variant="destructive"
+              disabled={!Number.isInteger(staleDays) || staleDays < 1}
+              onClick={() =>
+                setAction({ type: "deleteStale", olderThanDays: staleDays })
+              }
+            >
+              Delete older than {staleDays || "?"} days
+            </Button>
+          </div>
+        )
+      }
       isLoading={isLoading}
       isFetching={isFetching}
       columns={columns}
@@ -128,12 +222,12 @@ export const UsersTable = () => {
       <GenericConfirmModal
         open={action?.type === "role"}
         title={
-          action?.user.role === "editor"
+          actionUser?.role === "editor"
             ? `Make ${actionUserName} a viewer?`
             : `Make ${actionUserName} an editor?`
         }
         description={
-          action?.user.role === "editor"
+          actionUser?.role === "editor"
             ? "They will lose access to the dashboard."
             : "They will get full access to the dashboard, including managing content and users."
         }
@@ -156,6 +250,19 @@ export const UsersTable = () => {
         handleClose={clearAction}
         handleConfirm={async () => {
           if (action?.type === "delete") await handleDeleteUser(action.user);
+        }}
+      />
+
+      <GenericConfirmModal
+        open={action?.type === "deleteStale"}
+        title="Delete unverified users?"
+        description={`Every unverified viewer account created more than ${action?.type === "deleteStale" ? action.olderThanDays : staleDays} days ago will be permanently deleted. Editors are never included. This action cannot be undone.`}
+        confirmText="Delete"
+        confirmVariant="destructive"
+        handleClose={clearAction}
+        handleConfirm={async () => {
+          if (action?.type === "deleteStale")
+            await handleDeleteStaleUnverified(action.olderThanDays);
         }}
       />
     </TableShell>

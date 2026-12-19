@@ -127,7 +127,7 @@ describe("parseTableState", () => {
     expect(
       parseTableState(
         params(
-          "q=cake&sortKey=title&sortOrder=desc&page=2&limit=20&status=draft&type=article",
+          "q=cake&sortKey=title&sortOrder=desc&page=2&limit=20&status=draft&type=article&view=unverified",
         ),
       ),
     ).toEqual({
@@ -136,6 +136,7 @@ describe("parseTableState", () => {
       pagination: { currentPage: 2, itemsPerPage: 20 },
       status: "draft",
       type: "article",
+      view: "unverified",
     });
   });
 
@@ -146,6 +147,7 @@ describe("parseTableState", () => {
       pagination: { currentPage: 1, itemsPerPage: 10 },
       status: undefined,
       type: "recipe",
+      view: "all",
     });
   });
 });
@@ -208,9 +210,16 @@ describe("table inputs", () => {
     });
   });
 
+  it("filters users to unverified ones in that view", () => {
+    expect(
+      getUsersTableInput(parseTableState(params("view=unverified"))),
+    ).toMatchObject({ unverified: true });
+  });
+
   it("shows the newest users first until a column is sorted", () => {
     expect(getUsersTableInput(unsorted)).toEqual({
       query: "soup",
+      unverified: false,
       orderBy: "createdAt",
       orderDir: "desc",
       page: 2,

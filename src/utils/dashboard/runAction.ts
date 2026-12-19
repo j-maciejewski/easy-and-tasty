@@ -1,7 +1,12 @@
 import { TRPCClientError } from "@trpc/client";
 import { toast } from "sonner";
 
-const USER_FACING_CODES = new Set(["CONFLICT", "FORBIDDEN", "NOT_FOUND"]);
+const USER_FACING_CODES = new Set([
+  "CONFLICT",
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "TOO_MANY_REQUESTS",
+]);
 
 const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof TRPCClientError && USER_FACING_CODES.has(error.data?.code)
