@@ -8,6 +8,7 @@ import {
   Earth,
   FileText,
   Ham,
+  House,
   Images,
   Inbox,
   Mail,
@@ -15,6 +16,7 @@ import {
   Navigation,
   Newspaper,
   ScrollText,
+  Search,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -79,6 +81,12 @@ const groups: { label: string; items: SidebarItem[] }[] = [
   {
     label: "Site",
     items: [
+      {
+        label: "Home sections",
+        url: Path.DASHBOARD_HOME_SECTIONS,
+        icon: House,
+      },
+      { label: "SEO", url: Path.DASHBOARD_SEO, icon: Search },
       {
         label: "Navigation",
         url: Path.DASHBOARD_NAVIGATION,
