@@ -2,7 +2,8 @@
 
 import { Plus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button, FormItem, FormMessage, Label } from "@/components/ui";
 import {
@@ -38,7 +39,7 @@ export const createDefaultSection = createSectionFactory<PageSection>(() => ({
 
 export const SectionsField = () => {
   const form = useFormContext<PageFormValues>();
-  const sections = form.watch("sections");
+  const sections = useWatch({ control: form.control, name: "sections" });
   const [isSplit, setIsSplit] = useState(false);
   const contentId = useId();
 
@@ -63,7 +64,7 @@ export const SectionsField = () => {
           ? sections.map((item) => (item.id === editingId ? section : item))
           : [...sections, section],
       ),
-    onError: (message) => form.setError("sections", { message }),
+    onError: (message) => toast.error(message),
   });
   const { draft, setDraft, open } = dialogProps;
   const isMarkdown = draft?.type === "markdown";
