@@ -13,11 +13,18 @@ import {
   NextAuthProvider,
   PaginationProvider,
 } from "@/context";
+import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
 import { api } from "@/trpc/server";
 
 export const metadata: Metadata = {
   title: `Dashboard - ${APP_NAME}`,
+  icons: {
+    icon:
+      env.NODE_ENV === "development"
+        ? "/favicon-dashboard-local.png"
+        : "/favicon-dashboard.png",
+  },
 };
 
 // Every dashboard page depends on the session, so there is no useful static
