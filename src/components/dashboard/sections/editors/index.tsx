@@ -4,6 +4,7 @@ import {
   type ReactNode,
   type SetStateAction,
   useId,
+  useState,
 } from "react";
 
 import { ImageUploadField } from "@/components/dashboard/forms";
@@ -69,6 +70,29 @@ const parseIds = (value: string) =>
     .split(",")
     .map((id) => Number(id.trim()))
     .filter((id) => Number.isInteger(id) && id > 0);
+
+// Keeps the raw text: re-rendering from the parsed ids would drop a trailing comma while typing.
+const IdsField = ({
+  label,
+  ids,
+  onChange,
+}: {
+  label: string;
+  ids: number[];
+  onChange: (ids: number[]) => void;
+}) => {
+  const [text, setText] = useState(ids.join(", "));
+  return (
+    <InputField
+      label={label}
+      value={text}
+      onChange={(evt) => {
+        setText(evt.target.value);
+        onChange(parseIds(evt.target.value));
+      }}
+    />
+  );
+};
 
 const Field = ({
   label,
@@ -290,12 +314,10 @@ const FeedFields = <T extends SharedSectionDraft>({
         onChange={(mode) => update({ mode }, mode)}
       />
       {feed?.mode === "specific" ? (
-        <InputField
+        <IdsField
           label={`${type === "recipe" ? "Recipe" : "Article"} IDs (comma-separated)`}
-          value={(feed[idsKey] ?? []).join(", ")}
-          onChange={(evt) =>
-            update({ [idsKey]: parseIds(evt.target.value) }, "specific")
-          }
+          ids={feed[idsKey] ?? []}
+          onChange={(ids) => update({ [idsKey]: ids }, "specific")}
         />
       ) : (
         <>

@@ -82,6 +82,7 @@ export function ImageUploadField({
           type="button"
           variant="outline"
           size="sm"
+          disabled={isUploading}
           onClick={() => setLibraryOpen(true)}
         >
           <ImagePlus />
