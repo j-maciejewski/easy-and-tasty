@@ -23,6 +23,7 @@ import {
 import {
   bulkPublishWhere,
   type Database,
+  idInput,
   idsInput,
   keepPublishedAt,
   withUniqueConflict,
@@ -151,7 +152,7 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
   };
 
   return {
-    get: authorizedProcedure.input(z.number()).query(async ({ ctx, input }) => {
+    get: authorizedProcedure.input(idInput).query(async ({ ctx, input }) => {
       const [item] = await ctx.db
         .select()
         .from(table)
@@ -185,7 +186,7 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
       }),
 
     edit: authorizedProcedure
-      .input(taxonomyInput.extend({ id: z.number().positive() }))
+      .input(taxonomyInput.extend({ id: idInput }))
       .mutation(async ({ ctx, input }) => {
         const tags = await getCacheTags(ctx.db, [input.id]);
 
@@ -207,17 +208,17 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
       }),
 
     publish: authorizedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(({ ctx, input }) =>
         setPublished(ctx.db, [input], keepPublishedAt(table.publishedAt)),
       ),
 
     unpublish: authorizedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(({ ctx, input }) => setPublished(ctx.db, [input], null)),
 
     delete: authorizedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(({ ctx, input }) => deleteByIds(ctx.db, [input])),
 
     bulkSetPublished: authorizedProcedure

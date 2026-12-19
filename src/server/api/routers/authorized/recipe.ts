@@ -23,9 +23,11 @@ import {
   countAll,
   createSummaryStats,
   type Database,
+  idInput,
   idsInput,
   keepPublishedAt,
   orderInput,
+  pageInput,
   recipeCardColumns,
   statusFilter,
   statusInput,
@@ -324,7 +326,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
   getPreviewLink: content.getPreviewLink,
 
   getRecipe: authorizedProcedure
-    .input(z.number())
+    .input(idInput)
     .query(async ({ ctx, input }) => {
       const results = await ctx.db
         .select({
@@ -349,8 +351,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       z.object({
         title: z.string().optional(),
         ...orderInput,
-        page: z.number().optional().default(1),
-        limit: z.number().max(100).optional().default(10),
+        ...pageInput,
         status: statusInput,
         categoryId: z.number().int().positive().optional(),
         cuisineId: z.number().int().positive().optional(),
@@ -358,7 +359,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
     )
     .query(async ({ ctx, input }) => {
       const where = and(
-        ilike(recipes.title, `%${input.title ?? ""}%`),
+        input.title ? ilike(recipes.title, `%${input.title}%`) : undefined,
         statusFilter(recipes.publishedAt, input.status),
         input.categoryId === undefined
           ? undefined
@@ -409,7 +410,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
           )
           .leftJoin(recipe_cuisines, eq(recipe_cuisines.recipeId, recipes.id))
           .groupBy(recipes.id)
-          .orderBy(getRecipesOrderBy(input.orderBy, input.orderDir))
+          .orderBy(getRecipesOrderBy(input.orderBy, input.orderDir), recipes.id)
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
         ctx.db
@@ -459,7 +460,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
     }),
 
   editRecipe: authorizedProcedure
-    .input(recipeInput.extend({ id: z.number() }))
+    .input(recipeInput.extend({ id: idInput }))
     .mutation(async ({ ctx, input }) => {
       const [previous] = await ctx.db
         .select({ slug: recipes.slug, publishedAt: recipes.publishedAt })
@@ -524,13 +525,13 @@ export const authorizedRecipeRouter = createTRPCRouter({
   bulkDelete: content.bulkDelete,
 
   bulkAddCategory: authorizedProcedure
-    .input(z.object({ ids: idsInput, categoryId: z.number().positive() }))
+    .input(z.object({ ids: idsInput, categoryId: idInput }))
     .mutation(({ ctx, input }) =>
       bulkLink(ctx.db, links.category, input.ids, input.categoryId),
     ),
 
   bulkAddCuisine: authorizedProcedure
-    .input(z.object({ ids: idsInput, cuisineId: z.number().positive() }))
+    .input(z.object({ ids: idsInput, cuisineId: idInput }))
     .mutation(({ ctx, input }) =>
       bulkLink(ctx.db, links.cuisine, input.ids, input.cuisineId),
     ),
