@@ -1,4 +1,5 @@
 import { Path } from "@/config/paths";
+import { env } from "@/env";
 
 export interface EmailContent {
   subject: string;
@@ -23,13 +24,11 @@ export const emailColors = {
   border: "#e6e0d7",
   tomato: "#b9482d",
   primary: "#b9512e",
-  leaf: "#6b8a45",
 };
 
 const SANS =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 export const DISPLAY = `'Bricolage Grotesque', ${SANS}`;
-// Stands in for the Fraunces italic wordmark, since email clients don't render the SVG logo
 const SERIF = "Georgia, 'Times New Roman', serif";
 
 export const renderLayout = (
@@ -48,8 +47,10 @@ export const renderLayout = (
       <td align="center" style="padding: 32px 16px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px;">
           <tr>
-            <td align="center" style="padding: 0 0 20px; font-family: ${SERIF}; font-size: 30px; font-style: italic; font-weight: 700; letter-spacing: -0.5px; color: ${emailColors.tomato};">
-              Easy <span style="color: ${emailColors.leaf};">&amp;</span> Tasty
+            <td align="center" style="padding: 0 0 24px;">
+              <a href="${env.NEXT_PUBLIC_APP_URL}" style="text-decoration: none;">
+                <img src="${env.NEXT_PUBLIC_APP_URL}/logo.png" alt="Easy and Tasty" width="200" height="39" style="display: block; border: 0; width: 200px; height: auto; font-family: ${SERIF}; font-size: 26px; font-style: italic; font-weight: 700; color: ${emailColors.tomato};">
+              </a>
             </td>
           </tr>
           <tr>
