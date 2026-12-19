@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 import { pageSectionsSchema } from "@/constants/pageSections";
-import { difficultyEnum } from "@/server/db/schema";
 import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE, slugify } from "@/utils";
+
+import { recipeDifficultyEnum } from "./homeSections";
 
 /** Column lengths from src/server/db/schema.ts, shared by form and server schemas. */
 export const FIELD_LIMITS = {
@@ -105,7 +106,7 @@ export const recipeFormSchema = z.object({
   image: imageSchema,
   description: descriptionSchema(FIELD_LIMITS.description),
   content: recipeContentSchema,
-  difficulty: z.enum(difficultyEnum.enumValues),
+  difficulty: recipeDifficultyEnum,
   time: z.coerce
     .number()
     .pipe(positiveIntSchema("Time must be at least 1 minute.")),
