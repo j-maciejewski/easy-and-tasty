@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "bun run db:migrate:prod && bun run build",
   "ignoreCommand": "sh scripts/ci/vercel-ignore.sh",
   "crons": [{ "path": "/api/cron/anonymize-events", "schedule": "0 3 * * *" }],
   "git": {

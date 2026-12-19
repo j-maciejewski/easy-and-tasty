@@ -13,6 +13,7 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:prod": "bun scripts/db/migrate-prod.ts",
     "db:pull-prod": "scripts/db/pull-prod.sh",
     "db:push": "bun scripts/db/push.ts",
     "db:reset": "docker compose down --volumes && docker compose up -d --wait && bun db:setup",

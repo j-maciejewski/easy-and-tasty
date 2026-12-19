@@ -20,6 +20,7 @@
 | `bun db:generate` | Generate database migrations |
 | `bun db:push` | Push database changes (local database only) |
 | `bun db:migrate` | Apply database migrations |
+| `bun db:migrate:prod` | Production build step: applies pending migrations (`--check` / `--baseline`, see [CI and deploys](ci-and-deploys.md)) |
 | `bun db:studio` | Open Drizzle Studio |
 
 The `db:*` scripts that write data are described in [Local database](local-database.md).

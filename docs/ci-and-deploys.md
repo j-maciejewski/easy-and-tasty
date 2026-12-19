@@ -7,7 +7,6 @@
 | Typecheck, lint, build | `ci.yml` | typecheck, `biome ci ./src`, unit tests, knip, a schema-vs-migration check (fails if `schema.ts` changed without `bun db:generate`), then the build |
 | Playwright smoke tests | `e2e.yml` | e2e against a seeded Postgres in CI, basic or full tier (below) |
 | Lighthouse budgets | `lighthouse.yml` | 3 desktop runs per page against `next start`; fails on `lighthouserc.json` / `budget.json` budgets |
-| Production migration applied | `migration-guard.yml` | fails while a PR adds a migration and lacks the `migration-applied` label |
 
 Not required:
 - **Vercel**: the preview deployment. "Deployment rate limited — retry in 24 hours" is the account's build quota, not a code failure.
@@ -32,12 +31,17 @@ The required checks still pass when their job is skipped:
 - **Vercel env** (`vercel-env.yml`, daily) checks that every variable `src/env.js` requires exists on both Production and Preview; a missing one fails every Preview build.
 
 ## Production migrations
-Migrations never run on deploy. For a PR that adds one:
-1. Apply it with the direct (non-pooled) Neon connection string, passed inline and never saved to `.env`:
-   ```bash
-   SKIP_ENV_VALIDATION=1 DATABASE_URL='postgres://…' bun db:migrate
-   ```
-2. Add the `migration-applied` label to the PR, then merge.
+Production deploys apply pending migrations before `next build` (`vercel.json` `buildCommand` → `bun db:migrate:prod`, `scripts/db/migrate-prod.ts`):
+- Only when `VERCEL_ENV` is `production`. Preview builds skip it, since they may point at the production database.
+- All pending migrations run in one transaction under a Postgres advisory lock, so concurrent production builds wait, then find nothing to do.
+- Any failure fails the build and the previous deployment stays live. The schema can still be ahead of the live code if a later build step fails, so migrations must stay compatible with the code currently deployed (add first, drop in a later PR).
+- It refuses to run when `drizzle.__drizzle_migrations` doesn't match `drizzle/`: an empty table, a migration missing below the last recorded one, or a migration edited after it was applied. drizzle's own migrator would replay or silently skip those.
+
+Check production from a `main` checkout with the direct (non-pooled) connection string, passed inline and never saved to `.env`:
+```bash
+DATABASE_URL='postgres://…' bun db:migrate:prod --check
+```
+It prints the pending migrations or the mismatch. To repair the table after confirming production's schema already has every migration in `drizzle/`, `--baseline` records the missing ones as applied without running them.
 
 ## Dependencies
 Dependabot opens weekly update PRs, waiting 3 days after a release. Patch and minor updates auto-merge once `main`'s required checks pass (`dependabot-automerge.yml`); majors are reviewed by hand.
