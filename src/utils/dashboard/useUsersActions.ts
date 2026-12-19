@@ -12,6 +12,19 @@ export const useUsersActions = () => {
 
   const setUserRole = api.authorized.user.setUserRole.useMutation();
   const deleteUser = api.authorized.user.deleteUser.useMutation();
+  const resendVerification =
+    api.authorized.user.resendVerification.useMutation();
+  const deleteStaleUnverified =
+    api.authorized.user.deleteStaleUnverified.useMutation();
+
+  const invalidateAfterDelete = () =>
+    Promise.all([
+      utils.authorized.user.getUsers.invalidate(),
+      utils.authorized.comment.getComments.invalidate(),
+      utils.authorized.recipe.getSummaryStats.invalidate(),
+      utils.authorized.recipe.getRecipes.invalidate(),
+      utils.authorized.article.getSummaryStats.invalidate(),
+    ]);
 
   const handleSetUserRole = (
     user: ActionUser,
@@ -32,18 +45,38 @@ export const useUsersActions = () => {
     runAction(
       async () => {
         await deleteUser.mutateAsync(user.id);
-        await Promise.all([
-          utils.authorized.user.getUsers.invalidate(),
-          utils.authorized.comment.getComments.invalidate(),
-          utils.authorized.recipe.getSummaryStats.invalidate(),
-          utils.authorized.recipe.getRecipes.invalidate(),
-          utils.authorized.article.getSummaryStats.invalidate(),
-        ]);
+        await invalidateAfterDelete();
       },
       `${getDisplayName(user.name)} was deleted.`,
       "There was an error while deleting the user.",
       onSuccess,
     );
 
-  return { handleSetUserRole, handleDeleteUser };
+  const handleResendVerification = (user: ActionUser) =>
+    runAction(
+      () => resendVerification.mutateAsync(user.id),
+      `Verification email sent to ${getDisplayName(user.name)}.`,
+      "There was an error while sending the verification email.",
+    );
+
+  const handleDeleteStaleUnverified = (olderThanDays: number) =>
+    runAction(
+      async () => {
+        const { deleted } = await deleteStaleUnverified.mutateAsync({
+          olderThanDays,
+        });
+        await invalidateAfterDelete();
+        return deleted;
+      },
+      (deleted) =>
+        `${deleted} unverified user${deleted === 1 ? " was" : "s were"} deleted.`,
+      "There was an error while deleting unverified users.",
+    );
+
+  return {
+    handleSetUserRole,
+    handleDeleteUser,
+    handleResendVerification,
+    handleDeleteStaleUnverified,
+  };
 };

@@ -7,6 +7,8 @@ import {
   type PublishStatus,
   parseCommentType,
   parseStatus,
+  parseUserView,
+  type UserView,
 } from "./tableParams";
 import { useReplaceSearchParams } from "./useReplaceSearchParams";
 
@@ -56,6 +58,15 @@ export const useCommentTypeFilter = () => {
     "recipe",
   );
   return { type, setType };
+};
+
+export const useUserViewFilter = () => {
+  const [view, setView] = useSearchParamFilter<UserView>(
+    "view",
+    parseUserView,
+    "all",
+  );
+  return { view, setView };
 };
 
 const parseMediaFilter = (value: string | null): MediaFilter =>

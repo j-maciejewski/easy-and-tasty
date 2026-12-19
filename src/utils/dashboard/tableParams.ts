@@ -1,6 +1,7 @@
 export type PublishStatus = "published" | "draft";
 export type CommentType = "recipe" | "article";
 export type SortOrder = "asc" | "desc";
+export type UserView = "all" | "unverified";
 
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
@@ -76,9 +77,13 @@ export const getCommentsTableInput = (
   state: TableState & { type: CommentType },
 ) => ({ ...getBaseTableInput(state), type: state.type, query: state.query });
 
-export const getUsersTableInput = (state: TableState) => ({
+export const parseUserView = (value: string | null): UserView =>
+  value === "unverified" ? "unverified" : "all";
+
+export const getUsersTableInput = (state: TableState & { view: UserView }) => ({
   ...getBaseTableInput(state),
   query: state.query,
+  unverified: state.view === "unverified",
 });
 
 export const parseTableState = (searchParams: SearchParamsLike) => {
@@ -90,5 +95,6 @@ export const parseTableState = (searchParams: SearchParamsLike) => {
     pagination: { currentPage, itemsPerPage },
     status: parseStatus(searchParams.get("status")),
     type: parseCommentType(searchParams.get("type")),
+    view: parseUserView(searchParams.get("view")),
   };
 };

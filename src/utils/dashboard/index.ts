@@ -8,6 +8,7 @@ export {
   useCommentTypeFilter,
   useMediaFilter,
   useStatusFilter,
+  useUserViewFilter,
 } from "./searchParamFilters";
 export {
   type CommentType,
@@ -19,6 +20,7 @@ export {
   parseTableParams,
   parseTableState,
   toURLSearchParams,
+  type UserView,
 } from "./tableParams";
 export { useArticlesActions } from "./useArticlesActions";
 export { useBroadcastChannel } from "./useBroadcast";
