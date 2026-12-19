@@ -136,7 +136,7 @@ export const RecipeView = ({
           <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
             {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
             <h2 className="sr-only">Recipe</h2>
-            <RecipeContent>{recipe.content}</RecipeContent>
+            <RecipeContent slug={recipe.slug}>{recipe.content}</RecipeContent>
           </article>
         </ServingsProvider>
         {(recipe.categories.length > 0 || recipe.cuisines.length > 0) && (
