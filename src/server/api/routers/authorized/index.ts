@@ -3,6 +3,7 @@ export { authorizedArticleRouter } from "./article";
 export { authorizedCategoryRouter } from "./category";
 export { authorizedCommentRouter } from "./comment";
 export { authorizedCuisineRouter } from "./cuisine";
+export { authorizedEmailRouter } from "./email";
 export { authorizedHomeRouter } from "./home";
 export { authorizedMediaRouter } from "./media";
 export { authorizedNavigationRouter } from "./navigation";

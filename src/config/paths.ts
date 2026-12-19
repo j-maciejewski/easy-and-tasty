@@ -28,6 +28,7 @@ export enum Path {
   DASHBOARD_COMMENTS = "/dashboard/comments",
   DASHBOARD_MEDIA = "/dashboard/media",
   DASHBOARD_TRACKING = "/dashboard/tracking",
+  DASHBOARD_EMAIL_TEMPLATES = "/dashboard/emails/templates",
 }
 
 export const getDashboardRecipePath = (id: number | "new") =>
