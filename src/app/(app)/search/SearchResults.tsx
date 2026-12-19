@@ -43,7 +43,10 @@ export const SearchResults = ({
 
   return (
     <>
-      <RecipeGrid recipes={data.pages.flatMap((page) => page.recipes)} />
+      <RecipeGrid
+        recipes={data.pages.flatMap((page) => page.recipes)}
+        animateFrom={data.pages[0]?.recipes.length}
+      />
       <div ref={loadMoreRef} />
       {isFetchingNextPage && (
         <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
