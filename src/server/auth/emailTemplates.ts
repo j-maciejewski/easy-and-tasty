@@ -14,19 +14,73 @@ export const escapeHtml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-export const renderLayout = (content: string, footer?: string) => `
-  <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-    <h2>Easy and Tasty</h2>
-    ${content}${footer ? `\n    <p style="color: #666; font-size: 12px;">${footer}</p>` : ""}
-  </div>
+// Hex approximations of the app theme's oklch tokens; email clients don't support oklch or CSS variables.
+export const emailColors = {
+  background: "#f7f4ef",
+  card: "#fdfcfa",
+  ink: "#2a211c",
+  muted: "#6b6058",
+  border: "#e6e0d7",
+  tomato: "#b9482d",
+  primary: "#b9512e",
+  leaf: "#6b8a45",
+};
+
+const SANS =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+export const DISPLAY = `'Bricolage Grotesque', ${SANS}`;
+// Stands in for the Fraunces italic wordmark, since email clients don't render the SVG logo
+const SERIF = "Georgia, 'Times New Roman', serif";
+
+export const renderLayout = (
+  content: string,
+  footer?: string,
+) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+</head>
+<body style="margin: 0; padding: 0; background: ${emailColors.background};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: ${emailColors.background};">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px;">
+          <tr>
+            <td align="center" style="padding: 0 0 20px; font-family: ${SERIF}; font-size: 30px; font-style: italic; font-weight: 700; letter-spacing: -0.5px; color: ${emailColors.tomato};">
+              Easy <span style="color: ${emailColors.leaf};">&amp;</span> Tasty
+            </td>
+          </tr>
+          <tr>
+            <td style="background: ${emailColors.card}; border: 1px solid ${emailColors.border}; border-radius: 16px; padding: 32px; font-family: ${SANS}; font-size: 16px; line-height: 1.6; color: ${emailColors.ink};">
+              ${content}
+            </td>
+          </tr>${
+            footer
+              ? `
+          <tr>
+            <td align="center" style="padding: 20px 24px 0; font-family: ${SANS}; font-size: 12px; line-height: 1.5; color: ${emailColors.muted};">
+              ${footer}
+            </td>
+          </tr>`
+              : ""
+          }
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
 `;
+
+export const renderButton = (label: string, link: string) =>
+  `<a href="${escapeHtml(link)}" style="display: inline-block; padding: 12px 22px; background: ${emailColors.primary}; color: #fdfcfa; font-family: ${DISPLAY}; font-weight: 600; text-decoration: none; border-radius: 10px;">${label}</a>`;
 
 const renderEmail = (message: string, cta: string, link: string) =>
   renderLayout(
-    `<p>${message}</p>
-    <p>
-      <a href="${escapeHtml(link)}" style="display: inline-block; padding: 10px 16px; background: #b9512e; color: #fff; text-decoration: none; border-radius: 6px;">${cta}</a>
-    </p>`,
+    `<p style="margin: 0 0 24px;">${message}</p>
+              <p style="margin: 0;">${renderButton(cta, link)}</p>`,
     "If you didn't request this, you can safely ignore this email.",
   );
 
@@ -50,7 +104,11 @@ export const buildCustomEmail = (
 ): EmailContent => ({
   subject,
   text: body,
-  html: renderLayout(renderPlainText(body), footer),
+  html: renderLayout(
+    `<h1 style="margin: 0 0 16px; font-family: ${DISPLAY}; font-size: 24px; line-height: 1.25; color: ${emailColors.ink};">${escapeHtml(subject)}</h1>
+              ${renderPlainText(body)}`,
+    footer,
+  ),
 });
 
 const buildEmail = (
