@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import type { recipeFormSchema } from "@/constants";
+import { useRefreshCategories, useRefreshCuisines } from "@/context";
 import { api } from "@/trpc/react";
 
 import { createPublishableActions } from "./createPublishableActions";
@@ -8,6 +9,8 @@ import { runAction } from "./runAction";
 
 export const useRecipesActions = () => {
   const utils = api.useUtils();
+  const refreshCategories = useRefreshCategories();
+  const refreshCuisines = useRefreshCuisines();
   const { recipe } = api.authorized;
 
   const bulkAddCategory = recipe.bulkAddCategory.useMutation();
@@ -22,6 +25,8 @@ export const useRecipesActions = () => {
       utils.public.recipe.getRecipeBySlug.invalidate(),
       utils.public.recipe.getRandomRecipes.invalidate(),
       utils.public.comment.getCommentsByRecipeId.invalidate(),
+      refreshCategories(),
+      refreshCuisines(),
     ]);
 
   const actions = createPublishableActions<z.infer<typeof recipeFormSchema>>({

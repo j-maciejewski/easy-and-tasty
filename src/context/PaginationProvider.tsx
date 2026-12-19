@@ -14,7 +14,8 @@ interface IPaginationContext {
     key: string | null;
     order: "asc" | "desc";
   };
-  handleChangePage: (page: number) => void;
+  /** `replace` for corrections the user didn't ask for, so Back doesn't land on them again. */
+  handleChangePage: (page: number, replace?: boolean) => void;
   handleChangeLimit: (limit: number) => void;
   handleChangeSort: (key: string) => void;
   setTotalItemsCount: (count: number) => void;
@@ -30,19 +31,22 @@ const PaginationProvider = ({ children }: { children: ReactNode }) => {
   const { itemsPerPage, currentPage, sortKey, sortOrder } =
     parseTableParams(searchParams);
 
-  const pushParams = (update: (params: URLSearchParams) => void) => {
+  const pushParams = (
+    update: (params: URLSearchParams) => void,
+    replace = false,
+  ) => {
     const newParams = new URLSearchParams(searchParams);
     update(newParams);
-    router.push(`?${newParams.toString()}`);
+    router[replace ? "replace" : "push"](`?${newParams.toString()}`);
   };
 
-  const handleChangePage = (page: number) => {
+  const handleChangePage = (page: number, replace = false) => {
     if (page === currentPage) return;
 
     pushParams((params) => {
       if (page === 1) params.delete("page");
       else params.set("page", page.toString());
-    });
+    }, replace);
   };
 
   const handleChangeLimit = (limit: number) =>

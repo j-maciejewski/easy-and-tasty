@@ -31,6 +31,7 @@ export const useSyncTotalItems = (
         toFirstPage
           ? 1
           : Math.max(1, Math.ceil(total / pagination.itemsPerPage)),
+        true,
       );
   }, [trigger]);
 };

@@ -13,8 +13,9 @@ export const ActiveFilter = ({ content, onClear }: ActiveFilterProps) => {
       asChild
       className="border-primary/25 bg-primary/10 text-primary hover:bg-primary/15 cursor-pointer"
     >
-      <button type="button" onClick={onClear} aria-label="Clear filter">
-        {content} <X className="text-primary/70 h-4" />
+      <button type="button" onClick={onClear}>
+        <span className="sr-only">Clear filter </span>
+        {content} <X aria-hidden className="text-primary/70 h-4" />
       </button>
     </Badge>
   );

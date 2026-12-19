@@ -23,7 +23,12 @@ export const useCuisinesActions = () => {
       bulkSetPublished: cuisine.bulkSetPublished.useMutation().mutateAsync,
       bulkDelete: cuisine.bulkDelete.useMutation().mutateAsync,
     },
-    refresh: refreshCuisines,
+    // recipe rows hold taxonomy ids, so deletes and renames must refetch them too
+    refresh: () =>
+      Promise.all([
+        refreshCuisines(),
+        utils.authorized.recipe.getRecipes.invalidate(),
+      ]),
     invalidateItem: (id) => utils.authorized.cuisine.getCuisine.invalidate(id),
   });
 

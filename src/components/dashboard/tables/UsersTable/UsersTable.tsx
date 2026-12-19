@@ -57,8 +57,8 @@ const formatWaiting = (createdAt: Date) => {
 };
 
 export const UsersTable = () => {
-  const { pagination, sort, handleChangePage } = use(PaginationContext)!;
-  const search = useDebouncedSearchQuery(() => handleChangePage(1));
+  const { pagination, sort } = use(PaginationContext)!;
+  const search = useDebouncedSearchQuery();
   const { view, setView } = useUserViewFilter();
   const unverifiedView = view === "unverified";
   const [staleDays, setStaleDays] = useState(DEFAULT_STALE_DAYS);
@@ -206,7 +206,7 @@ export const UsersTable = () => {
             <Input
               type="number"
               min={1}
-              value={staleDays}
+              value={Number.isNaN(staleDays) ? "" : staleDays}
               onChange={(event) => setStaleDays(event.target.valueAsNumber)}
               className="bg-card w-20"
               aria-label="Days since signup"
