@@ -151,7 +151,7 @@ export default function () {
         <AddButton onClick={() => openEditDialog(null)} label="New item" />
         <Button
           disabled={
-            isLoading || !navigationChanged || updateNavigation.isPending
+            !savedNavigation || !navigationChanged || updateNavigation.isPending
           }
           onClick={handleSubmit}
         >
@@ -163,6 +163,10 @@ export default function () {
       </PageHeader>
       {isLoading ? (
         <ListSkeleton rows={5} />
+      ) : !savedNavigation ? (
+        <p className="text-destructive rounded-lg border border-dashed p-6 text-center text-sm">
+          Couldn't load navigation. Reload the page to try again.
+        </p>
       ) : navigation.length ? (
         <SortableNavigation
           navigation={navigation}
