@@ -84,7 +84,7 @@ export async function register(
   const { name, email, password } = validatedFields.data;
 
   const result = await runLimited(
-    limitRegistration(await getRequestIp()),
+    limitRegistration(await getRequestIp(), email),
     {
       log: "Registration error",
       message: "An error occurred during registration. Please try again.",

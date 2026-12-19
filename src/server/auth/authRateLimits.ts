@@ -21,7 +21,7 @@ const limiters = {
     limit: 5,
     windowMs: 60 * MINUTE,
   }),
-  // Password reset and verification resend both send an email
+  // Registration, password reset and verification resend all send an email
   emailRequestByIp: createRateLimiter({
     name: "emailRequestByIp",
     limit: 10,
@@ -63,8 +63,11 @@ export const limitLogin = (ip: string | null, email: string) =>
     [limiters.loginByEmail, normalizeEmail(email)],
   ]);
 
-export const limitRegistration = (ip: string | null) =>
-  consumeAll([[limiters.registerByIp, ip]]);
+export const limitRegistration = (ip: string | null, email: string) =>
+  consumeAll([
+    [limiters.registerByIp, ip],
+    [limiters.emailRequestByEmail, normalizeEmail(email)],
+  ]);
 
 export const limitEmailRequest = (ip: string | null, email: string) =>
   consumeAll([
