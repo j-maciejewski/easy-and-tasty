@@ -13,11 +13,11 @@ import {
   Navigation,
   Users,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FC } from "react";
 
+import { Logo } from "@/components/app";
 import {
   SidebarContent,
   SidebarFooter,
@@ -31,7 +31,6 @@ import {
   Sidebar as SidebarWrapper,
 } from "@/components/ui";
 import { Path } from "@/config/paths";
-import logo from "@/public/logo.png";
 
 import { LinkSpinner } from "./LinkSpinner";
 import { NavUser } from "./NavUser";
@@ -104,14 +103,7 @@ export const Sidebar = () => {
             >
               <Link href={Path.HOME}>
                 <ChefHat className="text-sidebar-primary hidden size-4! group-data-[collapsible=icon]:block" />
-                <Image
-                  src={logo}
-                  alt="Easy and Tasty"
-                  height={24}
-                  className="h-6 w-auto group-data-[collapsible=icon]:hidden"
-                  sizes="145px"
-                  priority
-                />
+                <Logo className="h-6 group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

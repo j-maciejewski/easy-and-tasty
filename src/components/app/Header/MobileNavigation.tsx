@@ -2,13 +2,13 @@
 
 import clsx from "clsx";
 import { ChevronDown, X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui";
-import logo from "@/public/logo.png";
+
+import { Logo } from "../Logo";
 
 const linkClassName =
   "font-display hover:bg-muted focus-visible:ring-ring/50 flex w-full items-center rounded-2xl px-4 py-3 text-2xl font-medium tracking-tight outline-none focus-visible:ring-[3px]";
@@ -101,7 +101,7 @@ export const MobileNavigation = ({
       aria-label="Navigation menu"
     >
       <div className="flex h-16 min-h-16 items-center justify-between px-4">
-        <Image src={logo} alt="Easy and Tasty logo" className="h-7 w-auto" />
+        <Logo className="h-7" />
         <Button
           onClick={handleClose}
           type="button"

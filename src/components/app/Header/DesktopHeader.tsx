@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,8 +14,8 @@ import {
 } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { cn } from "@/lib/utils";
-import logo from "@/public/logo.png";
 
+import { Logo } from "../Logo";
 import { AccountMenu } from "./AccountMenu";
 import { Searchbar } from "./Searchbar";
 
@@ -64,14 +63,7 @@ export const DesktopHeader = ({
           href={Path.HOME}
           className="focus-visible:ring-ring/50 flex h-18 shrink-0 items-center rounded-lg outline-none focus-visible:ring-[3px]"
         >
-          <Image
-            src={logo}
-            alt="Easy and Tasty logo"
-            height={32}
-            className="h-8 w-auto"
-            loading="eager"
-            sizes="160px"
-          />
+          <Logo className="h-9" />
         </Link>
 
         <nav

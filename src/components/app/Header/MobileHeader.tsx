@@ -2,15 +2,14 @@
 
 import clsx from "clsx";
 import { Menu, Search } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useScrollDirection } from "@/hooks";
-import logo from "@/public/logo.png";
 
+import { Logo } from "../Logo";
 import { AccountMenu } from "./AccountMenu";
 import { MobileNavigation } from "./MobileNavigation";
 import { MobileSearch } from "./MobileSearch";
@@ -58,14 +57,7 @@ export const MobileHeader = ({
       >
         <div className="mx-auto flex h-16 max-w-250 items-center justify-between px-4">
           <Link href={Path.HOME} className="flex items-center">
-            <Image
-              src={logo}
-              alt="Easy and Tasty logo"
-              height={28}
-              className="h-7 w-auto"
-              loading="eager"
-              sizes="160px"
-            />
+            <Logo className="h-7" />
           </Link>
           <div className="flex items-center gap-1">
             <Button
