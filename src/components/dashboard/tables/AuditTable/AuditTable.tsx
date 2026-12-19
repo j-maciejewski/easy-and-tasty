@@ -40,6 +40,7 @@ const ACTION_LABELS: Record<string, string> = {
   "comment.deleteComments": "Deleted comments",
   "user.setUserRole": "Changed role",
   "user.deleteUser": "Deleted user",
+  "user.sendEmail": "Sent email to user",
   "user.resendVerification": "Resent verification email",
   "user.deleteStaleUnverified": "Deleted unverified users",
   "email.sendTest": "Sent test email",

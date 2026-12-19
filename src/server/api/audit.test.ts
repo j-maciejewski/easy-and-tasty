@@ -50,6 +50,9 @@ describe("getSummary", () => {
     expect(getSummary(5)).toBeNull();
     expect(getSummary([{ label: "Home", href: "/" }])).toBeNull();
     expect(getSummary({ password: "x" })).toBeNull();
+    expect(
+      getSummary({ id: "u1", subject: "Hi", message: "Private note" }),
+    ).toBeNull();
   });
 });
 

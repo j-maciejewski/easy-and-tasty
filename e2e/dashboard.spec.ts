@@ -70,6 +70,10 @@ test.describe("as an editor", () => {
       path: "/dashboard/tracking",
       ready: { role: "heading", name: "Reader insights" },
     },
+    {
+      path: "/dashboard/audit",
+      ready: { role: "searchbox", name: "Search actions" },
+    },
   ] as const) {
     test(`${path} loads`, async ({ page }) => {
       await page.goto(path);
@@ -206,6 +210,43 @@ test.describe("as an editor", () => {
     await expect(page).toHaveURL(/[?&]type=verification/);
     await expect(rows).toHaveCount(1);
     await expect(cell("sent")).toBeVisible();
+  });
+});
+
+test.describe("audit log", () => {
+  test.use({ storageState: EDITOR_STORAGE_STATE });
+
+  test("filters by entity type and user", async ({ page }) => {
+    await page.goto("/dashboard/audit");
+    const main = page.getByRole("main");
+
+    const listbox = page.getByRole("listbox");
+
+    // Clicks before hydration do nothing, so retry with short timeouts and
+    // close a list left open by an earlier attempt.
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      await expect(listbox).toBeHidden({ timeout: 1000 });
+      await main
+        .getByRole("combobox", { name: "Filter by entity type" })
+        .click({ timeout: 1000 });
+      await page
+        .getByRole("option", { name: "Category" })
+        .click({ timeout: 1000 });
+      await expect(page).toHaveURL(/[?&]entity=category/, { timeout: 1000 });
+    }).toPass();
+    await expect(
+      main.getByRole("button", { name: "Clear filter" }),
+    ).toContainText("Entity: Category");
+
+    await main.getByRole("combobox", { name: "Filter by user" }).click();
+    await expect(page.getByRole("option", { name: "All users" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    // While the list animates out it swallows the next outside click.
+    await expect(listbox).toBeHidden();
+
+    await main.getByRole("button", { name: "Clear filter" }).click();
+    await expect(page).not.toHaveURL(/entity=/);
   });
 });
 
