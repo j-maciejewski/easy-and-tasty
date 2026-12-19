@@ -13,4 +13,4 @@ export {
   useRefreshCategories,
   useRefreshCuisines,
 } from "./TaxonomyProviders";
-export { ThemeProvider, useTheme } from "./ThemeProvider";
+export { ThemeProvider, ThemeScript, useTheme } from "./ThemeProvider";

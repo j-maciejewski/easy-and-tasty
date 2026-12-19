@@ -158,7 +158,7 @@ export const RecipeView = ({
                 <li key={`${taxonomy}/${slug}`}>
                   <Link
                     href={`/${taxonomy}/${slug}`}
-                    className="border-basil/30 text-basil hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
+                    className="border-basil/30 text-basil dark:border-leaf/40 dark:text-leaf hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
                   >
                     {name}
                   </Link>

@@ -16,6 +16,7 @@ import { Path } from "@/config/paths";
 import { cn } from "@/lib/utils";
 
 import { Logo } from "../Logo";
+import { ToggleThemeButton } from "../ToggleThemeButton";
 import { AccountMenu } from "./AccountMenu";
 import { Searchbar } from "./Searchbar";
 
@@ -116,6 +117,7 @@ export const DesktopHeader = ({
 
         <div className="ml-auto flex h-18 items-center gap-3">
           <Searchbar />
+          <ToggleThemeButton />
           <AccountMenu />
         </div>
       </div>

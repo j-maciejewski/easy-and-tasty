@@ -3,11 +3,11 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 
+import { ToggleThemeButton } from "@/components/app";
 import { Button, Separator, SidebarTrigger } from "@/components/ui";
 import { Path } from "@/config/paths";
 
 import { Breadcrumbs } from "./Breadcrumbs";
-import { ToggleThemeButton } from "./ToggleThemeButton";
 
 export const Header = () => {
   return (

@@ -1,6 +1,5 @@
-import { Toaster } from "sonner";
-
 import { Footer, Header } from "@/components/app";
+import { Toaster } from "@/components/ui";
 import { AuthDataProvider } from "@/context";
 import { getNavigation } from "@/lib/data";
 

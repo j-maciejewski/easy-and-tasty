@@ -39,6 +39,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-leaf: var(--leaf);
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -155,6 +156,11 @@
 }
 
 @layer base {
+  :root {
+    --logo-tomato: #b9482d;
+    --logo-leaf: #6b8a45;
+  }
+
   :has([data-view="app"]) {
     --background: oklch(0.972 0.007 80);
     --foreground: oklch(0.23 0.014 50);
@@ -178,6 +184,7 @@
     --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
     --font-mono:
       var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+    --leaf: var(--color-basil);
   }
 
   [data-view="auth"] {
@@ -203,16 +210,48 @@
     --sidebar: oklch(0.97 0.006 85);
   }
 
-  /* Only the dashboard's auth pages follow the theme; the public site is light-only */
-  html.dark [data-view="dashboard"] [data-view="auth"] {
+  /* Print stays light whatever the theme */
+  @media not print {
+    html.dark {
+      color-scheme: dark;
+      --logo-tomato: #d4583a;
+      --logo-leaf: #8fae64;
+    }
+
+    html.dark :has([data-view="app"]) {
+      --background: oklch(0.223 0.01 53);
+      --foreground: oklch(0.934 0.017 76);
+      --card: oklch(0.255 0.011 53);
+      --card-foreground: oklch(0.934 0.017 76);
+      --popover: oklch(0.27 0.011 53);
+      --popover-foreground: oklch(0.934 0.017 76);
+      --primary: oklch(0.662 0.158 35);
+      --primary-foreground: oklch(0.2 0.01 53);
+      --secondary: oklch(0.43 0.07 145);
+      --secondary-foreground: oklch(0.97 0.01 85);
+      --muted: oklch(0.28 0.011 53);
+      --muted-foreground: oklch(0.7 0.022 67);
+      --accent: oklch(0.3 0.012 53);
+      --accent-foreground: oklch(0.934 0.017 76);
+      --destructive: oklch(0.66 0.17 25);
+      --destructive-foreground: oklch(0.2 0.01 53);
+      --border: oklch(0.324 0.014 54);
+      --input: oklch(0.26 0.011 53);
+      --input-border: oklch(0.4 0.014 54);
+      --ring: oklch(0.662 0.158 35);
+      --leaf: #8fae64;
+    }
+  }
+
+  html.dark [data-view="auth"] {
     --background: oklch(0.18 0.005 49);
     --foreground: oklch(0.93 0.008 85);
     --card: oklch(0.22 0.006 49);
     --card-foreground: oklch(0.93 0.008 85);
     --popover: oklch(0.22 0.006 49);
     --popover-foreground: oklch(0.93 0.008 85);
-    --primary: oklch(0.72 0.23 25);
-    --primary-foreground: oklch(0.98 0.013 85);
+    --primary: oklch(0.662 0.158 35);
+    --primary-foreground: oklch(0.2 0.01 53);
     --secondary: oklch(0.28 0.008 49);
     --secondary-foreground: oklch(0.88 0.01 85);
     --muted: oklch(0.26 0.007 49);
@@ -223,7 +262,7 @@
     --destructive-foreground: oklch(0.98 0.013 85);
     --border: oklch(0.3 0.008 49);
     --input: oklch(0.25 0.007 49);
-    --ring: oklch(0.72 0.23 25);
+    --ring: oklch(0.662 0.158 35);
     --sidebar: oklch(0.2 0.006 49);
   }
 
@@ -313,6 +352,25 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
+  }
+}
+
+/* prose-stone's grays are fixed light-theme values; unlayered so it beats the plugin's utilities */
+@media not print {
+  html.dark [data-view="app"] .prose {
+    --tw-prose-body: color-mix(in oklab, var(--foreground) 88%, transparent);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-lead: var(--muted-foreground);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-counters: var(--muted-foreground);
+    --tw-prose-bullets: var(--border);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--foreground);
+    --tw-prose-quote-borders: var(--border);
+    --tw-prose-captions: var(--muted-foreground);
+    --tw-prose-code: var(--foreground);
+    --tw-prose-th-borders: var(--border);
+    --tw-prose-td-borders: var(--border);
   }
 }
 

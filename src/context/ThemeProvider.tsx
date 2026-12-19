@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
+import { THEME_SCRIPT, THEME_STORAGE_KEY } from "./themeScript";
+
 type Theme = "light" | "dark" | "system";
 
 interface ThemeContextValue {
@@ -12,19 +14,25 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "theme";
+// Lazy initializers read what THEME_SCRIPT already applied, so the first effect changes nothing
+function readStoredTheme(): Theme {
+  if (typeof window === "undefined") return "system";
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return stored === "light" || stored === "dark" ? stored : "system";
+  } catch {
+    return "system";
+  }
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-
-    if (stored === "light" || stored === "dark" || stored === "system") {
-      setThemeState(stored);
-    }
-  }, []);
+  const [theme, setThemeState] = useState<Theme>(readStoredTheme);
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(() =>
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light",
+  );
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -41,22 +49,32 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyTheme();
     media.addEventListener("change", applyTheme);
 
-    // <html> outlives the dashboard layout on client navigation, so the app would keep the class.
-    return () => {
-      media.removeEventListener("change", applyTheme);
-      document.documentElement.classList.remove("light", "dark");
-    };
+    return () => media.removeEventListener("change", applyTheme);
   }, [theme]);
 
   const setTheme = (nextTheme: Theme) => {
     setThemeState(nextTheme);
-    localStorage.setItem(STORAGE_KEY, nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {}
   };
 
   return (
     <ThemeContext value={{ theme, resolvedTheme, setTheme }}>
       {children}
     </ThemeContext>
+  );
+}
+
+// Executes only from the server HTML; text/plain on the client stops React's script warning when the root re-renders
+export function ThemeScript() {
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: constant theme script, no user input
+      dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+    />
   );
 }
 
