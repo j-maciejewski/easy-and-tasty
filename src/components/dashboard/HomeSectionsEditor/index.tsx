@@ -104,7 +104,7 @@ export function HomeSectionsEditor() {
       >
         <AddButton onClick={openAdd} label="New section" />
         <Button
-          disabled={isLoading || !sectionsChanged || updateSections.isPending}
+          disabled={!data || !sectionsChanged || updateSections.isPending}
           onClick={handleSaveSections}
         >
           {updateSections.isPending && (
@@ -116,6 +116,10 @@ export function HomeSectionsEditor() {
 
       {isLoading ? (
         <ListSkeleton />
+      ) : !data ? (
+        <p className="text-destructive rounded-lg border border-dashed p-6 text-center text-sm">
+          Couldn't load home sections. Reload the page to try again.
+        </p>
       ) : sections.length === 0 ? (
         <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
           No sections yet.
