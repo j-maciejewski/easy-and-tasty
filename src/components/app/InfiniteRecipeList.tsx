@@ -97,7 +97,10 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
         }
         aria-busy={isPlaceholderData}
       >
-        <RecipeGrid recipes={recipes.pages.flatMap((page) => page.recipes)} />
+        <RecipeGrid
+          recipes={recipes.pages.flatMap((page) => page.recipes)}
+          animateFrom={recipes.pages[0]?.recipes.length}
+        />
       </div>
       <div ref={loadMoreRef} />
       {isFetchingNextPage && (

@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import Link from "next/link";
 
-import { getImageTransitionName } from "@/lib/utils";
+import { cn, getImageTransitionName } from "@/lib/utils";
 import { getDifficultyIcon } from "@/utils";
 
 import { RetryImage } from "../RetryImage";
@@ -13,15 +13,23 @@ export interface RecipeCardProps {
     RecipeRatingOptions;
   /** Load the image eagerly at high priority, for cards likely above the fold */
   priority?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
 }
 const chip =
   "bg-background/85 text-foreground flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur-sm [&_svg]:size-3.5";
 
-export const RecipeCard = ({ recipe, priority = false }: RecipeCardProps) => (
+export const RecipeCard = ({
+  recipe,
+  priority = false,
+  className,
+  style,
+}: RecipeCardProps) => (
   <Link
     data-shared-image-scope
     href={`/recipe/${recipe.slug}`}
-    className="group block rounded-2xl outline-offset-4"
+    className={cn("group block rounded-2xl outline-offset-4", className)}
+    style={style}
   >
     <SharedImage name={getImageTransitionName(`recipe/${recipe.slug}`)}>
       <div className="bg-muted relative aspect-4/3 overflow-hidden rounded-2xl">
