@@ -45,6 +45,7 @@
     "@trpc/react-query": "^11.36.15",
     "@trpc/server": "^11.36.15",
     "@uiw/react-codemirror": "^4.25.14",
+    "@vercel/functions": "^4.0.5",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
