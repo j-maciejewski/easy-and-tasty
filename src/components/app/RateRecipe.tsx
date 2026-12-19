@@ -3,19 +3,15 @@
 import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthDialogContent } from "@/components/auth_forms";
 import { Button, Dialog, DialogTrigger } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
+
+import { StarBurst } from "./StarBurst";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -33,23 +29,6 @@ const StarIcon = ({ filled }: { filled: boolean }) => (
         : "text-muted-foreground/50",
     )}
   />
-);
-
-const BURST_ANGLES = [0, 60, 120, 180, 240, 300];
-
-const StarBurst = () => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-0 motion-reduce:hidden"
-  >
-    {BURST_ANGLES.map((angle) => (
-      <Star
-        key={angle}
-        className="fill-saffron text-saffron animate-star-burst absolute top-1/2 left-1/2 size-3"
-        style={{ "--angle": `${angle}deg` } as CSSProperties}
-      />
-    ))}
-  </span>
 );
 
 const StarRow = () => (
