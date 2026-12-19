@@ -28,12 +28,12 @@ export const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const standardFormat = new Intl.NumberFormat(undefined);
-const compactFormat = new Intl.NumberFormat(undefined, {
+const standardFormat = new Intl.NumberFormat("en-GB");
+const compactFormat = new Intl.NumberFormat("en-GB", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
-const percentFormat = new Intl.NumberFormat(undefined, {
+const percentFormat = new Intl.NumberFormat("en-GB", {
   style: "percent",
   maximumFractionDigits: 0,
 });
@@ -51,8 +51,8 @@ export const formatDay = (dayKey: string) => {
   });
 };
 
-export const formatDateTime = (value: Date | string) =>
-  new Date(value).toLocaleString("en-GB", {
+export const formatDateTime = (value: Date) =>
+  value.toLocaleString("en-GB", {
     day: "numeric",
     month: "short",
     hour: "2-digit",
