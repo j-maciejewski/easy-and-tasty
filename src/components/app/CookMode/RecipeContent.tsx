@@ -10,6 +10,7 @@ import {
 
 import { parseQuantity } from "@/utils";
 
+import { IngredientChecklist } from "./IngredientChecklist";
 import { ScaledIngredient, ScaledNote } from "./Servings";
 import { splitIngredientsSection } from "./splitIngredientsSection";
 
@@ -55,11 +56,20 @@ const IngredientItem = ({ children, ...props }: React.ComponentProps<"li">) => (
 
 const markdownOptions = { wrapper: Fragment };
 
+const hash = (text: string) =>
+  [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);
+
 /**
  * Recipe markdown with the quantities in its ingredients section following
  * the servings chosen in the surrounding `ServingsProvider`.
  */
-export const RecipeContent = ({ children }: { children: string }) => {
+export const RecipeContent = ({
+  slug,
+  children,
+}: {
+  slug: string;
+  children: string;
+}) => {
   const { before, ingredients, after } = splitIngredientsSection(children);
 
   return (
@@ -67,11 +77,19 @@ export const RecipeContent = ({ children }: { children: string }) => {
       {before && <Markdown options={markdownOptions}>{before}</Markdown>}
       {ingredients && (
         <>
-          <Markdown
-            options={{ ...markdownOptions, overrides: { li: IngredientItem } }}
+          <IngredientChecklist
+            storageKey={`ingredients:${slug}`}
+            version={hash(ingredients)}
           >
-            {ingredients}
-          </Markdown>
+            <Markdown
+              options={{
+                ...markdownOptions,
+                overrides: { li: IngredientItem },
+              }}
+            >
+              {ingredients}
+            </Markdown>
+          </IngredientChecklist>
           <ScaledNote />
         </>
       )}
