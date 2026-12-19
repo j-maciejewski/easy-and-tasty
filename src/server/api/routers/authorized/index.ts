@@ -8,6 +8,7 @@ export { authorizedEmailRouter } from "./email";
 export { authorizedHomeRouter } from "./home";
 export { authorizedMediaRouter } from "./media";
 export { authorizedNavigationRouter } from "./navigation";
+export { authorizedNewsletterRouter } from "./newsletter";
 export { authorizedRecipeRouter } from "./recipe";
 export { authorizedSeoRouter } from "./seo";
 export { authorizedUserRouter } from "./user";

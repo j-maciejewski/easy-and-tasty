@@ -8,6 +8,7 @@ import {
   isNotNull,
   isNull,
   or,
+  sql,
 } from "drizzle-orm";
 import { z } from "zod";
 
@@ -220,15 +221,19 @@ export const authorizedUserRouter = createTRPCRouter({
           z.union([z.string().max(256), z.number(), z.boolean(), z.null()]),
         )
         .refine(
+          // Leaves room for the other keys stored alongside (the digest opt-in)
           (dashboard) =>
-            JSON.stringify({ dashboard }).length <= PREFERENCES_MAX_LENGTH,
+            JSON.stringify({ dashboard, digest: true }).length <=
+            PREFERENCES_MAX_LENGTH,
           "Preferences are too large",
         ),
     )
     .mutation(async ({ ctx, input }) => {
       await ctx.db
         .update(users)
-        .set({ preferences: JSON.stringify({ dashboard: input }) })
+        .set({
+          preferences: sql`jsonb_set(coalesce(${users.preferences}, '{}')::jsonb, '{dashboard}', ${JSON.stringify(input)}::jsonb)::text`,
+        })
         .where(eq(users.id, ctx.user.id));
     }),
 

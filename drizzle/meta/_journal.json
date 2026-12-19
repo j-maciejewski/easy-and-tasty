@@ -183,6 +183,13 @@
       "when": 1797706525674,
       "tag": "0025_careful_power_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797706926588,
+      "tag": "0026_newsletter_config",
+      "breakpoints": true
     }
   ]
 }

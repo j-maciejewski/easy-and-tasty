@@ -1,0 +1,78 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Send } from "lucide-react";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
+import type { z } from "zod";
+
+import { Button, Form } from "@/components/ui";
+import { userEmailFormSchema } from "@/constants";
+import { renderBroadcast } from "@/lib/newsletterEmail";
+import { api } from "@/trpc/react";
+
+import { TextField } from "./forms/shared/fields";
+import { GenericConfirmModal } from "./modals/GenericConfirmModal";
+
+type Values = z.infer<typeof userEmailFormSchema>;
+
+export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
+  const [pending, setPending] = useState<Values | null>(null);
+  const sendBroadcast = api.authorized.newsletter.sendBroadcast.useMutation();
+  const form = useForm<Values>({
+    resolver: zodResolver(userEmailFormSchema),
+    defaultValues: { subject: "", body: "" },
+  });
+  const [subject, body] = useWatch({
+    control: form.control,
+    name: ["subject", "body"],
+  });
+
+  const send = async () => {
+    if (!pending) return;
+    const { recipients } = await sendBroadcast.mutateAsync(pending);
+    toast.success(`Email sent to ${recipients} subscribers`);
+    form.reset();
+  };
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl font-semibold">Send email to all subscribers</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(setPending)} className="space-y-6">
+            <TextField control={form.control} name="subject" label="Subject" />
+            <TextField
+              control={form.control}
+              name="body"
+              label="Message"
+              multiline
+              description="Plain text. Leave a blank line between paragraphs."
+            />
+            <Button type="submit" disabled={subscribers === 0}>
+              <Send />
+              Send to subscribers
+            </Button>
+          </form>
+        </Form>
+        <iframe
+          title="Email preview"
+          sandbox=""
+          srcDoc={
+            renderBroadcast({ subject, body: body || "Your message" }, "#").html
+          }
+          className="h-[480px] w-full rounded-xl border bg-white"
+        />
+      </div>
+      <GenericConfirmModal
+        open={pending !== null}
+        title={`Send "${pending?.subject}" to ${subscribers} ${subscribers === 1 ? "subscriber" : "subscribers"}?`}
+        description="This can't be undone."
+        confirmText="Send"
+        handleClose={() => setPending(null)}
+        handleConfirm={send}
+      />
+    </section>
+  );
+};

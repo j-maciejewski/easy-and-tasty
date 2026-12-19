@@ -7,12 +7,15 @@ import {
 import Link from "next/link";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 import {
   Avatar,
   AvatarFallback,
   Button,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -20,6 +23,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 import { clearOfflinePages } from "@/lib/pwa";
+import { cn } from "@/lib/utils";
+import { api } from "@/trpc/react";
 
 const itemClassName =
   "focus:bg-muted focus:text-foreground gap-3 rounded-xl px-3 py-2.5 font-medium";
@@ -31,6 +36,28 @@ const links = [
 ];
 
 export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
+  const [open, setOpen] = useState(false);
+  const utils = api.useUtils();
+  // Fetched on first open rather than on every page load
+  const { data: isSubscribed } =
+    api.authenticated.user.isSubscribedToDigest.useQuery(undefined, {
+      enabled: open,
+    });
+  const setDigest = api.authenticated.user.setDigestSubscription.useMutation({
+    onSuccess: (_, subscribed) => {
+      utils.authenticated.user.isSubscribedToDigest.setData(
+        undefined,
+        subscribed,
+      );
+      toast.success(
+        subscribed
+          ? "You'll get new recipes by email every week"
+          : "Weekly email turned off",
+      );
+    },
+    onError: () => toast.error("Couldn't update your email settings"),
+  });
+
   const avatar = (
     <Avatar className="size-10">
       <AvatarFallback className="bg-primary/10 text-primary font-display font-medium">
@@ -40,7 +67,7 @@ export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
   );
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
@@ -79,6 +106,16 @@ export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
               </DropdownMenuItem>
             ),
         )}
+        <DropdownMenuSeparator className="mx-1 my-1.5" />
+        <DropdownMenuCheckboxItem
+          className={cn(itemClassName, "pl-9")}
+          checked={isSubscribed ?? false}
+          disabled={isSubscribed === undefined || setDigest.isPending}
+          onSelect={(event) => event.preventDefault()}
+          onCheckedChange={(checked) => setDigest.mutate(checked)}
+        >
+          Weekly recipe email
+        </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator className="mx-1 my-1.5" />
         <DropdownMenuItem
           variant="destructive"

@@ -1,0 +1,27 @@
+// A weekly cron that runs a little late, or a manual send, must not send twice in one week.
+export const DIGEST_MIN_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
+export const DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+export type DigestDecision =
+  | { send: true }
+  | { send: false; reason: "recently-sent" | "no-recipes" | "no-subscribers" };
+
+export const shouldSendDigest = ({
+  lastSentAt,
+  recipeCount,
+  subscriberCount,
+  now = Date.now(),
+}: {
+  lastSentAt: Date | null;
+  recipeCount: number;
+  subscriberCount: number;
+  now?: number;
+}): DigestDecision => {
+  if (lastSentAt && now - lastSentAt.getTime() < DIGEST_MIN_INTERVAL_MS) {
+    return { send: false, reason: "recently-sent" };
+  }
+  if (recipeCount === 0) return { send: false, reason: "no-recipes" };
+  if (subscriberCount === 0) return { send: false, reason: "no-subscribers" };
+
+  return { send: true };
+};

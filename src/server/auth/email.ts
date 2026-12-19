@@ -16,6 +16,7 @@ import { emailLog } from "@/server/db/schema";
 interface Email extends EmailContent {
   type: (typeof emailLog.$inferInsert)["type"];
   to: string;
+  headers?: Record<string, string>;
 }
 
 const transporter = env.SMTP_HOST
@@ -33,7 +34,14 @@ const logEmail = (entry: typeof emailLog.$inferInsert) =>
     .values(entry)
     .catch((error) => console.error("[email] Failed to log email", error));
 
-export async function sendEmail({ type, to, subject, text, html }: Email) {
+export async function sendEmail({
+  type,
+  to,
+  subject,
+  text,
+  html,
+  headers,
+}: Email) {
   const log = { type, recipient: to, subject };
 
   // Without SMTP configured (local development) print the email instead of sending it
@@ -50,6 +58,7 @@ export async function sendEmail({ type, to, subject, text, html }: Email) {
       subject,
       text,
       html,
+      headers,
     });
   } catch (error) {
     await logEmail({ ...log, status: "failed", error: String(error) });
