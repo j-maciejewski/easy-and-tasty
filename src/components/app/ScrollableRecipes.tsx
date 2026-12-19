@@ -19,7 +19,7 @@ export const ScrollableRecipes = ({
 }: ScrollableRecipesProps) => (
   <div className={clsx("flex flex-col", className)}>
     <SectionHeading heading={heading} subheading={subheading} />
-    <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-3">
+    <div className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-3">
       {recipes.map((recipe) => (
         <div
           key={recipe.id}
