@@ -6,6 +6,7 @@ import { articleCacheTags } from "@/lib/cacheTags";
 import {
   countAll,
   createSummaryStats,
+  idInput,
   keepPublishedAt,
   orderInput,
   statusFilter,
@@ -186,7 +187,7 @@ export const authorizedArticleRouter = createTRPCRouter({
     }),
 
   getArticleById: authorizedProcedure
-    .input(z.number().positive())
+    .input(idInput)
     .query(({ ctx, input: articleId }) => {
       return ctx.db.query.articles.findFirst({
         where: eq(articles.id, articleId),
@@ -212,7 +213,7 @@ export const authorizedArticleRouter = createTRPCRouter({
     }),
 
   editArticle: authorizedProcedure
-    .input(articleInput.extend({ id: z.number() }))
+    .input(articleInput.extend({ id: idInput }))
     .mutation(async ({ ctx, input }) => {
       // Read before updating: the slug can change.
       const previousSlugs = await content.getSlugs(ctx.db, [input.id]);

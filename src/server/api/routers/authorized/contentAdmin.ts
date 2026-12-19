@@ -5,6 +5,7 @@ import {
   bulkPublishWhere,
   type Database,
   getPreviewLink,
+  idInput,
   idsInput,
   keepPublishedAt,
   type Transaction,
@@ -73,7 +74,7 @@ export const contentAdminProcedures = ({
       }),
 
     publish: authorizedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(({ ctx, input }) =>
         setPublishedAt(
           ctx.db,
@@ -83,13 +84,13 @@ export const contentAdminProcedures = ({
       ),
 
     unpublish: authorizedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(({ ctx, input }) =>
         setPublishedAt(ctx.db, null, eq(table.id, input)),
       ),
 
     delete: authorizedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(({ ctx, input }) => deleteByIds(ctx.db, [input])),
 
     bulkSetPublished: authorizedProcedure

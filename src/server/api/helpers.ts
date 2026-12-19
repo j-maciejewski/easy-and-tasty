@@ -61,7 +61,9 @@ export const pageInput = {
 
 export const statusInput = z.enum(["published", "draft"]).optional();
 
-export const idsInput = z.number().positive().array().min(1);
+export const idInput = z.number().int().positive();
+
+export const idsInput = idInput.array().min(1).max(1000);
 
 export const direction = (column: Column | SQL, dir: "asc" | "desc") =>
   dir === "desc" ? desc(column) : asc(column);

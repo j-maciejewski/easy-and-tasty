@@ -5,6 +5,7 @@ import {
   commentSources,
   type Database,
   direction,
+  idsInput,
   orderInput,
   pageInput,
   toPagination,
@@ -135,7 +136,7 @@ export const authorizedCommentRouter = createTRPCRouter({
     .input(
       z.object({
         type: commentTypeSchema,
-        ids: z.number().positive().array().min(1),
+        ids: idsInput,
       }),
     )
     .mutation(({ ctx, input }) =>
