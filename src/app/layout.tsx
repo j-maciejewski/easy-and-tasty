@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
   icons: {
-    icon: "/favicon.png",
+    icon:
+      env.NODE_ENV === "development" ? "/favicon-local.png" : "/favicon.png",
     apple: "/icons/apple-touch-icon.png",
   },
   appleWebApp: {

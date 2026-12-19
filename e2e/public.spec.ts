@@ -5,7 +5,7 @@ test("home page renders the header, sections and footer", async ({ page }) => {
 
   await expect(page).toHaveTitle(/Easy and Tasty/);
   const header = page.getByRole("banner");
-  await expect(header.getByRole("link", { name: /logo/i })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Easy and Tasty", exact: true })).toBeVisible();
   await expect(
     header.getByRole("searchbox", { name: "Search recipes" }),
   ).toBeVisible();

@@ -16,6 +16,7 @@ export { Header } from "./Header/Header";
 export { InfiniteArticleList } from "./InfiniteArticleList";
 export { InfiniteRecipeList } from "./InfiniteRecipeList";
 export { JsonLd } from "./JsonLd";
+export { Logo } from "./Logo";
 export { MarkdownContent } from "./MarkdownComponent";
 export { PageHeading } from "./PageHeading";
 export { PreviewBanner } from "./PreviewBanner";

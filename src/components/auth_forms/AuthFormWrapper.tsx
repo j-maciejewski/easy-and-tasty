@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
 
+import { Logo } from "@/components/app";
 import {
   Card,
   CardContent,
@@ -12,7 +12,6 @@ import {
   CardTitle,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import logo from "@/public/logo.png";
 
 import { AuthFormType } from "./shared";
 
@@ -31,15 +30,7 @@ export const AuthFormWrapper = ({
   notice,
   children,
 }: AuthFormWrapperProps) => {
-  const logoImage = (
-    <Image
-      src={logo}
-      alt="Easy and Tasty logo"
-      className="mx-auto mb-2"
-      height={40}
-      priority
-    />
-  );
+  const logoImage = <Logo className="mx-auto mb-2 h-10" />;
 
   return (
     <Card
