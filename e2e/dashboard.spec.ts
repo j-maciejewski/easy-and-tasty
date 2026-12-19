@@ -126,31 +126,42 @@ test.describe("as an editor", () => {
     }
   });
 
-  test("users can be filtered to unverified ones", async ({ page }) => {
-    await page.goto("/dashboard/users?q=test2%40mail.com");
-    await expect(
-      page.getByRole("cell", { name: "test2@mail.com" }),
-    ).toBeVisible();
-    await page.getByRole("combobox", { name: "Filter users" }).click();
-    await page.getByRole("option", { name: "Unverified" }).click();
+  test("users tabs filter by email verification", async ({ page }) => {
+    const user = page.getByRole("cell", { name: "test2@mail.com" });
+    const deleteStale = page.getByRole("button", {
+      name: "Delete older than 30 days",
+    });
+    // Tab clicks that land before hydration are ignored, so retry until the URL changes.
+    const openTab = async (name: string, url: RegExp) => {
+      const tab = page.getByRole("tab", { name, exact: true });
+      await expect(async () => {
+        await tab.click();
+        await expect(page).toHaveURL(url, { timeout: 1000 });
+      }).toPass();
+    };
 
-    await expect(page).toHaveURL(/[?&]view=unverified/);
+    await page.goto("/dashboard/users?q=test2%40mail.com");
+    await expect(user).toBeVisible();
+    await expect(deleteStale).toBeHidden();
+
+    await openTab("Unverified", /[?&]view=unverified/);
     // Seeded accounts are all verified
     await expect(
       page.getByRole("heading", { name: "No results" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Delete older than 30 days" }),
-    ).toBeVisible();
+    await expect(deleteStale).toBeVisible();
 
-    await page
-      .getByRole("button", { name: "Clear filter" })
-      .filter({ hasText: "Unverified" })
-      .click();
-    await expect(page).not.toHaveURL(/view=/);
+    await openTab("Verified", /[?&]view=verified/);
+    await expect(user).toBeVisible();
+    await expect(deleteStale).toBeHidden();
+
+    await page.reload();
     await expect(
-      page.getByRole("cell", { name: "test2@mail.com" }),
-    ).toBeVisible();
+      page.getByRole("tab", { name: "Verified", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
+
+    await openTab("All", /\/dashboard\/users\?q=[^&]*$/);
+    await expect(user).toBeVisible();
   });
 });
 

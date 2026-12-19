@@ -1,5 +1,14 @@
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
@@ -147,7 +156,7 @@ export const authorizedUserRouter = createTRPCRouter({
     .input(
       z.object({
         query: z.string().optional(),
-        unverified: z.boolean().optional(),
+        verified: z.boolean().optional(),
         ...orderInput,
         ...pageInput,
       }),
@@ -160,7 +169,9 @@ export const authorizedUserRouter = createTRPCRouter({
               ilike(users.email, `%${input.query}%`),
             )
           : undefined,
-        input.unverified ? isNull(users.emailVerified) : undefined,
+        input.verified === undefined
+          ? undefined
+          : (input.verified ? isNotNull : isNull)(users.emailVerified),
       );
 
       const sortColumn =

@@ -12,11 +12,9 @@ import {
   Badge,
   Button,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Tabs,
+  TabsList,
+  TabsTrigger,
 } from "@/components/ui";
 import { PaginationContext } from "@/context";
 import { api } from "@/trpc/react";
@@ -30,7 +28,6 @@ import {
 } from "@/utils/dashboard";
 
 import {
-  ActiveFilter,
   DateCell,
   TableColumn,
   TableDropdownActions,
@@ -47,6 +44,12 @@ type UserModalAction =
 
 const DAY = 24 * 60 * 60 * 1000;
 const DEFAULT_STALE_DAYS = 30;
+
+const USER_VIEWS: { value: UserView; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "verified", label: "Verified" },
+  { value: "unverified", label: "Unverified" },
+];
 
 const formatWaiting = (createdAt: Date) => {
   const days = Math.floor((Date.now() - createdAt.getTime()) / DAY);
@@ -183,23 +186,19 @@ export const UsersTable = () => {
       searchPlaceholder="Search users"
       error={error}
       filters={
-        <Select
-          value={view}
-          onValueChange={(next) => setView(next as UserView)}
-        >
-          <SelectTrigger className="bg-card w-40" aria-label="Filter users">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="bg-card">
-            <SelectItem value="all">All users</SelectItem>
-            <SelectItem value="unverified">Unverified</SelectItem>
-          </SelectContent>
-        </Select>
-      }
-      activeFilters={
-        unverifiedView && (
-          <ActiveFilter content="Unverified" onClear={() => setView("all")} />
-        )
+        <Tabs value={view} onValueChange={(next) => setView(next as UserView)}>
+          <TabsList className="h-10 p-1">
+            {USER_VIEWS.map(({ value, label }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="data-[state=active]:bg-card data-[state=active]:text-foreground px-4"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       }
       actions={
         unverifiedView && (
