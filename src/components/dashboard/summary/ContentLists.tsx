@@ -1,6 +1,8 @@
 import { ChartNoAxesColumn } from "lucide-react";
 import Link from "next/link";
 
+import { DateCell } from "@/components/dashboard/tables/shared";
+
 import { Meter, StatsCard } from "./StatsCard";
 import { formatDateTime, formatNumber } from "./utils";
 
@@ -112,7 +114,7 @@ export const ActivityList = ({
           <span className="min-w-0 truncate">{item.author}</span>
           <span aria-hidden>·</span>
           <span className="shrink-0 font-mono tabular-nums">
-            {formatDateTime(item.date)}
+            <DateCell date={item.date} format={formatDateTime} />
           </span>
         </p>
       </div>
