@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle } from "lucide-react";
 import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 
+import { EditorSkeleton } from "@/components/dashboard/Skeletons";
 import { Form } from "@/components/ui";
 import { getDashboardArticlePath, Path } from "@/config/paths";
 import { pageFormSchema, parsePageSections } from "@/constants";
@@ -73,9 +73,7 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
   const handleSlugChange = useSlugAutofill(form, "title", !isEditMode);
 
   if (isEditMode && isLoading) {
-    return (
-      <LoaderCircle className="text-muted-foreground mx-auto my-8 animate-spin" />
-    );
+    return <EditorSkeleton />;
   }
 
   if (isEditMode && !data) {

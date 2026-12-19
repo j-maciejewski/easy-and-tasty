@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { NavigationItemForm, SortableNavigation } from "@/components/dashboard";
+import {
+  ListSkeleton,
+  NavigationItemForm,
+  SortableNavigation,
+} from "@/components/dashboard";
 import { useSyncedState } from "@/components/dashboard/forms/shared";
 import { AddButton } from "@/components/dashboard/tables/shared";
 import {
@@ -110,7 +114,7 @@ export default function () {
     }
   }
 
-  if (isLoading) return "Loading...";
+  if (isLoading) return <ListSkeleton rows={5} />;
 
   const openEditDialog = (item: NavigationItem | null) => {
     setEditingItem(item);

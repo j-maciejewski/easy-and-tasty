@@ -3,6 +3,7 @@
 import { Plus, Save } from "lucide-react";
 import { toast } from "sonner";
 
+import { ListSkeleton } from "@/components/dashboard/Skeletons";
 import { Button } from "@/components/ui";
 import {
   defaultHomeSections,
@@ -99,8 +100,7 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
     }
   }
 
-  if (isLoading)
-    return <p className="text-muted-foreground text-sm">Loading...</p>;
+  if (isLoading) return <ListSkeleton />;
 
   const addButton = (
     <Button variant="outline" onClick={openAdd}>

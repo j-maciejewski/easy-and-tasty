@@ -5,6 +5,7 @@ import Image from "next/image";
 import { type ReactNode, useState } from "react";
 
 import { EditSeoForm } from "@/components/dashboard/forms";
+import { TabsCardSkeleton } from "@/components/dashboard/Skeletons";
 import {
   Button,
   Dialog,
@@ -118,7 +119,7 @@ export const SeoContent = () => {
   const { data: seoConfig, isLoading } =
     api.authorized.seo.getSeoConfig.useQuery();
 
-  if (isLoading) return "Loading...";
+  if (isLoading) return <TabsCardSkeleton tabs={4} />;
 
   return (
     <Tabs defaultValue="home" className="gap-4">

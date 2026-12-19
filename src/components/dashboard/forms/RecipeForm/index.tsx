@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoaderCircle } from "lucide-react";
 import { redirect, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Resolver, useForm } from "react-hook-form";
 
+import { EditorSkeleton } from "@/components/dashboard/Skeletons";
 import {
   Form,
   FormControl,
@@ -151,9 +151,7 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
     (isEditMode && isLoading) ||
     (isDuplicate && !isPrefilled && (sourceLoading || !!source))
   )
-    return (
-      <LoaderCircle className="text-muted-foreground mx-auto my-8 animate-spin" />
-    );
+    return <EditorSkeleton />;
 
   if (isEditMode && !data) redirect(Path.DASHBOARD_RECIPES);
 
