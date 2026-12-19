@@ -97,12 +97,18 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
     await expect(userRow(page, oldEditor)).toBeVisible();
 
     // Far older than anything outside this test, so parallel specs are untouched
-    await page
-      .getByRole("spinbutton", { name: "Days since signup" })
-      .fill("2000");
-    await page
-      .getByRole("button", { name: "Delete older than 2000 days" })
-      .click();
+    const deleteButton = page.getByRole("button", {
+      name: "Delete older than 2000 days",
+    });
+    // Rows are server-prefetched, so they can show before hydration and a
+    // fill that lands first is dropped
+    await expect(async () => {
+      await page
+        .getByRole("spinbutton", { name: "Days since signup" })
+        .fill("2000");
+      await expect(deleteButton).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await deleteButton.click();
     await page
       .getByRole("alertdialog")
       .getByRole("button", { name: "Delete" })
