@@ -1,4 +1,4 @@
-import { ArticlesTable } from "@/components/dashboard";
+import { ArticlesTable, PageHeader } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getArticlesTableInput,
@@ -18,6 +18,7 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader title="Articles" description="Pages and long-form content." />
       <ArticlesTable />
     </HydrateClient>
   );

@@ -62,7 +62,7 @@ const SeoSection = ({
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-xl font-semibold">{label}</h2>
+          <h2 className="font-display text-xl font-medium">{label}</h2>
           <DialogTrigger asChild>
             <Button
               variant="ghost"

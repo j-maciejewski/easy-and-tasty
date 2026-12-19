@@ -1,4 +1,4 @@
-import { SummaryStats } from "@/components/dashboard";
+import { PageHeader, SummaryStats } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import { toURLSearchParams } from "@/utils/dashboard";
 
@@ -15,6 +15,10 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader
+        title="Summary"
+        description="How recipes and articles are doing."
+      />
       <SummaryStats />
     </HydrateClient>
   );

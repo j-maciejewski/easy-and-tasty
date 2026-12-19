@@ -2,6 +2,7 @@ export { NavigationItemForm, PageForm, RecipeForm } from "./forms";
 export { Header } from "./Header";
 export { MediaLibrary } from "./media/MediaLibrary";
 export { NewsletterOverview } from "./NewsletterOverview";
+export { PageHeader } from "./PageHeader";
 export { Sidebar } from "./Sidebar";
 export { ListSkeleton, TabsCardSkeleton } from "./Skeletons";
 export { SortableNavigation } from "./SortableNavigation";

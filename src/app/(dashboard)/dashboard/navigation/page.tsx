@@ -1,11 +1,13 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import {
   ListSkeleton,
   NavigationItemForm,
+  PageHeader,
   SortableNavigation,
 } from "@/components/dashboard";
 import { useSyncedState } from "@/components/dashboard/forms/shared";
@@ -114,8 +116,6 @@ export default function () {
     }
   }
 
-  if (isLoading) return <ListSkeleton rows={5} />;
-
   const openEditDialog = (item: NavigationItem | null) => {
     setEditingItem(item);
     setEditDialogOpen(true);
@@ -144,10 +144,26 @@ export default function () {
 
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <PageHeader
+        title="Navigation"
+        description="Links in the site header. Drag to reorder, then save."
+      >
         <AddButton onClick={() => openEditDialog(null)} label="New item" />
-      </div>
-      {navigation.length ? (
+        <Button
+          disabled={
+            isLoading || !navigationChanged || updateNavigation.isPending
+          }
+          onClick={handleSubmit}
+        >
+          {updateNavigation.isPending && (
+            <LoaderCircle className="animate-spin" />
+          )}
+          Save
+        </Button>
+      </PageHeader>
+      {isLoading ? (
+        <ListSkeleton rows={5} />
+      ) : navigation.length ? (
         <SortableNavigation
           navigation={navigation}
           handleEdit={openEditDialog}
@@ -155,18 +171,10 @@ export default function () {
           setNavigation={setNavigation}
         />
       ) : (
-        <p className="text-muted-foreground text-sm italic">
-          Navigation not configured
+        <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
+          No navigation items yet.
         </p>
       )}
-      <Button
-        className="mt-4 ml-auto block"
-        size="sm"
-        disabled={!navigationChanged}
-        onClick={handleSubmit}
-      >
-        Save
-      </Button>
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-md">
           <DialogHeader>

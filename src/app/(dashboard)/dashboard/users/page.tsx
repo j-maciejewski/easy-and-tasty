@@ -1,4 +1,4 @@
-import { UsersTable } from "@/components/dashboard";
+import { PageHeader, UsersTable } from "@/components/dashboard";
 import { HydrateClient, trpc } from "@/trpc/server";
 import {
   getUsersTableInput,
@@ -16,6 +16,7 @@ export default async function ({
 
   return (
     <HydrateClient>
+      <PageHeader title="Users" description="Accounts and roles." />
       <UsersTable />
     </HydrateClient>
   );
