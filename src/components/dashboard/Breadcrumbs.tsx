@@ -16,6 +16,8 @@ const sectionLabels: Record<string, string> = {
   cuisines: "Cuisines",
   users: "Users",
   navigation: "Navigation",
+  "home-sections": "Home sections",
+  seo: "SEO",
   comments: "Comments",
   media: "Media",
   tracking: "Tracking",

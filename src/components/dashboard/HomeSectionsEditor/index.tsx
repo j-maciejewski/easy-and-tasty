@@ -57,13 +57,7 @@ function getHomeSectionSummary(section: HomeSection) {
     : getSectionSummary(section);
 }
 
-export namespace HomeSectionsEditor {
-  export interface Props {
-    inModal?: boolean;
-  }
-}
-
-export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
+export function HomeSectionsEditor() {
   const utils = api.useUtils();
   const { data, isLoading } = api.authorized.home.getSections.useQuery();
   const updateSections = api.authorized.home.updateSections.useMutation();
@@ -111,20 +105,7 @@ export function HomeSectionsEditor({ inModal }: HomeSectionsEditor.Props) {
 
   return (
     <div className="min-w-0 space-y-4">
-      {inModal ? (
-        <div className="flex justify-end">{addButton}</div>
-      ) : (
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold">Home Sections</h1>
-            <p className="text-foreground/70 text-sm">
-              Build the homepage by combining banners, cards, carousels, and
-              other section blocks.
-            </p>
-          </div>
-          {addButton}
-        </div>
-      )}
+      <div className="flex justify-end">{addButton}</div>
 
       {sections.length === 0 ? (
         <p className="bg-background text-foreground/70 rounded-lg border p-4 text-sm italic">

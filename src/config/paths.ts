@@ -26,6 +26,8 @@ export enum Path {
   DASHBOARD_EMAILS = "/dashboard/emails",
   DASHBOARD_ARTICLES = "/dashboard/articles",
   DASHBOARD_NAVIGATION = "/dashboard/navigation",
+  DASHBOARD_HOME_SECTIONS = "/dashboard/home-sections",
+  DASHBOARD_SEO = "/dashboard/seo",
   DASHBOARD_COMMENTS = "/dashboard/comments",
   DASHBOARD_MEDIA = "/dashboard/media",
   DASHBOARD_TRACKING = "/dashboard/tracking",

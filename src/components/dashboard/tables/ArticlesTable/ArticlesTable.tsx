@@ -2,18 +2,7 @@
 
 import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { HomeSectionsEditor } from "@/components/dashboard/HomeSectionsEditor";
-import { SeoContent } from "@/components/dashboard/seo";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui";
 import {
   getDashboardArticlePath,
   getDashboardArticleStatsPath,
@@ -35,8 +24,6 @@ import {
 } from "../shared";
 
 export const ArticlesTable = () => {
-  const [isHomeSectionsOpen, setHomeSectionsOpen] = useState(false);
-  const [isSeoOpen, setSeoOpen] = useState(false);
   const table = usePublishableTable();
   const { search, status, sort, pagination } = table;
 
@@ -81,24 +68,6 @@ export const ArticlesTable = () => {
             router.push(withReturnTo(getDashboardArticleStatsPath(id))),
         },
       ]}
-      toolbarActions={
-        <>
-          <Button
-            variant="outline"
-            className="bg-card"
-            onClick={() => setHomeSectionsOpen(true)}
-          >
-            Home sections
-          </Button>
-          <Button
-            variant="outline"
-            className="bg-card"
-            onClick={() => setSeoOpen(true)}
-          >
-            Static pages SEO
-          </Button>
-        </>
-      }
       columns={[
         { label: "Title", sortKey: "title", render: ({ title }) => title },
         slugColumn,
@@ -127,30 +96,6 @@ export const ArticlesTable = () => {
           defaultHidden: true,
         },
       ]}
-    >
-      <Dialog open={isHomeSectionsOpen} onOpenChange={setHomeSectionsOpen}>
-        <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>Home Sections</DialogTitle>
-            <DialogDescription>
-              Manage the sections shown on the home page.
-            </DialogDescription>
-          </DialogHeader>
-          <HomeSectionsEditor inModal />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isSeoOpen} onOpenChange={setSeoOpen}>
-        <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Static Pages SEO</DialogTitle>
-            <DialogDescription>
-              Edit SEO metadata for static pages.
-            </DialogDescription>
-          </DialogHeader>
-          <SeoContent />
-        </DialogContent>
-      </Dialog>
-    </PublishableTable>
+    />
   );
 };
