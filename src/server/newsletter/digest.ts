@@ -2,12 +2,18 @@ import "server-only";
 
 import { and, asc, eq, isNotNull, type SQL, sql } from "drizzle-orm";
 
+import { Path } from "@/config/paths";
 import { APP_NAME } from "@/consts";
 import { env } from "@/env";
 import { renderBroadcast, renderSubscriberEmail } from "@/lib/newsletterEmail";
 import { ts } from "@/server/api/helpers";
 import { sendEmail } from "@/server/auth/email";
-import { escapeHtml } from "@/server/auth/emailTemplates";
+import {
+  DISPLAY,
+  emailColors,
+  escapeHtml,
+  renderButton,
+} from "@/server/auth/emailTemplates";
 import { db } from "@/server/db";
 import {
   config,
@@ -166,21 +172,32 @@ const renderDigest = (
   ].join("\n\n");
 
   const items = recipes
-    .map(
-      ({ title, slug, description, image }) => `
-      <a href="${escapeHtml(recipeUrl(slug))}" style="display: block; margin: 0 0 20px; color: inherit; text-decoration: none;">
-        ${image.startsWith("https://") ? `<img src="${escapeHtml(image)}" alt="" width="480" style="width: 100%; height: auto; border-radius: 8px;">` : ""}
-        <h3 style="margin: 8px 0 4px; color: #b9512e;">${escapeHtml(title)}</h3>
-        <p style="margin: 0; color: #444;">${escapeHtml(description)}</p>
-      </a>`,
-    )
+    .map(({ title, slug, description, image }) => {
+      const url = escapeHtml(recipeUrl(slug));
+      return `
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 28px;">
+                ${image.startsWith("https://") ? `<tr><td><a href="${url}"><img src="${escapeHtml(image)}" alt="" width="494" style="display: block; width: 100%; height: auto; border-radius: 12px;"></a></td></tr>` : ""}
+                <tr><td style="padding-top: 14px;">
+                  <a href="${url}" style="font-family: ${DISPLAY}; font-size: 20px; font-weight: 700; line-height: 1.3; color: ${emailColors.ink}; text-decoration: none;">${escapeHtml(title)}</a>
+                  <p style="margin: 6px 0 10px; color: ${emailColors.muted};">${escapeHtml(description)}</p>
+                  <a href="${url}" style="font-weight: 600; color: ${emailColors.primary}; text-decoration: none;">Cook this &rarr;</a>
+                </td></tr>
+              </table>`;
+    })
     .join("");
+
+  const intro =
+    recipes.length === 1
+      ? "A fresh recipe landed in the kitchen this week."
+      : `${recipes.length} fresh recipes landed in the kitchen this week.`;
 
   return {
     subject: `New on ${APP_NAME} this week`,
     text,
     html: renderSubscriberEmail(
-      `<p>Here's what's new this week.</p>${items}`,
+      `<h1 style="margin: 0 0 6px; font-family: ${DISPLAY}; font-size: 26px; line-height: 1.2; color: ${emailColors.ink};">New this week</h1>
+              <p style="margin: 0 0 28px; color: ${emailColors.muted};">${intro}</p>${items}
+              <p style="margin: 0; text-align: center;">${renderButton("Browse all recipes", `${env.APP_URL}${Path.ALL_RECIPES}`)}</p>`,
       unsubscribeUrl,
     ),
   };

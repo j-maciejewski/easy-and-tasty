@@ -1,11 +1,12 @@
 import {
   buildCustomEmail,
+  emailColors,
   escapeHtml,
   renderLayout,
 } from "@/server/auth/emailTemplates";
 
 const unsubscribeFooter = (unsubscribeUrl: string) =>
-  `You get this email because you subscribed to recipe emails from Easy and Tasty. <a href="${escapeHtml(unsubscribeUrl)}" style="color: #666;">Unsubscribe</a>`;
+  `You get this email because you subscribed to recipe emails from Easy and Tasty.<br> <a href="${escapeHtml(unsubscribeUrl)}" style="color: ${emailColors.muted};">Unsubscribe</a>`;
 
 /** Wraps already-escaped HTML in the layout with the unsubscribe footer */
 export const renderSubscriberEmail = (

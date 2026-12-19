@@ -44,7 +44,7 @@ describe("buildCustomEmail", () => {
 
     expect(email.subject).toBe("Hello");
     expect(email.text).toBe("<b>Hi</b>\nthere");
-    expect(email.html).toContain("<h2>Easy and Tasty</h2>");
+    expect(email.html).toContain("/logo.png");
     expect(email.html).toContain("<p>&lt;b&gt;Hi&lt;/b&gt;<br>there</p>");
     expect(email.html).not.toContain("If you didn't request this");
   });
