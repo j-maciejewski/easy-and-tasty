@@ -34,10 +34,6 @@ Use the direct Neon connection string, not the pooled `-pooler` host. `pg_dump` 
 
 Edit `src/server/db/schema.ts`, run `bun db:generate` to write a migration, and apply it locally with `bun db:migrate`.
 
-Migrations are not applied on deploy. Before merging a pull request that adds one, apply it to production (then add the `migration-applied` label, which the `migration-guard` check requires) with the direct (non-pooled) connection string passed inline:
-
-```bash
-SKIP_ENV_VALIDATION=1 DATABASE_URL='postgres://…' bun db:migrate
-```
+Production applies them on deploy: merge the PR and the production build runs them.
 
 More in [CI and deploys](ci-and-deploys.md).
