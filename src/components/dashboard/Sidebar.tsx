@@ -60,11 +60,6 @@ const groups: { label: string; items: SidebarItem[] }[] = [
       { label: "Recipes", url: Path.DASHBOARD_RECIPES, icon: Book },
       { label: "Articles", url: Path.DASHBOARD_ARTICLES, icon: FileText },
       { label: "Media", url: Path.DASHBOARD_MEDIA, icon: Images },
-    ],
-  },
-  {
-    label: "Taxonomy",
-    items: [
       { label: "Categories", url: Path.DASHBOARD_CATEGORIES, icon: Ham },
       { label: "Cuisines", url: Path.DASHBOARD_CUISINES, icon: Earth },
     ],
@@ -91,7 +86,7 @@ const groups: { label: string; items: SidebarItem[] }[] = [
         exact: true,
       },
       {
-        label: "Email templates",
+        label: "Templates",
         url: Path.DASHBOARD_EMAIL_TEMPLATES,
         icon: Mail,
       },
@@ -109,36 +104,37 @@ export const Sidebar = () => {
 
   return (
     <SidebarWrapper>
-      <SidebarHeader>
+      <SidebarHeader className="h-14 justify-center">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              size="lg"
               tooltip="Go to site"
-              className="h-10 hover:bg-transparent"
+              className="hover:bg-transparent active:bg-transparent"
             >
               <Link href={Path.HOME}>
-                <ChefHat className="text-sidebar-primary hidden size-4! group-data-[collapsible=icon]:block" />
+                <ChefHat className="text-sidebar-primary hidden group-data-[collapsible=icon]:block" />
                 <Logo className="h-6! w-auto! group-data-[collapsible=icon]:hidden" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="gap-0 pb-2">
         {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroup key={group.label} className="py-1">
+            <SidebarGroupLabel className="text-sidebar-foreground/55 h-7">
+              {group.label}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-0.5">
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
                       asChild
                       tooltip={item.label}
                       isActive={isItemActive(pathname, item)}
-                      className="[&>svg]:text-sidebar-foreground/60 data-[active=true]:[&>svg]:text-sidebar-primary"
+                      className="text-sidebar-foreground/80 data-[active=true]:bg-background data-[active=true]:ring-sidebar-border data-[active=true]:text-foreground [&>svg]:text-sidebar-foreground/50 data-[active=true]:[&>svg]:text-sidebar-primary data-[active=true]:shadow-xs data-[active=true]:ring-1"
                     >
                       <Link href={item.url}>
                         <item.icon />
@@ -153,7 +149,7 @@ export const Sidebar = () => {
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="border-sidebar-border border-t">
         <NavUser />
       </SidebarFooter>
     </SidebarWrapper>

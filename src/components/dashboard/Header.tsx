@@ -11,7 +11,7 @@ import { Breadcrumbs } from "./Breadcrumbs";
 
 export const Header = () => {
   return (
-    <header className="bg-background border-b">
+    <header className="bg-background/95 supports-backdrop-filter:bg-background/80 sticky top-0 z-10 border-b backdrop-blur">
       <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
         <SidebarTrigger className="text-muted-foreground hover:text-foreground -ml-2 size-8" />
         <Separator
