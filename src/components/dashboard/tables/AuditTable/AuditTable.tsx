@@ -6,13 +6,6 @@ import Link from "next/link";
 import { use } from "react";
 
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui";
-import {
   getDashboardArticlePath,
   getDashboardRecipePath,
 } from "@/config/paths";
@@ -28,6 +21,7 @@ import {
 import {
   ActiveFilter,
   DateCell,
+  FilterSelect,
   getTableEmptyState,
   TableColumn,
   TableShell,
@@ -65,8 +59,6 @@ const ENTITY_TYPES = {
   seo: "SEO",
   email: "Email",
 };
-
-const ALL = "all";
 
 const getEditPath = (entityType: string, entityId: string | null) => {
   const id = Number(entityId);
@@ -176,43 +168,26 @@ export const AuditTable = () => {
       error={error}
       filters={
         <>
-          <Select
-            value={userId ?? ALL}
-            onValueChange={(next) => setUserId(next === ALL ? undefined : next)}
-          >
-            <SelectTrigger className="bg-card w-44" aria-label="Filter by user">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-card">
-              <SelectItem value={ALL}>All users</SelectItem>
-              {users?.map(({ id, name, email }) => (
-                <SelectItem key={id} value={id}>
-                  {name ?? email}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={entityType ?? ALL}
-            onValueChange={(next) =>
-              setEntityType(next === ALL ? undefined : next)
-            }
-          >
-            <SelectTrigger
-              className="bg-card w-40"
-              aria-label="Filter by entity type"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-card">
-              <SelectItem value={ALL}>All entities</SelectItem>
-              {Object.entries(ENTITY_TYPES).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <FilterSelect
+            label="Filter by user"
+            allLabel="All users"
+            options={(users ?? []).map(({ id, name, email }) => ({
+              value: id,
+              label: name ?? email,
+            }))}
+            value={userId}
+            onChange={setUserId}
+          />
+          <FilterSelect
+            label="Filter by entity type"
+            allLabel="All entities"
+            options={Object.entries(ENTITY_TYPES).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+            value={entityType}
+            onChange={setEntityType}
+          />
         </>
       }
       activeFilters={
