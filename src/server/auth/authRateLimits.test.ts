@@ -29,6 +29,7 @@ import {
   getClientIp,
   limitEmailRequest,
   limitLogin,
+  limitRegistration,
   tooManyAttemptsMessage,
 } from "./authRateLimits";
 
@@ -102,6 +103,23 @@ describe("limitEmailRequest", () => {
     expect((await limitEmailRequest(null, "reset@example.com")).allowed).toBe(
       false,
     );
+  });
+});
+
+describe("limitRegistration", () => {
+  it("shares the per-address email quota across IPs", async () => {
+    await limitEmailRequest(null, "taken@example.com");
+    for (let i = 0; i < 2; i++) {
+      const result = await limitRegistration(
+        `203.0.113.${i}`,
+        "Taken@Example.com",
+      );
+      expect(result.allowed).toBe(true);
+    }
+
+    expect(
+      (await limitRegistration("203.0.113.50", "taken@example.com")).allowed,
+    ).toBe(false);
   });
 });
 
