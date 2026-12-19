@@ -119,6 +119,13 @@ export async function getCuisine(slug: string) {
   return api.public.cuisine.getCuisineBySlug(slug);
 }
 
+/** `since` should be rounded (e.g. to the hour) so callers share cache entries */
+export async function getRecipesPublishedSince(since: string) {
+  "use cache: remote";
+  tagged(recipes);
+  return api.public.recipe.getRecipesPublishedSince(since);
+}
+
 export async function getTotalRecipesCount() {
   "use cache: remote";
   tagged(recipes);

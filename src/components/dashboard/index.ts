@@ -1,6 +1,7 @@
 export { NavigationItemForm, PageForm, RecipeForm } from "./forms";
 export { Header } from "./Header";
 export { MediaLibrary } from "./media/MediaLibrary";
+export { NewsletterOverview } from "./NewsletterOverview";
 export { Sidebar } from "./Sidebar";
 export { SortableNavigation } from "./SortableNavigation";
 export { SummaryStats } from "./SummaryStats";

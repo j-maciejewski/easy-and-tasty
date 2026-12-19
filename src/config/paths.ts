@@ -31,6 +31,7 @@ export enum Path {
   DASHBOARD_TRACKING = "/dashboard/tracking",
   DASHBOARD_EMAIL_TEMPLATES = "/dashboard/emails/templates",
   DASHBOARD_AUDIT = "/dashboard/audit",
+  DASHBOARD_NEWSLETTER = "/dashboard/emails/newsletter",
 }
 
 export const getDashboardRecipePath = (id: number | "new") =>

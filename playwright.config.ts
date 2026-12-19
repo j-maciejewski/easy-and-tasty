@@ -44,6 +44,10 @@ export default defineConfig({
     env: {
       NEXTAUTH_URL: baseURL,
       APP_URL: process.env.APP_URL ?? baseURL,
+      // Emails are printed instead of sent, even when .env points at a real SMTP server.
+      // Validation would reject the empty value in production mode (CI skips it too).
+      SMTP_HOST: "",
+      SKIP_ENV_VALIDATION: "1",
     },
   },
 });

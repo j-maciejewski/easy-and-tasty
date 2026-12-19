@@ -436,6 +436,8 @@ export const seo = createTable("seo", {
 export const configTypeEnum = pgEnum("configTypeEnum", [
   "header_navigation",
   "home_page",
+  "newsletter",
+  "newsletter_broadcast",
 ]);
 
 export const config = createTable("config", {

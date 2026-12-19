@@ -6,7 +6,7 @@ export interface EmailContent {
   html: string;
 }
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
   value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -14,7 +14,7 @@ const escapeHtml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-const renderLayout = (content: string, footer?: string) => `
+export const renderLayout = (content: string, footer?: string) => `
   <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
     <h2>Easy and Tasty</h2>
     ${content}${footer ? `\n    <p style="color: #666; font-size: 12px;">${footer}</p>` : ""}
@@ -42,14 +42,15 @@ export const renderPlainText = (text: string) =>
     )
     .join("\n    ");
 
-/** A one-off message an editor writes from the dashboard; `body` is plain text. */
+/** A one-off message an editor writes from the dashboard; `body` is plain text, `footer` HTML. */
 export const buildCustomEmail = (
   subject: string,
   body: string,
+  footer?: string,
 ): EmailContent => ({
   subject,
   text: body,
-  html: renderLayout(renderPlainText(body)),
+  html: renderLayout(renderPlainText(body), footer),
 });
 
 const buildEmail = (

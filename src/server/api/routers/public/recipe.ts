@@ -580,6 +580,14 @@ export const publicRecipeRouter = createTRPCRouter({
     ctx.db.$count(recipes, isNotNull(recipes.publishedAt)),
   ),
 
+  getRecipesPublishedSince: publicProcedure
+    .input(z.iso.datetime())
+    .query(({ ctx, input: since }) =>
+      getPublishedCards(ctx.db, gte(recipes.publishedAt, new Date(since)))
+        .orderBy(desc(recipes.publishedAt))
+        .limit(MAX_LIST_LIMIT),
+    ),
+
   getRecipesByCategory: category.list,
   getInfiniteRecipesByCategory: category.infinite,
   getRecipesByCategoryCount: category.count,

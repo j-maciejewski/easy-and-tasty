@@ -3,6 +3,7 @@ import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 import {
   authenticatedCommentRouter,
   authenticatedRecipeRouter,
+  authenticatedUserRouter,
 } from "./routers/authenticated";
 import {
   authorizedAnalyticsRouter,
@@ -15,6 +16,7 @@ import {
   authorizedHomeRouter,
   authorizedMediaRouter,
   authorizedNavigationRouter,
+  authorizedNewsletterRouter,
   authorizedRecipeRouter,
   authorizedSeoRouter,
   authorizedUserRouter,
@@ -46,6 +48,7 @@ export const appRouter = createTRPCRouter({
   authenticated: {
     comment: authenticatedCommentRouter,
     recipe: authenticatedRecipeRouter,
+    user: authenticatedUserRouter,
   },
   authorized: {
     category: authorizedCategoryRouter,
@@ -61,6 +64,7 @@ export const appRouter = createTRPCRouter({
     media: authorizedMediaRouter,
     analytics: authorizedAnalyticsRouter,
     audit: authorizedAuditRouter,
+    newsletter: authorizedNewsletterRouter,
   },
 });
 
