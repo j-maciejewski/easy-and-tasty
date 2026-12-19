@@ -44,10 +44,12 @@ function scaleLeadingText(children: ReactNode): ReactNode {
 }
 
 // A visually hidden checkbox lets readers tick off what they've gathered
-// without shipping any client code.
+// without shipping any client code. The strike is a background on the inline
+// label so it can be drawn across every wrapped line; a loose list's block
+// paragraph can't carry it, so that falls back to a plain line-through.
 const IngredientItem = ({ children, ...props }: React.ComponentProps<"li">) => (
   <li {...props}>
-    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm has-checked:line-through has-focus-visible:ring-2 motion-safe:transition-colors print:has-checked:text-inherit print:has-checked:no-underline">
+    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm bg-[linear-gradient(currentColor,currentColor)] box-decoration-clone bg-size-[0%_2px] bg-position-[0_55%] bg-no-repeat has-checked:bg-size-[100%_2px] has-focus-visible:ring-2 motion-safe:transition-[color,background-size] motion-safe:duration-300 print:bg-none print:has-checked:text-inherit has-checked:[&_p]:line-through print:has-checked:[&_p]:no-underline">
       <input type="checkbox" className="sr-only" />
       {scaleLeadingText(children)}
     </label>
