@@ -1,7 +1,12 @@
 import { ServiceWorkerRegistration } from "@/components/app";
 import { TooltipProvider } from "@/components/ui";
-import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/consts";
-import { NextAuthProvider } from "@/context";
+import {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_THEME_COLOR,
+  APP_THEME_COLOR_DARK,
+} from "@/consts";
+import { NextAuthProvider, ThemeProvider, ThemeScript } from "@/context";
 import { env } from "@/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";
@@ -39,7 +44,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: APP_THEME_COLOR,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: APP_THEME_COLOR },
+    { media: "(prefers-color-scheme: dark)", color: APP_THEME_COLOR_DARK },
+  ],
 };
 
 export default function ({ children }: React.PropsWithChildren) {
@@ -49,15 +57,20 @@ export default function ({ children }: React.PropsWithChildren) {
       className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="overflow-x-hidden!">
-        <NextAuthProvider refetchOnWindowFocus={false}>
-          <TRPCReactProvider>
-            <TooltipProvider delayDuration={300} disableHoverableContent>
-              {children}
-              <ServiceWorkerRegistration />
-            </TooltipProvider>
-          </TRPCReactProvider>
-        </NextAuthProvider>
+        <ThemeProvider>
+          <NextAuthProvider refetchOnWindowFocus={false}>
+            <TRPCReactProvider>
+              <TooltipProvider delayDuration={300} disableHoverableContent>
+                {children}
+                <ServiceWorkerRegistration />
+              </TooltipProvider>
+            </TRPCReactProvider>
+          </NextAuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

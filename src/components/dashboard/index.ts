@@ -5,7 +5,6 @@ export { Sidebar } from "./Sidebar";
 export { SortableNavigation } from "./SortableNavigation";
 export { SummaryStats } from "./SummaryStats";
 export { EntityStats } from "./stats";
-export { ToggleThemeButton } from "./ToggleThemeButton";
 export { TrackingStats } from "./TrackingStats";
 export {
   ArticlesTable,
