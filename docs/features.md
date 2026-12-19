@@ -4,7 +4,7 @@
 
 - 🔐 Authentication with NextAuth.js (email/password and Google), with email confirmation and password reset (resetting a password signs out every other session; sign-up never reveals whether an email is registered)
 - 📱 Responsive design for all devices
-- 🎨 Dark/Light theme support
+- 🎨 Light, dark and system themes on the site and dashboard, applied before first paint (print stays light)
 - 🍲 Recipe pages with ratings, comments, bookmarks, sharing, a print view and tappable ingredients to tick off
 - 👩‍🍳 Cook mode: one step at a time, servings scaling, step timers, and the screen kept awake
 - 📶 Installable PWA with offline access to pages already visited
