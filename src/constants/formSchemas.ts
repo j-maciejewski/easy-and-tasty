@@ -13,6 +13,8 @@ export const FIELD_LIMITS = {
   description: 1024,
   shortDescription: 256,
   recipeContent: 8192,
+  emailSubject: 256,
+  emailBody: 5000,
 };
 
 const INT32_MAX = 2_147_483_647;
@@ -132,4 +134,20 @@ export const seoFormSchema = z.object({
   title: titleSchema,
   description: descriptionSchema(FIELD_LIMITS.shortDescription),
   image: imageSchema,
+});
+
+export const userEmailFormSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1, { message: "Subject is required." })
+    .max(
+      FIELD_LIMITS.emailSubject,
+      maxMessage("Subject", FIELD_LIMITS.emailSubject),
+    ),
+  body: z
+    .string()
+    .trim()
+    .min(1, { message: "Message is required." })
+    .max(FIELD_LIMITS.emailBody, maxMessage("Message", FIELD_LIMITS.emailBody)),
 });

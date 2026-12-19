@@ -3,7 +3,11 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { use, useState } from "react";
 
-import { GenericConfirmModal } from "@/components/dashboard/modals";
+import { UserEmailForm } from "@/components/dashboard/forms";
+import {
+  GenericConfirmModal,
+  GenericModal,
+} from "@/components/dashboard/modals";
 import {
   Badge,
   Button,
@@ -36,7 +40,7 @@ import {
 
 type UserModalAction =
   | {
-      type: "role" | "delete";
+      type: "role" | "delete" | "email";
       user: { id: string; name: string | null; role: "viewer" | "editor" };
     }
   | { type: "deleteStale"; olderThanDays: number };
@@ -78,6 +82,7 @@ export const UsersTable = () => {
     handleDeleteUser,
     handleResendVerification,
     handleDeleteStaleUnverified,
+    handleSendEmail,
   } = useUsersActions();
 
   useSyncTotalItems(users?.pagination?.hitsCount, { trigger: users });
@@ -151,6 +156,11 @@ export const UsersTable = () => {
                 label: role === "editor" ? "Make viewer" : "Make editor",
                 onClick: () =>
                   setAction({ type: "role", user: { id, name, role } }),
+              },
+              {
+                label: "Send email",
+                onClick: () =>
+                  setAction({ type: "email", user: { id, name, role } }),
               },
               {
                 label: "Delete user",
@@ -240,6 +250,21 @@ export const UsersTable = () => {
             );
         }}
       />
+
+      {action?.type === "email" && (
+        <GenericModal
+          title={`Email ${actionUserName}`}
+          open
+          handleClose={clearAction}
+          content={
+            <UserEmailForm
+              onSubmit={(values) =>
+                handleSendEmail(action.user, values, clearAction)
+              }
+            />
+          }
+        />
+      )}
 
       <GenericConfirmModal
         open={action?.type === "delete"}

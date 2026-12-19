@@ -2,9 +2,11 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 
+import { userEmailFormSchema } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
 import {
   countAll,
+  type Database,
   direction,
   orderInput,
   pageInput,
@@ -17,7 +19,9 @@ import {
   limitEmailRequest,
   tooManyAttemptsMessage,
 } from "@/server/auth/authRateLimits";
-import { sendVerificationEmail } from "@/server/auth/email";
+import { sendEmail, sendVerificationEmail } from "@/server/auth/email";
+import { buildCustomEmail } from "@/server/auth/emailTemplates";
+import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
 import {
   createToken,
   getIdentifier,
@@ -52,7 +56,13 @@ const sortableColumns = {
   updatedAt: users.updatedAt,
 };
 
-const getTargetUser = async (tx: Transaction, id: string) => {
+const customEmailsByEditor = createRateLimiter({
+  name: "customEmailByEditor",
+  limit: 20,
+  windowMs: 60 * 60 * 1000,
+});
+
+const getTargetUser = async (tx: Database | Transaction, id: string) => {
   const [user] = await tx
     .select({ id: users.id, role: users.role, email: users.email })
     .from(users)
@@ -233,6 +243,26 @@ export const authorizedUserRouter = createTRPCRouter({
           .update(users)
           .set({ role: input.role, updatedAt: new Date() })
           .where(eq(users.id, input.id));
+      });
+    }),
+
+  // Takes a user id, never an address, so the dashboard can't relay mail to arbitrary inboxes
+  sendEmail: authorizedProcedure
+    .input(userEmailFormSchema.extend({ id: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      const user = await getTargetUser(ctx.db, input.id);
+
+      const result = await consumeAll([[customEmailsByEditor, ctx.user.id]]);
+      if (!result.allowed) {
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message: tooManyAttemptsMessage(result.retryAfterMs),
+        });
+      }
+
+      await sendEmail({
+        to: user.email,
+        ...buildCustomEmail(input.subject, input.body),
       });
     }),
 
