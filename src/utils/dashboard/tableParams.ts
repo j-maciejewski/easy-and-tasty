@@ -120,6 +120,16 @@ export const getEmailsTableInput = (
   status: state.emailStatus,
 });
 
+export const getAuditTableInput = (
+  state: TableState & { userId?: string; entityType?: string },
+) => ({
+  page: state.pagination.currentPage,
+  limit: state.pagination.itemsPerPage,
+  query: state.query,
+  userId: state.userId,
+  entityType: state.entityType,
+});
+
 export const parseTableState = (searchParams: SearchParamsLike) => {
   const { itemsPerPage, currentPage, sortKey, sortOrder, query } =
     parseTableParams(searchParams);
@@ -132,5 +142,7 @@ export const parseTableState = (searchParams: SearchParamsLike) => {
     view: parseUserView(searchParams.get("view")),
     emailType: parseEmailType(searchParams.get("type")),
     emailStatus: parseEmailStatus(searchParams.get("status")),
+    userId: searchParams.get("user") || undefined,
+    entityType: searchParams.get("entity") || undefined,
   };
 };

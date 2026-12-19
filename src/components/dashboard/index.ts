@@ -8,6 +8,7 @@ export { EntityStats } from "./stats";
 export { TrackingStats } from "./TrackingStats";
 export {
   ArticlesTable,
+  AuditTable,
   CategoriesTable,
   CommentsTable,
   CuisinesTable,

@@ -304,6 +304,30 @@ export type EventMeta = {
   utmCampaign?: string;
 };
 
+export const audit_log = createTable(
+  "audit_log",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    action: varchar("action", { length: 128 }).notNull(),
+    entityType: varchar("entity_type", { length: 32 }).notNull(),
+    entityId: varchar("entity_id", { length: 128 }),
+    summary: jsonb("summary").$type<AuditSummary>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (entry) => [
+    index("audit_log_created_at_idx").on(entry.createdAt),
+    index("audit_log_user_idx").on(entry.userId, entry.createdAt),
+    index("audit_log_entity_idx").on(entry.entityType, entry.createdAt),
+  ],
+);
+
+export type AuditSummary = Record<string, string | number | number[]>;
+
 export const recipe_categories = createTable(
   "recipe_category",
   {

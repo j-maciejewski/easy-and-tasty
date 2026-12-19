@@ -189,4 +189,85 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(page.getByText("Email sent to Marcella Huels.")).toBeVisible();
     await expect(dialog).toBeHidden();
   });
+
+  test("editor actions show up in the audit log", async ({ page }) => {
+    // Five dashboard round trips before the checks.
+    test.slow();
+    const title = unique("E2E Audited Soup");
+    await createRecipe(page, title);
+    const recipePath = new URL(page.url()).pathname;
+    const recipeId = recipePath.split("/").pop();
+
+    await page
+      .getByRole("textbox", { name: "Description" })
+      .fill("Audited smoked paprika.");
+    await page.getByRole("button", { name: "Save changes" }).press("Enter");
+    await expect(page.getByText("Recipe was modified.")).toBeVisible();
+
+    await openRowMenu(page, "recipes", title);
+    await page.getByRole("menuitem", { name: "Unpublish Recipe" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Unpublish" })
+      .click();
+    await expect(page.getByText("Recipe was unpublished.")).toBeVisible();
+
+    const category = unique("E2E Audited Category");
+    await page.goto("/dashboard/categories");
+    await page.getByRole("button", { name: "New" }).click();
+    const dialog = page.getByRole("dialog", { name: "New category" });
+    await dialog.getByRole("textbox", { name: "Name" }).fill(category);
+    await dialog
+      .getByRole("textbox", { name: "Description" })
+      .fill("Audited category description.");
+    await dialog.getByRole("button", { name: "Create category" }).click();
+    await expect(page.getByText("Category was added.")).toBeVisible();
+
+    // Other specs write in parallel, so show plenty of rows.
+    await page.goto("/dashboard/audit?entity=recipe&limit=100");
+    const main = page.getByRole("main");
+    const recipeLink = { name: `Recipe "${title}"` };
+    for (const action of ["recipe.addRecipe", "recipe.editRecipe"]) {
+      const row = main
+        .getByRole("row")
+        .filter({ hasText: action })
+        .filter({ has: page.getByRole("link", recipeLink) });
+      await expect(row).toHaveCount(1);
+      await expect(row).toContainText("Allen Brown");
+      await expect(row.getByRole("link", recipeLink)).toHaveAttribute(
+        "href",
+        recipePath,
+      );
+    }
+    const unpublished = main
+      .getByRole("row")
+      .filter({ hasText: "recipe.unpublishRecipe" })
+      .filter({ hasText: `Recipe #${recipeId}` });
+    await expect(unpublished).toHaveCount(1);
+    await expect(unpublished).toContainText("Allen Brown");
+    await expect(
+      unpublished.getByRole("link", { name: `Recipe #${recipeId}` }),
+    ).toHaveAttribute("href", recipePath);
+
+    // Bodies and descriptions never reach the log.
+    const expectNoContent = async () => {
+      for (const text of [
+        "200 g red lentils",
+        "A quick red lentil soup.",
+        "Audited smoked paprika.",
+        "Audited category description.",
+      ])
+        await expect(main.getByText(text)).toHaveCount(0);
+    };
+    await expectNoContent();
+
+    await page.goto("/dashboard/audit?entity=category&limit=100");
+    const categoryRow = main
+      .getByRole("row")
+      .filter({ hasText: `Category "${category}"` });
+    await expect(categoryRow).toContainText("category.addCategory");
+    await expect(categoryRow).toContainText("Allen Brown");
+    await expect(categoryRow.getByRole("link")).toHaveCount(0);
+    await expectNoContent();
+  });
 });

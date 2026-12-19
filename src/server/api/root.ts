@@ -7,6 +7,7 @@ import {
 import {
   authorizedAnalyticsRouter,
   authorizedArticleRouter,
+  authorizedAuditRouter,
   authorizedCategoryRouter,
   authorizedCommentRouter,
   authorizedCuisineRouter,
@@ -59,6 +60,7 @@ export const appRouter = createTRPCRouter({
     seo: authorizedSeoRouter,
     media: authorizedMediaRouter,
     analytics: authorizedAnalyticsRouter,
+    audit: authorizedAuditRouter,
   },
 });
 

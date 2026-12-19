@@ -5,6 +5,7 @@ export {
 export {
   type MediaFilter,
   matchesStatus,
+  useAuditFilters,
   useCommentTypeFilter,
   useEmailFilters,
   useMediaFilter,
@@ -16,6 +17,7 @@ export {
   EMAIL_STATUSES,
   EMAIL_TYPES,
   getArticlesTableInput,
+  getAuditTableInput,
   getCommentsTableInput,
   getEmailsTableInput,
   getRecipesTableInput,
