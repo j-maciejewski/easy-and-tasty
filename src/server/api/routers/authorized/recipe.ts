@@ -352,12 +352,32 @@ export const authorizedRecipeRouter = createTRPCRouter({
         page: z.number().optional().default(1),
         limit: z.number().max(100).optional().default(10),
         status: statusInput,
+        categoryId: z.number().int().positive().optional(),
+        cuisineId: z.number().int().positive().optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
       const where = and(
         ilike(recipes.title, `%${input.title ?? ""}%`),
         statusFilter(recipes.publishedAt, input.status),
+        input.categoryId === undefined
+          ? undefined
+          : inArray(
+              recipes.id,
+              ctx.db
+                .select({ id: recipe_categories.recipeId })
+                .from(recipe_categories)
+                .where(eq(recipe_categories.categoryId, input.categoryId)),
+            ),
+        input.cuisineId === undefined
+          ? undefined
+          : inArray(
+              recipes.id,
+              ctx.db
+                .select({ id: recipe_cuisines.recipeId })
+                .from(recipe_cuisines)
+                .where(eq(recipe_cuisines.cuisineId, input.cuisineId)),
+            ),
       );
 
       const [results, totalResults] = await Promise.all([

@@ -39,7 +39,8 @@ export const statusColumn: TableColumn<{ publishedAt: unknown }> = {
   render: ({ publishedAt }) => <StatusBadge isPublished={!!publishedAt} />,
 };
 
-export const usePublishableTable = () => {
+/** `filterDeps`: extra filter values whose change clears the row selection. */
+export const usePublishableTable = (filterDeps: unknown[] = []) => {
   const search = useDebouncedSearchQuery();
   const statusFilter = useStatusFilter();
   const modal = useModalAction<ModalAction>();
@@ -51,6 +52,7 @@ export const usePublishableTable = () => {
     sort.order,
     search.debouncedQuery,
     statusFilter.status,
+    ...filterDeps,
   ]);
 
   return { search, ...statusFilter, ...modal, sort, pagination, selection };
@@ -79,6 +81,13 @@ interface PublishableTableProps<T extends PublishableRow> {
   /** Bulk actions shown between "Unpublish" and "Delete". */
   bulkActions?: BulkAction[];
   toolbarActions?: ReactNode;
+  /** Filters shown after the status filter. */
+  extraFilters?: {
+    controls: ReactNode;
+    active: ReactNode;
+    isActive: boolean;
+    clear: () => void;
+  };
   deleteDescriptions?: { single: string; bulk: string };
   renderForm?: (id: number | undefined, onSubmit: () => void) => ReactNode;
   children?: ReactNode;
@@ -101,6 +110,7 @@ export const PublishableTable = <T extends PublishableRow>({
   rowActions,
   bulkActions = [],
   toolbarActions,
+  extraFilters,
   deleteDescriptions = { single: UNDOABLE, bulk: UNDOABLE },
   renderForm,
   children,
@@ -112,6 +122,7 @@ export const PublishableTable = <T extends PublishableRow>({
   const add = onAdd ?? (() => setAction({ type: "add" }));
   const edit = onEdit ?? ((id: number) => setAction({ type: "edit", id }));
   const count = selectedKeys.length;
+  const isFiltered = !!status || !!extraFilters?.isActive;
 
   const allColumns: TableColumn<T>[] = [
     ...columns,
@@ -172,7 +183,12 @@ export const PublishableTable = <T extends PublishableRow>({
       searchPlaceholder={`Search ${plural}`}
       storageKey={plural}
       error={error}
-      filters={<StatusFilter value={status} onChange={setStatus} />}
+      filters={
+        <>
+          <StatusFilter value={status} onChange={setStatus} />
+          {extraFilters?.controls}
+        </>
+      }
       actions={
         <>
           {toolbarActions}
@@ -180,14 +196,17 @@ export const PublishableTable = <T extends PublishableRow>({
         </>
       }
       activeFilters={
-        status && (
-          <ActiveFilter
-            content={
-              <>Status: {status === "published" ? "Published" : "Draft"}</>
-            }
-            onClear={clearStatus}
-          />
-        )
+        <>
+          {status && (
+            <ActiveFilter
+              content={
+                <>Status: {status === "published" ? "Published" : "Draft"}</>
+              }
+              onClear={clearStatus}
+            />
+          )}
+          {extraFilters?.active}
+        </>
       }
       isLoading={isLoading}
       isFetching={isFetching}
@@ -199,11 +218,12 @@ export const PublishableTable = <T extends PublishableRow>({
       emptyState={getTableEmptyState({
         entity: noun,
         entityPlural: plural,
-        isFiltered: !!search.debouncedQuery || !!status,
-        hasQuery: !!search.debouncedQuery && !status,
+        isFiltered: !!search.debouncedQuery || isFiltered,
+        hasQuery: !!search.debouncedQuery && !isFiltered,
         onClear: () => {
           search.clearQuery();
           clearStatus();
+          extraFilters?.clear();
         },
         onAdd: add,
       })}

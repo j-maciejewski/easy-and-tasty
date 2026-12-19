@@ -8,6 +8,7 @@ import {
   getUsersTableInput,
   MAX_ITEMS_PER_PAGE,
   parseCommentType,
+  parseId,
   parseStatus,
   parseTableParams,
   parseTableState,
@@ -15,6 +16,24 @@ import {
 } from "./tableParams";
 
 const params = (query = "") => new URLSearchParams(query);
+
+describe("parseId", () => {
+  it("accepts only positive integers", () => {
+    expect(parseId("3")).toBe(3);
+    expect(parseId("0")).toBeUndefined();
+    expect(parseId("1.5")).toBeUndefined();
+    expect(parseId("abc")).toBeUndefined();
+    expect(parseId(null)).toBeUndefined();
+  });
+
+  it("feeds recipe taxonomy filters from the URL", () => {
+    const state = parseTableState(params("category=4&cuisine=x"));
+    expect(getRecipesTableInput(state)).toMatchObject({
+      categoryId: 4,
+      cuisineId: undefined,
+    });
+  });
+});
 
 describe("parseStatus", () => {
   it("accepts only known statuses", () => {

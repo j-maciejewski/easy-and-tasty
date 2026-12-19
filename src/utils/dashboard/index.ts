@@ -9,6 +9,7 @@ export {
   useCommentTypeFilter,
   useEmailFilters,
   useMediaFilter,
+  useRecipeTaxonomyFilters,
   useStatusFilter,
   useUserViewFilter,
 } from "./searchParamFilters";

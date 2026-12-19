@@ -43,6 +43,12 @@ const parsePositiveInt = (value: string | null, fallback: number) => {
   return value && Number.isInteger(number) && number > 0 ? number : fallback;
 };
 
+// Taxonomy ids from the URL; anything but a positive integer means "no filter".
+export const parseId = (value: string | null | undefined) => {
+  const id = Number(value);
+  return value && Number.isInteger(id) && id > 0 ? id : undefined;
+};
+
 const parseSortOrder = (value: string | null): SortOrder =>
   value === "desc" ? "desc" : "asc";
 
@@ -83,10 +89,14 @@ const getBaseTableInput = ({ sort, pagination }: TableState) => ({
   limit: pagination.itemsPerPage,
 });
 
-export const getRecipesTableInput = (state: StatusTableState) => ({
+export const getRecipesTableInput = (
+  state: StatusTableState & { categoryId?: number; cuisineId?: number },
+) => ({
   ...getBaseTableInput(state),
   title: state.query,
   status: state.status,
+  categoryId: state.categoryId,
+  cuisineId: state.cuisineId,
 });
 
 export const getArticlesTableInput = (state: StatusTableState) => ({
@@ -144,5 +154,7 @@ export const parseTableState = (searchParams: SearchParamsLike) => {
     emailStatus: parseEmailStatus(searchParams.get("status")),
     userId: searchParams.get("user") || undefined,
     entityType: searchParams.get("entity") || undefined,
+    categoryId: parseId(searchParams.get("category")),
+    cuisineId: parseId(searchParams.get("cuisine")),
   };
 };
