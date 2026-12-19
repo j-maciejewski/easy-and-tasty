@@ -23,6 +23,7 @@ export enum Path {
   DASHBOARD_CUISINES = "/dashboard/cuisines",
   DASHBOARD_CATEGORIES = "/dashboard/categories",
   DASHBOARD_USERS = "/dashboard/users",
+  DASHBOARD_EMAILS = "/dashboard/emails",
   DASHBOARD_ARTICLES = "/dashboard/articles",
   DASHBOARD_NAVIGATION = "/dashboard/navigation",
   DASHBOARD_COMMENTS = "/dashboard/comments",

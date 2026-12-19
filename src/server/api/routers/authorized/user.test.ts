@@ -56,7 +56,11 @@ describe("authorized.user.sendEmail", () => {
 
     expect(sendEmail).toHaveBeenCalledTimes(1);
     const email = sendEmail.mock.calls[0]?.[0];
-    expect(email).toMatchObject({ to: recipient.email, subject: "Hi" });
+    expect(email).toMatchObject({
+      type: "custom",
+      to: recipient.email,
+      subject: "Hi",
+    });
     expect(email.html).toContain("&lt;script&gt;x&lt;/script&gt;");
     expect(email.html).not.toContain("<script>");
   });

@@ -4,6 +4,7 @@ import { connectDb } from "./db";
 import { EDITOR, EDITOR_STORAGE_STATE } from "./fixtures";
 
 const USERS = '"easy-and-tasty_user"';
+const EMAIL_LOG = '"easy-and-tasty_email_log"';
 
 test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
   test.use({ storageState: EDITOR_STORAGE_STATE });
@@ -128,11 +129,13 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
     );
   });
 
+  // Both test sends below share the editor's limit of 5 per 15 minutes
+  const resetTestEmailLimit = () => sql`
+    delete from "easy-and-tasty_rate_limit"
+    where key = 'testEmailByUser:' || (select id from ${sql.unsafe(USERS)} where email = ${EDITOR.email})`;
+
   test("an editor can send a test email to themselves", async ({ page }) => {
-    // The per-user limit would otherwise fail repeated local runs
-    await sql`
-      delete from "easy-and-tasty_rate_limit"
-      where key = 'testEmailByUser:' || (select id from ${sql.unsafe(USERS)} where email = ${EDITOR.email})`;
+    await resetTestEmailLimit();
 
     await page.goto("/dashboard/emails/templates");
     await page.getByRole("tab", { name: "Password reset" }).click();
@@ -143,5 +146,39 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
     await expect(
       page.getByText(`Test email sent to ${EDITOR.email}.`),
     ).toBeVisible();
+  });
+
+  test("a test email is logged as skipped without SMTP", async ({ page }) => {
+    await resetTestEmailLimit();
+    const [{ now } = { now: null }] = await sql`select now()`;
+
+    await page.goto("/dashboard/emails/templates");
+    await page.getByRole("tab", { name: "Email verification" }).click();
+    await page
+      .getByRole("tabpanel", { name: "Email verification" })
+      .getByRole("button", { name: "Send test to me" })
+      .click();
+    await expect(
+      page.getByText(`Test email sent to ${EDITOR.email}.`),
+    ).toBeVisible();
+
+    // By subject, so the password reset test send above can't satisfy this
+    await expect
+      .poll(async () => {
+        const rows = await sql`
+          select status from ${sql.unsafe(EMAIL_LOG)}
+          where type = 'test' and subject = '[Test] Confirm your email'
+            and lower(recipient) = lower(${EDITOR.email}) and created_at >= ${now}`;
+        return rows.map((row) => row.status);
+      })
+      .toEqual(["skipped"]);
+
+    await page.goto(
+      `/dashboard/emails?type=test&q=${encodeURIComponent(EDITOR.email)}`,
+    );
+    await expect(
+      page.getByRole("cell", { name: "t***@mail.com", exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText(EDITOR.email, { exact: true })).toHaveCount(0);
   });
 });

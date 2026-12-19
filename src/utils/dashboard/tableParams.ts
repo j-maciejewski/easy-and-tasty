@@ -3,10 +3,32 @@ export type CommentType = "recipe" | "article";
 export type SortOrder = "asc" | "desc";
 export type UserView = "all" | "verified" | "unverified";
 
+// Mirror emailTypeEnum / emailStatusEnum in the db schema (kept out of client bundles).
+export const EMAIL_TYPES = [
+  "verification",
+  "account-exists",
+  "password-reset",
+  "test",
+  "custom",
+  "newsletter",
+  "broadcast",
+] as const;
+export const EMAIL_STATUSES = ["sent", "failed", "skipped"] as const;
+type EmailType = (typeof EMAIL_TYPES)[number];
+type EmailStatus = (typeof EMAIL_STATUSES)[number];
+
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
 export const parseStatus = (value: string | null): PublishStatus | undefined =>
   value === "published" || value === "draft" ? value : undefined;
+
+const parseOneOf =
+  <T extends string>(values: readonly T[]) =>
+  (value: string | null): T | undefined =>
+    values.find((item) => item === value);
+
+export const parseEmailType = parseOneOf(EMAIL_TYPES);
+export const parseEmailStatus = parseOneOf(EMAIL_STATUSES);
 
 export const parseCommentType = (value: string | null): CommentType =>
   value === "article" ? "article" : "recipe";
@@ -86,6 +108,18 @@ export const getUsersTableInput = (state: TableState & { view: UserView }) => ({
   verified: state.view === "all" ? undefined : state.view === "verified",
 });
 
+export const getEmailsTableInput = (
+  state: TableState & {
+    emailType: EmailType | undefined;
+    emailStatus: EmailStatus | undefined;
+  },
+) => ({
+  ...getBaseTableInput(state),
+  email: state.query || undefined,
+  type: state.emailType,
+  status: state.emailStatus,
+});
+
 export const parseTableState = (searchParams: SearchParamsLike) => {
   const { itemsPerPage, currentPage, sortKey, sortOrder, query } =
     parseTableParams(searchParams);
@@ -96,5 +130,7 @@ export const parseTableState = (searchParams: SearchParamsLike) => {
     status: parseStatus(searchParams.get("status")),
     type: parseCommentType(searchParams.get("type")),
     view: parseUserView(searchParams.get("view")),
+    emailType: parseEmailType(searchParams.get("type")),
+    emailStatus: parseEmailStatus(searchParams.get("status")),
   };
 };

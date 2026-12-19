@@ -6,6 +6,8 @@ import {
   type CommentType,
   type PublishStatus,
   parseCommentType,
+  parseEmailStatus,
+  parseEmailType,
   parseStatus,
   parseUserView,
   type UserView,
@@ -67,6 +69,27 @@ export const useUserViewFilter = () => {
     "all",
   );
   return { view, setView };
+};
+
+export const useEmailFilters = () => {
+  const [emailType, setEmailType, clearEmailType] = useSearchParamFilter(
+    "type",
+    parseEmailType,
+    undefined,
+  );
+  const [emailStatus, setEmailStatus, clearEmailStatus] = useSearchParamFilter(
+    "status",
+    parseEmailStatus,
+    undefined,
+  );
+  return {
+    emailType,
+    setEmailType,
+    clearEmailType,
+    emailStatus,
+    setEmailStatus,
+    clearEmailStatus,
+  };
 };
 
 const parseMediaFilter = (value: string | null): MediaFilter =>

@@ -14,6 +14,7 @@ import {
   articles,
   categories,
   cuisines,
+  emailLog,
   recipe_categories,
   recipe_cuisines,
   recipes,
@@ -71,6 +72,33 @@ export const seed = async () => {
         .values(RECIPE_CATEGORIES)
         .onConflictDoNothing();
       await tx.insert(articles).values(ARTICLES).onConflictDoNothing();
+      await tx
+        .insert(emailLog)
+        .values([
+          {
+            id: 1,
+            type: "verification",
+            recipient: "seed.reader@mail.com",
+            subject: "Confirm your email",
+            status: "sent",
+          },
+          {
+            id: 2,
+            type: "password-reset",
+            recipient: "seed.reader@mail.com",
+            subject: "Reset your password",
+            status: "failed",
+            error: "550 <seed.reader@mail.com>: mailbox unavailable",
+          },
+          {
+            id: 3,
+            type: "account-exists",
+            recipient: "seed.other@mail.com",
+            subject: "You already have an account",
+            status: "skipped",
+          },
+        ])
+        .onConflictDoNothing();
 
       // Explicit ids leave the serial sequences behind, so the next insert would collide
       for (const table of [
@@ -80,6 +108,7 @@ export const seed = async () => {
         recipe_cuisines,
         recipe_categories,
         articles,
+        emailLog,
       ]) {
         await tx.execute(
           sql`select setval(pg_get_serial_sequence(${`"${getTableName(table)}"`}, 'id'), coalesce(max(id), 1)) from ${table}`,

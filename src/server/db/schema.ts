@@ -425,6 +425,42 @@ export const rateLimits = createTable("rate_limit", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
+export const emailTypeEnum = pgEnum("email_type", [
+  "verification",
+  "account-exists",
+  "password-reset",
+  "test",
+  "custom",
+  "newsletter",
+  "broadcast",
+]);
+
+// skipped = SMTP isn't configured, so the email was only printed to the console
+export const emailStatusEnum = pgEnum("email_status", [
+  "sent",
+  "failed",
+  "skipped",
+]);
+
+export const emailLog = createTable(
+  "email_log",
+  {
+    id: serial("id").primaryKey(),
+    type: emailTypeEnum("type").notNull(),
+    recipient: varchar("recipient", { length: 256 }).notNull(),
+    subject: varchar("subject", { length: 256 }).notNull(),
+    status: emailStatusEnum("status").notNull(),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (log) => [
+    index("email_log_created_at_idx").on(log.createdAt),
+    index("email_log_recipient_lower_idx").on(sql`lower(${log.recipient})`),
+  ],
+);
+
 export const accounts = createTable(
   "account",
   {
