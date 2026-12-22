@@ -1,39 +1,42 @@
 # Easy and Tasty — agent guide
 
-Recipe site + admin dashboard. Next.js 16 (app router, `reactCompiler: true`), tRPC v11, drizzle + Postgres, next-auth v4 (JWT sessions; revoked on password reset or user deletion via `users.password_changed_at`), UploadThing, shadcn/ui (radix-ui), Tailwind v4, biome, bun. Deployed on Vercel (serverless, many instances).
+Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Components), tRPC v11, drizzle + Postgres, next-auth v4 (JWT; revoked through `users.password_changed_at`), UploadThing, shadcn/ui, Tailwind v4, biome, bun. Runs on Vercel serverless: many instances, so shared state (rate limits, locks) lives in Postgres, never in module variables.
 
 ## Commands
-- New worktree or checkout: `scripts/agent/setup.sh` (deps, `.env`, the shared local Docker DB, schema + seed) in one call. Don't set these up by hand.
-- Verify: `scripts/agent/verify.sh` (typecheck, lint, test, knip; `--build` adds the build) prints `ok <step>` or only the failure's tail. Prefer it to running the steps one by one.
-- Verify a change (same as CI): `bun run typecheck && bun run lint && bun run test && bun run knip`. `bun run build` only when routes/caching/config changed. Use `bun run test`, not `bun test` (that runs Bun's own runner instead of vitest).
-- Bundle size: `bun run analyze [route…]` builds with Turbopack's analyzer and prints initial client JS per route (framework vs app + deps, top owners). Run it before and after changes that add client code.
-- Format/fix: `bunx biome check --write <paths>`. Lint only covers `./src`. A lefthook pre-commit hook (installed by `bun install`) runs it on staged `src/` files.
-- e2e: `bun run build && bunx playwright test`, against the local Docker DB (`bun db:up`). Needs `DATABASE_URL=postgres://postgres:postgres@localhost:5432/easy_and_tasty`; never run against a remote DB.
-  - Tiers, CI checks, skips, deploys and production migrations: `docs/ci-and-deploys.md`. Read it before touching workflows, e2e tags or migrations.
-- DB: `db:setup`, `db:seed`, `db:reset`, `db:push` are guarded to localhost (CI runs `drizzle-kit push` directly). `db:migrate:prod` is the production path.
+- Fresh checkout or worktree: `scripts/agent/setup.sh` (deps, `.env`, shared local Docker DB, migrations, seed).
+- Verify: `scripts/agent/verify.sh` prints `ok <step>` or the failure's tail. Add `--build` when routes, caching, config or client JS change.
+- Unit tests: `bun run test [file]` (`bun test` is Bun's own runner). They sit next to code as `*.test.ts`; files importing `server-only` can't be tested, so put logic in a sibling file without it.
+- Format: `bunx biome check --write <paths>`.
+- Client JS changed: compare `bun run analyze [route…]` before and after.
+- e2e: `bun run build && bunx playwright test <spec>`, local DB only.
+- Schema: edit `schema.ts`, then `bun db:generate`; never hand-edit `drizzle/meta`. Production applies migrations on deploy while the old code still serves, so add in one PR and drop in a later one.
+
+## Read before touching
+- Workflows, e2e tags, migrations, deploys: `docs/ci-and-deploys.md`.
+- Local DB problems, seeding, pulling production content: `docs/local-database.md`.
+- Any Next API: `rg` it in `node_modules/next/dist/docs/` and read only that section. Next 16 differs from what you remember.
 
 ## Where things are
-- `src/app/(app)` public pages; `src/app/(dashboard)/dashboard` admin; `src/app/api` (auth, trpc, upload, preview, cron).
-- `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / editor. Shared helpers: `src/server/api/helpers.ts`; recipe+article admin procedures: `authorized/contentAdmin.ts`; category+cuisine routers are built by `{authorized,public}/taxonomy.ts`.
-- `src/server/db/schema.ts` tables (prefix `easy-and-tasty_`); migrations in `drizzle/` (never hand-edit snapshots). Production builds apply pending migrations before `next build` (never Preview), so they must stay compatible with the code currently deployed. How: `docs/ci-and-deploys.md`.
-- Cache Components is on (`cacheComponents` in `next.config.js`): no route segment configs (`dynamic`, `revalidate`); request data (`searchParams`, `cookies()`, session) must sit inside `<Suspense>`, and render-time `new Date()` needs `use cache` or Suspense. Cached server reads: `src/lib/data.ts` (`"use cache: remote"` functions with `cacheTag` from `src/lib/cacheTags.ts` and the `content` cacheLife profile); invalidate via `src/server/revalidate.ts`. Partial Prefetching is on: the public `[slug]` routes set `ensureStatic = "navigation"` so unknown slugs still answer 404, which means they can't read request data. Editor previews therefore live at `/preview/<type>/<token>` (rendered per request, noindex); old `?preview=` links are redirected there by `src/proxy.ts`.
-- Dashboard tables: `src/components/dashboard/tables/shared/{TableShell,PublishableTable,TaxonomyTable}`; per-entity actions from `src/utils/dashboard/createPublishableActions.ts`.
-- Forms: zod schemas in `src/constants/formSchemas.ts`; shared fields in `src/components/dashboard/forms/shared/`. Page/home sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
-- Global ambient types (Recipe, Category, Session…) in `src/types/global.ts` (a knip entry in `knip.json`, since nothing imports it).
-- Unit tests sit next to code as `*.test.ts` (vitest; files importing `server-only` can't be tested directly).
+- `src/app/(app)` public, `src/app/(dashboard)/dashboard` admin, `src/app/api` routes.
+- `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / editor. Shared: `helpers.ts` one level up; `authorized/contentAdmin.ts` (recipe + article admin); `{authorized,public}/taxonomy.ts` (build the category and cuisine routers).
+- `src/constants/formSchemas.ts`: zod schemas and `FIELD_LIMITS`, used by forms and server inputs. Home/page sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
+- Dashboard tables: `src/components/dashboard/tables/shared/`; publish/delete actions: `src/utils/dashboard/createPublishableActions.ts`; form fields: `src/components/dashboard/forms/shared/`.
+- Global types (Recipe, Category, Session…): `src/types/global.ts`.
+
+## Caching
+- Cached reads live in `src/lib/data.ts` (`"use cache: remote"`, tags from `src/lib/cacheTags.ts`). Every mutation of cached content expires its tags through `src/server/revalidate.ts`.
+- No route segment configs (`dynamic`, `revalidate`). Request data (`searchParams`, `cookies()`, session) and render-time `new Date()` go inside `<Suspense>`.
+- Public `[slug]` routes set `ensureStatic = "navigation"` so unknown slugs return 404; they can't read request data. That is why editor previews live at `/preview/<type>/<token>`.
 
 ## Conventions
-- Adding or bumping a dependency or GitHub Action: use its latest release (`npm view <pkg> version`, `gh api repos/<owner>/<repo>/releases/latest`), never a version from memory. Actions are pinned by commit SHA with the tag in a comment (`uses: owner/action@<sha> # vX.Y.Z`; `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`). Dependabot (`.github/dependabot.yml`) opens weekly update PRs; patch/minor ones auto-merge once `main`'s required checks pass (`dependabot-automerge.yml`), majors are reviewed by hand.
-- Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports only (`export *` is a lint error: it bloats bundles).
-- tRPC procedure names/inputs/outputs are inferred by clients; changing them breaks types across the repo.
-- Input limits live in `FIELD_LIMITS` (`src/constants/formSchemas.ts`) and match column sizes; server inputs reuse the form schemas rather than redefining them. Wrap writes to unique columns in `withUniqueConflict` (`helpers.ts`) so clashes return `CONFLICT`, not 500.
-- Article slugs can't use top-level route names (`RESERVED_SLUGS`, kept in sync by `reservedSlugs.test.ts`); add new top-level routes there.
-- Comments only for non-obvious "why".
-- `.env` must point at the local DB; production env vars live only in Vercel (every var must exist on Production and Preview, `src/env.js` validates them).
+- Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports; `export *` is a lint error because it bloats bundles.
+- Public pages: heavy or signed-in-only UI loads on intent, as in `CookModeButton.tsx`.
+- Server inputs reuse the form schemas; limits match column sizes. Wrap writes to unique columns in `withUniqueConflict` so clashes return `CONFLICT`.
+- Dates rendered on both server and client need an explicit `timeZone`.
+- A new top-level route goes in `RESERVED_SLUGS`.
+- New env vars: add to `src/env.js` and to both Production and Preview on Vercel, or every build fails.
+- New dependency or GitHub Action: look up the latest release (`npm view <pkg> version`, `gh api`). Pin Actions by commit SHA with the tag in a comment.
+- Published recipes keep their slug on rename; drafts follow the title.
 
-## Token-saving tips
-- Next.js 16 differs from older versions: before writing Next code, grep `node_modules/next/dist/docs/` for the API you are changing and read only that section, once per thread. Don't read whole guides; agents here read them hundreds of times a month.
-- Don't read `drizzle/meta/*.json` or `drizzle/seed/data.ts` (huge, generated/data).
-- Grep before reading; most files are <250 lines, routers are the largest (`public/recipe.ts`, `authorized/recipe.ts`).
-- `src/components/ui` is shadcn; rarely the place to look for app logic.
-- Known open issues (audit 2026-12): published recipes keep their slug on rename, but there are no redirects from old slugs.
+## Expensive to read
+`drizzle/meta/*.json`, `drizzle/seed/data.ts` and `bun.lock` are huge: `rg` them. `src/components/ui` is stock shadcn and holds no app logic.

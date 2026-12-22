@@ -20,6 +20,8 @@ if [[ $tables == 0 ]]; then
   DATABASE_URL=$url bun db:setup 2>&1 | tail -2
 else
   # an existing DB may predate migrations merged since; this applies only the missing ones
-  DATABASE_URL=$url bun db:migrate 2>&1 | tail -1
+  # drizzle-kit exits 1 without printing the Postgres error, so point at the usual cause
+  out=$(DATABASE_URL=$url bun db:migrate 2>&1) || { tail -1 <<<"$out" >&2
+    echo "db:migrate failed. The shared DB probably has a change from another branch that isn't in drizzle.__drizzle_migrations; compare it with drizzle/, or run \`bun db:reset\` (wipes local data)." >&2; exit 1; }
 fi
 echo "ready (db: $url)"
