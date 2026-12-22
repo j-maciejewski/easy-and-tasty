@@ -50,11 +50,6 @@ export const RecipeView = ({
   const { instructions } = parseRecipeContent(recipe.content);
   const ingredientGroups = getIngredientGroups(recipe.content);
 
-  // Dates are objects, so `!==` would compare references and always differ
-  const wasUpdated =
-    !!recipe.updatedAt &&
-    recipe.updatedAt.getTime() !== recipe.createdAt.getTime();
-
   const formatDate = (date: Date) =>
     new Date(date).toLocaleDateString("en-US", {
       month: "long",
@@ -62,6 +57,13 @@ export const RecipeView = ({
       year: "numeric",
       timeZone: "UTC",
     });
+
+  // Publishing sets `updatedAt` too, so only a change on a later day counts
+  const publicSince = recipe.publishedAt ?? recipe.createdAt;
+  const wasUpdated =
+    !!recipe.updatedAt &&
+    recipe.updatedAt > publicSince &&
+    formatDate(recipe.updatedAt) !== formatDate(publicSince);
 
   return (
     <TRPCReactProvider>

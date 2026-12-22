@@ -17,11 +17,11 @@ export const escapeHtml = (value: string) =>
 
 // Hex approximations of the app theme's oklch tokens; email clients don't support oklch or CSS variables.
 export const emailColors = {
-  background: "#f7f4ef",
-  card: "#fdfcfa",
-  ink: "#2a211c",
-  muted: "#6b6058",
-  border: "#e6e0d7",
+  background: "#eff3e8",
+  card: "#ffffff",
+  ink: "#22201c",
+  muted: "#5b5f55",
+  border: "#dde2d5",
   tomato: "#b9482d",
   primary: "#b9512e",
 };

@@ -52,6 +52,7 @@ export const RecipeListing = ({
     </PageHeading>
     {recipesCount !== 0 ? (
       <>
+        <h2 className="sr-only">Recipes</h2>
         <p className="text-muted-foreground mb-6 text-sm">
           {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
         </p>
