@@ -32,7 +32,13 @@ export const NewsletterOverview = () => {
     onSuccess: (result) => {
       void utils.authorized.newsletter.getStatus.invalidate();
       if ("recipients" in result) {
-        toast.success(`Digest sent to ${result.recipients} subscribers`);
+        if (result.finished) {
+          toast.success(`Digest sent to ${result.recipients} subscribers`);
+        } else {
+          toast.warning(
+            `Time ran out after ${result.recipients} subscribers. Send the digest again in a minute to reach the rest.`,
+          );
+        }
       } else if (!result.send) {
         toast.info(`Nothing sent. ${skipReasons[result.reason]}`);
       }

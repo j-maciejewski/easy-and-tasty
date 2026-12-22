@@ -26,6 +26,7 @@ import {
   DIGEST_MIN_INTERVAL_MS,
   DIGEST_WINDOW_MS,
   type DigestDecision,
+  hasTimeToSend,
   isResumable,
   SEND_MAX_DURATION_S,
   type SendProgress,
@@ -33,17 +34,14 @@ import {
 } from "./schedule";
 import { createUnsubscribeToken } from "./token";
 
-// shortcut: one run sends to at most this many subscribers, sequentially over SMTP (~1s each) to stay
-// inside the serverless time limit; the rest miss that email. Move to a queue or the email provider's
-// batch API before the subscriber count nears it.
-const BATCH_LIMIT = 200;
-
 // Refuses a second broadcast with the same subject, e.g. a double submit or a retried request.
 const BROADCAST_DEDUPE_MS = 10 * 60 * 1000;
 
 const UNSUBSCRIBE_PATH = "/api/newsletter/unsubscribe";
 
 type ConfigType = (typeof configTypeEnum.enumValues)[number];
+/** `finished` is false when time ran out: the next run continues with the remaining subscribers. */
+type SendResult = { recipients: number; finished: boolean };
 type Rendered = { subject: string; text: string; html: string };
 type SendState = { recipients: number; progress?: SendProgress };
 type LastDigest = SendState & { lastSentAt: string };
@@ -74,8 +72,11 @@ const getConfig = async <T>(configType: ConfigType) => {
  * Records the send before it starts, unless `canReplace` rejects the stored row, so concurrent
  * requests (cron retries, a double-clicked button) can't both send. Then sends sequentially, moving
  * the stored progress past each subscriber before emailing them: with `resume`, a send that was cut
- * off continues after the last one, so nobody is emailed twice. Finally stores the recipient count,
- * or puts the previous row back if nothing went out (e.g. SMTP down).
+ * off or ran out of time continues after the last one, so nobody is emailed twice. Finally stores the
+ * recipient count, or puts the previous row back if nothing went out (e.g. SMTP down).
+ *
+ * shortcut: emails go out one by one over SMTP (~1s each), so a run reaches about 50 subscribers and
+ * the Thursday crons about 100; use a queue or the email provider's batch API before the list nears that.
  */
 const claimAndSend = async <T extends SendState>({
   configType,
@@ -95,7 +96,7 @@ const claimAndSend = async <T extends SendState>({
   canReplace: SQL;
   render: (unsubscribeUrl: string) => Rendered;
   now: number;
-}) => {
+}): Promise<SendResult | null> => {
   const resumed = resume ? previous : null;
   const after = resumed?.progress?.after ?? null;
   let state: T = {
@@ -143,13 +144,20 @@ const claimAndSend = async <T extends SendState>({
           : undefined,
       ),
     )
-    .orderBy(asc(users.createdAt), asc(users.id))
-    .limit(BATCH_LIMIT);
+    .orderBy(asc(users.createdAt), asc(users.id));
 
   let recipients = state.recipients;
+  let finished = true;
   for (const { id, email, createdAt } of subscribers) {
+    if (!hasTimeToSend(now)) {
+      finished = false;
+      break;
+    }
+
     const progress = { at: new Date().toISOString(), after: { createdAt, id } };
-    if (!(await save({ ...state, recipients, progress }))) return recipients;
+    if (!(await save({ ...state, recipients, progress }))) {
+      return { recipients, finished };
+    }
 
     const unsubscribeUrl = `${env.APP_URL}${UNSUBSCRIBE_PATH}?token=${createUnsubscribeToken(id, now)}`;
     try {
@@ -170,14 +178,18 @@ const claimAndSend = async <T extends SendState>({
 
   const sentAny = recipients > (resumed?.recipients ?? 0);
   if (sentAny || (resumed && !subscribers.length)) {
-    await save({ ...state, recipients, progress: undefined });
+    await save({
+      ...state,
+      recipients,
+      progress: finished ? undefined : state.progress,
+    });
   } else if (previous) {
     await save(previous);
   } else {
     await db.delete(config).where(ownRow());
   }
 
-  return recipients;
+  return { recipients, finished };
 };
 
 // Spelled out rather than inferred from @/lib/data, which would make the tRPC router types circular.
@@ -260,7 +272,7 @@ export const getDigestStatus = async (now = Date.now()) => {
   };
 };
 
-export type DigestResult = DigestDecision | { send: true; recipients: number };
+export type DigestResult = DigestDecision | ({ send: true } & SendResult);
 
 /** Sends the weekly digest, or the rest of one that was cut off, unless one went out in the past 6 days */
 export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
@@ -282,7 +294,7 @@ export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
   });
   if (!decision.send) return decision;
 
-  const recipients = await claimAndSend({
+  const result = await claimAndSend({
     configType: "newsletter",
     emailType: "newsletter",
     data: { lastSentAt: new Date(now).toISOString(), recipients: 0 },
@@ -293,9 +305,9 @@ export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
     now,
   });
 
-  return recipients === null
-    ? { send: false, reason: "recently-sent" }
-    : { send: true, recipients };
+  return result
+    ? { send: true, ...result }
+    : { send: false, reason: "recently-sent" };
 };
 
 /**
