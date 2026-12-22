@@ -14,14 +14,14 @@ export const authorizedNewsletterRouter = createTRPCRouter({
   sendBroadcast: authorizedProcedure
     .input(userEmailFormSchema)
     .mutation(async ({ input }) => {
-      const recipients = await sendBroadcast(input);
-      if (recipients === null) {
+      const result = await sendBroadcast(input);
+      if (!result) {
         throw new TRPCError({
           code: "CONFLICT",
           message:
             "An email with this subject went out in the last 10 minutes, or another one is still being sent.",
         });
       }
-      return { recipients };
+      return result;
     }),
 });

@@ -6,6 +6,13 @@ export const DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 // 60 is the most Vercel's Hobby plan accepts: a higher value fails the deployment, not the build.
 export const SEND_MAX_DURATION_S = 60;
 
+// Room for the email in flight when the time runs out.
+const SEND_BUDGET_MS = (SEND_MAX_DURATION_S - 10) * 1000;
+
+/** Whether a run started at `startedAt` can begin another email before its function is killed. */
+export const hasTimeToSend = (startedAt: number, now = Date.now()) =>
+  now - startedAt < SEND_BUDGET_MS;
+
 /** Kept with a send until it finishes: when it last moved, and the last subscriber it got to. */
 export type SendProgress = {
   at: string;

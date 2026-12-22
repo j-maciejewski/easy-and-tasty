@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DIGEST_MIN_INTERVAL_MS,
+  hasTimeToSend,
   isResumable,
   SEND_MAX_DURATION_S,
   shouldSendDigest,
@@ -14,6 +15,15 @@ const base = {
   subscriberCount: 10,
   now: NOW,
 };
+
+describe("hasTimeToSend", () => {
+  it("stops before the function is killed", () => {
+    expect(hasTimeToSend(NOW, NOW)).toBe(true);
+    expect(hasTimeToSend(NOW, NOW + (SEND_MAX_DURATION_S - 5) * 1000)).toBe(
+      false,
+    );
+  });
+});
 
 describe("shouldSendDigest", () => {
   it("sends the first digest", () => {
