@@ -4,7 +4,7 @@ import { isCronAuthorized } from "@/server/cron";
 import { sendDigest } from "@/server/newsletter/digest";
 
 // Must be a literal; keep equal to SEND_MAX_DURATION_S
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 // Scheduled twice on the same day (vercel.json): the second run finishes a digest that was cut off,
 // and does nothing after a complete one.

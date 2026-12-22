@@ -64,6 +64,8 @@ test.describe("digest opt-in", { tag: "@advanced" }, () => {
     page,
     browser,
   }) => {
+    // Many page reloads: on CI they don't fit the default 30 s
+    test.slow();
     await setDigestOptIn(page, true);
     const session = await (await page.request.get("/api/auth/session")).json();
     const token = unsubscribeToken(session.user.id);

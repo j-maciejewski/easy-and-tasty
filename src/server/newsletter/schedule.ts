@@ -3,7 +3,8 @@ export const DIGEST_MIN_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
 export const DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 // How long a request that sends newsletters may run; every such route sets it as `maxDuration`.
-export const SEND_MAX_DURATION_S = 300;
+// 60 is the most Vercel's Hobby plan accepts: a higher value fails the deployment, not the build.
+export const SEND_MAX_DURATION_S = 60;
 
 /** Kept with a send until it finishes: when it last moved, and the last subscriber it got to. */
 export type SendProgress = {
