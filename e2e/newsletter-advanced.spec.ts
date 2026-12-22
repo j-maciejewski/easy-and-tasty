@@ -150,13 +150,22 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
 
     const sql = connectDb();
     const tag = `e2e-digest-${Date.now()}`;
-    const [reached, missed] = [`${tag}-1@example.com`, `${tag}-2@example.com`];
+    const [reached, missed, google, unverified] = [1, 2, 3, 4].map(
+      (n) => `${tag}-${n}@example.com`,
+    ) as [string, string, string, string];
     try {
       const seedSubscriber = (email: string, createdAt: string) => sql`
         insert into "easy-and-tasty_user" (id, email, "emailVerified", created_at, preferences)
         values (${email}, ${email}, now(), ${createdAt}, '{"digest":true}')`;
       await seedSubscriber(reached, "2000-01-01 00:00:00.123456+00");
       await seedSubscriber(missed, "2000-01-01 00:00:00.123457+00");
+
+      // A Google sign-up is a recipient; a password sign-up that never confirmed its email isn't
+      await sql`
+        insert into "easy-and-tasty_user" (id, email, password, created_at, preferences)
+        values
+          (${google}, ${google}, null, '2000-01-02', '{"digest":true}'),
+          (${unverified}, ${unverified}, 'unused', '2000-01-02', '{"digest":true}')`;
 
       const minutesAgo = (minutes: number) =>
         new Date(Date.now() - minutes * 60_000).toISOString();
@@ -184,13 +193,17 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
 
       const emails = await sql`
         select recipient from "easy-and-tasty_email_log"
-        where type = 'newsletter' and recipient like ${`${tag}%`}`;
-      expect(emails.map(({ recipient }) => recipient)).toEqual([missed]);
+        where type = 'newsletter' and recipient like ${`${tag}%`}
+        order by recipient`;
+      expect(emails.map(({ recipient }) => recipient)).toEqual([
+        missed,
+        google,
+      ]);
 
       const [row] = await sql`
         select data from "easy-and-tasty_config" where "configType" = 'newsletter'`;
       expect(row?.data.progress).toBeUndefined();
-      expect(row?.data.recipients).toBeGreaterThanOrEqual(2);
+      expect(row?.data.recipients).toBeGreaterThanOrEqual(3);
     } finally {
       await sql`delete from "easy-and-tasty_user" where email like ${`${tag}%`}`;
       await sql.end();

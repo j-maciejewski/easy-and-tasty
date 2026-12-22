@@ -1,6 +1,15 @@
 import "server-only";
 
-import { and, asc, eq, isNotNull, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  isNotNull,
+  isNull,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 
 import { Path } from "@/config/paths";
 import { APP_NAME } from "@/consts";
@@ -57,7 +66,12 @@ export const digestPreference = (subscribed: boolean) =>
 
 export const isSubscribed: SQL = sql`(${preferences} ->> 'digest') = 'true'`;
 
-const isRecipient = and(isNotNull(users.emailVerified), isSubscribed);
+// Google sign-ups have no password and a null `emailVerified` (next-auth never sets it), but Google
+// has verified their address.
+const isRecipient = and(
+  or(isNotNull(users.emailVerified), isNull(users.password)),
+  isSubscribed,
+);
 
 const countSubscribers = () => db.$count(users, isRecipient);
 
