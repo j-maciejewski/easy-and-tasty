@@ -60,9 +60,9 @@ const config = {
         hostname: "*.ufs.sh",
       },
     ],
-    // The defaults without 2048 and 3840: uploads are stored at 1600px at most,
-    // so those return the 1920 file again after another slow cold encode
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    // Fewer than the defaults: every width is another slow cold encode, and counts
+    // towards Vercel's monthly limit. Uploads are stored at 1600px at most.
+    deviceSizes: [640, 828, 1200, 1920],
     // Uploaded files are immutable, so keep optimized variants cached for 30 days
     minimumCacheTTL: 2592000,
   },
