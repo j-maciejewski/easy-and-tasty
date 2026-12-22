@@ -5,6 +5,7 @@ import {
   JsonLd,
   MarkdownContent,
   PreviewBanner,
+  ShareDialog,
   SharedHeroImage,
   Tracker,
 } from "@/components/app";
@@ -82,14 +83,17 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
               { label: "Articles", href: "/articles" },
               { label: page.title, href: `/${page.slug}`, active: true },
             ]}
-            shareConfig={{
-              path: `/${page.slug}`,
-              text: "An article from Easy and Tasty",
-              type: "article",
-              id: page.id,
-            }}
             structuredData={!preview}
-          />
+          >
+            <ShareDialog
+              shareConfig={{
+                path: `/${page.slug}`,
+                text: "An article from Easy and Tasty",
+                type: "article",
+                id: page.id,
+              }}
+            />
+          </Breadcrumbs>
           <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
             {page.title}
           </h1>
