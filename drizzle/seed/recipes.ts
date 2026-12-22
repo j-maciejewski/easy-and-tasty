@@ -2726,7 +2726,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 1. Put the coffee in a cafetière and pour in the hot water. Stir, then leave to brew for 4 minutes.
 2. Spoon 2 tbsp condensed milk into each of two heatproof glasses.
 3. Press the plunger and pour half of the coffee into each glass. Stir until the milk dissolves.
-4. Fill two other glasses with ice, pour the coffee over and stir. Serve straight away.
+4. Fill two tall glasses with ice, pour the sweetened coffee over and stir. Serve straight away.
 
 ### Tips:
 
@@ -3401,7 +3401,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 
 ### Tips:
 
-* Do not add salt until the end, as it can keep peas hard.
+* Taste before you add salt. The smoked pork seasons the soup as it simmers.
 * The soup thickens a lot when it stands, so add water to loosen it.
 * It keeps for 3 days in the fridge and freezes well.
 * Serve with thin pancakes and jam for a traditional pairing.`,
@@ -3507,7 +3507,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 * Handle the patties gently and turn them just once.
 * Fresh breadcrumbs absorb moisture better than dried crumbs.
 * If the mix is too wet, add 1 more tbsp of breadcrumbs.
-* Use the skin of the fillet for crisp, fried salmon skin on the side.`,
+* If you skin the fillet yourself, fry the skin in the pan until crisp and serve it on the side.`,
   },
   {
     title: "Cantucci",
@@ -4040,7 +4040,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 
 1. Mix the flour, egg, water and salt into a firm dough and knead for 5 minutes. Cover and rest for 30 minutes.
 2. Mix the filling ingredients.
-3. Roll the dough as thin as you can, about 2 mm, and cut into 3 cm squares. Put 1/2 teaspoon of filling in the centre of each and pinch the four corners together.
+3. Roll the dough as thin as you can, about 2 mm, and cut into 3 cm squares. Put 1/4 teaspoon of filling in the centre of each and pinch the four corners together.
 4. Mix the yoghurt, garlic and pinch of salt and keep it at room temperature.
 5. Bring a large pan of salted water to the boil. Cook the mantı in batches for 8 minutes, until they float and the filling reaches 71 °C. Lift out with a slotted spoon.
 6. Melt the butter, stir in the chilli and mint and take it off the heat.
@@ -4081,13 +4081,13 @@ export const MORE_RECIPES: SeedRecipe[] = [
 1. Put the cod in a pan of cold water, bring to a simmer and poach for 6–8 minutes. Lift out, remove skin and bones and flake the fish.
 2. Heat the oil in a large non-stick frying pan over medium heat. Cook the onion for 8–10 minutes, until soft and golden. Add the garlic for 1 minute.
 3. Add the cod and stir for 3 minutes.
-4. Stir in the potato sticks, then pour in the eggs with the pepper. Keep stirring over low heat for 2–3 minutes, until the egg is just set but still creamy. Cook it fully.
+4. Stir in the potato sticks, then pour in the eggs with the pepper. Keep stirring over low heat for 2–3 minutes, until the egg is fully set but still soft and moist, with no runny egg left.
 5. Scatter with olives and parsley and serve at once.
 
 ### Tips:
 
 * Taste before salting; the cod usually leaves enough.
-* Take the pan off the heat while the egg is still glossy. It carries on cooking.
+* Take the pan off the heat once the egg is set but still glossy. It carries on cooking.
 * Fry your own potato matchsticks in 500 ml of oil for 3–4 minutes if you prefer, taking care with the hot oil.`,
   },
   {
@@ -4166,7 +4166,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 
 ### Tips:
 
-* Never add salt to the octopus water, as it toughens the flesh.
+* Leave the cooking water unsalted, as octopus is salty already.
 * Keep the garlic whole or in large pieces so it does not burn.
 * The octopus can be simmered a day ahead and kept in the fridge.`,
   },
@@ -4956,7 +4956,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 * 500 ml of the chicken stock
 * 250 g plain flour
 * 30 g butter
-* 1/2 tsp (3 g) salt, plus more to taste
+* 1/2 tsp (3 g) salt, plus 1 tsp (5 g) for the poaching water
 
 **To coat and fry:**
 
@@ -5056,7 +5056,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuelan green sauce of avocado, green pepper, coriander, parsley, garlic and vinegar, served with grilled meat and arepas.",
     difficulty: "easy",
-    time: 15,
+    time: 45,
     servings: 6,
     cuisines: ["venezuelan"],
     categories: ["dips-and-sauces", "vegetarian"],
@@ -5332,7 +5332,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
     description:
       "Peruvian-Chinese fried rice with chicken, egg, spring onion and red pepper, seasoned with soy, ginger and sesame oil.",
     difficulty: "easy",
-    time: 45,
+    time: 165,
     servings: 4,
     cuisines: ["peruvian"],
     categories: ["rice", "chicken", "dinner"],
@@ -6272,7 +6272,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
     description:
       "Russian potato salad with diced ham, eggs, pickled cucumber, peas and carrot in mayonnaise, the usual centrepiece of a New Year table.",
     difficulty: "easy",
-    time: 60,
+    time: 105,
     servings: 6,
     cuisines: ["russian"],
     categories: ["salads", "sides"],
@@ -6884,7 +6884,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 
 ### Instructions:
 
-1. Put the beef and water in a large pan, bring to the boil and skim off the foam. Simmer gently, partly covered, for 1 hour 15 minutes, until the beef is tender.
+1. Put the beef and water in a large pan, bring to the boil and skim off the foam. Simmer gently, partly covered, for 1 hour 45 minutes, until the beef is tender.
 2. Meanwhile soften the onion in the oil for 8 minutes. Add the garlic and tomato purée and cook for 2 minutes.
 3. Add the onion mixture, tkemali, walnuts, spice mix and salt to the pan.
 4. Stir in the rice and simmer for 15 minutes, until it is tender.
@@ -6984,7 +6984,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 
 ### Tips:
 
-* Use 250 g dried beans soaked overnight and boiled for 1 hour 15 minutes if you prefer.
+* Use 250 g dried beans if you prefer: soak overnight, drain, boil hard for 10 minutes, then simmer for about 1 hour until tender. Never cook kidney beans in a slow cooker.
 * It tastes better the next day.
 * Add a little hot water if it dries out when reheating.`,
   },
