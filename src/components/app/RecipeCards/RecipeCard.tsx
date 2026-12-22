@@ -13,6 +13,8 @@ export interface RecipeCardProps {
     RecipeRatingOptions;
   /** Load the image eagerly at high priority, for cards likely above the fold */
   priority?: boolean;
+  /** Rendered image width; defaults to a 3-column grid at full page width */
+  sizes?: string;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -22,6 +24,7 @@ const chip =
 export const RecipeCard = ({
   recipe,
   priority = false,
+  sizes = "(min-width: 1024px) 400px, (min-width: 640px) 50vw, calc(100vw - 2rem)",
   className,
   style,
 }: RecipeCardProps) => (
@@ -36,7 +39,7 @@ export const RecipeCard = ({
         <RetryImage
           src={recipe.image}
           width={480}
-          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          sizes={sizes}
           height={360}
           alt={recipe.title}
           loading={priority ? "eager" : "lazy"}

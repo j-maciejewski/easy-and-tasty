@@ -119,7 +119,7 @@ export const RecipeView = ({
             width={1200}
             height={800}
             alt={recipe.title}
-            sizes="(max-width: 1024px) 100vw, 900px"
+            sizes="(min-width: 1280px) 872px, (min-width: 1024px) calc(100vw - 25.5rem), calc(100vw - 2rem)"
             preload
             fetchPriority="high"
             className="aspect-3/2 w-full object-cover"

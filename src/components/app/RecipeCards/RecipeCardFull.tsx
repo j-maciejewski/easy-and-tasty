@@ -27,7 +27,7 @@ export const RecipeCardFull = ({
           <RetryImage
             src={recipe.image}
             width={800}
-            sizes="(min-width: 768px) 750px, 100vw"
+            sizes="(min-width: 1280px) 750px, (min-width: 768px) 60vw, calc(100vw - 2rem)"
             height={560}
             alt={recipe.title}
             loading={priority ? "eager" : loading}

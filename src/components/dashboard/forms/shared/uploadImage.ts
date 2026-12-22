@@ -2,6 +2,8 @@ import { toast } from "sonner";
 
 import { api } from "@/trpc/react";
 
+import { shrinkImage } from "./shrinkImage";
+
 export type UploadedImage = { name: string; url: string };
 
 type UploadResponse =
@@ -12,7 +14,7 @@ async function uploadImage(file: File) {
 
   try {
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", await shrinkImage(file));
 
     const response = await fetch("/api/upload", {
       method: "POST",
