@@ -293,6 +293,12 @@ export const events = createTable(
     index("event_type_created_at_idx").on(event.type, event.createdAt),
     index("event_user_idx").on(event.userId, event.createdAt),
     index("event_visitor_idx").on(event.visitorHash, event.createdAt),
+    // For the daily cron that anonymizes old events
+    index("event_identified_created_at_idx")
+      .on(event.createdAt)
+      .where(
+        sql`${event.userId} IS NOT NULL OR ${event.visitorHash} IS NOT NULL`,
+      ),
   ],
 );
 
@@ -505,11 +511,8 @@ export const accounts = createTable(
     session_state: text("session_state"),
   },
   (account) => [
-    {
-      compoundKey: primaryKey({
-        columns: [account.provider, account.providerAccountId],
-      }),
-    },
+    primaryKey({ columns: [account.provider, account.providerAccountId] }),
+    index("account_user_idx").on(account.userId),
   ],
 );
 
@@ -529,11 +532,9 @@ export const verificationTokens = createTable(
     expires: timestamp("expires", { withTimezone: true }).notNull(),
   },
   (verificationToken) => [
-    {
-      compositePk: primaryKey({
-        columns: [verificationToken.identifier, verificationToken.token],
-      }),
-    },
+    primaryKey({
+      columns: [verificationToken.identifier, verificationToken.token],
+    }),
   ],
 );
 
@@ -552,10 +553,6 @@ export const authenticators = createTable(
     transports: text("transports"),
   },
   (authenticator) => [
-    {
-      compositePK: primaryKey({
-        columns: [authenticator.userId, authenticator.credentialID],
-      }),
-    },
+    primaryKey({ columns: [authenticator.userId, authenticator.credentialID] }),
   ],
 );
