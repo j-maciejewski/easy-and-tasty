@@ -12,7 +12,7 @@ type SeedRecipe = {
   content: string;
 };
 
-/** Photos live in public/mock/recipes/<slug>.webp, credited in src/app/(app)/image-credits/credits.json */
+/** Images live in public/mock/recipes/<slug>.webp */
 export const MORE_RECIPES: SeedRecipe[] = [
   {
     title: "Gazpacho",

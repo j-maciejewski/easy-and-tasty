@@ -26,7 +26,7 @@ type SeedArticle = {
   sections: PageSection[];
 };
 
-/** Photos live in public/mock/articles/<slug>.webp */
+/** Images live in public/mock/articles/<slug>.webp */
 const articles: SeedArticle[] = [
   {
     title: "A Christmas Baking Day, Hour by Hour",
@@ -1114,7 +1114,7 @@ A 20 cm square tin holds about the same as a 23 cm round one.`,
     title: "About Easy and Tasty",
     slug: "about",
     description:
-      "What you will find here, how the recipes are written and where the photographs come from.",
+      "What you will find here, how the recipes are written and where the pictures come from.",
     date: "2026-08-31",
     sections: [
       {
@@ -1145,11 +1145,11 @@ A 20 cm square tin holds about the same as a 23 cm round one.`,
         limit: 12,
       },
       {
-        id: "photos",
+        id: "pictures",
         type: "markdown",
-        content: `## The photographs
+        content: `## The pictures
 
-We use real photographs of real food, taken by photographers who share their work under open licences. They show the same dish, not always our exact recipe, so your plate may look a little different. Every photographer is named on the [image credits](/image-credits) page.
+The pictures are generated with AI to show what each dish should look like. They are not photographs of our own cooking, so your plate will look a little different. Go by the times, temperatures and descriptions in the recipe.
 
 ## Found a mistake?
 

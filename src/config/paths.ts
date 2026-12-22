@@ -8,7 +8,6 @@ export enum Path {
   RECIPE = "/recipe",
   CONTACT = "/contact",
   FAQ = "/faq",
-  IMAGE_CREDITS = "/image-credits",
   PRIVACY_POLICY = "/privacy-policy",
 
   // Auth
