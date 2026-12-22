@@ -12,7 +12,7 @@ export const RecipeMeta = ({ recipe, className }: RecipeMetaProps) => {
   return (
     <div
       className={clsx(
-        "text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.8125rem] tabular-nums",
+        "text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm tabular-nums",
         className,
       )}
     >

@@ -95,7 +95,7 @@ const MediaTile = ({
           <p className="truncate text-sm" title={item.name}>
             {item.name}
           </p>
-          <p className="text-muted-foreground font-mono text-xs tabular-nums">
+          <p className="text-muted-foreground text-xs tabular-nums">
             {formatFileSize(item.size)} · {formatUploadDate(item.uploadedAt)}
           </p>
           <UsageBadge count={item.usages.length} />

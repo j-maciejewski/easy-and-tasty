@@ -131,7 +131,7 @@ export const Sidebar = () => {
       <SidebarContent className="gap-0 pb-2">
         {groups.map((group) => (
           <SidebarGroup key={group.label} className="py-1">
-            <SidebarGroupLabel className="text-sidebar-foreground/55 h-7">
+            <SidebarGroupLabel className="text-muted-foreground h-7">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -142,7 +142,7 @@ export const Sidebar = () => {
                       asChild
                       tooltip={item.label}
                       isActive={isItemActive(pathname, item)}
-                      className="text-sidebar-foreground/80 data-[active=true]:bg-background data-[active=true]:ring-sidebar-border data-[active=true]:text-foreground [&>svg]:text-sidebar-foreground/50 data-[active=true]:[&>svg]:text-sidebar-primary data-[active=true]:shadow-xs data-[active=true]:ring-1"
+                      className="[&>svg]:text-muted-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:[&>svg]:text-sidebar-primary-foreground data-[active=true]:font-medium"
                     >
                       <Link href={item.url}>
                         <item.icon />

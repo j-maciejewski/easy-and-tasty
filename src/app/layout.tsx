@@ -12,7 +12,7 @@ import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";
 
-import { bricolage, geistMono, geistSans } from "./fonts";
+import { bricolage, geistSans } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.APP_URL),
@@ -53,7 +53,7 @@ export default function ({ children }: React.PropsWithChildren) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable}`}
+      className={`${geistSans.variable} ${bricolage.variable}`}
       suppressHydrationWarning
     >
       <head>

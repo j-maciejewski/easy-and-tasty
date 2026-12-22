@@ -180,7 +180,7 @@ const Comments = <TTarget extends object>({
       <h3 className="font-display mb-5 text-2xl font-medium tracking-tight">
         Comments
         {data && (
-          <span className="text-muted-foreground ml-2 font-mono text-base tabular-nums">
+          <span className="text-muted-foreground ml-2 text-base tabular-nums">
             {comments.length}
           </span>
         )}
@@ -224,7 +224,7 @@ const Comments = <TTarget extends object>({
       {isPending ? (
         <div className="space-y-4" role="status" aria-label="Loading comments">
           {[0, 1].map((i) => (
-            <div key={i} className="bg-card rounded-2xl p-4">
+            <div key={i} className="rounded-2xl border p-4">
               <Skeleton className="mb-2 h-4 w-32" />
               <Skeleton className="mb-3 h-3 w-40" />
               <Skeleton className="h-4 w-full" />
@@ -253,7 +253,7 @@ const Comments = <TTarget extends object>({
             const likes = comment.likesCount > 0 ? comment.likesCount : "";
 
             return (
-              <div key={comment.id} className="bg-card rounded-2xl p-4">
+              <div key={comment.id} className="rounded-2xl border p-4">
                 <div className="mb-2 flex items-start justify-between">
                   <div>
                     <p className="font-medium">

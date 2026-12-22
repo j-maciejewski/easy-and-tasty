@@ -89,7 +89,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
         <div className="sticky top-4 z-10 flex h-0 justify-center">
           <div
             role="status"
-            className="bg-card text-muted-foreground flex h-fit items-center gap-2 rounded-full px-4 py-2 text-sm shadow-sm"
+            className="bg-card text-muted-foreground flex h-fit items-center gap-2 rounded-xl px-4 py-2 text-sm shadow-sm"
           >
             <LoaderCircle className="size-4 animate-spin" />
             Sorting recipes…

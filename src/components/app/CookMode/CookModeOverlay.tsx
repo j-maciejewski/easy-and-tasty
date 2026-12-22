@@ -183,8 +183,7 @@ export default function CookModeOverlay({
           <header className="flex items-center gap-3 px-4 pt-4 md:px-8 md:pt-6">
             <div className="min-w-0 flex-1">
               <p className="text-muted-foreground text-sm">
-                Cooking for{" "}
-                <span className="font-mono tabular-nums">{servings}</span>
+                Cooking for <span className="tabular-nums">{servings}</span>
               </p>
               <DialogPrimitive.Title className="font-display truncate text-lg font-medium tracking-tight md:text-xl">
                 {title}
@@ -206,7 +205,7 @@ export default function CookModeOverlay({
                 )}
               >
                 <ListChecks className="size-4" aria-hidden />
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {checked.size}/{ingredientCount}
                 </span>
                 <span className="sr-only">ingredients ready</span>
@@ -267,7 +266,7 @@ export default function CookModeOverlay({
                 aria-atomic
                 className="my-auto max-w-4xl outline-none"
               >
-                <p className="text-muted-foreground font-mono text-sm tabular-nums">
+                <p className="text-muted-foreground text-sm tabular-nums">
                   Step {step + 1} of {steps.length}
                 </p>
                 <p
@@ -309,7 +308,7 @@ export default function CookModeOverlay({
                   <h2 className="font-display text-2xl font-medium tracking-tight">
                     Ingredients
                   </h2>
-                  <p className="text-muted-foreground font-mono text-sm tabular-nums">
+                  <p className="text-muted-foreground text-sm tabular-nums">
                     {checked.size}/{ingredientCount}
                   </p>
                 </div>
@@ -385,7 +384,7 @@ export default function CookModeOverlay({
                         aria-hidden
                       />
                     )}
-                    <span className="ml-1 font-mono text-base font-medium tabular-nums">
+                    <span className="ml-1 text-base font-medium tabular-nums">
                       {timer.done
                         ? "Done"
                         : formatCountdown(timer.remainingSeconds)}

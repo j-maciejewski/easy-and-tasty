@@ -6,8 +6,8 @@ export { getTableEmptyState } from "./EmptyState";
 export { FilterSelect } from "./FilterSelect";
 export {
   PublishableTable,
-  slugColumn,
   statusColumn,
+  titleColumns,
   usePublishableTable,
 } from "./PublishableTable";
 export { SearchBar } from "./SearchBar";

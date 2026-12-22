@@ -27,18 +27,14 @@ export default function AppError({
         description="We couldn't load this page. It may be a temporary problem, so try again in a moment."
       >
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button
-            size="lg"
-            className="rounded-full px-6"
-            onClick={() => reset()}
-          >
+          <Button size="lg" className="rounded-xl px-6" onClick={() => reset()}>
             Try again
           </Button>
           <Button
             asChild
             size="lg"
             variant="outline"
-            className="rounded-full px-6"
+            className="rounded-xl px-6"
           >
             <Link href={Path.HOME}>Back to home</Link>
           </Button>

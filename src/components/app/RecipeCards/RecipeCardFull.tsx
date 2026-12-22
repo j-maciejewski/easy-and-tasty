@@ -16,7 +16,7 @@ export const RecipeCardFull = ({
   loading?: "eager" | "lazy";
 }) => (
   <div data-shared-image-scope className="contents">
-    <div className="bg-card grid overflow-hidden rounded-3xl md:grid-cols-[3fr_2fr]">
+    <div className="bg-muted grid overflow-hidden rounded-3xl md:grid-cols-[3fr_2fr]">
       <Link
         href={`/recipe/${recipe.slug}`}
         tabIndex={-1}
@@ -37,7 +37,7 @@ export const RecipeCardFull = ({
         </SharedImage>
       </Link>
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
-        <h3 className="font-display text-2xl leading-tight font-medium tracking-tight lg:text-4xl">
+        <h3 className="font-display text-2xl leading-tight font-semibold tracking-tight lg:text-4xl">
           {recipe.title}
         </h3>
         {recipe.description && (
@@ -46,7 +46,7 @@ export const RecipeCardFull = ({
           </p>
         )}
         <RecipeMeta recipe={recipe} />
-        <Button asChild size="lg" className="mt-2 w-fit rounded-full px-6">
+        <Button asChild size="lg" className="mt-2 w-fit rounded-xl px-6">
           <Link href={`/recipe/${recipe.slug}`}>Get the recipe</Link>
         </Button>
       </div>

@@ -74,7 +74,7 @@ const RatingDistribution = ({ count, distribution }: RatingsData) => (
 
         return (
           <li key={entry.score} className="flex items-center gap-3">
-            <span className="flex w-8 shrink-0 items-center gap-0.5 font-mono text-xs tabular-nums">
+            <span className="flex w-8 shrink-0 items-center gap-0.5 text-xs tabular-nums">
               {entry.score}
               <Star className="fill-warning text-warning size-3" />
               <span className="sr-only">stars</span>
@@ -84,7 +84,7 @@ const RatingDistribution = ({ count, distribution }: RatingsData) => (
               className="h-1.5 flex-1"
               barClassName="bg-primary"
             />
-            <span className="text-muted-foreground w-20 shrink-0 text-right font-mono text-xs tabular-nums">
+            <span className="text-muted-foreground w-20 shrink-0 text-right text-xs tabular-nums">
               {formatNumber(entry.count)} · {formatPercent(share)}
             </span>
           </li>

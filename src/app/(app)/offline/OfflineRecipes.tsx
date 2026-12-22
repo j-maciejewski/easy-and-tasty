@@ -64,7 +64,7 @@ export const OfflineRecipes = () => {
   }
 
   return (
-    <ul className="bg-card divide-y rounded-3xl">
+    <ul className="divide-y rounded-3xl border">
       {recipes.map((recipe) => (
         <li key={recipe.href}>
           {/* Plain links: a full page load lets the service worker serve the cached page */}

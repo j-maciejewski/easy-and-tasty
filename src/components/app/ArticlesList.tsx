@@ -78,7 +78,7 @@ const ArticleListItem = ({ article }: { article: Article }) => (
   <Link
     data-shared-image-scope
     href={`/${article.slug}`}
-    className="group hover:bg-card flex items-center gap-3 rounded-2xl p-2 transition-colors"
+    className="group hover:bg-muted flex items-center gap-3 rounded-2xl p-2 transition-colors"
   >
     <SharedImage name={getImageTransitionName(article.slug)}>
       <div className="bg-muted size-20 shrink-0 overflow-hidden rounded-xl">

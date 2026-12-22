@@ -42,7 +42,17 @@ export const RecipeInformation = ({
         />
       ) : null,
       value: isRated ? (
-        `${recipe.avgRating.toFixed(1)} / 5`
+        <span>
+          {recipe.avgRating.toFixed(1)}
+          <span className="max-sm:sr-only"> / 5</span>
+          <span
+            aria-hidden
+            className="text-muted-foreground font-normal sm:hidden"
+          >
+            {" "}
+            ({recipe.ratingsCount})
+          </span>
+        </span>
       ) : (
         <span className="text-muted-foreground font-sans font-normal">
           Not rated yet
@@ -54,7 +64,7 @@ export const RecipeInformation = ({
   return (
     <dl
       className={clsx(
-        "grid grid-cols-2 gap-y-5 border-y py-5 sm:grid-cols-4 sm:divide-x",
+        "flex flex-wrap justify-between gap-x-4 gap-y-1 border-b py-3 sm:grid sm:grid-cols-4 sm:divide-x sm:border-t sm:py-5",
         className,
       )}
     >
@@ -63,8 +73,10 @@ export const RecipeInformation = ({
           key={item.label}
           className="flex flex-col gap-1.5 sm:px-5 sm:first:pl-0"
         >
-          <dt className="text-muted-foreground text-sm">{item.label}</dt>
-          <dd className="flex min-h-7 items-center gap-2 font-mono text-base font-medium tabular-nums">
+          <dt className="text-muted-foreground text-sm max-sm:sr-only">
+            {item.label}
+          </dt>
+          <dd className="flex min-h-7 items-center gap-2 text-base font-semibold tabular-nums">
             {item.icon && (
               <span className="text-muted-foreground flex">{item.icon}</span>
             )}

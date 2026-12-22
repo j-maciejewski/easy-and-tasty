@@ -24,8 +24,8 @@ import {
   DateCell,
   FilterSelect,
   PublishableTable,
-  slugColumn,
   statusColumn,
+  titleColumns,
   usePublishableTable,
   useSyncTotalItems,
 } from "../shared";
@@ -186,18 +186,17 @@ export const RecipesTable = () => {
               <Image
                 src={image}
                 alt={title}
-                width={40}
-                height={40}
-                className="bg-muted size-10 rounded-md border object-cover"
+                width={56}
+                height={42}
+                className="bg-muted h-10.5 w-14 rounded-md object-cover"
               />
             ) : (
-              <div className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-md border">
+              <div className="bg-muted text-muted-foreground flex h-10.5 w-14 items-center justify-center rounded-md">
                 <ImageOff className="size-4" />
               </div>
             ),
         },
-        { label: "Title", sortKey: "title", render: ({ title }) => title },
-        slugColumn,
+        ...titleColumns,
         {
           label: "Categories",
           render: ({ categoryIds }) => (

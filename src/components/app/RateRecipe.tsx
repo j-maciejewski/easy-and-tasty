@@ -136,7 +136,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
   };
 
   const wrapperClassName = cn(
-    "bg-card mt-10 flex flex-col gap-2 rounded-2xl p-5",
+    "bg-muted mt-10 flex flex-col gap-2 rounded-2xl p-5",
     className,
   );
   const heading = (

@@ -11,6 +11,7 @@ import {
 import { parseQuantity } from "@/utils";
 
 import { IngredientChecklist } from "./IngredientChecklist";
+import { segmentStep } from "./parseTimers";
 import { ScaledIngredient, ScaledNote } from "./Servings";
 import { splitIngredientsSection } from "./splitIngredientsSection";
 
@@ -43,20 +44,57 @@ function scaleLeadingText(children: ReactNode): ReactNode {
   return children;
 }
 
-// A visually hidden checkbox lets readers tick off what they've gathered
-// without shipping any client code. The strike is a background on the inline
+// A checkbox lets readers tick off what they've gathered without shipping any
+// client code; the label's pseudo-element makes the whole row tappable. The strike is a background on the inline
 // label so it can be drawn across every wrapped line; a loose list's block
 // paragraph can't carry it, so that falls back to a plain line-through.
 const IngredientItem = ({ children, ...props }: React.ComponentProps<"li">) => (
-  <li {...props}>
-    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm bg-[linear-gradient(currentColor,currentColor)] box-decoration-clone bg-size-[0%_2px] bg-position-[0_55%] bg-no-repeat has-checked:bg-size-[100%_2px] has-focus-visible:ring-2 motion-safe:transition-[color,background-size] motion-safe:duration-300 print:bg-none print:has-checked:text-inherit has-checked:[&_p]:line-through print:has-checked:[&_p]:no-underline">
-      <input type="checkbox" className="sr-only" />
+  <li
+    {...props}
+    className="relative m-0! list-none border-b py-2.5 pl-9! [&_a]:relative"
+  >
+    <label className="has-focus-visible:ring-ring/50 has-checked:text-muted-foreground cursor-pointer rounded-sm bg-[linear-gradient(currentColor,currentColor)] box-decoration-clone bg-size-[0%_2px] bg-position-[0_55%] bg-no-repeat before:absolute before:inset-0 has-checked:bg-size-[100%_2px] has-focus-visible:ring-2 motion-safe:transition-[color,background-size] motion-safe:duration-300 print:bg-none print:has-checked:text-inherit has-checked:[&_p]:line-through print:has-checked:[&_p]:no-underline">
+      <input
+        type="checkbox"
+        className="border-muted-foreground checked:bg-leaf checked:border-leaf after:border-background absolute top-3.5 left-0 size-5.5 cursor-pointer appearance-none rounded-md border-2 outline-none checked:after:absolute checked:after:top-0.5 checked:after:left-1.5 checked:after:h-2.5 checked:after:w-1.5 checked:after:rotate-45 checked:after:border-r-2 checked:after:border-b-2"
+      />
       {scaleLeadingText(children)}
     </label>
   </li>
 );
 
+const IngredientList = (props: React.ComponentProps<"ul">) => (
+  <ul {...props} className="pl-0!" />
+);
+
+/** Bolds the durations in a step so they can be found at a glance */
+const boldDurations = (children: ReactNode): ReactNode =>
+  Children.toArray(children).map((child) => {
+    if (typeof child === "string") {
+      return segmentStep(child).map((segment, index) =>
+        segment.type === "text" ? (
+          segment.text
+        ) : (
+          <strong key={index}>{segment.timer.text}</strong>
+        ),
+      );
+    }
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === "p") {
+      return cloneElement(
+        child as ReactElement<{ children?: ReactNode }>,
+        undefined,
+        boldDurations(child.props.children),
+      );
+    }
+    return child;
+  });
+
+const StepItem = ({ children, ...props }: React.ComponentProps<"li">) => (
+  <li {...props}>{boldDurations(children)}</li>
+);
+
 const markdownOptions = { wrapper: Fragment };
+const stepOptions = { ...markdownOptions, overrides: { li: StepItem } };
 
 const hash = (text: string) =>
   [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);
@@ -86,7 +124,7 @@ export const RecipeContent = ({
             <Markdown
               options={{
                 ...markdownOptions,
-                overrides: { li: IngredientItem },
+                overrides: { li: IngredientItem, ul: IngredientList },
               }}
             >
               {ingredients}
@@ -95,7 +133,7 @@ export const RecipeContent = ({
           <ScaledNote />
         </>
       )}
-      {after && <Markdown options={markdownOptions}>{after}</Markdown>}
+      {after && <Markdown options={stepOptions}>{after}</Markdown>}
     </>
   );
 };

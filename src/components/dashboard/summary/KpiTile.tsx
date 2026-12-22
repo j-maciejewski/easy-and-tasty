@@ -69,7 +69,7 @@ export const StatCard = ({
       {formatNumber(value)}
     </p>
     <p className="mt-1 text-sm">{change}</p>
-    <p className="text-muted-foreground mt-4 border-t pt-3 font-mono text-xs tabular-nums">
+    <p className="text-muted-foreground mt-4 border-t pt-3 text-xs tabular-nums">
       {meta}
     </p>
   </Card>

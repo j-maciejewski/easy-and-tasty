@@ -46,7 +46,7 @@ export const TopContentList = ({
         {items.map((item, idx) => (
           <li key={item.id} className="space-y-1.5">
             <div className="flex items-baseline gap-2">
-              <span className="text-muted-foreground w-4 shrink-0 font-mono text-xs tabular-nums">
+              <span className="text-muted-foreground w-4 shrink-0 text-xs tabular-nums">
                 {idx + 1}
               </span>
               <Link
@@ -55,7 +55,7 @@ export const TopContentList = ({
               >
                 {item.title}
               </Link>
-              <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {formatNumber(item.views)}
               </span>
               {item.statsHref && (
@@ -113,7 +113,7 @@ export const ActivityList = ({
         <p className="text-muted-foreground flex gap-2 text-xs">
           <span className="min-w-0 truncate">{item.author}</span>
           <span aria-hidden>·</span>
-          <span className="shrink-0 font-mono tabular-nums">
+          <span className="shrink-0 tabular-nums">
             <DateCell date={item.date} format={formatDateTime} />
           </span>
         </p>
