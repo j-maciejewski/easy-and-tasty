@@ -100,6 +100,7 @@ async function SearchContent({
 
     return (
       <>
+        <h2 className="sr-only">Recipes</h2>
         <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
           {pluralize(results.total)}, best matches first
         </p>

@@ -27,8 +27,10 @@ The required checks still pass when their job is skipped:
 
 ## After merge
 - Vercel deploys `main` to production. `scripts/ci/vercel-ignore.sh` skips builds when only tests, docs or CI config changed.
+- Functions run in Frankfurt (`regions` in `vercel.json`), next to the Neon database. Opening a connection takes several round trips, so a distant region adds about a second to every uncached request. If the database moves, move this too.
 - **Deployment smoke** (`deployment-smoke.yml`) runs `e2e/preview/` (read-only, data-agnostic, real DB) against each deployment. Locally: `PREVIEW_URL=https://easy-and-tasty.vercel.app bunx playwright test -c playwright.preview.config.ts`.
 - **Vercel env** (`vercel-env.yml`, daily) checks that every variable `src/env.js` requires exists on both Production and Preview; a missing one fails every Preview build.
+- **Warm images** (`warm-images.yml`, daily) requests every photo in the sizes screens use, because Vercel takes about 2 s to resize one for the first visitor. Run it by hand after publishing a lot of content. The Hobby plan allows 5,000 resizes a month (photos × widths, repeated every 30 days); past that, new photos fail to load, so keep `deviceSizes` in `next.config.js` short.
 
 ## Production migrations
 Production deploys apply pending migrations before `next build` (`vercel.json` `buildCommand` → `bun db:migrate:prod`, `scripts/db/migrate-prod.ts`):

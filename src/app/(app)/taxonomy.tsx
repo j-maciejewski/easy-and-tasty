@@ -9,15 +9,12 @@ import {
   PageHeading,
   RecipeGrid,
   SortSelect,
-  TaxonomyGrid,
 } from "@/components/app";
 import {
-  getCategories,
   getCategory,
   getCategoryRecipesCount,
   getCuisine,
   getCuisineRecipesCount,
-  getCuisines,
   getFirstCategoryRecipesPage,
   getFirstCuisineRecipesPage,
 } from "@/lib/data";
@@ -80,8 +77,6 @@ const TAXONOMIES = {
   categories: {
     type: "category",
     label: "Categories",
-    description: "Pick a meal type or occasion to see every recipe that fits",
-    getAll: getCategories,
     getOne: getCategory,
     getCount: getCategoryRecipesCount,
     getFirstPage: getFirstCategoryRecipesPage,
@@ -89,8 +84,6 @@ const TAXONOMIES = {
   cuisines: {
     type: "cuisine",
     label: "Cuisines",
-    description: "Cook your way around the world, one cuisine at a time",
-    getAll: getCuisines,
     getOne: getCuisine,
     getCount: getCuisineRecipesCount,
     getFirstPage: getFirstCuisineRecipesPage,
@@ -99,23 +92,6 @@ const TAXONOMIES = {
 
 type Taxonomy = keyof typeof TAXONOMIES;
 type SlugParams = Promise<{ slug: string }>;
-
-export const TaxonomyIndexPage = async ({
-  taxonomy,
-}: {
-  taxonomy: Taxonomy;
-}) => {
-  const { label, description, getAll } = TAXONOMIES[taxonomy];
-  const path = `/${taxonomy}` as const;
-
-  return (
-    <div className="w-full">
-      <Breadcrumbs paths={[{ label, href: path, active: true }]} />
-      <PageHeading title={label} description={description} />
-      <TaxonomyGrid items={await getAll()} basePath={path} />
-    </div>
-  );
-};
 
 export async function getTaxonomyItemMetadata(
   taxonomy: Taxonomy,

@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import {
   AlsoViewedRecipes,
   BackToTop,
+  BookmarkButton,
   Breadcrumbs,
   CookModeButton,
   CopyIngredientsButton,
   getIngredientGroups,
   JsonLd,
   PreviewBanner,
+  PrintButton,
   RateRecipe,
   RecipeComments,
   RecipeContent,
@@ -17,6 +19,7 @@ import {
   RecipesList,
   ServingsProvider,
   ServingsStepper,
+  ShareDialog,
   SharedHeroImage,
   Tracker,
 } from "@/components/app";
@@ -90,16 +93,19 @@ export const RecipeView = ({
                 active: true,
               },
             ]}
-            shareConfig={{
-              path: `/recipe/${recipe.slug}`,
-              text: "A recipe from Easy and Tasty",
-              type: "recipe",
-              id: recipe.id,
-            }}
-            recipeId={recipe.id}
-            printable
             structuredData={!preview}
-          />
+          >
+            <BookmarkButton recipeId={recipe.id} className="size-10" />
+            <PrintButton type="recipe" />
+            <ShareDialog
+              shareConfig={{
+                path: `/recipe/${recipe.slug}`,
+                text: "A recipe from Easy and Tasty",
+                type: "recipe",
+                id: recipe.id,
+              }}
+            />
+          </Breadcrumbs>
           <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight md:text-6xl">
             {recipe.title}
           </h1>
