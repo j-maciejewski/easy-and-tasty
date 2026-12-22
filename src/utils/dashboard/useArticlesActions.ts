@@ -27,7 +27,6 @@ export const useArticlesActions = () => {
         utils.authorized.article.getArticle.invalidate(),
         utils.authorized.article.getArticleById.invalidate(),
         utils.authorized.article.getSummaryStats.invalidate(),
-        utils.public.article.getArticles.invalidate(),
         utils.public.article.getArticle.invalidate(),
         utils.public.article.getArticlesSlugs.invalidate(),
       ]),

@@ -33,13 +33,6 @@ export const publicArticleRouter = createTRPCRouter({
       );
     }),
 
-  getArticles: publicProcedure.query(({ ctx }) => {
-    return ctx.db.query.articles.findMany({
-      orderBy: (articles, { desc }) => [desc(articles.createdAt)],
-      where: isNotNull(articles.publishedAt),
-    });
-  }),
-
   getLatestArticles: publicProcedure
     .input(
       z.object({

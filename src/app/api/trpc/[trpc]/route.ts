@@ -6,6 +6,9 @@ import { env } from "@/env";
 import { appRouter } from "@/server/api/root";
 import { createTRPCContext } from "@/server/api/trpc";
 
+// For the newsletter sends in `authorized.newsletter`. Must be a literal; keep equal to SEND_MAX_DURATION_S
+export const maxDuration = 60;
+
 const handler = (req: NextRequest) =>
   fetchRequestHandler({
     endpoint: "/api/trpc",

@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
+import { connectDb } from "./db";
 import {
   createRecipe,
   EDITOR_STORAGE_STATE,
@@ -63,6 +64,8 @@ test.describe("digest opt-in", { tag: "@advanced" }, () => {
     page,
     browser,
   }) => {
+    // Many page reloads: on CI they don't fit the default 30 s
+    test.slow();
     await setDigestOptIn(page, true);
     const session = await (await page.request.get("/api/auth/session")).json();
     const token = unsubscribeToken(session.user.id);
@@ -83,9 +86,21 @@ test.describe("digest opt-in", { tag: "@advanced" }, () => {
     await unsubscribe.goto(
       `/api/newsletter/unsubscribe?token=${data}.${signature}`,
     );
+    // Opening the link, as mail scanners do, must not unsubscribe
+    await expectOptIn(page, true);
+
+    await unsubscribe.getByRole("button", { name: "Unsubscribe" }).click();
     await expect(
       unsubscribe.getByText("You won't get the weekly recipe email any more."),
     ).toBeVisible();
+    await expectOptIn(page, false);
+
+    await setDigestOptIn(page, true);
+    const oneClick = await anonymous.request.post(
+      `/api/newsletter/unsubscribe?token=${token}`,
+      { form: { "List-Unsubscribe": "One-Click" } },
+    );
+    expect(oneClick.ok()).toBe(true);
     await anonymous.close();
 
     await expectOptIn(page, false);
@@ -128,6 +143,60 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
     await expect(page.getByText("Never")).toBeHidden();
   });
 
+  test("a digest that was cut off continues after the last subscriber", async ({
+    page,
+  }) => {
+    await createRecipe(page, `E2E Resumed Soup ${Date.now()}`);
+
+    const sql = connectDb();
+    const tag = `e2e-digest-${Date.now()}`;
+    const [reached, missed] = [`${tag}-1@example.com`, `${tag}-2@example.com`];
+    try {
+      const seedSubscriber = (email: string, createdAt: string) => sql`
+        insert into "easy-and-tasty_user" (id, email, "emailVerified", created_at, preferences)
+        values (${email}, ${email}, now(), ${createdAt}, '{"digest":true}')`;
+      await seedSubscriber(reached, "2000-01-01 00:00:00.123456+00");
+      await seedSubscriber(missed, "2000-01-01 00:00:00.123457+00");
+
+      const minutesAgo = (minutes: number) =>
+        new Date(Date.now() - minutes * 60_000).toISOString();
+      const cutOff = JSON.stringify({
+        lastSentAt: minutesAgo(60),
+        recipients: 1,
+        progress: {
+          at: minutesAgo(59),
+          after: { createdAt: "2000-01-01 00:00:00.123456+00", id: reached },
+        },
+      });
+      await sql`
+        insert into "easy-and-tasty_config" ("configType", data)
+        values ('newsletter', ${cutOff}::text::json)
+        on conflict ("configType") do update set data = excluded.data`;
+
+      const send = () =>
+        page.request.post("/api/trpc/authorized.newsletter.send", {
+          data: { json: null },
+        });
+      // Two at once: only one may take the cut-off send over
+      const responses = await Promise.all([send(), send()]);
+      for (const response of responses) expect(response.ok()).toBe(true);
+      await send();
+
+      const emails = await sql`
+        select recipient from "easy-and-tasty_email_log"
+        where type = 'newsletter' and recipient like ${`${tag}%`}`;
+      expect(emails.map(({ recipient }) => recipient)).toEqual([missed]);
+
+      const [row] = await sql`
+        select data from "easy-and-tasty_config" where "configType" = 'newsletter'`;
+      expect(row?.data.progress).toBeUndefined();
+      expect(row?.data.recipients).toBeGreaterThanOrEqual(2);
+    } finally {
+      await sql`delete from "easy-and-tasty_user" where email like ${`${tag}%`}`;
+      await sql.end();
+    }
+  });
+
   test("Send to all subscribers refuses a repeat within 10 minutes", async ({
     page,
   }) => {
@@ -164,7 +233,7 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
     const second = await send();
     await expect(
       page.getByText(
-        "An email with this subject went out in the last 10 minutes.",
+        /An email with this subject went out in the last 10 minutes/,
       ),
     ).toBeVisible();
     await second.getByRole("button", { name: "Cancel" }).click();

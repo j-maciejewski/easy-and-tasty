@@ -97,9 +97,10 @@ export async function register(
         return { success: true };
       };
 
-      if (await findUserByEmail(email)) return notifyExisting();
-
+      // Hashed even when the account exists, so response time doesn't reveal it either
       const hashedPassword = await bcrypt.hash(password, 10);
+
+      if (await findUserByEmail(email)) return notifyExisting();
 
       // The unique lower(email) index rejects a concurrent duplicate.
       try {
