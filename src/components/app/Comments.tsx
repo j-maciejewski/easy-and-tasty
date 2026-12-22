@@ -248,7 +248,7 @@ const Comments = <TTarget extends object>({
       ) : (
         <div className="space-y-4">
           {comments.map((comment) => {
-            const isOwner = session?.user?.id === comment.user?.id;
+            const isOwner = !!session && session.user.id === comment.user?.id;
             const isLiked = comment.isLikedByUser;
             const likes = comment.likesCount > 0 ? comment.likesCount : "";
 

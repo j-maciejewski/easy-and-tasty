@@ -1,6 +1,10 @@
 export const recipeListGridClassName =
   "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10";
 
+/** `sizes` for cards in that grid: 4 columns, then 3, 2 and 1 */
+export const recipeListGridSizes =
+  "(min-width: 1064px) 294px, (min-width: 800px) 33vw, (min-width: 536px) 50vw, calc(100vw - 2rem)";
+
 interface RecipeGridSkeletonProps {
   /** Grid classes; defaults to the listing grid so the layout doesn't shift */
   className?: string;

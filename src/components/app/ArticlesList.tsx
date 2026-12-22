@@ -54,7 +54,7 @@ const ArticleCard = ({
           <RetryImage
             src={article.image}
             width={640}
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, calc(100vw - 2rem)"
             height={360}
             alt={article.title}
             loading={priority ? "eager" : "lazy"}
@@ -85,8 +85,8 @@ const ArticleListItem = ({ article }: { article: Article }) => (
         {article.image && (
           <RetryImage
             src={article.image}
-            width={160}
-            height={160}
+            width={96}
+            height={96}
             alt={article.title}
             loading="lazy"
             className="size-full object-cover"

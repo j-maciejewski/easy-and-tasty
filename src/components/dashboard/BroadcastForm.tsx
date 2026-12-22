@@ -31,7 +31,13 @@ export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
 
   const send = async () => {
     if (!pending) return;
-    const { recipients } = await sendBroadcast.mutateAsync(pending);
+    const { recipients, finished } = await sendBroadcast.mutateAsync(pending);
+    if (!finished) {
+      toast.warning(
+        `Time ran out after ${recipients} subscribers. Send this email again in a minute to reach the rest.`,
+      );
+      return;
+    }
     toast.success(`Email sent to ${recipients} subscribers`);
     form.reset();
   };

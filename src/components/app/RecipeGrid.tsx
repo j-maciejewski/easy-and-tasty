@@ -1,6 +1,9 @@
 import { RecipeCard, type RecipeCardProps } from "@/components/app/RecipeCards";
 
-import { recipeListGridClassName } from "./RecipeGridSkeleton";
+import {
+  recipeListGridClassName,
+  recipeListGridSizes,
+} from "./RecipeGridSkeleton";
 
 /** Roughly the first row on desktop, where the images are the LCP candidates */
 export const PRIORITY_CARDS = 3;
@@ -30,6 +33,7 @@ export const RecipeGrid = ({
           key={recipe.id}
           recipe={recipe}
           priority={index < PRIORITY_CARDS}
+          sizes={recipeListGridSizes}
           className={
             animated
               ? "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 fill-mode-backwards duration-500"
