@@ -91,7 +91,7 @@ const BrowseChips = ({ handleClose }: CloseProps) => {
                     <Link
                       href={`${row.basePath}/${item.slug}`}
                       onClick={handleClose}
-                      className="bg-muted hover:bg-accent active:bg-accent focus-visible:ring-ring/50 inline-flex h-10 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
+                      className="bg-muted hover:bg-accent active:bg-accent focus-visible:ring-ring/50 inline-flex h-10 items-center rounded-xl px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
                     >
                       {item.name}
                     </Link>
@@ -329,7 +329,7 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
             placeholder="Search recipes"
             value={query}
             onChange={(evt) => setQuery(evt.target.value)}
-            className="bg-muted focus-visible:ring-primary/30 h-11 w-full rounded-full pr-11 pl-10 text-base outline-none focus-visible:ring-[3px] [&::-webkit-search-cancel-button]:hidden"
+            className="bg-muted focus-visible:ring-primary/30 h-11 w-full rounded-xl pr-11 pl-10 text-base outline-none focus-visible:ring-[3px] [&::-webkit-search-cancel-button]:hidden"
           />
           {query.length > 0 && (
             <button

@@ -11,7 +11,7 @@ import { loadSectionFeeds, renderFeedSection } from "./sections";
 export const generateMetadata = () => getSeoMetadata("home", "Home", "");
 
 const ctaToneClasses: Record<"tomato" | "sage" | "amber", string> = {
-  tomato: "bg-primary text-primary-foreground",
+  tomato: "bg-banner text-white",
   sage: "bg-basil text-white",
   amber: "bg-saffron text-ink",
 };
@@ -42,7 +42,7 @@ export default async function () {
             </div>
             <Link
               href={Path.ALL_RECIPES}
-              className="bg-card text-foreground hover:bg-card/90 inline-flex h-12 w-fit shrink-0 items-center gap-2 rounded-full px-6 text-[0.9375rem] font-medium transition-colors"
+              className="text-ink inline-flex h-12 w-fit shrink-0 items-center gap-2 rounded-xl bg-white px-6 text-[0.9375rem] font-medium transition-colors hover:bg-white/90"
             >
               Browse all recipes
               <ArrowRight className="size-4" aria-hidden />

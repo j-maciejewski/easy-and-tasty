@@ -4,7 +4,7 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { createContext, type ReactNode, use, useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { scaleIngredient } from "@/utils";
+import { parseQuantity, scaleIngredient } from "@/utils";
 
 type ServingsContextValue = {
   baseServings: number;
@@ -59,6 +59,8 @@ export const ServingsProvider = ({
 /** An ingredient line whose leading quantity follows the chosen servings */
 export const ScaledIngredient = ({ text }: { text: string }) => {
   const { factor } = useServings();
+  const scaled = scaleIngredient(text, factor);
+  const quantityEnd = parseQuantity(scaled)?.end ?? 0;
   // Keyed on factor so the highlight replays on each change; skipped at the
   // original amount so it doesn't flash on page load.
   return (
@@ -66,13 +68,14 @@ export const ScaledIngredient = ({ text }: { text: string }) => {
       key={factor}
       className={cn(factor !== 1 && "motion-safe:animate-highlight rounded-sm")}
     >
-      {scaleIngredient(text, factor)}
+      <strong>{scaled.slice(0, quantityEnd)}</strong>
+      {scaled.slice(quantityEnd)}
     </span>
   );
 };
 
 const stepButton =
-  "text-foreground hover:bg-accent focus-visible:ring-ring/50 flex size-10 cursor-pointer items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-40";
+  "text-foreground hover:bg-accent focus-visible:ring-ring/50 flex size-10 cursor-pointer items-center justify-center rounded-xl outline-none transition-colors focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-40";
 
 export const ServingsStepper = ({ className }: { className?: string }) => {
   const { servings, setServings, baseServings, min, max } = useServings();
@@ -88,13 +91,16 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <span id={labelId} className="text-muted-foreground text-sm">
+      <span
+        id={labelId}
+        className="text-muted-foreground text-sm max-md:sr-only"
+      >
         Servings
       </span>
       <div
         role="group"
         aria-labelledby={labelId}
-        className="bg-muted flex items-center rounded-full p-0.5"
+        className="bg-muted flex items-center rounded-xl p-1"
       >
         <button
           type="button"
@@ -107,7 +113,7 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
         </button>
         <output
           aria-live="polite"
-          className="min-w-8 overflow-hidden text-center font-mono text-base font-medium tabular-nums"
+          className="min-w-8 overflow-hidden text-center text-base font-medium tabular-nums"
         >
           <span
             key={servings}
@@ -139,10 +145,10 @@ export const ServingsStepper = ({ className }: { className?: string }) => {
         <button
           type="button"
           onClick={() => change(baseServings)}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm outline-none focus-visible:ring-[3px]"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl px-2 text-sm outline-none focus-visible:ring-[3px]"
         >
           <RotateCcw className="size-3.5" aria-hidden />
-          Reset to {baseServings}
+          <span className="max-md:sr-only">Reset to</span> {baseServings}
         </button>
       )}
     </div>

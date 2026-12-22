@@ -37,9 +37,7 @@ export const EngagementFunnel = ({
     >
       <div className="flex items-baseline justify-between">
         <span>Views</span>
-        <span className="font-mono tabular-nums">
-          {formatNumber(totals.views)}
-        </span>
+        <span className="tabular-nums">{formatNumber(totals.views)}</span>
       </div>
       <ul className="space-y-2.5">
         {steps.map((step) => {
@@ -51,7 +49,7 @@ export const EngagementFunnel = ({
                 <span className="text-muted-foreground truncate">
                   {step.label}
                 </span>
-                <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                   {formatNumber(step.count)} · {formatPercent(share)}
                 </span>
               </div>

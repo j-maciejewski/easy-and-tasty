@@ -152,7 +152,7 @@ export function renderFeedSection(
     case "recipe_full_card":
       if (!recipes.length) return null;
       return (
-        <div key={section.id} className="space-y-6">
+        <div key={section.id} className="flex flex-col gap-6">
           {recipes.map((recipe) => (
             <RecipeCardFull key={recipe.id} recipe={recipe} />
           ))}

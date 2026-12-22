@@ -98,7 +98,7 @@ export const RecipeView = ({
             printable
             structuredData={!preview}
           />
-          <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
+          <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight md:text-6xl">
             {recipe.title}
           </h1>
           {recipe.description && (
@@ -114,7 +114,7 @@ export const RecipeView = ({
           )}
           <SharedHeroImage
             name={getImageTransitionName(`recipe/${recipe.slug}`)}
-            containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl print:mt-6 print:max-w-[12cm] print:rounded-xl"
+            containerClassName="bg-muted mt-6 overflow-hidden rounded-3xl md:mt-8 print:mt-6 print:max-w-[12cm] print:rounded-xl"
             src={recipe.image}
             width={1200}
             height={800}
@@ -126,29 +126,37 @@ export const RecipeView = ({
           />
           <RecipeInformation recipe={recipe} className="mt-4" />
           <ServingsProvider baseServings={recipe.servings}>
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
-              <ServingsStepper />
-              <div className="flex flex-wrap gap-3">
-                {ingredientGroups.length > 0 && (
-                  <CopyIngredientsButton
-                    title={recipe.title}
-                    ingredientGroups={ingredientGroups}
-                  />
-                )}
+            <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-8 print:mt-0">
+              {ingredientGroups.length > 0 && (
+                <CopyIngredientsButton
+                  title={recipe.title}
+                  ingredientGroups={ingredientGroups}
+                  className="md:order-2 print:hidden"
+                />
+              )}
+              {/* Phones: stays in thumb reach for as long as the recipe is on
+                screen. Wider screens: part of the row above the recipe. */}
+              <div className="bg-card sticky bottom-0 z-30 order-5 -mx-4 flex basis-[calc(100%+2rem)] items-center gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:contents print:hidden">
+                <ServingsStepper className="max-md:gap-1 md:order-1 md:mr-auto" />
                 {instructions.length > 0 && (
                   <CookModeButton
                     title={recipe.title}
                     steps={instructions}
                     ingredientGroups={ingredientGroups}
+                    className="max-md:flex-1 max-md:px-3 md:order-3"
                   />
                 )}
               </div>
+              <div className="order-4 min-w-0 basis-full md:mt-6">
+                <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-display prose-ol:marker:font-semibold prose-ol:marker:text-primary! print:prose-base max-w-[68ch] print:mt-6 print:max-w-none">
+                  {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
+                  <h2 className="sr-only">Recipe</h2>
+                  <RecipeContent slug={recipe.slug}>
+                    {recipe.content}
+                  </RecipeContent>
+                </article>
+              </div>
             </div>
-            <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-mono print:prose-base mt-10 max-w-[68ch] print:mt-6 print:max-w-none">
-              {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
-              <h2 className="sr-only">Recipe</h2>
-              <RecipeContent slug={recipe.slug}>{recipe.content}</RecipeContent>
-            </article>
           </ServingsProvider>
           {(recipe.categories.length > 0 || recipe.cuisines.length > 0) && (
             <ul

@@ -11,7 +11,7 @@ export const RecipeListItem = ({ recipe }: Pick<RecipeCardProps, "recipe">) => (
   <Link
     data-shared-image-scope
     href={`/recipe/${recipe.slug}`}
-    className="group hover:bg-card flex items-center gap-3 rounded-2xl p-2 transition-colors"
+    className="group hover:bg-muted flex items-center gap-3 rounded-2xl p-2 transition-colors"
   >
     <SharedImage name={getImageTransitionName(`recipe/${recipe.slug}`)}>
       <RetryImage

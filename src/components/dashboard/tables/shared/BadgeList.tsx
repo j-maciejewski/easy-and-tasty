@@ -31,7 +31,7 @@ export const BadgeList = ({
             <Badge
               variant="outline"
               tabIndex={0}
-              className="text-muted-foreground cursor-default rounded-md font-mono font-normal"
+              className="text-muted-foreground cursor-default rounded-md font-normal"
               aria-label={`${rest.length} more`}
             >
               +{rest.length}

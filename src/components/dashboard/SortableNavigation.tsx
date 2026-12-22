@@ -64,7 +64,7 @@ const TreeItem = forwardRef<
         <GripVertical className="text-muted-foreground mr-2 size-4" />
         <span>{props.item.label}</span>
         {props.item.href && (
-          <span className="text-muted-foreground ml-3 font-mono text-xs">
+          <span className="text-muted-foreground ml-3 text-xs">
             {props.item.href}
           </span>
         )}

@@ -145,10 +145,10 @@ const SearchLayout = ({
           aria-label="Search recipes"
           placeholder="Search recipes"
           enterKeyHint="search"
-          className="bg-muted focus-visible:bg-card h-11 rounded-full border-transparent pl-10 shadow-none"
+          className="bg-muted focus-visible:bg-card h-11 rounded-xl border-transparent pl-10 shadow-none"
         />
       </div>
-      <Button type="submit" size="lg" className="h-11 rounded-full px-6">
+      <Button type="submit" size="lg" className="h-11 rounded-xl px-6">
         Search
       </Button>
     </Form>

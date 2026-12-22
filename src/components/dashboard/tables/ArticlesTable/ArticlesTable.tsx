@@ -17,8 +17,8 @@ import {
 import {
   DateCell,
   PublishableTable,
-  slugColumn,
   statusColumn,
+  titleColumns,
   usePublishableTable,
   useSyncTotalItems,
 } from "../shared";
@@ -69,8 +69,7 @@ export const ArticlesTable = () => {
         },
       ]}
       columns={[
-        { label: "Title", sortKey: "title", render: ({ title }) => title },
-        slugColumn,
+        ...titleColumns,
         {
           label: "Description",
           sortKey: "description",

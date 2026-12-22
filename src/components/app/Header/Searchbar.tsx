@@ -44,7 +44,7 @@ export const Searchbar = () => {
           type="search"
           aria-label="Search recipes"
           placeholder="Search recipes"
-          className="bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-full rounded-full border-transparent pl-10 shadow-none transition-colors duration-150"
+          className="bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-full rounded-xl border-transparent pl-10 shadow-none transition-colors duration-150"
           value={query}
           onFocus={() => void loadSuggestions()}
           onChange={(evt) => setQuery(evt.target.value)}

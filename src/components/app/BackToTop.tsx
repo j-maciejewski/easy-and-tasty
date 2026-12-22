@@ -33,7 +33,7 @@ export const BackToTop = () => {
         })
       }
       className={cn(
-        "fixed right-4 bottom-4 z-40 rounded-full shadow-lg transition-opacity duration-200 motion-reduce:transition-none md:right-6 md:bottom-6 print:hidden",
+        "fixed right-4 bottom-24 z-40 rounded-full shadow-lg transition-opacity duration-200 motion-reduce:transition-none md:right-6 md:bottom-6 print:hidden",
         !visible && "pointer-events-none opacity-0",
       )}
     >

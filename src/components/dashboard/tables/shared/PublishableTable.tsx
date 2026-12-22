@@ -34,6 +34,21 @@ export const slugColumn: TableColumn<{ slug: string }> = {
   render: ({ slug }) => <span className="text-muted-foreground">{slug}</span>,
 };
 
+/** Shows the slug under the title, so the slug column starts hidden */
+export const titleColumns: TableColumn<{ title: string; slug: string }>[] = [
+  {
+    label: "Title",
+    sortKey: "title",
+    render: ({ title, slug }) => (
+      <>
+        <span className="block font-medium">{title}</span>
+        <span className="text-muted-foreground block text-xs">/{slug}</span>
+      </>
+    ),
+  },
+  { ...slugColumn, defaultHidden: true },
+];
+
 export const statusColumn: TableColumn<{ publishedAt: unknown }> = {
   label: "Status",
   render: ({ publishedAt }) => <StatusBadge isPublished={!!publishedAt} />,

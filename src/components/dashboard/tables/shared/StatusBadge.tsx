@@ -6,14 +6,12 @@ interface StatusBadgeProps {
 
 export const StatusBadge = ({ isPublished }: StatusBadgeProps) => {
   return (
-    <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs whitespace-nowrap">
-      <span
-        aria-hidden
-        className={cn(
-          "size-1.5 rounded-full",
-          isPublished ? "bg-success" : "bg-warning",
-        )}
-      />
+    <span
+      className={cn(
+        "font-medium whitespace-nowrap",
+        isPublished ? "text-success" : "text-muted-foreground",
+      )}
+    >
       {isPublished ? "Published" : "Draft"}
     </span>
   );

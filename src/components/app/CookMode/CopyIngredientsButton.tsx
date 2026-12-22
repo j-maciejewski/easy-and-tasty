@@ -4,6 +4,7 @@ import { Check, ClipboardList } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { cn } from "@/lib/utils";
 import { scaleIngredient } from "@/utils";
 
 import { useServings } from "./Servings";
@@ -12,6 +13,7 @@ import type { IngredientGroup } from "./splitIngredientsSection";
 interface CopyIngredientsButtonProps {
   title: string;
   ingredientGroups: IngredientGroup[];
+  className?: string;
 }
 
 /**
@@ -22,6 +24,7 @@ interface CopyIngredientsButtonProps {
 export const CopyIngredientsButton = ({
   title,
   ingredientGroups,
+  className,
 }: CopyIngredientsButtonProps) => {
   const { servings, factor } = useServings();
   const [copied, setCopied] = useState(false);
@@ -71,7 +74,10 @@ export const CopyIngredientsButton = ({
     <button
       type="button"
       onClick={handleClick}
-      className="text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border px-5 text-[0.9375rem] font-medium transition-colors outline-none focus-visible:ring-[3px]"
+      className={cn(
+        "text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl border px-5 text-[0.9375rem] font-medium transition-colors outline-none focus-visible:ring-[3px]",
+        className,
+      )}
     >
       <Icon className="size-4" aria-hidden />
       Copy ingredients

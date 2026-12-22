@@ -50,7 +50,7 @@ export const CookModeButton = ({
         aria-busy={isPending}
         aria-haspopup="dialog"
         className={cn(
-          "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full px-6 text-[0.9375rem] font-medium transition-colors outline-none focus-visible:ring-[3px]",
+          "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-[0.9375rem] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px]",
           className,
         )}
       >
@@ -62,7 +62,7 @@ export const CookModeButton = ({
         ) : (
           <ChefHat className="size-4" aria-hidden />
         )}
-        Cook mode
+        Start cooking
       </button>
       {hasOpened && (
         <CookModeOverlay

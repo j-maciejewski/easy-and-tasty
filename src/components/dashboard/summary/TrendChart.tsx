@@ -104,7 +104,7 @@ export const TrendChart = ({
         ) : (
           <ChartContainer
             config={chartConfig}
-            className="aspect-auto h-72 w-full [&_.recharts-cartesian-axis-tick_text]:font-mono [&_.recharts-cartesian-axis-tick_text]:text-[11px]"
+            className="aspect-auto h-72 w-full [&_.recharts-cartesian-axis-tick_text]:text-[11px]"
           >
             {variant === "area" ? (
               <AreaChart data={chartData}>
