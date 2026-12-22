@@ -1,8 +1,8 @@
 import { runAction } from "./runAction";
 
-interface PublishableMutations<V> {
+interface PublishableMutations<V, E, R> {
   add: (values: V) => Promise<unknown>;
-  edit: (input: V & { id: number }) => Promise<unknown>;
+  edit: (input: E & { id: number }) => Promise<R>;
   remove: (id: number) => Promise<unknown>;
   publish: (id: number) => Promise<unknown>;
   unpublish: (id: number) => Promise<unknown>;
@@ -13,10 +13,10 @@ interface PublishableMutations<V> {
   bulkDelete: (input: { ids: number[] }) => Promise<unknown>;
 }
 
-interface PublishableOptions<V> {
+interface PublishableOptions<V, E, R> {
   noun: string;
   plural: string;
-  mutations: PublishableMutations<V>;
+  mutations: PublishableMutations<V, E, R>;
   refresh: () => Promise<unknown>;
   /** Called after edit/publish/unpublish of a single item. */
   invalidateItem?: (id: number) => unknown;
@@ -25,13 +25,13 @@ interface PublishableOptions<V> {
 export const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
-export const createPublishableActions = <V>({
+export const createPublishableActions = <V, E = V, R = unknown>({
   noun,
   plural,
   mutations,
   refresh,
   invalidateItem,
-}: PublishableOptions<V>) => {
+}: PublishableOptions<V, E, R>) => {
   const countItems = (count: number) =>
     `${count} ${count === 1 ? noun : plural}`;
 
@@ -66,12 +66,18 @@ export const createPublishableActions = <V>({
         `There was an error while adding the ${noun}.`,
         (created) => onSuccess?.(created?.id),
       ),
-    handleUpdate: (id: number, values: V, onSuccess?: () => void) =>
-      single(
-        () => mutations.edit({ id, ...values }),
-        "modified",
-        "modifying",
-      )(id, onSuccess),
+    // Reports the save before refreshing, so the open form can be edited and
+    // saved again without waiting for the lists.
+    handleUpdate: (id: number, values: E, onSuccess?: (saved: R) => void) =>
+      runAction(
+        async () => {
+          onSuccess?.(await mutations.edit({ id, ...values }));
+          await refresh();
+          void invalidateItem?.(id);
+        },
+        `${capitalize(noun)} was modified.`,
+        `There was an error while modifying the ${noun}.`,
+      ),
     handleDelete: single(mutations.remove, "deleted", "deleting", false),
     handlePublish: single(mutations.publish, "published", "publishing"),
     handleUnpublish: single(mutations.unpublish, "unpublished", "unpublishing"),

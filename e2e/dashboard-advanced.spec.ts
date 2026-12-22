@@ -75,6 +75,84 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     ).toHaveCount(0);
   });
 
+  test("saving over someone else's change is refused and keeps the text", async ({
+    page,
+  }) => {
+    const title = unique("E2E Contested Soup");
+    await createRecipe(page, title);
+    const editorUrl = page.url();
+    const description = page.getByRole("textbox", { name: "Description" });
+    const save = page.getByRole("button", { name: "Save changes" });
+
+    // Two saves in a row from one open form don't conflict with each other.
+    for (const text of ["First edit.", "Second edit."]) {
+      await description.fill(text);
+      await save.press("Enter");
+      await expect(save).toBeDisabled();
+      await expect(page.getByText("Unsaved changes")).toBeHidden();
+    }
+    await expect(page.getByText("Recipe was modified.")).toHaveCount(2);
+
+    const other = await page.context().newPage();
+    await openRowMenu(other, "recipes", title);
+    await other.getByRole("menuitem", { name: "Unpublish Recipe" }).click();
+    await other
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Unpublish" })
+      .click();
+    await expect(other.getByText("Recipe was unpublished.")).toBeVisible();
+
+    await description.fill("Typed before noticing.");
+    await save.press("Enter");
+    await expect(
+      page.getByText("Someone else changed this recipe"),
+    ).toBeVisible();
+    await expect(description).toHaveValue("Typed before noticing.");
+
+    await other.goto(editorUrl);
+    await expect(
+      other.getByRole("switch", { name: "Publish" }),
+    ).not.toBeChecked();
+    await expect(
+      other.getByRole("textbox", { name: "Description" }),
+    ).toHaveValue("Second edit.");
+  });
+
+  test("a duplicated recipe can be created right away", async ({ page }) => {
+    const title = unique("E2E Copied Soup");
+    await createRecipe(page, title, { publish: false });
+
+    await openRowMenu(page, "recipes", title);
+    await page.getByRole("menuitem", { name: "Duplicate Recipe" }).click();
+    await page.getByRole("button", { name: "Create recipe" }).click();
+    await expect(
+      page.getByRole("heading", { name: `${title} (copy)`, level: 1 }),
+    ).toBeVisible();
+  });
+
+  test("closing a dialog or leaving a page with unsaved edits asks first", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard/navigation");
+    const confirm = page.getByRole("alertdialog", {
+      name: "Discard unsaved changes?",
+    });
+    const dialog = page.getByRole("dialog", { name: "Add navigation item" });
+    const label = dialog.getByRole("textbox", { name: "Label" });
+
+    await page.getByRole("button", { name: "New item" }).click();
+    await label.fill("Unsaved item");
+    await page.keyboard.press("Escape");
+    await confirm.getByRole("button", { name: "Keep editing" }).click();
+    await expect(label).toHaveValue("Unsaved item");
+    await dialog.getByRole("button", { name: "Create" }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole("link", { name: "Recipes", exact: true }).click();
+    await confirm.getByRole("button", { name: "Discard" }).click();
+    await page.waitForURL("**/dashboard/recipes");
+  });
+
   test("a duplicate category name is rejected", async ({ page }) => {
     const name = unique("E2E Category");
 

@@ -9,7 +9,7 @@ import { useListById, useSyncedList } from "./useSyncedList";
 type ListContextValue<T> = {
   initial: Promise<T[]>;
   refreshed: T[] | null;
-  isLoading: boolean;
+  isFetching: boolean;
   refresh: () => Promise<void>;
 };
 
@@ -34,7 +34,7 @@ function ListProvider<T extends { id: number }>({
   const { refreshed, refresh } = useSyncedList(channelName, refetch);
 
   return (
-    <ListContext value={{ initial, refreshed, isLoading: isFetching, refresh }}>
+    <ListContext value={{ initial, refreshed, isFetching, refresh }}>
       {children}
     </ListContext>
   );
@@ -43,8 +43,8 @@ function ListProvider<T extends { id: number }>({
 function useList<T extends { id: number }>(
   context: Context<ListContextValue<T> | null>,
 ) {
-  const { initial, refreshed, isLoading } = use(context)!;
-  return { items: useListById(initial, refreshed), isLoading };
+  const { initial, refreshed, isFetching } = use(context)!;
+  return { items: useListById(initial, refreshed), isFetching };
 }
 
 export const CategoriesProvider = ({
@@ -86,13 +86,13 @@ export const CuisinesProvider = ({
 );
 
 export const useCategories = () => {
-  const { items, isLoading } = useList(CategoriesContext);
-  return { categories: items, categoriesLoading: isLoading };
+  const { items, isFetching } = useList(CategoriesContext);
+  return { categories: items, categoriesFetching: isFetching };
 };
 
 export const useCuisines = () => {
-  const { items, isLoading } = useList(CuisinesContext);
-  return { cuisines: items, cuisinesLoading: isLoading };
+  const { items, isFetching } = useList(CuisinesContext);
+  return { cuisines: items, cuisinesFetching: isFetching };
 };
 
 export const useRefreshCategories = () => use(CategoriesContext)!.refresh;

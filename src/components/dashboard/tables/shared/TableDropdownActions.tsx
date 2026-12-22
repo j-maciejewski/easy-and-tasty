@@ -15,14 +15,17 @@ export interface TableAction {
 }
 
 export const TableDropdownActions = ({
+  label,
   actions,
 }: {
+  /** Names the row the menu belongs to. */
+  label: string;
   actions: TableAction[];
 }) => (
   <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
       <Button variant="ghost" className="h-8 w-8 p-0">
-        <span className="sr-only">Open menu</span>
+        <span className="sr-only">Open menu for {label}</span>
         <Menu className="h-4 w-4" />
       </Button>
     </DropdownMenuTrigger>

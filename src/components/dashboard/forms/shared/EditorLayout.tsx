@@ -10,24 +10,26 @@ import {
   useFormState,
 } from "react-hook-form";
 
-import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { StatusBadge } from "@/components/dashboard/tables/shared/StatusBadge";
 import { Button } from "@/components/ui";
-import {
-  useReturnTo,
-  useUnsavedChangesWarning,
-  withReturnTo,
-} from "@/utils/dashboard";
+import { useReturnTo, withReturnTo } from "@/utils/dashboard";
 
 import { PreviewActions, type PreviewTarget } from "./PreviewActions";
+import { useLeaveGuard } from "./useLeaveGuard";
 
 interface UseEditorSubmitOptions<V extends FieldValues> {
   form: UseFormReturn<V>;
   id?: number;
+  /** Version of the loaded item; the server rejects a save based on an older one. */
+  updatedAt?: Date | null;
   listPath: string;
   getEditPath: (id: number) => string;
   onCreate: (values: V, onSuccess: (id?: number) => void) => unknown;
-  onUpdate: (id: number, values: V, onSuccess: () => void) => unknown;
+  onUpdate: (
+    id: number,
+    values: V & { updatedAt: Date | null },
+    onSuccess: (saved: { updatedAt: Date }) => void,
+  ) => unknown;
   onSubmit?: () => void;
 }
 
@@ -36,6 +38,7 @@ interface UseEditorSubmitOptions<V extends FieldValues> {
 export function useEditorSubmit<V extends FieldValues>({
   form,
   id,
+  updatedAt = null,
   listPath,
   getEditPath,
   onCreate,
@@ -44,17 +47,36 @@ export function useEditorSubmit<V extends FieldValues>({
 }: UseEditorSubmitOptions<V>) {
   const router = useRouter();
   const returnTo = useReturnTo(listPath);
+  const { isDirty } = useFormState({ control: form.control });
+  const [version, setVersion] = useState(updatedAt);
+  const [fetchedVersion, setFetchedVersion] = useState(updatedAt);
+
+  // A refetch keeps unsaved edits, so they still belong to the version they started from.
+  if (updatedAt?.getTime() !== fetchedVersion?.getTime()) {
+    setFetchedVersion(updatedAt);
+    if (!isDirty) setVersion(updatedAt);
+  }
 
   return {
     onCancel: () => router.push(returnTo),
     onSubmit: form.handleSubmit(async (values) => {
+      const submitted = JSON.stringify(form.getValues());
       const done = () => {
-        form.reset(values);
+        // Text typed while the save was in flight stays, as a new unsaved edit.
+        form.reset(values, {
+          // Override the form's `resetOptions`, which would keep the saved edits dirty.
+          keepDirty: false,
+          keepDirtyValues: false,
+          keepValues: JSON.stringify(form.getValues()) !== submitted,
+        });
         onSubmit?.();
       };
 
       if (id !== undefined) {
-        await onUpdate(id, values, done);
+        await onUpdate(id, { ...values, updatedAt: version }, (saved) => {
+          setVersion(saved.updatedAt);
+          done();
+        });
       } else {
         await onCreate(values, (newId) => {
           done();
@@ -90,13 +112,8 @@ export const EditorLayout = ({
   children,
   sidebar,
 }: EditorLayoutProps) => {
-  const router = useRouter();
   const { isDirty, isSubmitting } = useFormState();
-  const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
-
-  useUnsavedChangesWarning(isDirty, (href) =>
-    setPendingLeave(() => () => router.push(href)),
-  );
+  const { guardLeave, leaveModal } = useLeaveGuard(isDirty);
 
   const formRef = useRef<HTMLFormElement>(null);
   const canSubmitRef = useRef(false);
@@ -113,11 +130,6 @@ export const EditorLayout = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
-
-  const handleCancel = () => {
-    if (isDirty) setPendingLeave(() => onCancel);
-    else onCancel();
-  };
 
   return (
     <>
@@ -167,7 +179,7 @@ export const EditorLayout = ({
           <Button
             type="button"
             variant="outline"
-            onClick={handleCancel}
+            onClick={() => guardLeave(onCancel)}
             disabled={isSubmitting}
           >
             Cancel
@@ -179,18 +191,7 @@ export const EditorLayout = ({
         </div>
       </form>
 
-      <GenericConfirmModal
-        title="Discard unsaved changes?"
-        description="Your changes will be lost if you leave this page."
-        confirmText="Discard"
-        closeText="Keep editing"
-        open={pendingLeave !== null}
-        handleClose={() => setPendingLeave(null)}
-        handleConfirm={() => {
-          pendingLeave?.();
-          setPendingLeave(null);
-        }}
-      />
+      {leaveModal}
     </>
   );
 };

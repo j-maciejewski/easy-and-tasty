@@ -5,6 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
+import { useDialogDirty } from "@/components/dashboard/modals";
 import { Button, Form } from "@/components/ui";
 import { userEmailFormSchema } from "@/constants";
 
@@ -22,7 +23,8 @@ export const UserEmailForm = ({
     defaultValues: { subject: "", body: "" },
   });
 
-  const { isSubmitting } = form.formState;
+  const { isDirty, isSubmitting } = form.formState;
+  useDialogDirty(isDirty);
 
   return (
     <Form {...form}>

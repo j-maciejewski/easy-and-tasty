@@ -39,8 +39,8 @@ const toOptions = (
   }));
 
 export const RecipesTable = () => {
-  const { categories, categoriesLoading } = useCategories();
-  const { cuisines, cuisinesLoading } = useCuisines();
+  const { categories } = useCategories();
+  const { cuisines } = useCuisines();
   const {
     categoryId,
     cuisineId,
@@ -93,7 +93,7 @@ export const RecipesTable = () => {
       noun="recipe"
       plural="recipes"
       actions={actions}
-      isLoading={isLoading || cuisinesLoading || categoriesLoading}
+      isLoading={isLoading}
       isFetching={isFetching}
       error={error}
       data={recipes?.results ?? []}

@@ -9,8 +9,12 @@ import {
 import type { z } from "zod";
 
 import {
+  GenericConfirmModal,
+  GuardedDialog,
+} from "@/components/dashboard/modals";
+import {
   Button,
-  Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -242,6 +246,9 @@ export const SectionRow = ({
   );
 };
 
+const isSame = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
 interface UseSectionDraftOptions<D extends SectionDraftBase, S extends D> {
   schema: z.ZodType<S>;
   createDefault: (type: D["type"]) => S;
@@ -258,11 +265,13 @@ export function useSectionDraft<D extends SectionDraftBase, S extends D>({
   onError,
 }: UseSectionDraftOptions<D, S>) {
   const [draft, setDraft] = useState<D | null>(null);
+  const [openedDraft, setOpenedDraft] = useState<D | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
   function openDialog(nextDraft: D, id: string | null) {
     setDraft(nextDraft);
+    setOpenedDraft(nextDraft);
     setEditingId(id);
     setOpen(true);
   }
@@ -283,6 +292,9 @@ export function useSectionDraft<D extends SectionDraftBase, S extends D>({
     setDraft(null);
   }
 
+  const hasContent =
+    !!draft && !isSame(draft, { ...createDefault(draft.type), id: draft.id });
+
   return {
     openAdd: () => openDialog(createDefault(defaultType), null),
     openEdit: (section: S) => openDialog({ ...section }, section.id),
@@ -290,6 +302,8 @@ export function useSectionDraft<D extends SectionDraftBase, S extends D>({
       open,
       onOpenChange: setOpen,
       isEditing: !!editingId,
+      isDirty: editingId ? !isSame(draft, openedDraft) : hasContent,
+      hasContent,
       draft,
       setDraft,
       onTypeChange: (type: D["type"]) =>
@@ -320,6 +334,9 @@ interface SectionDialogProps<D extends SectionDraftBase> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isEditing: boolean;
+  isDirty: boolean;
+  /** The draft differs from the defaults of its type, so changing the type loses content. */
+  hasContent: boolean;
   draft: D | null;
   setDraft: Dispatch<SetStateAction<D | null>>;
   types: readonly D["type"][];
@@ -335,6 +352,8 @@ export const SectionDialog = <D extends SectionDraftBase>({
   open,
   onOpenChange,
   isEditing,
+  isDirty,
+  hasContent,
   draft,
   setDraft,
   types,
@@ -345,9 +364,10 @@ export const SectionDialog = <D extends SectionDraftBase>({
   children,
 }: SectionDialogProps<D>) => {
   const typeId = useId();
+  const [pendingType, setPendingType] = useState<D["type"] | null>(null);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <GuardedDialog open={open} onOpenChange={onOpenChange} isDirty={isDirty}>
       <DialogContent
         className={cn(
           "max-h-[calc(100%-4rem)] overflow-auto sm:max-w-xl",
@@ -369,7 +389,10 @@ export const SectionDialog = <D extends SectionDraftBase>({
               <Label htmlFor={typeId}>Section type</Label>
               <Select
                 value={draft.type}
-                onValueChange={(value) => onTypeChange(value as D["type"])}
+                onValueChange={(value) => {
+                  if (hasContent) setPendingType(value as D["type"]);
+                  else onTypeChange(value as D["type"]);
+                }}
               >
                 <SelectTrigger id={typeId}>
                   <SelectValue />
@@ -423,18 +446,24 @@ export const SectionDialog = <D extends SectionDraftBase>({
         )}
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              Cancel
+            </Button>
+          </DialogClose>
           <Button type="button" onClick={onSave}>
             Save section
           </Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
+      <GenericConfirmModal
+        title="Change section type?"
+        description="The content of this section will be replaced with the defaults of the new type."
+        confirmText="Change type"
+        open={pendingType !== null}
+        handleClose={() => setPendingType(null)}
+        handleConfirm={() => pendingType && onTypeChange(pendingType)}
+      />
+    </GuardedDialog>
   );
 };

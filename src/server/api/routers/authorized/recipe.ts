@@ -25,6 +25,7 @@ import {
   type Database,
   idInput,
   idsInput,
+  isUnchangedSince,
   keepPublishedAt,
   orderInput,
   pageInput,
@@ -170,14 +171,19 @@ const bulkLink = async (
   );
 
   if (linked.length > 0) {
-    revalidateContent(
-      ...recipeCacheTags(
-        await content.getSlugs(
-          database,
+    // Bumped so that a save from an editor opened earlier can't drop the new link.
+    const touched = await database
+      .update(recipes)
+      .set({ updatedAt: new Date() })
+      .where(
+        inArray(
+          recipes.id,
           linked.map(({ recipeId }) => recipeId),
         ),
-      ),
-    );
+      )
+      .returning({ slug: recipes.slug });
+
+    revalidateContent(...recipeCacheTags(touched.map(({ slug }) => slug)));
   }
 };
 
@@ -460,7 +466,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
     }),
 
   editRecipe: authorizedProcedure
-    .input(recipeInput.extend({ id: idInput }))
+    .input(recipeInput.extend({ id: idInput, updatedAt: z.date().nullable() }))
     .mutation(async ({ ctx, input }) => {
       const [previous] = await ctx.db
         .select({ slug: recipes.slug, publishedAt: recipes.publishedAt })
@@ -468,10 +474,11 @@ export const authorizedRecipeRouter = createTRPCRouter({
         .where(eq(recipes.id, input.id));
       // A published recipe keeps its URL when renamed; drafts follow the title.
       const slug = previous?.publishedAt ? previous.slug : slugify(input.title);
+      const updatedAt = new Date();
 
       await withUniqueConflict(() =>
         ctx.db.transaction(async (tx) => {
-          await tx
+          const [updated] = await tx
             .update(recipes)
             .set({
               ...toRecipeValues(input),
@@ -479,9 +486,17 @@ export const authorizedRecipeRouter = createTRPCRouter({
               publishedAt: input.published
                 ? keepPublishedAt(recipes.publishedAt)
                 : null,
-              updatedAt: new Date(),
+              updatedAt,
             })
-            .where(eq(recipes.id, input.id));
+            .where(
+              and(
+                eq(recipes.id, input.id),
+                isUnchangedSince(recipes.updatedAt, input.updatedAt),
+              ),
+            )
+            .returning({ id: recipes.id });
+
+          if (!updated) throw await content.getEditError(tx, input.id);
 
           const [current] = await tx
             .select({ id: recipes.id, ...taxonomyIds })
@@ -516,6 +531,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
       revalidateContent(
         ...recipeCacheTags(previous ? [previous.slug, slug] : [slug]),
       );
+
+      return { updatedAt };
     }),
 
   publishRecipe: content.publish,

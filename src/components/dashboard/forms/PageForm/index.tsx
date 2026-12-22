@@ -37,8 +37,8 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
 
   const form = useForm<PageFormValues>({
     resolver: zodResolver(pageFormSchema),
-    // Keep unsaved edits when a background refetch updates `values`.
-    resetOptions: { keepDirtyValues: true },
+    // Keep unsaved edits, still marked as unsaved, when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true, keepDirty: true },
     values:
       isEditMode && data
         ? {
@@ -63,6 +63,7 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
   const editor = useEditorSubmit({
     form,
     id: pageId,
+    updatedAt: data?.updatedAt,
     listPath: Path.DASHBOARD_ARTICLES,
     getEditPath: getDashboardArticlePath,
     onCreate: handleCreateArticle,

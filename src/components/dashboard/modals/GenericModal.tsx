@@ -1,9 +1,6 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui";
+import { DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
+
+import { GuardedDialog } from "./GuardedDialog";
 
 export const GenericModal = ({
   title,
@@ -16,7 +13,7 @@ export const GenericModal = ({
   open: boolean;
   handleClose: () => void;
 }) => (
-  <Dialog
+  <GuardedDialog
     open={open}
     onOpenChange={(isOpen) => {
       if (!isOpen) handleClose();
@@ -31,5 +28,5 @@ export const GenericModal = ({
       </DialogHeader>
       {content}
     </DialogContent>
-  </Dialog>
+  </GuardedDialog>
 );

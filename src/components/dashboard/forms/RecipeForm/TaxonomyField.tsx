@@ -32,14 +32,19 @@ export const TaxonomyField = ({
           <Badge
             key={option.label}
             variant="outline"
-            tabIndex={0}
             className="bg-input hover:bg-accent h-7 cursor-pointer gap-1.5 rounded-md px-2 text-sm font-normal text-nowrap transition-colors"
-            onClick={() => {
-              onChange(value.filter((_value) => option.value !== _value));
-            }}
+            asChild
           >
-            {option.label}
-            <X className="text-muted-foreground size-3.5!" />
+            <button
+              type="button"
+              aria-label={`Remove ${option.label}`}
+              onClick={() => {
+                onChange(value.filter((_value) => option.value !== _value));
+              }}
+            >
+              {option.label}
+              <X className="text-muted-foreground size-3.5!" />
+            </button>
           </Badge>
         ))}
       <MultiSelect

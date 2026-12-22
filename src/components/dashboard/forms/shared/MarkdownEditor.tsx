@@ -6,7 +6,8 @@ import CodeMirror, {
   type ReactCodeMirrorRef,
 } from "@uiw/react-codemirror";
 import { Columns2, Eye, ImagePlus, Pencil, Upload } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { MarkdownContent } from "@/components/app";
 import {
@@ -23,7 +24,7 @@ import { useTheme } from "@/context";
 import { cn } from "@/lib/utils";
 
 import { MediaPickerDialog } from "../../media/MediaPickerDialog";
-import { type UploadedImage, uploadImage } from "./uploadImage";
+import { type UploadedImage, useUploadImage } from "./uploadImage";
 
 export type MarkdownEditorMode = "write" | "preview" | "split";
 
@@ -59,26 +60,23 @@ const getImageFiles = (data: { files: FileList | null } | null) =>
 function insertImage(view: EditorView, image: UploadedImage, from?: number) {
   const range = view.state.selection.main;
   const insert = toMarkdownImage(image);
-  const start = from ?? range.from;
+  // The text may have been shortened while the image was uploading.
+  const start =
+    from === undefined ? range.from : Math.min(from, view.state.doc.length);
 
   view.dispatch({
-    changes: { from: start, to: from ?? range.to, insert },
+    changes: { from: start, to: from === undefined ? range.to : start, insert },
     selection: { anchor: start + insert.length },
   });
   view.focus();
 }
 
-async function uploadIntoView(view: EditorView, files: File[], from?: number) {
-  let position = from;
-
-  for (const file of files) {
-    const image = await uploadImage(file);
-    if (!image) continue;
-
-    insertImage(view, image, position);
-    position = undefined;
-  }
-}
+// The extensions are shared by every editor, so each view registers the upload
+// of the component it belongs to.
+const uploadHandlers = new WeakMap<
+  EditorView,
+  (files: File[], from?: number) => void
+>();
 
 // Pasted or dropped images are uploaded and inserted as markdown. Handled
 // here rather than via React so CodeMirror doesn't also insert the files.
@@ -88,7 +86,7 @@ const imageHandlers = EditorView.domEventHandlers({
     if (!files.length) return false;
 
     evt.preventDefault();
-    void uploadIntoView(view, files);
+    uploadHandlers.get(view)?.(files);
     return true;
   },
   drop(evt, view) {
@@ -98,7 +96,7 @@ const imageHandlers = EditorView.domEventHandlers({
     evt.preventDefault();
     const position =
       view.posAtCoords({ x: evt.clientX, y: evt.clientY }) ?? undefined;
-    void uploadIntoView(view, files, position);
+    uploadHandlers.get(view)?.(files, position);
     return true;
   },
 });
@@ -130,6 +128,19 @@ export const MarkdownEditor = ({
   const [libraryOpen, setLibraryOpen] = useState(false);
   const { resolvedTheme } = useTheme();
   const uploadInputId = useId();
+  const uploadImage = useUploadImage();
+  // Uploads outlive renders: they must see the current text, or null once unmounted.
+  const latestRef = useRef<{
+    value: string;
+    onChange: (value: string) => void;
+  } | null>(null);
+
+  useEffect(() => {
+    latestRef.current = { value, onChange };
+    return () => {
+      latestRef.current = null;
+    };
+  }, [value, onChange]);
 
   const handleModeChange = (next: MarkdownEditorMode) => {
     if (next === "split") {
@@ -147,30 +158,60 @@ export const MarkdownEditor = ({
     onModeChange?.(next);
   };
 
-  // Falls back to appending when the editor isn't mounted (preview tab).
-  const insertImages = async (images: (UploadedImage | null)[]) => {
-    const uploaded = images.filter((image) => image !== null);
-    const view = (modalOpen ? modalEditorRef : editorRef).current?.view;
+  // Appends when the target view is gone, e.g. on the preview tab.
+  const insertImages = (
+    images: UploadedImage[],
+    view = (modalEditorRef.current ?? editorRef.current)?.view,
+    from?: number,
+  ) => {
+    if (!images.length) return;
 
-    if (view) {
-      for (const image of uploaded) insertImage(view, image);
+    if (view?.dom.isConnected) {
+      for (const image of images) insertImage(view, image, from);
       return;
     }
 
-    if (!uploaded.length) return;
+    const latest = latestRef.current;
+    if (!latest) {
+      toast.info(
+        "The editor was closed before the upload finished. The image is in the media library.",
+      );
+      return;
+    }
 
-    const separator = value && !value.endsWith("\n") ? "\n\n" : "";
-    onChange(`${value}${separator}${uploaded.map(toMarkdownImage).join("\n")}`);
+    const separator =
+      latest.value && !latest.value.endsWith("\n") ? "\n\n" : "";
+    latest.value += `${separator}${images.map(toMarkdownImage).join("\n")}`;
+    latest.onChange(latest.value);
+  };
+
+  const uploadIntoView = async (
+    view: EditorView,
+    files: File[],
+    from?: number,
+  ) => {
+    let position = from;
+
+    for (const file of files) {
+      const image = await uploadImage(file);
+      if (!image) continue;
+
+      insertImages([image], view, position);
+      position = undefined;
+    }
   };
 
   const handleUpload = async (evt: React.ChangeEvent<HTMLInputElement>) => {
     const files = getImageFiles(evt.target);
     evt.target.value = "";
 
-    const images: (UploadedImage | null)[] = [];
-    for (const file of files) images.push(await uploadImage(file));
+    const images: UploadedImage[] = [];
+    for (const file of files) {
+      const image = await uploadImage(file);
+      if (image) images.push(image);
+    }
 
-    await insertImages(images);
+    insertImages(images);
   };
 
   const imageActions = (
@@ -211,6 +252,11 @@ export const MarkdownEditor = ({
       value={value}
       onChange={onChange}
       onBlur={onBlur}
+      onCreateEditor={(view) =>
+        uploadHandlers.set(view, (files, from) => {
+          void uploadIntoView(view, files, from);
+        })
+      }
       className="ring-offset-background focus-visible:ring-ring [&>div]:bg-input! min-h-0 min-w-0 overflow-hidden rounded-lg border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none [&_.cm-content]:p-3! [&_.cm-line]:px-0! [&>div]:outline-0!"
       height={editorHeight}
       extensions={extensions}

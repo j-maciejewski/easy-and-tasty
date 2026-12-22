@@ -15,7 +15,7 @@ import {
 } from "@/constants";
 import { api } from "@/trpc/react";
 
-import { useSyncedState } from "../forms/shared";
+import { useLeaveGuard, useSyncedState } from "../forms/shared";
 import {
   createSectionFactory,
   getSectionSummary,
@@ -67,6 +67,7 @@ export function HomeSectionsEditor() {
   const [sections, setSections, sectionsChanged] = useSyncedState<
     HomeSection[]
   >(data ?? defaultHomeSections);
+  const { leaveModal } = useLeaveGuard(sectionsChanged);
 
   const { openAdd, openEdit, dialogProps } = useSectionDraft<
     HomeSectionDraft,
@@ -165,6 +166,7 @@ export function HomeSectionsEditor() {
           <RecentCommentsFields draft={draft} setDraft={setDraft} />
         )}
       </SectionDialog>
+      {leaveModal}
     </div>
   );
 }

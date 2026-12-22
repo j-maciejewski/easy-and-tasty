@@ -84,8 +84,8 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeFormSchema) as Resolver<RecipeFormValues>,
-    // Keep unsaved edits when a background refetch updates `values`.
-    resetOptions: { keepDirtyValues: true },
+    // Keep unsaved edits, still marked as unsaved, when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true, keepDirty: true },
     ...(isEditMode
       ? {
           values: data
@@ -132,7 +132,8 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
 
     form.reset(
       { ...toFormValues(source), title, published: false },
-      { keepDefaultValues: true },
+      // `keepDirty` from `resetOptions` would leave Create disabled.
+      { keepDefaultValues: true, keepDirty: false },
     );
     setIsPrefilled(true);
   }, [source, similarRecipes, similarRecipesError]);
@@ -140,6 +141,7 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
   const editor = useEditorSubmit({
     form,
     id: recipeId,
+    updatedAt: data?.updatedAt,
     listPath: Path.DASHBOARD_RECIPES,
     getEditPath: getDashboardRecipePath,
     onCreate: handleCreateRecipe,

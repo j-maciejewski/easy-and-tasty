@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { useDialogDirty } from "@/components/dashboard/modals";
 import { FormSkeleton } from "@/components/dashboard/Skeletons";
 import { Button, Form } from "@/components/ui";
 import { Path } from "@/config/paths";
@@ -73,6 +74,7 @@ function TaxonomyForm({
   });
 
   const { isDirty, isSubmitting } = form.formState;
+  useDialogDirty(isDirty);
 
   const handleSlugChange = useSlugAutofill(form, "name", !isEditMode);
 

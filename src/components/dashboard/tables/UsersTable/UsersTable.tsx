@@ -140,12 +140,13 @@ export const UsersTable = () => {
     },
     {
       label: "Actions",
-      render: ({ id, name, role, emailVerified }) =>
+      render: ({ id, name, email, role, emailVerified }) =>
         !currentUser || id === currentUser.id ? (
           // keeps the row as tall as rows that have the actions menu
           <div aria-hidden className="size-8" />
         ) : (
           <TableDropdownActions
+            label={name ?? email}
             actions={[
               ...(emailVerified
                 ? []

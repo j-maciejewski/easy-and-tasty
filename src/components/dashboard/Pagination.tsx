@@ -47,7 +47,10 @@ export const Pagination = () => {
         value={`${itemsPerPage}`}
         onValueChange={(value) => handleChangeLimit(Number(value))}
       >
-        <SelectTrigger className="bg-card! ml-auto w-36 rounded-lg border">
+        <SelectTrigger
+          aria-label="Items per page"
+          className="bg-card! ml-auto w-36 rounded-lg border"
+        >
           <SelectValue>{itemsPerPage} per page</SelectValue>
         </SelectTrigger>
         <SelectContent className="bg-card">
@@ -72,6 +75,7 @@ export const Pagination = () => {
               <PaginationItem key={idx}>
                 {number !== null ? (
                   <PaginationButton
+                    aria-label={`Go to page ${number}`}
                     className="size-8.5 rounded-none"
                     onClick={() => handleChangePage(number)}
                     isActive={currentPage === number}

@@ -104,6 +104,7 @@ export const CommentsTable = () => {
       label: "Actions",
       render: ({ id, target, user }) => (
         <TableDropdownActions
+          label={`comment by ${user.name ?? "unknown user"} on ${target.title}`}
           actions={[
             {
               label: "View on site",

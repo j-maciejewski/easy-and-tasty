@@ -20,6 +20,7 @@ export const useRecipesActions = () => {
     Promise.all([
       utils.authorized.recipe.getRecipes.invalidate(),
       utils.authorized.recipe.getRecipe.invalidate(),
+      utils.authorized.media.getMedia.invalidate(),
       utils.authorized.recipe.getSummaryStats.invalidate(),
       utils.public.recipe.getRecipesSlugs.invalidate(),
       utils.public.recipe.getRecipeBySlug.invalidate(),
@@ -29,7 +30,12 @@ export const useRecipesActions = () => {
       refreshCuisines(),
     ]);
 
-  const actions = createPublishableActions<z.infer<typeof recipeFormSchema>>({
+  type FormValues = z.infer<typeof recipeFormSchema>;
+  const actions = createPublishableActions<
+    FormValues,
+    FormValues & { updatedAt: Date | null },
+    { updatedAt: Date }
+  >({
     noun: "recipe",
     plural: "recipes",
     mutations: {

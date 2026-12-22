@@ -7,6 +7,7 @@ import {
   countAll,
   createSummaryStats,
   idInput,
+  isUnchangedSince,
   keepPublishedAt,
   orderInput,
   statusFilter,
@@ -213,12 +214,14 @@ export const authorizedArticleRouter = createTRPCRouter({
     }),
 
   editArticle: authorizedProcedure
-    .input(articleInput.extend({ id: idInput }))
+    .input(articleInput.extend({ id: idInput, updatedAt: z.date().nullable() }))
     .mutation(async ({ ctx, input }) => {
       // Read before updating: the slug can change.
       const previousSlugs = await content.getSlugs(ctx.db, [input.id]);
 
-      await withUniqueConflict(() =>
+      const updatedAt = new Date();
+
+      const [updated] = await withUniqueConflict(() =>
         ctx.db
           .update(articles)
           .set({
@@ -226,12 +229,22 @@ export const authorizedArticleRouter = createTRPCRouter({
             publishedAt: input.published
               ? keepPublishedAt(articles.publishedAt)
               : null,
-            updatedAt: new Date(),
+            updatedAt,
           })
-          .where(eq(articles.id, input.id)),
+          .where(
+            and(
+              eq(articles.id, input.id),
+              isUnchangedSince(articles.updatedAt, input.updatedAt),
+            ),
+          )
+          .returning({ id: articles.id }),
       );
 
+      if (!updated) throw await content.getEditError(ctx.db, input.id);
+
       revalidateContent(...articleCacheTags([...previousSlugs, input.slug]));
+
+      return { updatedAt };
     }),
 
   publishArticle: content.publish,

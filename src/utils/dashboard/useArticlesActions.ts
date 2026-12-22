@@ -9,7 +9,12 @@ export const useArticlesActions = () => {
   const utils = api.useUtils();
   const { article } = api.authorized;
 
-  const actions = createPublishableActions<z.infer<typeof pageFormSchema>>({
+  type FormValues = z.infer<typeof pageFormSchema>;
+  const actions = createPublishableActions<
+    FormValues,
+    FormValues & { updatedAt: Date | null },
+    { updatedAt: Date }
+  >({
     noun: "article",
     plural: "articles",
     mutations: {
@@ -26,6 +31,7 @@ export const useArticlesActions = () => {
         utils.authorized.article.getArticles.invalidate(),
         utils.authorized.article.getArticle.invalidate(),
         utils.authorized.article.getArticleById.invalidate(),
+        utils.authorized.media.getMedia.invalidate(),
         utils.authorized.article.getSummaryStats.invalidate(),
         utils.public.article.getArticle.invalidate(),
         utils.public.article.getArticlesSlugs.invalidate(),

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { useDialogDirty } from "@/components/dashboard/modals";
 import { Button, Form } from "@/components/ui";
 
 import { TextField } from "./shared/fields";
@@ -16,12 +17,19 @@ const formSchema = z.object({
   href: z.string().optional(),
 });
 
+const sublinkFormSchema = formSchema.extend({
+  href: z.string({ error: "Sublinks need a link." }).trim().min(1, {
+    message: "Sublinks need a link.",
+  }),
+});
+
 export namespace NavigationItemForm {
   export interface Props {
     data?: {
       label: string;
       href?: string;
     };
+    isSublink?: boolean;
     onSubmit: (values: { label: string; href?: string }) => void;
   }
 }
@@ -29,6 +37,7 @@ export namespace NavigationItemForm {
 export function NavigationItemForm({
   onSubmit,
   data,
+  isSublink = false,
 }: NavigationItemForm.Props) {
   async function handleSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -42,11 +51,13 @@ export function NavigationItemForm({
   }
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(isSublink ? sublinkFormSchema : formSchema),
     values: data
       ? { label: data.label, href: data.href }
       : { label: "", href: "" },
   });
+
+  useDialogDirty(form.formState.isDirty);
 
   return (
     <Form {...form}>

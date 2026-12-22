@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 
+import { useDialogDirty } from "@/components/dashboard/modals";
 import { Button, Form } from "@/components/ui";
 import { seoFormSchema } from "@/constants";
 import { api } from "@/trpc/react";
@@ -42,6 +43,8 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
 
   const form = useForm<z.infer<typeof seoFormSchema>>({
     resolver: zodResolver(seoFormSchema),
+    // Keep unsaved edits when a background refetch updates `values`.
+    resetOptions: { keepDirtyValues: true },
     values: {
       title: data?.title ?? "",
       description: data?.description ?? "",
@@ -50,6 +53,7 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
   });
 
   const { isDirty, isSubmitting } = form.formState;
+  useDialogDirty(isDirty);
 
   return (
     <Form {...form}>

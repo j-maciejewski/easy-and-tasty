@@ -8,7 +8,7 @@ import { Button } from "@/components/ui";
 
 import { MediaPickerDialog } from "../media/MediaPickerDialog";
 import { ImageUploadPreview } from "./ImageUploadPreview";
-import { uploadImage } from "./shared/uploadImage";
+import { useUploadImage } from "./shared/uploadImage";
 
 const allowedTypes = ["image/png", "image/jpeg"];
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -28,6 +28,7 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const [isLibraryOpen, setLibraryOpen] = useState(false);
   const [isUploading, setUploading] = useState(false);
+  const uploadImage = useUploadImage();
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleUpload(evt: React.ChangeEvent<HTMLInputElement>) {
