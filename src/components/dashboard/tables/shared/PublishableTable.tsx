@@ -58,10 +58,13 @@ export const usePublishableTable = (filterDeps: unknown[] = []) => {
   return { search, ...statusFilter, ...modal, sort, pagination, selection };
 };
 
-interface PublishableRow {
+type PublishableRow = {
   id: number;
   publishedAt: Date | string | null;
-}
+} & ({ title: string } | { name: string });
+
+const getRowLabel = (row: PublishableRow) =>
+  "title" in row ? row.title : row.name;
 
 interface PublishableTableProps<T extends PublishableRow> {
   table: ReturnType<typeof usePublishableTable>;
@@ -128,23 +131,24 @@ export const PublishableTable = <T extends PublishableRow>({
     ...columns,
     {
       label: "Actions",
-      render: ({ id, publishedAt }) => (
+      render: (row) => (
         <TableDropdownActions
+          label={getRowLabel(row)}
           actions={[
-            { label: `Edit ${Noun}`, onClick: () => edit(id) },
-            ...(rowActions?.(id) ?? []),
-            publishedAt
+            { label: `Edit ${Noun}`, onClick: () => edit(row.id) },
+            ...(rowActions?.(row.id) ?? []),
+            row.publishedAt
               ? {
                   label: `Unpublish ${Noun}`,
-                  onClick: () => setAction({ type: "unpublish", id }),
+                  onClick: () => setAction({ type: "unpublish", id: row.id }),
                 }
               : {
                   label: `Publish ${Noun}`,
-                  onClick: () => setAction({ type: "publish", id }),
+                  onClick: () => setAction({ type: "publish", id: row.id }),
                 },
             {
               label: `Delete ${Noun}`,
-              onClick: () => setAction({ type: "delete", id }),
+              onClick: () => setAction({ type: "delete", id: row.id }),
               variant: "destructive",
             },
           ]}
@@ -218,6 +222,7 @@ export const PublishableTable = <T extends PublishableRow>({
       columns={allColumns}
       data={data}
       selectable
+      getRowLabel={getRowLabel}
       selectedKeys={selectedKeys}
       onSelectionChange={setSelectedKeys}
       emptyState={getTableEmptyState({

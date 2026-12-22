@@ -7,7 +7,7 @@ import { useCuisinesActions } from "@/utils/dashboard";
 import { TaxonomyTable } from "../shared";
 
 export const CuisinesTable = () => {
-  const { cuisines, cuisinesLoading } = useCuisines();
+  const { cuisines, cuisinesFetching } = useCuisines();
   const actions = useCuisinesActions();
 
   return (
@@ -15,7 +15,7 @@ export const CuisinesTable = () => {
       noun="cuisine"
       plural="cuisines"
       items={cuisines}
-      isLoading={cuisinesLoading}
+      isFetching={cuisinesFetching}
       actions={actions}
       renderForm={(cuisineId, onSubmit) => (
         <CuisineForm cuisineId={cuisineId} onSubmit={onSubmit} />

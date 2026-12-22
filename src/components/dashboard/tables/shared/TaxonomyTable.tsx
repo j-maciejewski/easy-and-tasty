@@ -20,7 +20,7 @@ interface TaxonomyTableProps<T extends TaxonomyItem> {
   noun: string;
   plural: string;
   items: Map<number, T> | undefined;
-  isLoading: boolean;
+  isFetching: boolean;
   actions: PublishableActions;
   renderForm: (id: number | undefined, onSubmit: () => void) => ReactNode;
 }
@@ -30,7 +30,7 @@ export const TaxonomyTable = <T extends TaxonomyItem>({
   noun,
   plural,
   items,
-  isLoading,
+  isFetching,
   actions,
   renderForm,
 }: TaxonomyTableProps<T>) => {
@@ -51,7 +51,7 @@ export const TaxonomyTable = <T extends TaxonomyItem>({
       )
     : [];
 
-  useSyncTotalItems(isLoading ? undefined : filteredItems.length, {
+  useSyncTotalItems(isFetching ? undefined : filteredItems.length, {
     toFirstPage: true,
   });
 
@@ -61,7 +61,8 @@ export const TaxonomyTable = <T extends TaxonomyItem>({
       noun={noun}
       plural={plural}
       actions={actions}
-      isLoading={isLoading}
+      isLoading={false}
+      isFetching={isFetching}
       data={filteredItems.slice(
         (pagination.currentPage - 1) * pagination.itemsPerPage,
         pagination.currentPage * pagination.itemsPerPage,

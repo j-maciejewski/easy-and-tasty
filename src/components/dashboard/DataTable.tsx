@@ -44,6 +44,8 @@ export namespace DataTable {
     data: T[];
     columns: TableColumn<T>[];
     getRowKey?: (item: T) => K;
+    /** Names the row for screen readers. */
+    getRowLabel?: (item: T) => string;
     emptyState?: EmptyStateProps;
     selectable?: boolean;
     selectedKeys?: K[];
@@ -58,6 +60,7 @@ export const DataTable = <T, K extends React.Key = React.Key>({
   columns,
   data,
   getRowKey,
+  getRowLabel,
   emptyState,
   selectable = false,
   selectedKeys = [],
@@ -208,7 +211,7 @@ export const DataTable = <T, K extends React.Key = React.Key>({
                     {selectable && (
                       <TableCell className="w-10">
                         <Checkbox
-                          aria-label="Select row"
+                          aria-label={`Select ${getRowLabel?.(item) ?? "row"}`}
                           checked={isSelected}
                           onCheckedChange={() => toggleRow(key)}
                         />

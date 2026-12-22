@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { eq, inArray, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
@@ -29,13 +30,25 @@ export const contentAdminProcedures = ({
   cacheTags: (slugs: string[]) => string[];
   deleteWithRelations: (tx: Transaction, ids: number[]) => Promise<void>;
 }) => {
-  const getSlugs = async (database: Database, ids: number[]) =>
+  const getSlugs = async (database: Database | Transaction, ids: number[]) =>
     (
       await database
         .select({ slug: table.slug })
         .from(table)
         .where(inArray(table.id, ids))
     ).map(({ slug }) => slug);
+
+  /** Why an update guarded by `isUnchangedSince` matched no row. */
+  const getEditError = async (database: Database | Transaction, id: number) =>
+    (await getSlugs(database, [id])).length
+      ? new TRPCError({
+          code: "CONFLICT",
+          message: `Someone else changed this ${type}, so your edits weren't saved. Copy them, then reload the page to get the latest version.`,
+        })
+      : new TRPCError({
+          code: "NOT_FOUND",
+          message: `This ${type} was deleted, so your edits weren't saved. Copy them before you leave.`,
+        });
 
   const setPublishedAt = async (
     database: Database,
@@ -44,7 +57,8 @@ export const contentAdminProcedures = ({
   ) => {
     const updated = await database
       .update(table)
-      .set({ publishedAt })
+      // Editors that still have this item open must not overwrite the new status.
+      .set({ publishedAt, updatedAt: new Date() })
       .where(where)
       .returning({ slug: table.slug });
 
@@ -61,6 +75,7 @@ export const contentAdminProcedures = ({
 
   return {
     getSlugs,
+    getEditError,
 
     getPreviewLink: authorizedProcedure
       .input(z.object({ id: z.number().int().positive() }))

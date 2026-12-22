@@ -1,11 +1,13 @@
 import { toast } from "sonner";
 
+import { api } from "@/trpc/react";
+
 export type UploadedImage = { name: string; url: string };
 
 type UploadResponse =
   { data: UploadedImage; error: null } | { data: null; error: string };
 
-export async function uploadImage(file: File) {
+async function uploadImage(file: File) {
   const toastId = toast.loading(`Uploading ${file.name}...`);
 
   try {
@@ -34,3 +36,14 @@ export async function uploadImage(file: File) {
 
   return null;
 }
+
+/** Uploads a file and refreshes the media library, so the picker lists it. */
+export const useUploadImage = () => {
+  const utils = api.useUtils();
+
+  return async (file: File) => {
+    const image = await uploadImage(file);
+    if (image) void utils.authorized.media.getMedia.invalidate();
+    return image;
+  };
+};

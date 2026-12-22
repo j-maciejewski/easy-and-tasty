@@ -10,15 +10,20 @@ import {
   PageHeader,
   SortableNavigation,
 } from "@/components/dashboard";
-import { useSyncedState } from "@/components/dashboard/forms/shared";
+import {
+  useLeaveGuard,
+  useSyncedState,
+} from "@/components/dashboard/forms/shared";
+import {
+  GenericConfirmModal,
+  GuardedDialog,
+} from "@/components/dashboard/modals";
 import { AddButton } from "@/components/dashboard/tables/shared";
 import {
   Button,
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui";
@@ -89,13 +94,27 @@ export default function () {
   const [navigation, setNavigation, navigationChanged] = useSyncedState<
     NavigationItem[]
   >(parsedSavedNavigation, serializeNavigation);
+  const { leaveModal } = useLeaveGuard(navigationChanged);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<NavigationItem | null>(null);
   const [deletingItem, setDeletingItem] = useState<NavigationItem | null>(null);
 
+  const sublinks = navigation.flatMap(({ children }) => children ?? []);
+  const sublinksCount =
+    navigation.find(({ id }) => id === deletingItem?.id)?.children?.length ?? 0;
+
   async function handleSubmit() {
+    // An item without a link becomes a sublink when dragged under another item.
+    const unlinked = sublinks.find(({ href }) => !href?.trim());
+    if (unlinked) {
+      toast.error(
+        `"${unlinked.label}" is a sublink, so it needs a link. Edit it to add one.`,
+      );
+      return;
+    }
+
     try {
       const navigationWithoutIds = toSavedNavigation(navigation);
       await updateNavigation.mutateAsync(navigationWithoutIds);
@@ -139,7 +158,6 @@ export default function () {
             : item,
         ),
     );
-    setDeleteDialogOpen(false);
   };
 
   return (
@@ -179,7 +197,7 @@ export default function () {
           No navigation items yet.
         </p>
       )}
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+      <GuardedDialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-h-[calc(100%-4rem)] overflow-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
@@ -191,6 +209,7 @@ export default function () {
           </DialogHeader>
           <NavigationItemForm
             data={editingItem!}
+            isSublink={sublinks.some(({ id }) => id === editingItem?.id)}
             onSubmit={(values) => {
               const edit = <T extends { id: string }>(item: T) =>
                 item.id === editingItem?.id ? { ...item, ...values } : item;
@@ -209,32 +228,21 @@ export default function () {
           />
           <DialogClose />
         </DialogContent>
-      </Dialog>
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Confirm Delete</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete "{deletingItem?.label}"? This
-              action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => onDelete(deletingItem?.id!)}
-            >
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </GuardedDialog>
+      <GenericConfirmModal
+        title={`Delete "${deletingItem?.label}"?`}
+        description={`${
+          sublinksCount
+            ? `Its ${sublinksCount} ${sublinksCount === 1 ? "sublink" : "sublinks"} will be deleted too. `
+            : ""
+        }The site changes once you save.`}
+        confirmText="Delete"
+        confirmVariant="destructive"
+        open={deleteDialogOpen}
+        handleClose={() => setDeleteDialogOpen(false)}
+        handleConfirm={() => deletingItem && onDelete(deletingItem.id)}
+      />
+      {leaveModal}
     </div>
   );
 }

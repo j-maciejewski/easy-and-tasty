@@ -5,6 +5,7 @@ import Image from "next/image";
 import { type ReactNode, useState } from "react";
 
 import { EditSeoForm } from "@/components/dashboard/forms";
+import { GuardedDialog } from "@/components/dashboard/modals";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { TabsCardSkeleton } from "@/components/dashboard/Skeletons";
 import {
@@ -14,7 +15,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -67,7 +67,7 @@ const SeoSection = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <GuardedDialog open={open} onOpenChange={setOpen}>
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4">
           <div>
@@ -117,7 +117,7 @@ const SeoSection = ({
           />
         </DialogContent>
       </Card>
-    </Dialog>
+    </GuardedDialog>
   );
 };
 

@@ -7,7 +7,7 @@ import { useCategoriesActions } from "@/utils/dashboard";
 import { TaxonomyTable } from "../shared";
 
 export const CategoriesTable = () => {
-  const { categories, categoriesLoading } = useCategories();
+  const { categories, categoriesFetching } = useCategories();
   const actions = useCategoriesActions();
 
   return (
@@ -15,7 +15,7 @@ export const CategoriesTable = () => {
       noun="category"
       plural="categories"
       items={categories}
-      isLoading={categoriesLoading}
+      isFetching={categoriesFetching}
       actions={actions}
       renderForm={(categoryId, onSubmit) => (
         <CategoryForm categoryId={categoryId} onSubmit={onSubmit} />

@@ -88,6 +88,13 @@ export const statusFilter = (
 export const keepPublishedAt = (publishedAt: Column) =>
   sql`COALESCE(${publishedAt}, now())`;
 
+/** Matches a row nobody has written since it was loaded with this `updatedAt`. */
+export const isUnchangedSince = (updatedAt: Column, loaded: Date | null) =>
+  loaded
+    ? // JS dates drop the microseconds Postgres may have stored.
+      sql`date_trunc('milliseconds', ${updatedAt}) = ${ts(loaded)}`
+    : isNull(updatedAt);
+
 /** Only drafts get a new publish date; unpublishing clears every selected one. */
 export const bulkPublishWhere = (
   table: { id: Column; publishedAt: Column },
