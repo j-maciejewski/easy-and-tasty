@@ -8,6 +8,8 @@ import { type FormEvent, useState } from "react";
 import { Input } from "@/components/ui";
 import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 
+import { SearchResultItem } from "./SearchResultItem";
+
 // Loaded on focus so pages that don't query anything skip the tRPC client
 const loadSuggestions = () =>
   import("./SearchSuggestions").then((m) => m.SearchSuggestions);
@@ -50,7 +52,9 @@ export const Searchbar = () => {
         {query.trim().length >= MIN_SEARCH_LENGTH && (
           <div className="absolute top-full right-0 z-50 hidden w-80 group-focus-within/search:block hover:block">
             <div className="bg-popover mt-2 max-h-[28rem] overflow-auto rounded-2xl border p-1.5 shadow-lg">
-              <SearchSuggestions query={query} />
+              {/* Imported here, not in the lazy chunk: it keeps next/image in the layout's shared chunk,
+                  otherwise every page bundles (and link prefetching downloads) its own copy */}
+              <SearchSuggestions query={query} ResultItem={SearchResultItem} />
             </div>
           </div>
         )}

@@ -8,7 +8,12 @@ import { useSearchTracking } from "@/hooks";
 import { api, TRPCReactProvider } from "@/trpc/react";
 import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 
-import { SearchResultItem } from "./SearchResultItem";
+import type { SearchResultItem } from "./SearchResultItem";
+
+interface SearchSuggestionsProps {
+  query: string;
+  ResultItem: typeof SearchResultItem;
+}
 
 // The panel stays open while focus is inside it, so a followed link has to let go
 const releaseFocus = () => {
@@ -16,7 +21,7 @@ const releaseFocus = () => {
     document.activeElement.blur();
 };
 
-const Suggestions = ({ query }: { query: string }) => {
+const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
   const [debouncedValue, setDebouncedValue] = useState("");
 
   useEffect(() => {
@@ -58,7 +63,7 @@ const Suggestions = ({ query }: { query: string }) => {
   return (
     <>
       {data?.map((recipe) => (
-        <SearchResultItem
+        <ResultItem
           key={recipe.id}
           recipe={recipe}
           query={q}
@@ -79,8 +84,8 @@ const Suggestions = ({ query }: { query: string }) => {
   );
 };
 
-export const SearchSuggestions = ({ query }: { query: string }) => (
+export const SearchSuggestions = (props: SearchSuggestionsProps) => (
   <TRPCReactProvider>
-    <Suggestions query={query} />
+    <Suggestions {...props} />
   </TRPCReactProvider>
 );
