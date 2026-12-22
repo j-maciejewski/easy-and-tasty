@@ -108,7 +108,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
               width={1200}
               height={675}
               alt={page.title}
-              sizes="(max-width: 1024px) 100vw, 900px"
+              sizes="(min-width: 1280px) 872px, (min-width: 1024px) calc(100vw - 25.5rem), calc(100vw - 2rem)"
               preload
               fetchPriority="high"
               className="aspect-video w-full object-cover"

@@ -25,7 +25,10 @@ export const ScrollableRecipes = ({
           key={recipe.id}
           className="w-[calc(25%-0.95rem)] min-w-60 flex-none snap-start"
         >
-          <RecipeCard recipe={recipe} />
+          <RecipeCard
+            recipe={recipe}
+            sizes="(min-width: 1024px) 294px, 240px"
+          />
         </div>
       ))}
     </div>

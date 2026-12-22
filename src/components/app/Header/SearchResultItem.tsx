@@ -46,8 +46,8 @@ export const SearchResultItem = ({
     <RetryImage
       src={recipe.image}
       alt=""
-      width={112}
-      height={112}
+      width={64}
+      height={64}
       className={clsx(
         "bg-muted shrink-0 object-cover",
         compact ? "size-11 rounded-lg" : "size-14 rounded-xl",
