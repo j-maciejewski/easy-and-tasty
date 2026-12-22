@@ -79,7 +79,6 @@ export default function CookModeOverlay({
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [showIngredients, setShowIngredients] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const stepRef = useRef<HTMLDivElement>(null);
   const ingredientsId = useId();
@@ -87,9 +86,7 @@ export default function CookModeOverlay({
 
   const { timers, start, toggle, remove } = useTimers({
     onDone: (timer: CookTimer) => {
-      const message = `Timer done: ${timer.label}`;
-      setAnnouncement(message);
-      if (!open) toast(message);
+      if (!open) toast(`Timer done: ${timer.label}`);
     },
   });
 
@@ -470,9 +467,13 @@ export default function CookModeOverlay({
             )}
           </footer>
 
-          <p role="alert" className="sr-only">
-            {announcement}
-          </p>
+          {/* One node per timer, so timers sharing a label are each announced */}
+          <div role="alert" aria-atomic={false} className="sr-only">
+            {timers.map(
+              (timer) =>
+                timer.done && <p key={timer.id}>Timer done: {timer.label}</p>,
+            )}
+          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

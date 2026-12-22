@@ -3,8 +3,8 @@
 import { LoaderCircle } from "lucide-react";
 
 import { RecipeGrid } from "@/components/app";
+import { LoadMoreError } from "@/components/app/LoadMoreError";
 import { useLoadMore } from "@/components/app/useLoadMore";
-import { Button } from "@/components/ui";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 type SearchPage = RouterOutputs["public"]["recipe"]["searchRecipes"];
@@ -52,16 +52,10 @@ export const SearchResults = ({
         <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
       )}
       {isFetchNextPageError && !isFetchingNextPage && (
-        <div className="mt-8 flex flex-col items-center gap-3 text-sm">
-          <p className="text-destructive">More results couldn't be loaded.</p>
-          <Button
-            variant="outline"
-            className="rounded-full"
-            onClick={() => fetchNextPage()}
-          >
-            Try again
-          </Button>
-        </div>
+        <LoadMoreError
+          message="More results couldn't be loaded."
+          onRetry={() => fetchNextPage()}
+        />
       )}
     </>
   );

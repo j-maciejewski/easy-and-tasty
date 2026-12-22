@@ -91,7 +91,8 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
       // Comment queries resolve like state from the session cookie, not
       // their input, so cached results from before sign-in are stale.
       void utils.public.comment.invalidate();
-      router.push(callbackUrl);
+      // The modal needs no closing: it is only rendered while signed out
+      if (callbackUrl) router.push(callbackUrl);
       router.refresh();
     } catch (_error) {
       setError("Something went wrong. Please try again.");
@@ -169,7 +170,11 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
           </div>
           <AuthInput id="password" name="password" type="password" required />
         </div>
-        <Button type="submit" className="w-full font-semibold">
+        <Button
+          type="submit"
+          className="w-full font-semibold"
+          disabled={isLoading}
+        >
           Log in
         </Button>
       </form>

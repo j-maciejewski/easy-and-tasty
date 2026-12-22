@@ -22,7 +22,7 @@ export { PageHeading } from "./PageHeading";
 export { PreviewBanner } from "./PreviewBanner";
 export { RateRecipe } from "./RateRecipe";
 export { RecipeCard, RecipeCardFull } from "./RecipeCards";
-export { RecipeGrid } from "./RecipeGrid";
+export { PRIORITY_CARDS, RecipeGrid } from "./RecipeGrid";
 export { RecipeGridSkeleton } from "./RecipeGridSkeleton";
 export { RecipeInformation } from "./RecipeInformation";
 export { RecipesCarousel } from "./RecipesCarousel";

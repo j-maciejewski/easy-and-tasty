@@ -54,11 +54,13 @@ export const ViewLink = ({
   />
 );
 
+/** Undefined in the modal: the reader stays on the page they opened it from */
 export const useCallbackUrl = (type: AuthFormType) => {
   const searchParams = useSearchParams();
+  if (type === "modal") return undefined;
   return safeCallbackUrl(
     searchParams.get("from") || searchParams.get("callbackUrl"),
-    type === "page" ? Path.POST_LOGIN : Path.HOME,
+    Path.POST_LOGIN,
   );
 };
 
@@ -101,7 +103,8 @@ export const GoogleSignIn = ({
   callbackUrl,
   disabled,
 }: {
-  callbackUrl: string;
+  /** next-auth returns to the current URL when undefined */
+  callbackUrl: string | undefined;
   disabled?: boolean;
 }) => {
   const [isLoading, setIsLoading] = useState(false);

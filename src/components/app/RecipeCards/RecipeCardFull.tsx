@@ -11,7 +11,10 @@ import { RecipeMeta } from "./RecipeMeta";
 export const RecipeCardFull = ({
   recipe,
   loading = "lazy",
-}: Pick<RecipeCardProps, "recipe"> & { loading?: "eager" | "lazy" }) => (
+  priority = false,
+}: Pick<RecipeCardProps, "recipe" | "priority"> & {
+  loading?: "eager" | "lazy";
+}) => (
   <div data-shared-image-scope className="contents">
     <div className="bg-card grid overflow-hidden rounded-3xl md:grid-cols-[3fr_2fr]">
       <Link
@@ -27,7 +30,8 @@ export const RecipeCardFull = ({
             sizes="(min-width: 768px) 750px, 100vw"
             height={560}
             alt={recipe.title}
-            loading={loading}
+            loading={priority ? "eager" : loading}
+            fetchPriority={priority ? "high" : undefined}
             className="absolute inset-0 size-full object-cover"
           />
         </SharedImage>
