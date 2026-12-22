@@ -12,7 +12,7 @@ test("home page renders the header, sections and footer", async ({ page }) => {
     header.getByRole("searchbox", { name: "Search recipes" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Latest Articles", level: 2 }),
+    page.getByRole("heading", { name: "Menus and guides", level: 2 }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Browse by category", level: 2 }),

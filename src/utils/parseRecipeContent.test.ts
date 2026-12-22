@@ -310,4 +310,12 @@ describe("parseRecipeContent", () => {
       "salt",
     ]);
   });
+
+  it("leaves photos out of the steps", () => {
+    expect(
+      parseRecipeContent(
+        "### Instructions:\n\n1. Knead for 8 minutes. ![Dough](/a.webp)\n2. Rest.\n\n   ![Risen dough](/b.webp)\n3. Bake.",
+      ).instructions,
+    ).toEqual(["Knead for 8 minutes.", "Rest.", "Bake."]);
+  });
 });

@@ -94,7 +94,19 @@ const StepItem = ({ children, ...props }: React.ComponentProps<"li">) => (
 );
 
 const markdownOptions = { wrapper: Fragment };
-const stepOptions = { ...markdownOptions, overrides: { li: StepItem } };
+const stepOptions = {
+  ...markdownOptions,
+  overrides: {
+    li: StepItem,
+    img: {
+      props: {
+        loading: "lazy",
+        className:
+          "bg-muted mt-4 mb-6 block aspect-3/2 w-full rounded-2xl object-cover print:hidden",
+      },
+    },
+  },
+};
 
 const hash = (text: string) =>
   [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);

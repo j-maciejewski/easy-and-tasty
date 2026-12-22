@@ -51,7 +51,12 @@ export function parseRecipeContent(markdown: string): ParsedRecipeContent {
   /** Column where the last step's text starts; items from there on are nested */
   let contentColumn = 0;
 
-  for (const line of markdown.split(/\r?\n/)) {
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    // A step's photo is not part of what cook mode and search engines read out
+    const line: string =
+      current === result.instructions
+        ? rawLine.replace(/\s*!\[[^\]]*\]\([^)]*\)/g, "")
+        : rawLine;
     const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
     if (heading) {
       const headingLevel = heading[1]!.length;
