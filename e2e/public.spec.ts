@@ -35,7 +35,7 @@ test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("img", { name: "Pad Thai" })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Recipe", level: 2 }),
+    page.getByRole("heading", { name: "Recipe", level: 2, exact: true }),
   ).toBeVisible();
 
   const blocks = await page

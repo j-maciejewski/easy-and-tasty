@@ -1,13 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { getBreadcrumbStructuredData } from "@/lib/structuredData";
 import { cn } from "@/lib/utils";
 
-import { BookmarkButton } from "./BookmarkButton";
 import { JsonLd } from "./JsonLd";
-import { PrintButton } from "./PrintButton";
-import { ShareDialog, type ShareDialogProps } from "./ShareDialog";
 
 interface BreadcrumbsProps {
   paths: Array<{
@@ -15,18 +13,15 @@ interface BreadcrumbsProps {
     href?: string;
     active?: boolean;
   }>;
-  shareConfig?: ShareDialogProps["shareConfig"];
-  recipeId?: number;
-  printable?: boolean;
+  /** Page actions such as sharing. Passed in, so pages without them don't load their JS. */
+  children?: ReactNode;
   /** Emit BreadcrumbList JSON-LD (disable on preview/draft pages) */
   structuredData?: boolean;
 }
 
 export const Breadcrumbs = ({
   paths,
-  shareConfig,
-  recipeId,
-  printable,
+  children,
   structuredData = true,
 }: BreadcrumbsProps) => {
   if (paths.length === 0) return null;
@@ -74,11 +69,11 @@ export const Breadcrumbs = ({
           ))}
         </ol>
       </nav>
-      <div className="-ml-3 flex shrink-0 items-center gap-0.5 sm:-mr-3 sm:ml-0">
-        {recipeId && <BookmarkButton recipeId={recipeId} className="size-10" />}
-        {printable && shareConfig && <PrintButton type={shareConfig.type} />}
-        {shareConfig && <ShareDialog shareConfig={shareConfig} />}
-      </div>
+      {children && (
+        <div className="-ml-3 flex shrink-0 items-center gap-0.5 sm:-mr-3 sm:ml-0">
+          {children}
+        </div>
+      )}
       {showStructuredData && (
         <JsonLd
           data={getBreadcrumbStructuredData([

@@ -47,9 +47,9 @@ export const Footer = () => (
 
         {linkGroups.map((group) => (
           <div key={group.heading}>
-            <h3 className="mb-2 text-sm font-semibold text-white md:mb-4">
+            <h2 className="mb-2 text-sm font-semibold text-white md:mb-4">
               {group.heading}
-            </h3>
+            </h2>
             <ul className="text-sm md:space-y-2.5">
               {group.links.map((link) => (
                 <li key={link.label}>
