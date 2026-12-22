@@ -208,6 +208,7 @@ for (const { path, heading } of [
   { path: "/faq", heading: "Frequently asked questions" },
   { path: "/contact", heading: "Contact" },
   { path: "/privacy-policy", heading: "Privacy policy" },
+  { path: "/image-credits", heading: "Image credits" },
 ]) {
   test(`${path} renders`, async ({ page }) => {
     const response = await page.goto(path);

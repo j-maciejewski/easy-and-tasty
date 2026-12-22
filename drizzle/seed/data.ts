@@ -225,6 +225,34 @@ export const CUISINES = [
       "A tangy, savory cuisine of adobo, pancit, and lumpia with Spanish and Chinese roots.",
     slug: "filipino",
   },
+  {
+    id: 30,
+    name: "Portuguese",
+    description:
+      "Atlantic seafood, garlicky soups, smoky chouriço and custard tarts.",
+    slug: "portuguese",
+  },
+  {
+    id: 31,
+    name: "Swedish",
+    description:
+      "Meatballs with lingonberries, cured fish and cardamom buns for coffee breaks.",
+    slug: "swedish",
+  },
+  {
+    id: 32,
+    name: "Georgian",
+    description:
+      "Cheese breads, soup dumplings and stews with walnuts, herbs and garlic.",
+    slug: "georgian",
+  },
+  {
+    id: 33,
+    name: "Persian",
+    description:
+      "Saffron rice with a crisp crust, herb stews and grilled kebabs.",
+    slug: "persian",
+  },
 ];
 
 export const CATEGORIES = [
@@ -424,6 +452,30 @@ export const CATEGORIES = [
       "Layer cakes, sponges, and cheesecakes for celebrations and teatime.",
     slug: "cakes",
   },
+  {
+    id: 31,
+    name: "Vegetarian",
+    description: "Dishes without meat or fish, from quick lunches to dinners.",
+    slug: "vegetarian",
+  },
+  {
+    id: 32,
+    name: "Dumplings",
+    description: "Filled and unfilled dumplings, boiled, steamed or fried.",
+    slug: "dumplings",
+  },
+  {
+    id: 33,
+    name: "Grill and Barbecue",
+    description: "Skewers, steaks and marinated meats for high heat and smoke.",
+    slug: "grill-and-barbecue",
+  },
+  {
+    id: 34,
+    name: "Beans and Lentils",
+    description: "Soups, stews and dips built on beans, lentils and chickpeas.",
+    slug: "beans-and-lentils",
+  },
 ];
 
 export const RECIPES = [
@@ -552,7 +604,7 @@ export const RECIPES = [
     slug: "greek-salad",
     time: 15,
     cuisines: [9], // Greek
-    categories: [9], // Salads
+    categories: [9, 31, 2], // Salads, Vegetarian, Lunch
   },
   {
     id: 9,
@@ -568,7 +620,7 @@ export const RECIPES = [
     slug: "korean-bbq",
     time: 60,
     cuisines: [10], // Korean
-    categories: [22], // Pork
+    categories: [22, 33], // Pork, Grill and Barbecue
   },
   {
     id: 10,
@@ -584,7 +636,7 @@ export const RECIPES = [
     slug: "baklava",
     time: 90,
     cuisines: [13], // Turkish
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 11,
@@ -600,7 +652,7 @@ export const RECIPES = [
     slug: "margherita-pizza",
     time: 30,
     cuisines: [1], // Italian
-    categories: [13, 25], // Pizza, Bread
+    categories: [13, 25, 31], // Pizza, Bread, Vegetarian
   },
   {
     id: 12,
@@ -647,7 +699,7 @@ export const RECIPES = [
     slug: "bbq-pulled-pork-sandwich",
     time: 240,
     cuisines: [14], // American
-    categories: [6, 22], // Sandwiches, Wraps and Rolls, Pork
+    categories: [6, 22, 2], // Sandwiches, Wraps and Rolls, Pork, Lunch
   },
   {
     id: 15,
@@ -678,7 +730,7 @@ export const RECIPES = [
     slug: "vegetable-stir-fry",
     time: 15,
     cuisines: [2], // Chinese
-    categories: [3, 10], // Dinner, Sides
+    categories: [3, 10, 31], // Dinner, Sides, Vegetarian
   },
   {
     id: 17,
@@ -742,7 +794,7 @@ export const RECIPES = [
     slug: "pancakes",
     time: 25,
     cuisines: [14], // American
-    categories: [1, 5], // Breakfast, Pancakes
+    categories: [1, 5, 31], // Breakfast, Pancakes, Vegetarian
   },
   {
     id: 21,
@@ -773,7 +825,7 @@ export const RECIPES = [
     slug: "caprese-salad",
     time: 10,
     cuisines: [1], // Italian
-    categories: [9], // Salads
+    categories: [9, 2], // Salads, Lunch
   },
   {
     id: 23,
@@ -789,7 +841,7 @@ export const RECIPES = [
     slug: "tiramisu",
     time: 180,
     cuisines: [1], // Italian
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 24,
@@ -851,7 +903,7 @@ export const RECIPES = [
     slug: "falafel",
     time: 40,
     cuisines: [12], // Middle Eastern
-    categories: [6, 7], // Sandwiches, Wraps and Rolls, Appetisers
+    categories: [6, 7, 31, 34, 2], // Sandwiches, Wraps and Rolls, Appetisers, Vegetarian, Beans and Lentils, Lunch
   },
   {
     id: 28,
@@ -898,7 +950,7 @@ export const RECIPES = [
     slug: "avocado-toast",
     time: 10,
     cuisines: [14], // American
-    categories: [1, 11], // Breakfast, Snacks
+    categories: [1, 11, 31, 2], // Breakfast, Snacks, Vegetarian, Lunch
   },
   {
     id: 31,
@@ -914,7 +966,7 @@ export const RECIPES = [
     slug: "paneer-tikka",
     time: 30,
     cuisines: [4], // Indian
-    categories: [7], // Appetisers
+    categories: [7, 31, 33], // Appetisers, Vegetarian, Grill and Barbecue
   },
   {
     id: 32,
@@ -946,7 +998,7 @@ export const RECIPES = [
     slug: "baba-ganoush",
     time: 25,
     cuisines: [12], // Lebanese
-    categories: [7, 29], // Appetisers, Dips and Sauces
+    categories: [7, 29, 31], // Appetisers, Dips and Sauces, Vegetarian
   },
   {
     id: 34,
@@ -961,7 +1013,7 @@ export const RECIPES = [
     slug: "chili-con-carne",
     time: 60,
     cuisines: [3], // Mexican
-    categories: [3], // Dinner
+    categories: [3, 34], // Dinner, Beans and Lentils
   },
   {
     id: 35,
@@ -993,7 +1045,7 @@ export const RECIPES = [
     slug: "caprese-skewers",
     time: 15,
     cuisines: [1], // Italian
-    categories: [7], // Appetisers
+    categories: [7, 31], // Appetisers, Vegetarian
   },
   {
     id: 37,
@@ -1009,7 +1061,7 @@ export const RECIPES = [
     slug: "menemen",
     time: 20,
     cuisines: [13], // Turkish
-    categories: [1], // Breakfast
+    categories: [1, 31], // Breakfast, Vegetarian
   },
   {
     id: 38,
@@ -1040,7 +1092,7 @@ export const RECIPES = [
     slug: "quiche-lorraine",
     time: 60,
     cuisines: [7], // French
-    categories: [1, 3], // Breakfast, Dinner
+    categories: [1, 3, 2], // Breakfast, Dinner, Lunch
   },
   {
     id: 40,
@@ -1056,7 +1108,7 @@ export const RECIPES = [
     slug: "chocolate-mousse",
     time: 90,
     cuisines: [7], // French
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 41,
@@ -1103,7 +1155,7 @@ export const RECIPES = [
     slug: "banana-bread",
     time: 60,
     cuisines: [14], // American
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 44,
@@ -1229,7 +1281,7 @@ export const RECIPES = [
     slug: "gyoza",
     time: 30,
     cuisines: [5], // Japanese
-    categories: [7], // Appetisers
+    categories: [7, 32], // Appetisers, Dumplings
   },
   {
     id: 52,
@@ -1244,7 +1296,7 @@ export const RECIPES = [
     slug: "lentil-soup",
     time: 40,
     cuisines: [14], // American
-    categories: [8], // Soups
+    categories: [8, 31, 34], // Soups, Vegetarian, Beans and Lentils
   },
   {
     id: 53,
@@ -1276,7 +1328,7 @@ export const RECIPES = [
     slug: "fattoush",
     time: 15,
     cuisines: [12], // Lebanese
-    categories: [9], // Salads
+    categories: [9, 31, 2], // Salads, Vegetarian, Lunch
   },
   {
     id: 55,
@@ -1323,7 +1375,7 @@ export const RECIPES = [
     slug: "fruit-salad",
     time: 15,
     cuisines: [14], // American
-    categories: [9], // Salads
+    categories: [9, 31], // Salads, Vegetarian
   },
   {
     id: 58,
@@ -1355,7 +1407,7 @@ export const RECIPES = [
     slug: "mango-sticky-rice",
     time: 30,
     cuisines: [6], // Thai
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 60,
@@ -1370,7 +1422,7 @@ export const RECIPES = [
     slug: "bbq-ribs",
     time: 180,
     cuisines: [14], // American
-    categories: [3, 22], // Dinner, Pork
+    categories: [3, 22, 33], // Dinner, Pork, Grill and Barbecue
   },
   {
     id: 61,
@@ -1385,7 +1437,7 @@ export const RECIPES = [
     slug: "gnocchi",
     time: 35,
     cuisines: [1], // Italian
-    categories: [21], // Pasta
+    categories: [21, 32], // Pasta, Dumplings
   },
   {
     id: 62,
@@ -1447,7 +1499,7 @@ export const RECIPES = [
     slug: "shakshuka",
     time: 30,
     cuisines: [12], // Lebanese
-    categories: [1], // Breakfast
+    categories: [1, 31], // Breakfast, Vegetarian
   },
   {
     id: 66,
@@ -1462,7 +1514,7 @@ export const RECIPES = [
     slug: "churros",
     time: 30,
     cuisines: [3], // Mexican
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 67,
@@ -1539,7 +1591,7 @@ export const RECIPES = [
     slug: "samosas",
     time: 70,
     cuisines: [4], // Indian
-    categories: [7], // Appetisers
+    categories: [7, 31, 32], // Appetisers, Vegetarian, Dumplings
   },
   {
     id: 72,
@@ -1554,7 +1606,7 @@ export const RECIPES = [
     slug: "tandoori-chicken",
     time: 55,
     cuisines: [4], // Indian
-    categories: [3, 18], // Dinner, Chicken
+    categories: [3, 18, 33], // Dinner, Chicken, Grill and Barbecue
   },
   {
     id: 73,
@@ -1601,7 +1653,7 @@ export const RECIPES = [
     slug: "spanakopita",
     time: 65,
     cuisines: [9], // Greek
-    categories: [10, 14], // Sides, Pies
+    categories: [10, 14, 31], // Sides, Pies, Vegetarian
   },
   {
     id: 76,
@@ -1695,7 +1747,7 @@ export const RECIPES = [
     slug: "dum-aloo",
     time: 40,
     cuisines: [4], // Indian
-    categories: [3], // Dinner
+    categories: [3, 31], // Dinner, Vegetarian
   },
   {
     id: 82,
@@ -1711,7 +1763,7 @@ export const RECIPES = [
     slug: "pierogi",
     time: 60,
     cuisines: [23], // Polish
-    categories: [10], // Sides
+    categories: [10, 32], // Sides, Dumplings
   },
   {
     id: 83,
@@ -1773,7 +1825,7 @@ export const RECIPES = [
     slug: "shawarma",
     time: 45,
     cuisines: [12], // Lebanese
-    categories: [6, 18], // Sandwiches, Wraps and Rolls, Chicken
+    categories: [6, 18, 2], // Sandwiches, Wraps and Rolls, Chicken, Lunch
   },
   {
     id: 87,
@@ -1788,7 +1840,7 @@ export const RECIPES = [
     slug: "gado-gado",
     time: 25,
     cuisines: [19], // Indonesian
-    categories: [9], // Salads
+    categories: [9, 2], // Salads, Lunch
   },
   {
     id: 88,
@@ -1803,7 +1855,7 @@ export const RECIPES = [
     slug: "tres-leches-cake",
     time: 180,
     cuisines: [3], // Mexican
-    categories: [15, 30], // Desserts, Cakes
+    categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
   {
     id: 89,
@@ -1848,7 +1900,7 @@ export const RECIPES = [
     slug: "arepas",
     time: 30,
     cuisines: [17], // Venezuelan
-    categories: [10], // Sides
+    categories: [10, 31], // Sides, Vegetarian
   },
   {
     id: 92,
@@ -1864,7 +1916,7 @@ export const RECIPES = [
     slug: "ratatouille",
     time: 50,
     cuisines: [7], // French
-    categories: [10], // Sides
+    categories: [10, 31], // Sides, Vegetarian
   },
   {
     id: 93,
@@ -1895,7 +1947,7 @@ export const RECIPES = [
     slug: "pav-bhaji",
     time: 40,
     cuisines: [4], // Indian
-    categories: [3], // Dinner
+    categories: [3, 31], // Dinner, Vegetarian
   },
   {
     id: 95,
@@ -1925,7 +1977,7 @@ export const RECIPES = [
     slug: "empanadas",
     time: 45,
     cuisines: [25], // Argentine
-    categories: [7], // Appetizers
+    categories: [7, 32], // Appetisers, Dumplings
   },
   {
     id: 97,
@@ -1940,7 +1992,7 @@ export const RECIPES = [
     slug: "hummus",
     time: 15,
     cuisines: [12], // Lebanese
-    categories: [10, 29], // Sides, Dips and Sauces
+    categories: [10, 29, 31, 34], // Sides, Dips and Sauces, Vegetarian, Beans and Lentils
   },
   {
     id: 98,
@@ -2051,7 +2103,7 @@ export const RECIPES = [
     slug: "sticky-toffee-pudding",
     time: 70,
     cuisines: [20], // British
-    categories: [15], // Desserts
+    categories: [15, 31], // Desserts, Vegetarian
   },
   {
     id: 105,
@@ -2067,7 +2119,7 @@ export const RECIPES = [
     slug: "scones",
     time: 35,
     cuisines: [20], // British
-    categories: [11, 25], // Snacks, Bread
+    categories: [11, 25, 31], // Snacks, Bread, Vegetarian
   },
   {
     id: 106,
@@ -2099,7 +2151,7 @@ export const RECIPES = [
     slug: "langos",
     time: 120,
     cuisines: [21], // Hungarian
-    categories: [25, 11], // Bread, Snacks
+    categories: [25, 11, 31], // Bread, Snacks, Vegetarian
   },
   {
     id: 108,
@@ -2131,7 +2183,7 @@ export const RECIPES = [
     slug: "black-forest-cake",
     time: 270,
     cuisines: [22], // German
-    categories: [15, 30], // Desserts, Cakes
+    categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
   {
     id: 110,
@@ -2227,7 +2279,7 @@ export const RECIPES = [
     slug: "steak-with-chimichurri",
     time: 60,
     cuisines: [25], // Argentine
-    categories: [3, 24, 29], // Dinner, Beef, Dips and Sauces
+    categories: [3, 24, 29, 33], // Dinner, Beef, Dips and Sauces, Grill and Barbecue
   },
   {
     id: 116,
@@ -2243,7 +2295,7 @@ export const RECIPES = [
     slug: "alfajores",
     time: 90,
     cuisines: [25], // Argentine
-    categories: [4, 15], // Biscuits and Cookies, Desserts
+    categories: [4, 15, 31], // Biscuits and Cookies, Desserts, Vegetarian
   },
   {
     id: 117,
@@ -2275,7 +2327,7 @@ export const RECIPES = [
     slug: "harira",
     time: 120,
     cuisines: [26], // Moroccan
-    categories: [8], // Soups
+    categories: [8, 34], // Soups, Beans and Lentils
   },
   {
     id: 119,
@@ -2291,7 +2343,7 @@ export const RECIPES = [
     slug: "vegetable-couscous",
     time: 100,
     cuisines: [26], // Moroccan
-    categories: [3, 10], // Dinner, Sides
+    categories: [3, 10, 31], // Dinner, Sides, Vegetarian
   },
   {
     id: 120,
@@ -2323,7 +2375,7 @@ export const RECIPES = [
     slug: "misir-wot",
     time: 50,
     cuisines: [27], // Ethiopian
-    categories: [3, 26], // Dinner, Stews
+    categories: [3, 26, 31, 34], // Dinner, Stews, Vegetarian, Beans and Lentils
   },
   {
     id: 122,
@@ -2339,7 +2391,7 @@ export const RECIPES = [
     slug: "jerk-chicken",
     time: 310,
     cuisines: [28], // Jamaican
-    categories: [3, 18], // Dinner, Chicken
+    categories: [3, 18, 33], // Dinner, Chicken, Grill and Barbecue
   },
   {
     id: 123,
@@ -2355,7 +2407,7 @@ export const RECIPES = [
     slug: "rice-and-peas",
     time: 100,
     cuisines: [28], // Jamaican
-    categories: [10, 20], // Sides, Rice
+    categories: [10, 20, 31, 34], // Sides, Rice, Vegetarian, Beans and Lentils
   },
   {
     id: 124,
@@ -2435,7 +2487,7 @@ export const RECIPES = [
     slug: "masala-chai",
     time: 15,
     cuisines: [4], // Indian
-    categories: [28], // Drinks
+    categories: [28, 31], // Drinks, Vegetarian
   },
   {
     id: 129,
@@ -2451,7 +2503,7 @@ export const RECIPES = [
     slug: "mango-lassi",
     time: 10,
     cuisines: [4], // Indian
-    categories: [28], // Drinks
+    categories: [28, 31], // Drinks, Vegetarian
   },
   {
     id: 130,
@@ -2467,7 +2519,7 @@ export const RECIPES = [
     slug: "horchata",
     time: 80,
     cuisines: [3], // Mexican
-    categories: [28], // Drinks
+    categories: [28, 31], // Drinks, Vegetarian
   },
   {
     id: 131,
@@ -2483,7 +2535,7 @@ export const RECIPES = [
     slug: "thai-iced-tea",
     time: 135,
     cuisines: [6], // Thai
-    categories: [28], // Drinks
+    categories: [28, 31], // Drinks, Vegetarian
   },
   {
     id: 132,
@@ -2499,7 +2551,7 @@ export const RECIPES = [
     slug: "guacamole",
     time: 15,
     cuisines: [3], // Mexican
-    categories: [29, 7], // Dips and Sauces, Appetisers
+    categories: [29, 7, 31], // Dips and Sauces, Appetisers, Vegetarian
   },
   {
     id: 133,
@@ -2515,7 +2567,7 @@ export const RECIPES = [
     slug: "tzatziki",
     time: 45,
     cuisines: [9], // Greek
-    categories: [29], // Dips and Sauces
+    categories: [29, 31], // Dips and Sauces, Vegetarian
   },
   {
     id: 134,
@@ -2547,7 +2599,7 @@ export const RECIPES = [
     slug: "muhammara",
     time: 60,
     cuisines: [12], // Lebanese
-    categories: [29, 7], // Dips and Sauces, Appetisers
+    categories: [29, 7, 31], // Dips and Sauces, Appetisers, Vegetarian
   },
   {
     id: 136,
@@ -2611,7 +2663,7 @@ export const RECIPES = [
     slug: "carrot-cake",
     time: 180,
     cuisines: [14], // American
-    categories: [15, 30], // Desserts, Cakes
+    categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
   {
     id: 140,
@@ -2627,7 +2679,7 @@ export const RECIPES = [
     slug: "basque-cheesecake",
     time: 240,
     cuisines: [8], // Spanish
-    categories: [15, 30], // Desserts, Cakes
+    categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
   {
     id: 141,
@@ -2643,7 +2695,7 @@ export const RECIPES = [
     slug: "victoria-sponge",
     time: 80,
     cuisines: [20], // British
-    categories: [15, 30], // Desserts, Cakes
+    categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
   {
     id: 142,
@@ -2659,7 +2711,7 @@ export const RECIPES = [
     slug: "feijoada",
     time: 240,
     cuisines: [15], // Brazilian
-    categories: [26, 22], // Stews, Pork
+    categories: [26, 22, 34], // Stews, Pork, Beans and Lentils
   },
   {
     id: 143,
@@ -2739,7 +2791,7 @@ export const RECIPES = [
     slug: "palak-paneer",
     time: 45,
     cuisines: [4], // Indian
-    categories: [3], // Dinner
+    categories: [3, 31], // Dinner, Vegetarian
   },
   {
     id: 148,
@@ -2787,7 +2839,7 @@ export const RECIPES = [
     slug: "cachapas",
     time: 40,
     cuisines: [17], // Venezuelan
-    categories: [1], // Breakfast
+    categories: [1, 31], // Breakfast, Vegetarian
   },
   {
     id: 151,
@@ -2851,7 +2903,7 @@ export const RECIPES = [
     slug: "placki-ziemniaczane",
     time: 45,
     cuisines: [23], // Polish
-    categories: [10, 11], // Sides, Snacks
+    categories: [10, 11, 31], // Sides, Snacks, Vegetarian
   },
   {
     id: 155,
@@ -2867,7 +2919,7 @@ export const RECIPES = [
     slug: "sernik",
     time: 270,
     cuisines: [23], // Polish
-    categories: [15, 30], // Desserts, Cakes
+    categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
 ];
 
@@ -3287,6 +3339,84 @@ export const RECIPE_CATEGORIES = [
   { id: 257, categoryId: 11, recipeId: 154 },
   { id: 258, categoryId: 15, recipeId: 155 },
   { id: 259, categoryId: 30, recipeId: 155 },
+  { id: 260, categoryId: 31, recipeId: 8 },
+  { id: 261, categoryId: 31, recipeId: 10 },
+  { id: 262, categoryId: 31, recipeId: 11 },
+  { id: 263, categoryId: 31, recipeId: 16 },
+  { id: 264, categoryId: 31, recipeId: 20 },
+  { id: 265, categoryId: 31, recipeId: 23 },
+  { id: 266, categoryId: 31, recipeId: 27 },
+  { id: 267, categoryId: 31, recipeId: 30 },
+  { id: 268, categoryId: 31, recipeId: 31 },
+  { id: 269, categoryId: 31, recipeId: 33 },
+  { id: 270, categoryId: 31, recipeId: 36 },
+  { id: 271, categoryId: 31, recipeId: 37 },
+  { id: 272, categoryId: 31, recipeId: 40 },
+  { id: 273, categoryId: 31, recipeId: 43 },
+  { id: 274, categoryId: 31, recipeId: 52 },
+  { id: 275, categoryId: 31, recipeId: 54 },
+  { id: 276, categoryId: 31, recipeId: 57 },
+  { id: 277, categoryId: 31, recipeId: 59 },
+  { id: 278, categoryId: 31, recipeId: 65 },
+  { id: 279, categoryId: 31, recipeId: 66 },
+  { id: 280, categoryId: 31, recipeId: 71 },
+  { id: 281, categoryId: 31, recipeId: 75 },
+  { id: 282, categoryId: 31, recipeId: 81 },
+  { id: 283, categoryId: 31, recipeId: 88 },
+  { id: 284, categoryId: 31, recipeId: 91 },
+  { id: 285, categoryId: 31, recipeId: 92 },
+  { id: 286, categoryId: 31, recipeId: 94 },
+  { id: 287, categoryId: 31, recipeId: 97 },
+  { id: 288, categoryId: 31, recipeId: 104 },
+  { id: 289, categoryId: 31, recipeId: 105 },
+  { id: 290, categoryId: 31, recipeId: 107 },
+  { id: 291, categoryId: 31, recipeId: 109 },
+  { id: 292, categoryId: 31, recipeId: 116 },
+  { id: 293, categoryId: 31, recipeId: 119 },
+  { id: 294, categoryId: 31, recipeId: 121 },
+  { id: 295, categoryId: 31, recipeId: 123 },
+  { id: 296, categoryId: 31, recipeId: 128 },
+  { id: 297, categoryId: 31, recipeId: 129 },
+  { id: 298, categoryId: 31, recipeId: 130 },
+  { id: 299, categoryId: 31, recipeId: 131 },
+  { id: 300, categoryId: 31, recipeId: 132 },
+  { id: 301, categoryId: 31, recipeId: 133 },
+  { id: 302, categoryId: 31, recipeId: 135 },
+  { id: 303, categoryId: 31, recipeId: 139 },
+  { id: 304, categoryId: 31, recipeId: 140 },
+  { id: 305, categoryId: 31, recipeId: 141 },
+  { id: 306, categoryId: 31, recipeId: 147 },
+  { id: 307, categoryId: 31, recipeId: 150 },
+  { id: 308, categoryId: 31, recipeId: 154 },
+  { id: 309, categoryId: 31, recipeId: 155 },
+  { id: 310, categoryId: 32, recipeId: 51 },
+  { id: 311, categoryId: 32, recipeId: 82 },
+  { id: 312, categoryId: 32, recipeId: 71 },
+  { id: 313, categoryId: 32, recipeId: 96 },
+  { id: 314, categoryId: 32, recipeId: 61 },
+  { id: 315, categoryId: 33, recipeId: 9 },
+  { id: 316, categoryId: 33, recipeId: 60 },
+  { id: 317, categoryId: 33, recipeId: 72 },
+  { id: 318, categoryId: 33, recipeId: 122 },
+  { id: 319, categoryId: 33, recipeId: 115 },
+  { id: 320, categoryId: 33, recipeId: 31 },
+  { id: 321, categoryId: 34, recipeId: 27 },
+  { id: 322, categoryId: 34, recipeId: 52 },
+  { id: 323, categoryId: 34, recipeId: 97 },
+  { id: 324, categoryId: 34, recipeId: 121 },
+  { id: 325, categoryId: 34, recipeId: 123 },
+  { id: 326, categoryId: 34, recipeId: 34 },
+  { id: 327, categoryId: 34, recipeId: 142 },
+  { id: 328, categoryId: 34, recipeId: 118 },
+  { id: 329, categoryId: 2, recipeId: 8 },
+  { id: 330, categoryId: 2, recipeId: 54 },
+  { id: 331, categoryId: 2, recipeId: 22 },
+  { id: 332, categoryId: 2, recipeId: 39 },
+  { id: 333, categoryId: 2, recipeId: 30 },
+  { id: 334, categoryId: 2, recipeId: 87 },
+  { id: 335, categoryId: 2, recipeId: 14 },
+  { id: 336, categoryId: 2, recipeId: 27 },
+  { id: 337, categoryId: 2, recipeId: 86 },
 ];
 
 const occasionSections = ({

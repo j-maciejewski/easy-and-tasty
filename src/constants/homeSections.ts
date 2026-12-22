@@ -231,7 +231,7 @@ export const defaultHomeSections: HomeSection[] = [
     id: "home-cta",
     type: "cta",
     title: "Browse our recipes",
-    subtitle: "Find your favorite from over 1000+ recipes",
+    subtitle: "Find your next favourite among all our recipes",
     tone: "tomato",
   },
   {

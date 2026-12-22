@@ -19,6 +19,7 @@ const linkGroups = [
       { label: "Contact", href: Path.CONTACT },
       { label: "FAQ", href: Path.FAQ },
       { label: "Privacy policy", href: Path.PRIVACY_POLICY },
+      { label: "Image credits", href: Path.IMAGE_CREDITS },
     ],
   },
 ];

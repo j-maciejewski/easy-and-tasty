@@ -1,4 +1,5 @@
 import { hash } from "bcryptjs";
+import { MORE_ARTICLES, PAGES } from "drizzle/seed/articles";
 import {
   ARTICLES,
   CATEGORIES,
@@ -8,11 +9,14 @@ import {
   RECIPES,
   USERS,
 } from "drizzle/seed/data";
+import { MORE_RECIPES } from "drizzle/seed/recipes";
+import { HOME_SECTIONS, NAVIGATION } from "drizzle/seed/site";
 import { getTableName, sql } from "drizzle-orm";
 
 import {
   articles,
   categories,
+  config,
   cuisines,
   emailLog,
   recipe_categories,
@@ -22,6 +26,24 @@ import {
 } from "@/server/db/schema";
 
 import { connectLocal } from "./local";
+
+const idBySlug = (rows: { id: number; slug: string }[], slug: string) => {
+  const row = rows.find((candidate) => candidate.slug === slug);
+  if (!row) throw new Error(`No seeded category or cuisine "${slug}"`);
+  return row.id;
+};
+
+const moreRecipes = MORE_RECIPES.map(
+  ({ cuisines: cuisineSlugs, categories: categorySlugs, ...recipe }, i) => ({
+    recipe: {
+      ...recipe,
+      id: RECIPES.length + i + 1,
+      image: `/mock/recipes/${recipe.slug}.webp`,
+    },
+    cuisineIds: cuisineSlugs.map((slug) => idBySlug(CUISINES, slug)),
+    categoryIds: categorySlugs.map((slug) => idBySlug(CATEGORIES, slug)),
+  }),
+);
 
 export const seed = async () => {
   const { conn, db } = connectLocal();
@@ -55,23 +77,57 @@ export const seed = async () => {
         .onConflictDoNothing();
       await tx
         .insert(recipes)
-        .values(
-          RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
+        .values([
+          ...RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
             ...recipe,
             difficulty: recipe.difficulty as "easy" | "medium" | "hard",
             publishedAt: now,
           })),
-        )
+          ...moreRecipes.map(({ recipe }) => ({ ...recipe, publishedAt: now })),
+        ])
         .onConflictDoNothing();
       await tx
         .insert(recipe_cuisines)
-        .values(RECIPE_CUISINES)
+        .values([
+          ...RECIPE_CUISINES,
+          ...moreRecipes
+            .flatMap(({ recipe, cuisineIds }) =>
+              cuisineIds.map((cuisineId) => ({
+                recipeId: recipe.id,
+                cuisineId,
+              })),
+            )
+            .map((row, i) => ({ id: RECIPE_CUISINES.length + i + 1, ...row })),
+        ])
         .onConflictDoNothing();
       await tx
         .insert(recipe_categories)
-        .values(RECIPE_CATEGORIES)
+        .values([
+          ...RECIPE_CATEGORIES,
+          ...moreRecipes
+            .flatMap(({ recipe, categoryIds }) =>
+              categoryIds.map((categoryId) => ({
+                recipeId: recipe.id,
+                categoryId,
+              })),
+            )
+            .map((row, i) => ({
+              id: RECIPE_CATEGORIES.length + i + 1,
+              ...row,
+            })),
+        ])
         .onConflictDoNothing();
-      await tx.insert(articles).values(ARTICLES).onConflictDoNothing();
+      await tx
+        .insert(articles)
+        .values([...PAGES, ...ARTICLES, ...MORE_ARTICLES])
+        .onConflictDoNothing();
+      await tx
+        .insert(config)
+        .values([
+          { configType: "header_navigation", data: NAVIGATION },
+          { configType: "home_page", data: HOME_SECTIONS },
+        ])
+        .onConflictDoNothing();
       await tx
         .insert(emailLog)
         .values([
@@ -120,7 +176,7 @@ export const seed = async () => {
   }
 
   console.log(
-    `Seeded ${USERS.length} users, ${RECIPES.length} recipes, ${ARTICLES.length} articles`,
+    `Seeded ${USERS.length} users, ${RECIPES.length + MORE_RECIPES.length} recipes, ${ARTICLES.length + MORE_ARTICLES.length} articles, ${PAGES.length} pages`,
   );
   console.log(
     `Log in as ${USERS[0]?.email} / ${USERS[0]?.password} (editor) to use the dashboard`,

@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       [Path.CATEGORIES, "weekly", 0.8],
       [Path.CUISINES, "weekly", 0.8],
       [Path.FAQ, "yearly", 0.3],
+      [Path.IMAGE_CREDITS, "yearly", 0.3],
       [Path.CONTACT, "yearly", 0.3],
       [Path.PRIVACY_POLICY, "yearly", 0.3],
     ] as const
