@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { Menu, Search } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
@@ -11,8 +11,11 @@ import { useScrollDirection } from "@/hooks";
 
 import { Logo } from "../Logo";
 import { AccountMenu } from "./AccountMenu";
-import { MobileNavigation } from "./MobileNavigation";
-import { MobileSearch } from "./MobileSearch";
+import { useMobileOverlay } from "./useMobileOverlay";
+
+const loadSearch = () => import("./MobileSearch").then((m) => m.MobileSearch);
+const loadNavigation = () =>
+  import("./MobileNavigation").then((m) => m.MobileNavigation);
 
 export const MobileHeader = ({
   navigation,
@@ -20,16 +23,10 @@ export const MobileHeader = ({
   navigation: HeaderNavigation;
 }) => {
   const scrollDirection = useScrollDirection();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isNavigationOpen, setIsNavigationOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow =
-      isSearchOpen || isNavigationOpen ? "hidden" : "unset";
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isSearchOpen, isNavigationOpen]);
+  const search = useMobileOverlay(loadSearch);
+  const menu = useMobileOverlay(loadNavigation);
+  const { close: closeSearch } = search;
+  const { close: closeMenu } = menu;
 
   useEffect(() => {
     const eventController = new AbortController();
@@ -37,15 +34,15 @@ export const MobileHeader = ({
       "resize",
       () => {
         if (window.innerWidth > 768) {
-          setIsSearchOpen(false);
-          setIsNavigationOpen(false);
+          closeSearch();
+          closeMenu();
         }
       },
       { signal: eventController.signal },
     );
 
     return () => eventController.abort();
-  }, []);
+  }, [closeSearch, closeMenu]);
 
   return (
     <>
@@ -63,7 +60,7 @@ export const MobileHeader = ({
             <Button
               variant="ghost"
               className="relative size-10 rounded-full"
-              onClick={() => setIsSearchOpen(true)}
+              {...search.triggerProps}
               aria-label="Open recipe search"
             >
               <Search className="absolute size-5" />
@@ -71,7 +68,7 @@ export const MobileHeader = ({
             <Button
               variant="ghost"
               className="relative size-10 rounded-full"
-              onClick={() => setIsNavigationOpen(true)}
+              {...menu.triggerProps}
               aria-label="Open navigation menu"
             >
               <Menu className="absolute size-5" />
@@ -82,14 +79,9 @@ export const MobileHeader = ({
           </div>
         </div>
       </header>
-      {isSearchOpen && (
-        <MobileSearch handleClose={() => setIsSearchOpen(false)} />
-      )}
-      {isNavigationOpen && (
-        <MobileNavigation
-          navigation={navigation}
-          handleClose={() => setIsNavigationOpen(false)}
-        />
+      {search.Overlay && <search.Overlay {...search.overlayProps} />}
+      {menu.Overlay && (
+        <menu.Overlay navigation={navigation} {...menu.overlayProps} />
       )}
     </>
   );

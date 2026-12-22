@@ -47,7 +47,13 @@ interface CommentItem {
 interface CommentsProps<TTarget> {
   kind: "recipe" | "article";
   target: TTarget;
-  query: { data?: CommentItem[]; isPending: boolean };
+  query: {
+    data?: CommentItem[];
+    isPending: boolean;
+    isError: boolean;
+    isFetching: boolean;
+    refetch: () => Promise<unknown>;
+  };
   add: Mutation<TTarget & { text: string }>;
   edit: Mutation<{ commentId: number; text: string }>;
   remove: Mutation<number>;
@@ -121,7 +127,7 @@ const formatDate = (date: Date) =>
 const Comments = <TTarget extends object>({
   kind,
   target,
-  query: { data: comments = [], isPending },
+  query: { data, isPending, isError, isFetching, refetch },
   add,
   edit,
   remove,
@@ -129,6 +135,8 @@ const Comments = <TTarget extends object>({
   unlike,
 }: CommentsProps<TTarget>) => {
   const { data: session } = useSession();
+  const comments = data ?? [];
+  const failedToLoad = isError && !data;
   const [commentText, setCommentText] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
@@ -171,7 +179,7 @@ const Comments = <TTarget extends object>({
     <div className="mt-12 border-t pt-10">
       <h3 className="font-display mb-5 text-2xl font-medium tracking-tight">
         Comments
-        {!isPending && (
+        {data && (
           <span className="text-muted-foreground ml-2 font-mono text-base tabular-nums">
             {comments.length}
           </span>
@@ -222,6 +230,18 @@ const Comments = <TTarget extends object>({
               <Skeleton className="h-4 w-full" />
             </div>
           ))}
+        </div>
+      ) : failedToLoad ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 py-2">
+          <p className="text-destructive">Comments couldn't be loaded.</p>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isFetching}
+            onClick={() => void refetch()}
+          >
+            Try again
+          </Button>
         </div>
       ) : comments.length === 0 ? (
         <p className="text-muted-foreground py-2">No comments yet</p>

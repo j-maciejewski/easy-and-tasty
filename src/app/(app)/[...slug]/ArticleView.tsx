@@ -12,6 +12,7 @@ import { type PageSection, parsePageSections } from "@/constants";
 import { type getArticle, getLatestArticles } from "@/lib/data";
 import { getArticleStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
+import { TRPCReactProvider } from "@/trpc/react";
 import { readingMinutes } from "@/utils";
 
 import { loadSectionFeeds, renderFeedSection } from "../sections";
@@ -57,67 +58,69 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
     );
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
-      <div className="min-w-0">
-        {preview ? (
-          <PreviewBanner
-            type="article"
-            isPublished={!!page.publishedAt}
-            path={page.publishedAt ? `/${page.slug}` : "/"}
-          />
-        ) : (
-          <>
-            <div
-              aria-hidden
-              className="read-progress bg-primary pointer-events-none fixed inset-x-0 top-0 z-60 h-[3px] print:hidden"
+    <TRPCReactProvider>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+        <div className="min-w-0">
+          {preview ? (
+            <PreviewBanner
+              type="article"
+              isPublished={!!page.publishedAt}
+              path={page.publishedAt ? `/${page.slug}` : "/"}
             />
-            <Tracker entityType="article" entityId={page.id} />
-            <JsonLd data={getArticleStructuredData(page)} />
-          </>
-        )}
-        <Breadcrumbs
-          paths={[
-            { label: "Articles", href: "/articles" },
-            { label: page.title, href: `/${page.slug}`, active: true },
-          ]}
-          shareConfig={{
-            path: `/${page.slug}`,
-            text: "An article from Easy and Tasty",
-            type: "article",
-            id: page.id,
-          }}
-          structuredData={!preview}
-        />
-        <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
-          {page.title}
-        </h1>
-        <p className="text-muted-foreground mt-4 text-sm">
-          <time dateTime={new Date(page.createdAt).toISOString()}>
-            {formattedCreatedAt}
-          </time>
-          <span aria-hidden> · </span>
-          <span>{minutes} min read</span>
-        </p>
-        {page.image && (
-          <SharedHeroImage
-            name={getImageTransitionName(page.slug)}
-            containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl"
-            src={page.image}
-            width={1200}
-            height={675}
-            alt={page.title}
-            sizes="(max-width: 1024px) 100vw, 900px"
-            preload
-            fetchPriority="high"
-            className="aspect-video w-full object-cover"
+          ) : (
+            <>
+              <div
+                aria-hidden
+                className="read-progress bg-primary pointer-events-none fixed inset-x-0 top-0 z-60 h-[3px] print:hidden"
+              />
+              <Tracker entityType="article" entityId={page.id} />
+              <JsonLd data={getArticleStructuredData(page)} />
+            </>
+          )}
+          <Breadcrumbs
+            paths={[
+              { label: "Articles", href: "/articles" },
+              { label: page.title, href: `/${page.slug}`, active: true },
+            ]}
+            shareConfig={{
+              path: `/${page.slug}`,
+              text: "An article from Easy and Tasty",
+              type: "article",
+              id: page.id,
+            }}
+            structuredData={!preview}
           />
-        )}
-        <div className="mt-10 space-y-10">{sections.map(renderSection)}</div>
-        {!preview && <ArticleComments articleId={page.id} />}
+          <h1 className="font-display max-w-3xl text-4xl leading-[1.05] font-medium tracking-tight md:text-6xl">
+            {page.title}
+          </h1>
+          <p className="text-muted-foreground mt-4 text-sm">
+            <time dateTime={new Date(page.createdAt).toISOString()}>
+              {formattedCreatedAt}
+            </time>
+            <span aria-hidden> · </span>
+            <span>{minutes} min read</span>
+          </p>
+          {page.image && (
+            <SharedHeroImage
+              name={getImageTransitionName(page.slug)}
+              containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl"
+              src={page.image}
+              width={1200}
+              height={675}
+              alt={page.title}
+              sizes="(max-width: 1024px) 100vw, 900px"
+              preload
+              fetchPriority="high"
+              className="aspect-video w-full object-cover"
+            />
+          )}
+          <div className="mt-10 space-y-10">{sections.map(renderSection)}</div>
+          {!preview && <ArticleComments articleId={page.id} />}
+        </div>
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <ArticlesList heading="More to read" articles={latestArticles} />
+        </aside>
       </div>
-      <aside className="lg:sticky lg:top-28 lg:self-start">
-        <ArticlesList heading="More to read" articles={latestArticles} />
-      </aside>
-    </div>
+    </TRPCReactProvider>
   );
 }

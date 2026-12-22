@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "../Logo";
 import { ToggleThemeButton } from "../ToggleThemeButton";
 import { AccountMenu } from "./AccountMenu";
+import { isActivePath } from "./isActivePath";
 import { Searchbar } from "./Searchbar";
 
 // Overrides the shadcn link/trigger fills with a text link and an underline
@@ -33,9 +34,7 @@ export const DesktopHeader = ({
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const isActive = (href?: string) =>
-    !!href &&
-    (href === Path.HOME ? pathname === href : pathname.startsWith(href));
+  const isActive = (href?: string) => !!href && isActivePath(pathname, href);
 
   useEffect(() => {
     const controller = new AbortController();

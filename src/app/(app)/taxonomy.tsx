@@ -22,6 +22,7 @@ import {
   getFirstCuisineRecipesPage,
 } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
+import { TRPCReactProvider } from "@/trpc/react";
 
 type ListProps = ComponentProps<typeof InfiniteRecipeList>;
 
@@ -59,7 +60,9 @@ export const RecipeListing = ({
             <RecipeGrid recipes={list.initialPages.createdAt.recipes} />
           }
         >
-          <InfiniteRecipeList {...list} />
+          <TRPCReactProvider>
+            <InfiniteRecipeList {...list} />
+          </TRPCReactProvider>
         </Suspense>
       </>
     ) : (

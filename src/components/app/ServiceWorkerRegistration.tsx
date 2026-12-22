@@ -18,14 +18,23 @@ export const ServiceWorkerRegistration = () => {
     // The per-build version changes the script URL, so each deploy installs a
     // new worker that precaches the current /offline page and its assets.
     const version = process.env.NEXT_PUBLIC_SW_VERSION ?? "";
-    navigator.serviceWorker
-      .register(`/sw.js?v=${encodeURIComponent(version)}`, {
-        scope: "/",
-        updateViaCache: "none",
-      })
-      .catch((error) =>
-        console.error("Service worker registration failed", error),
-      );
+    const register = () =>
+      navigator.serviceWorker
+        .register(`/sw.js?v=${encodeURIComponent(version)}`, {
+          scope: "/",
+          updateViaCache: "none",
+        })
+        .catch((error) =>
+          console.error("Service worker registration failed", error),
+        );
+
+    // Installing precaches /offline and its assets, which would compete with the page's own images
+    if (document.readyState === "complete") {
+      void register();
+      return;
+    }
+    window.addEventListener("load", register, { once: true });
+    return () => window.removeEventListener("load", register);
   }, []);
 
   return null;

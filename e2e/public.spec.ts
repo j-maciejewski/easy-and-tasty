@@ -88,6 +88,56 @@ test("header search says when nothing matches", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("header search results can be reached with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const header = page.getByRole("banner");
+  await header
+    .getByRole("searchbox", { name: "Search recipes" })
+    .fill("chicken tikka");
+  const result = header.getByRole("link", { name: "Chicken Tikka Masala" });
+  await expect(result).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await expect(result).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/recipe\/chicken-tikka-masala$/);
+  await expect(result).toBeHidden();
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const { opener, dialog, focusStaysOn } of [
+    {
+      opener: "Open recipe search",
+      dialog: "Search recipes",
+      focusStaysOn: "searchbox",
+    },
+    { opener: "Open navigation menu", dialog: "Navigation menu" },
+  ] as const) {
+    test(`${opener} traps focus and gives it back`, async ({ page }) => {
+      await page.goto("/");
+
+      const button = page.getByRole("button", { name: opener });
+      await button.click();
+      const overlay = page.getByRole("dialog", { name: dialog });
+      await expect(overlay).toBeVisible();
+      if (focusStaysOn)
+        await expect(overlay.getByRole(focusStaysOn)).toBeFocused();
+
+      await page.keyboard.press("Shift+Tab");
+      await expect(overlay.locator(":focus")).toHaveCount(1);
+
+      await page.keyboard.press("Escape");
+      await expect(overlay).toBeHidden();
+      await expect(button).toBeFocused();
+    });
+  }
+});
+
 for (const { path, heading, card } of [
   { path: "/all-recipes", heading: "All recipes", card: 'a[href^="/recipe/"]' },
   {

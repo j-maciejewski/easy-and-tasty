@@ -9,7 +9,6 @@ import {
 import { NextAuthProvider, ThemeProvider, ThemeScript } from "@/context";
 import { env } from "@/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
-import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";
 
@@ -63,12 +62,10 @@ export default function ({ children }: React.PropsWithChildren) {
       <body className="overflow-x-hidden!">
         <ThemeProvider>
           <NextAuthProvider refetchOnWindowFocus={false}>
-            <TRPCReactProvider>
-              <TooltipProvider delayDuration={300} disableHoverableContent>
-                {children}
-                <ServiceWorkerRegistration />
-              </TooltipProvider>
-            </TRPCReactProvider>
+            <TooltipProvider delayDuration={300} disableHoverableContent>
+              {children}
+              <ServiceWorkerRegistration />
+            </TooltipProvider>
           </NextAuthProvider>
         </ThemeProvider>
       </body>

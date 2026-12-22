@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { TRPCReactProvider } from "@/trpc/react";
+
 import { LoginForm } from "./LoginForm";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { SignUpForm } from "./SignUpForm";
@@ -17,5 +19,9 @@ export const AuthModal = ({ notice }: { notice?: string }) => {
         ? ResetPasswordForm
         : LoginForm;
 
-  return <View type="modal" setView={setView} notice={notice} />;
+  return (
+    <TRPCReactProvider>
+      <View type="modal" setView={setView} notice={notice} />
+    </TRPCReactProvider>
+  );
 };

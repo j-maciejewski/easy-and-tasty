@@ -2,6 +2,7 @@ import { Metadata } from "next";
 
 import { Breadcrumbs } from "@/components/app";
 import { APP_NAME } from "@/consts";
+import { TRPCReactProvider } from "@/trpc/react";
 
 import { RecentlyViewedList } from "./RecentlyViewedList";
 
@@ -19,7 +20,9 @@ export default function RecentlyViewedPage() {
         ]}
         structuredData={false}
       />
-      <RecentlyViewedList />
+      <TRPCReactProvider>
+        <RecentlyViewedList />
+      </TRPCReactProvider>
     </>
   );
 }

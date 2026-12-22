@@ -41,11 +41,15 @@ for (const route of routes.length ? routes : defaults) {
     .split("\n")
     .filter(Boolean)
     .map((l) => JSON.parse(l) as Rec);
-  const lazy = new Set(
+  const outputsOf = (async: boolean) =>
     recs.flatMap((r) =>
-      r.type === "group" && "kind" in r && r.kind === "async" ? r.outputs : [],
-    ),
-  );
+      r.type === "group" && "kind" in r && (r.kind === "async") === async
+        ? r.outputs
+        : [],
+    );
+  // A chunk that is also part of an initial group loads up front, whoever else imports it lazily
+  const initial = new Set(outputsOf(false));
+  const lazy = new Set(outputsOf(true).filter((file) => !initial.has(file)));
 
   const byOwner = new Map<string, number>();
   let framework = 0;
