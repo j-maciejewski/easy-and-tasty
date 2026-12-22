@@ -1,7 +1,13 @@
 import type { PageSection } from "@/constants/pageSections";
 
 import { RECIPES } from "./data";
-import { MORE_RECIPES } from "./recipes";
+import {
+  hasLocalImage,
+  hasRecipes,
+  isPendingRecipe,
+  MORE_RECIPES,
+  unlinkPendingRecipes,
+} from "./recipes";
 
 const recipeIdBySlug = new Map<string, number>([
   ...RECIPES.map(({ slug, id }) => [slug, id] as const),
@@ -10,10 +16,11 @@ const recipeIdBySlug = new Map<string, number>([
 
 /** A feed of exactly these recipes, in this order */
 export const recipesBySlug = (...slugs: string[]) => {
-  const recipeIds = slugs.map((slug) => {
+  const recipeIds = slugs.flatMap((slug) => {
     const id = recipeIdBySlug.get(slug);
-    if (!id) throw new Error(`No seeded recipe with the slug "${slug}"`);
-    return id;
+    if (id) return [id];
+    if (isPendingRecipe(slug)) return [];
+    throw new Error(`No seeded recipe with the slug "${slug}"`);
   });
   return { mode: "specific" as const, recipeIds, limit: recipeIds.length };
 };
@@ -1149,7 +1156,7 @@ A 20 cm square tin holds about the same as a 23 cm round one.`,
         type: "markdown",
         content: `## The pictures
 
-The pictures are generated with AI to show what each dish should look like. They are not photographs of our own cooking, so your plate will look a little different. Go by the times, temperatures and descriptions in the recipe.
+Many of the pictures are generated with AI to show what each dish should look like. They are not photographs of our own cooking, so your plate will look a little different. Go by the times, temperatures and descriptions in the recipe.
 
 ## Found a mistake?
 
@@ -1159,13 +1166,24 @@ A wrong quantity can ruin a dinner. If something looks off, [tell us](/contact) 
   },
 ];
 
-const toRow = ({ date, sections, ...article }: SeedArticle) => ({
-  ...article,
-  image: `/mock/articles/${article.slug}.webp`,
-  content: JSON.stringify(sections),
-  createdAt: new Date(`${date}T09:00:00Z`),
-  publishedAt: new Date(`${date}T09:00:00Z`),
-});
+const toRow = ({ date, sections, ...article }: SeedArticle) => {
+  const image = `/mock/articles/${article.slug}.webp`;
+  return {
+    ...article,
+    image: hasLocalImage(image) ? image : null,
+    content: JSON.stringify(
+      sections
+        .filter(hasRecipes)
+        .map((section) =>
+          section.type === "markdown"
+            ? { ...section, content: unlinkPendingRecipes(section.content) }
+            : section,
+        ),
+    ),
+    createdAt: new Date(`${date}T09:00:00Z`),
+    publishedAt: new Date(`${date}T09:00:00Z`),
+  };
+};
 
 export const MORE_ARTICLES = articles.map(toRow);
 export const PAGES = pages.map(toRow);

@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 type SeedRecipe = {
   title: string;
   slug: string;
@@ -13,7 +15,7 @@ type SeedRecipe = {
 };
 
 /** Images live in public/mock/recipes/<slug>.webp */
-export const MORE_RECIPES: SeedRecipe[] = [
+export const ALL_MORE_RECIPES: SeedRecipe[] = [
   {
     title: "Gazpacho",
     slug: "gazpacho",
@@ -7458,3 +7460,29 @@ export const MORE_RECIPES: SeedRecipe[] = [
 * Keeps for 2 days in the fridge.`,
   },
 ];
+
+export const hasLocalImage = (path: string) =>
+  existsSync(new URL(`../../public${path}`, import.meta.url));
+
+// shortcut: content whose picture isn't generated yet stays out of the seed; drop these filters once every image exists
+export const MORE_RECIPES = ALL_MORE_RECIPES.filter(({ slug }) =>
+  hasLocalImage(`/mock/recipes/${slug}.webp`),
+);
+
+const pendingSlugs = new Set(
+  ALL_MORE_RECIPES.filter((recipe) => !MORE_RECIPES.includes(recipe)).map(
+    ({ slug }) => slug,
+  ),
+);
+export const isPendingRecipe = (slug: string) => pendingSlugs.has(slug);
+
+/** Turns links to recipes left out of the seed into plain text */
+export const unlinkPendingRecipes = (markdown: string) =>
+  markdown.replace(/\[([^\]]+)\]\(\/recipe\/([\w-]+)\)/g, (link, text, slug) =>
+    isPendingRecipe(slug) ? text : link,
+  );
+
+/** Drops recipe sections whose recipes were all left out of the seed */
+export const hasRecipes = (section: object) =>
+  !("recipeFeed" in section) ||
+  (section.recipeFeed as { recipeIds?: number[] }).recipeIds?.length !== 0;

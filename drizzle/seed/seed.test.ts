@@ -7,7 +7,7 @@ import { parseRecipeContent } from "@/utils";
 
 import { MORE_ARTICLES, PAGES } from "./articles";
 import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
-import { MORE_RECIPES } from "./recipes";
+import { ALL_MORE_RECIPES, MORE_RECIPES } from "./recipes";
 import { HOME_SECTIONS, NAVIGATION } from "./site";
 
 const articles = [...PAGES, ...ARTICLES, ...MORE_ARTICLES];
@@ -19,7 +19,7 @@ const localImages = [
   ...[...RECIPES, ...MORE_RECIPES].flatMap(({ content }) =>
     [...content.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map(([, src]) => src!),
   ),
-].filter((image) => image.startsWith("/"));
+].filter((image): image is string => !!image?.startsWith("/"));
 
 describe("seed content", () => {
   it("uses each slug and title once", () => {
@@ -29,12 +29,15 @@ describe("seed content", () => {
     }
   });
 
-  it.each(MORE_RECIPES)("$slug parses into ingredients and steps", (recipe) => {
-    const { ingredients, instructions } = parseRecipeContent(recipe.content);
-    expect(ingredients.length).toBeGreaterThan(2);
-    expect(instructions.length).toBeGreaterThan(3);
-    expect(recipe.content.length).toBeLessThanOrEqual(8192);
-  });
+  it.each(ALL_MORE_RECIPES)(
+    "$slug parses into ingredients and steps",
+    (recipe) => {
+      const { ingredients, instructions } = parseRecipeContent(recipe.content);
+      expect(ingredients.length).toBeGreaterThan(2);
+      expect(instructions.length).toBeGreaterThan(3);
+      expect(recipe.content.length).toBeLessThanOrEqual(8192);
+    },
+  );
 
   it("stores sections the site can render", () => {
     for (const { content } of articles)
@@ -50,7 +53,7 @@ describe("seed content", () => {
       slug,
       recipes:
         RECIPES.filter((recipe) => recipe[key].includes(id)).length +
-        MORE_RECIPES.filter((recipe) => recipe[key].includes(slug)).length,
+        ALL_MORE_RECIPES.filter((recipe) => recipe[key].includes(slug)).length,
     }));
     expect(counts.filter(({ recipes }) => recipes < 8)).toEqual([]);
   });
