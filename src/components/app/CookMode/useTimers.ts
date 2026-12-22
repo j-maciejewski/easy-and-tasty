@@ -85,7 +85,15 @@ export function useTimers({ onDone }: { onDone: (timer: CookTimer) => void }) {
     void audioRef.current.resume();
   };
 
-  useEffect(() => () => void audioRef.current?.close(), []);
+  // Cleared too: effects re-run when React shows a hidden page again, and a
+  // closed context can't be resumed
+  useEffect(
+    () => () => {
+      void audioRef.current?.close();
+      audioRef.current = null;
+    },
+    [],
+  );
 
   return {
     timers: timers.map((timer) => ({

@@ -58,8 +58,11 @@ export default async function () {
   }
 
   return (
-    <div className="flex w-full grow flex-col gap-14 md:gap-20">
-      {homeSections.map(renderSection)}
-    </div>
+    <>
+      <h1 className="sr-only">Easy and Tasty</h1>
+      <div className="flex w-full grow flex-col gap-14 md:gap-20">
+        {homeSections.map(renderSection)}
+      </div>
+    </>
   );
 }

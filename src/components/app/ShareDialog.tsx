@@ -141,7 +141,7 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
               key={channel}
               onClick={() => {
                 trackShare(channel);
-                window.open(href, "_blank");
+                window.open(href, "_blank", "noopener");
               }}
               className="flex items-center space-x-2"
             >

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 import { ArticlesList } from "./ArticlesList";
+import { LoadMoreError } from "./LoadMoreError";
 import { useLoadMore } from "./useLoadMore";
 
 type ArticlesPage = RouterOutputs["public"]["article"]["getInfiniteArticles"];
@@ -29,6 +30,7 @@ export const InfiniteArticleList = ({
     isLoading,
     isFetching,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     hasNextPage,
   } = api.public.article.getInfiniteArticles.useInfiniteQuery(
@@ -41,7 +43,7 @@ export const InfiniteArticleList = ({
 
   const loadMoreRef = useLoadMore(
     fetchNextPage,
-    !!hasNextPage && !isFetchingNextPage,
+    !!hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
   );
 
   if (isLoading) {
@@ -50,7 +52,7 @@ export const InfiniteArticleList = ({
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <p className="text-destructive">
         Articles couldn't be loaded: {error.message}. Refresh the page to try
@@ -72,6 +74,12 @@ export const InfiniteArticleList = ({
       <div ref={loadMoreRef} />
       {isFetching && (
         <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
+      )}
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <LoadMoreError
+          message="More articles couldn't be loaded."
+          onRetry={() => fetchNextPage()}
+        />
       )}
     </>
   );

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 import { api, type RouterOutputs } from "@/trpc/react";
 
+import { LoadMoreError } from "./LoadMoreError";
 import { RecipeGrid } from "./RecipeGrid";
 import { RecipeGridSkeleton } from "./RecipeGridSkeleton";
 import { useLoadMore } from "./useLoadMore";
@@ -41,6 +42,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     isLoading,
     isPlaceholderData,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     hasNextPage,
   } = props.type === "all"
@@ -57,14 +59,17 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   const loadMoreRef = useLoadMore(
     fetchNextPage,
     // Placeholder pages belong to the previous sort, so their cursor is meaningless here
-    !!hasNextPage && !isFetchingNextPage && !isPlaceholderData,
+    !!hasNextPage &&
+      !isFetchingNextPage &&
+      !isFetchNextPageError &&
+      !isPlaceholderData,
   );
 
   if (isLoading) {
     return <RecipeGridSkeleton />;
   }
 
-  if (error) {
+  if (error && !recipes) {
     return (
       <p className="text-destructive">
         Recipes couldn't be loaded: {error.message}. Refresh the page to try
@@ -105,6 +110,12 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
       <div ref={loadMoreRef} />
       {isFetchingNextPage && (
         <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
+      )}
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <LoadMoreError
+          message="More recipes couldn't be loaded."
+          onRetry={() => fetchNextPage()}
+        />
       )}
     </div>
   );

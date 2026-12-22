@@ -18,8 +18,9 @@ test.describe("bookmarks", { tag: "@advanced" }, () => {
     });
     await logIn(dialog, VIEWER);
     await expect(dialog).toBeHidden();
+    // Signing in from the dialog leaves the reader on the recipe
+    await expect(page).toHaveURL(`/recipe/${RECIPE.slug}`);
 
-    await page.goto(`/recipe/${RECIPE.slug}`);
     const bookmark = page.getByRole("button", { name: "Bookmark recipe" });
     await expect(bookmark).toHaveAttribute("aria-pressed", "false");
 

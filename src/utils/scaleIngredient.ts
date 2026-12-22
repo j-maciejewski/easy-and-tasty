@@ -304,8 +304,8 @@ function inflect(rest: string, plural: boolean): string {
 
 const RANGE_DASH = "–";
 
-/** Scaled text of a parsed quantity, and its scaled values */
-function formatQuantity(quantity: ParsedQuantity, factor: number) {
+/** Scaled text of a parsed quantity */
+function formatQuantity(quantity: ParsedQuantity, factor: number): string {
   const values = [quantity.min, quantity.max]
     .filter((value) => value !== null)
     .map((value) => value * factor);
@@ -317,16 +317,10 @@ function formatQuantity(quantity: ParsedQuantity, factor: number) {
       family,
       quantity.unit,
     );
-    return {
-      text: `${[...new Set(numbers)].join(RANGE_DASH)} ${unit}`,
-      values,
-    };
+    return `${[...new Set(numbers)].join(RANGE_DASH)} ${unit}`;
   }
 
-  return {
-    text: [...new Set(values.map(formatFraction))].join(RANGE_DASH),
-    values,
-  };
+  return [...new Set(values.map(formatFraction))].join(RANGE_DASH);
 }
 
 /** Units whose amount follows the recipe's servings, unlike "1 can (400 g)" */
@@ -352,9 +346,7 @@ function scaleSecondary(rest: string, hasMetricUnit: boolean, factor: number) {
   if (!secondary) return rest;
 
   return (
-    opener[0] +
-    formatQuantity(secondary, factor).text +
-    tail.slice(secondary.end)
+    opener[0] + formatQuantity(secondary, factor) + tail.slice(secondary.end)
   );
 }
 
@@ -381,7 +373,7 @@ export function scaleIngredient(line: string, factor: number): string {
   if (!quantity) return line;
 
   const leading = line.match(/^\s*/)![0];
-  const { text, values } = formatQuantity(quantity, factor);
+  const text = formatQuantity(quantity, factor);
   let rest = scaleSecondary(
     line.slice(quantity.end),
     quantity.unit !== null,
@@ -389,8 +381,10 @@ export function scaleIngredient(line: string, factor: number): string {
   );
 
   if (!quantity.unit) {
+    // From the rounded text, so 1.1 onions reads "1 onion"
+    const shown = parseQuantity(text)!;
     const wasPlural = (quantity.max ?? quantity.min) > 1;
-    const isPlural = values.at(-1)! > 1;
+    const isPlural = (shown.max ?? shown.min) > 1;
     if (wasPlural !== isPlural) rest = inflect(rest, isPlural);
   }
 

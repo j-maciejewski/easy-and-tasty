@@ -187,6 +187,12 @@ describe("scaleIngredient", () => {
     expect(scaleIngredient("1 pound butter", 2)).toBe("2 pounds butter");
   });
 
+  it("follows the rounded number, not the exact one", () => {
+    expect(scaleIngredient("1 onion", 11 / 10)).toBe("1 onion");
+    expect(scaleIngredient("2 onions", 11 / 20)).toBe("1 onion");
+    expect(scaleIngredient("1 onion", 12 / 10)).toBe("1¼ onions");
+  });
+
   it("doesn't inflect the ingredient after an imperial abbreviation", () => {
     expect(scaleIngredient("1 lb butter", 2)).toBe("2 lb butter");
     expect(scaleIngredient("1 oz cheese", 3)).toBe("3 oz cheese");

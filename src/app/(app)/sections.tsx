@@ -7,6 +7,7 @@ import {
   Banner,
   FullWidthWrapper,
   JsonLd,
+  PRIORITY_CARDS,
   RecipeCard,
   RecipeCardFull,
   RecipesCarousel,
@@ -165,14 +166,24 @@ export function renderFeedSection(
       if (!recipeGrid.length) return null;
       return (
         <div key={section.id} className={classNames.grid}>
-          {recipeGrid.map((recipe) => (
-            <RecipeCard key={recipe.id} recipe={recipe} />
+          {recipeGrid.map((recipe, position) => (
+            <RecipeCard
+              key={recipe.id}
+              recipe={recipe}
+              priority={index === 0 && position < PRIORITY_CARDS}
+            />
           ))}
         </div>
       );
     }
     case "recipe_carousel":
-      return <RecipesCarousel key={section.id} recipes={recipes} />;
+      return (
+        <RecipesCarousel
+          key={section.id}
+          recipes={recipes}
+          priority={index === 0}
+        />
+      );
     case "articles_list":
       return (
         <ArticlesList

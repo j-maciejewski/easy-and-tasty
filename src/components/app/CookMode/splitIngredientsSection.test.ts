@@ -39,6 +39,12 @@ describe("splitIngredientsSection", () => {
     ).toBe("## **Ingredient**\n* 1 egg");
   });
 
+  it("accepts a parenthetical after the heading", () => {
+    expect(
+      splitIngredientsSection("## Ingredients (serves 4)\n* 1 egg").ingredients,
+    ).toBe("## Ingredients (serves 4)\n* 1 egg");
+  });
+
   it("runs to the end when nothing follows", () => {
     expect(splitIngredientsSection("# Ingredients\n* 1 egg").after).toBe("");
   });

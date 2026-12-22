@@ -49,6 +49,8 @@ describe("parseRecipeContent", () => {
     "## ingredients",
     "## INGREDIENT",
     "## Ingredients:",
+    "## Ingredients (serves 4)",
+    "## Ingredients (serves 4):",
     "## **Ingredients**",
     "## Ingredients ##",
     "   ## Ingredients",
@@ -205,6 +207,31 @@ describe("parseRecipeContent", () => {
       "1 tsp cumin",
       "1 tsp coriander",
     ]);
+  });
+
+  it("joins items nested under an instruction onto that step", () => {
+    const content = md(
+      "## Method (30 minutes)",
+      "1. Add the spices:",
+      "   - cumin",
+      "   - coriander",
+      "2. Make the sauce.",
+      "\t- Whisk.",
+      "\t- Simmer.",
+      "  3. Serve.",
+    );
+
+    expect(parseRecipeContent(content).instructions).toEqual([
+      "Add the spices: cumin, coriander",
+      "Make the sauce. Whisk. Simmer.",
+      "Serve.",
+    ]);
+  });
+
+  it.each(["- - -", "* * *", "---"])("skips the divider %j", (divider) => {
+    const content = md("## Ingredients", "- salt", divider, "- pepper");
+
+    expect(parseRecipeContent(content).ingredients).toEqual(["salt", "pepper"]);
   });
 
   it("joins indented continuation lines onto the previous item", () => {
