@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "bun run db:migrate:prod && bun run build",
+  "fluid": true,
   "regions": ["fra1"],
   "ignoreCommand": "sh scripts/ci/vercel-ignore.sh",
   "crons": [
