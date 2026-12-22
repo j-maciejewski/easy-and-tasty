@@ -35,6 +35,8 @@ export default async function ({ children }: React.PropsWithChildren) {
   const session = await getServerSession(authOptions);
 
   if (!session) redirect(Path.LOGIN);
+  // The proxy reads the role from the cookie, which can predate a demotion
+  if (session.user.role !== "editor") redirect(Path.HOME);
 
   const categories = api.authorized.category.getCategories();
   const cuisines = api.authorized.cuisine.getCuisines();

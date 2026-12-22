@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ToggleThemeButton } from "@/components/app";
 import { AuthDataProvider } from "@/context";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default function ({ children }: React.PropsWithChildren) {
   return (

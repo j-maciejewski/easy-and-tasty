@@ -60,6 +60,7 @@ export default async function () {
   return (
     <>
       <h1 className="sr-only">Easy and Tasty</h1>
+      <h2 className="sr-only">Featured</h2>
       <div className="flex w-full grow flex-col gap-14 md:gap-20">
         {homeSections.map(renderSection)}
       </div>

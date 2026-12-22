@@ -16,14 +16,13 @@ type PreviewPageProps = PageProps<"/preview/[type]/[token]">;
 
 const loadPreview = async (params: PreviewPageProps["params"]) => {
   const { type, token } = await params;
-  const decoded = decodeURIComponent(token);
 
   if (type === "recipe") {
-    const recipe = await api.public.recipe.getRecipePreview(decoded);
+    const recipe = await api.public.recipe.getRecipePreview(token);
     return recipe ? ({ type, recipe } as const) : null;
   }
   if (type === "article") {
-    const page = await api.public.article.getArticlePreview(decoded);
+    const page = await api.public.article.getArticlePreview(token);
     return page ? ({ type, page } as const) : null;
   }
   return null;

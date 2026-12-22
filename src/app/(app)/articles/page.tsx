@@ -33,15 +33,18 @@ export default async function () {
         description="Menus and cooking guides for holidays, weekends and get-togethers"
       />
       {articlesCount !== 0 ? (
-        <Suspense
-          fallback={
-            <ArticlesList articles={firstPage.articles} variant="cards" />
-          }
-        >
-          <TRPCReactProvider>
-            <InfiniteArticleList initialPage={firstPage} />
-          </TRPCReactProvider>
-        </Suspense>
+        <>
+          <h2 className="sr-only">All articles</h2>
+          <Suspense
+            fallback={
+              <ArticlesList articles={firstPage.articles} variant="cards" />
+            }
+          >
+            <TRPCReactProvider>
+              <InfiniteArticleList initialPage={firstPage} />
+            </TRPCReactProvider>
+          </Suspense>
+        </>
       ) : (
         <EmptyState
           title="No articles yet"
