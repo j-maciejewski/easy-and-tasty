@@ -28,7 +28,7 @@ export function revalidateRecipeRating(slug: string) {
   revalidateTag(CACHE_TAGS.recipe(slug), { expire: 0 });
 }
 
-/** Expire the recent-comments section, so deleted comments disappear right away. */
+/** Expire the recent-comments section, so edited and deleted comments update right away. */
 export function revalidateComments() {
   revalidateTag(CACHE_TAGS.comments, { expire: 0 });
 }

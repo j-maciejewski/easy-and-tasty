@@ -26,6 +26,9 @@ import {
   DIGEST_MIN_INTERVAL_MS,
   DIGEST_WINDOW_MS,
   type DigestDecision,
+  isResumable,
+  SEND_MAX_DURATION_S,
+  type SendProgress,
   shouldSendDigest,
 } from "./schedule";
 import { createUnsubscribeToken } from "./token";
@@ -42,8 +45,9 @@ const UNSUBSCRIBE_PATH = "/api/newsletter/unsubscribe";
 
 type ConfigType = (typeof configTypeEnum.enumValues)[number];
 type Rendered = { subject: string; text: string; html: string };
-type LastDigest = { lastSentAt: string; recipients: number };
-type LastBroadcast = { subject: string; sentAt: string; recipients: number };
+type SendState = { recipients: number; progress?: SendProgress };
+type LastDigest = SendState & { lastSentAt: string };
+type LastBroadcast = SendState & { subject: string; sentAt: string };
 
 const preferences = sql`coalesce(${users.preferences}, '{}')::jsonb`;
 
@@ -68,14 +72,17 @@ const getConfig = async <T>(configType: ConfigType) => {
 
 /**
  * Records the send before it starts, unless `canReplace` rejects the stored row, so concurrent
- * requests (cron retries, a double-clicked button) can't both send. Then sends sequentially and
- * stores the recipient count, or puts the previous row back if nothing went out (e.g. SMTP down).
+ * requests (cron retries, a double-clicked button) can't both send. Then sends sequentially, moving
+ * the stored progress past each subscriber before emailing them: with `resume`, a send that was cut
+ * off continues after the last one, so nobody is emailed twice. Finally stores the recipient count,
+ * or puts the previous row back if nothing went out (e.g. SMTP down).
  */
-const claimAndSend = async <T extends { recipients: number }>({
+const claimAndSend = async <T extends SendState>({
   configType,
   emailType,
   data,
   previous,
+  resume,
   canReplace,
   render,
   now,
@@ -84,59 +91,90 @@ const claimAndSend = async <T extends { recipients: number }>({
   emailType: (typeof emailTypeEnum.enumValues)[number];
   data: T;
   previous: T | null;
+  resume: boolean;
   canReplace: SQL;
   render: (unsubscribeUrl: string) => Rendered;
   now: number;
 }) => {
+  const resumed = resume ? previous : null;
+  const after = resumed?.progress?.after ?? null;
+  let state: T = {
+    ...(resumed ?? data),
+    progress: { at: new Date(now).toISOString(), after },
+  };
+
+  // Every write requires the row to be as this run last saw it, so a run that was taken over stops.
+  const isStored = (value: T) =>
+    sql`${config.data}::jsonb = ${JSON.stringify(value)}::jsonb`;
+  const ownRow = () => and(eq(config.configType, configType), isStored(state));
+  const save = async (next: T) => {
+    const saved = await db
+      .update(config)
+      .set({ data: next })
+      .where(ownRow())
+      .returning({ configType: config.configType });
+    state = next;
+    return saved.length > 0;
+  };
+
   const claimed = await db
     .insert(config)
-    .values({ configType, data })
+    .values({ configType, data: state })
     .onConflictDoUpdate({
       target: config.configType,
       set: { data: sql`excluded.data` },
-      setWhere: canReplace,
+      setWhere: resumed ? isStored(resumed) : canReplace,
     })
     .returning({ configType: config.configType });
   if (!claimed.length) return null;
 
   const subscribers = await db
-    .select({ id: users.id, email: users.email })
+    .select({
+      id: users.id,
+      email: users.email,
+      createdAt: sql<string>`${users.createdAt}::text`,
+    })
     .from(users)
-    .where(isRecipient)
+    .where(
+      and(
+        isRecipient,
+        after
+          ? sql`(${users.createdAt}, ${users.id}) > (${after.createdAt}::timestamptz, ${after.id})`
+          : undefined,
+      ),
+    )
     .orderBy(asc(users.createdAt), asc(users.id))
     .limit(BATCH_LIMIT);
 
-  let recipients = 0;
-  try {
-    for (const { id, email } of subscribers) {
-      const unsubscribeUrl = `${env.APP_URL}${UNSUBSCRIBE_PATH}?token=${createUnsubscribeToken(id, now)}`;
-      try {
-        await sendEmail({
-          type: emailType,
-          to: email,
-          ...render(unsubscribeUrl),
-          headers: {
-            "List-Unsubscribe": `<${unsubscribeUrl}>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          },
-        });
-        recipients++;
-      } catch (error) {
-        console.error(`[newsletter] failed to send ${configType}`, error);
-      }
+  let recipients = state.recipients;
+  for (const { id, email, createdAt } of subscribers) {
+    const progress = { at: new Date().toISOString(), after: { createdAt, id } };
+    if (!(await save({ ...state, recipients, progress }))) return recipients;
+
+    const unsubscribeUrl = `${env.APP_URL}${UNSUBSCRIBE_PATH}?token=${createUnsubscribeToken(id, now)}`;
+    try {
+      await sendEmail({
+        type: emailType,
+        to: email,
+        ...render(unsubscribeUrl),
+        headers: {
+          "List-Unsubscribe": `<${unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      });
+      recipients++;
+    } catch (error) {
+      console.error(`[newsletter] failed to send ${configType}`, error);
     }
-  } finally {
-    const where = eq(config.configType, configType);
-    if (recipients > 0) {
-      await db
-        .update(config)
-        .set({ data: { ...data, recipients } })
-        .where(where);
-    } else if (previous) {
-      await db.update(config).set({ data: previous }).where(where);
-    } else {
-      await db.delete(config).where(where);
-    }
+  }
+
+  const sentAny = recipients > (resumed?.recipients ?? 0);
+  if (sentAny || (resumed && !subscribers.length)) {
+    await save({ ...state, recipients, progress: undefined });
+  } else if (previous) {
+    await save(previous);
+  } else {
+    await db.delete(config).where(ownRow());
   }
 
   return recipients;
@@ -224,7 +262,7 @@ export const getDigestStatus = async (now = Date.now()) => {
 
 export type DigestResult = DigestDecision | { send: true; recipients: number };
 
-/** Sends the weekly digest unless one went out in the past 6 days */
+/** Sends the weekly digest, or the rest of one that was cut off, unless one went out in the past 6 days */
 export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
   const [recipes, previous, subscriberCount] = await Promise.all([
     getDigestRecipes(now),
@@ -232,8 +270,12 @@ export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
     countSubscribers(),
   ]);
 
+  const resume =
+    previous !== null &&
+    isResumable(previous.lastSentAt, previous.progress, now);
+
   const decision = shouldSendDigest({
-    lastSentAt: previous ? new Date(previous.lastSentAt) : null,
+    lastSentAt: previous && !resume ? new Date(previous.lastSentAt) : null,
     recipeCount: recipes.length,
     subscriberCount,
     now,
@@ -245,6 +287,7 @@ export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
     emailType: "newsletter",
     data: { lastSentAt: new Date(now).toISOString(), recipients: 0 },
     previous,
+    resume,
     canReplace: sql`(${config.data} ->> 'lastSentAt')::timestamptz < ${ts(new Date(now - DIGEST_MIN_INTERVAL_MS))}`,
     render: (unsubscribeUrl) => renderDigest(recipes, unsubscribeUrl),
     now,
@@ -255,12 +298,17 @@ export const sendDigest = async (now = Date.now()): Promise<DigestResult> => {
     : { send: true, recipients };
 };
 
-/** Sends a one-off email to every subscriber; null if the same subject went out in the last 10 minutes */
+/**
+ * Sends a one-off email to every subscriber, or to the rest of them if a send with the same subject
+ * was cut off. Null if that subject went out in the last 10 minutes or another send is still running.
+ */
 export const sendBroadcast = async (
   email: { subject: string; body: string },
   now = Date.now(),
-) =>
-  claimAndSend({
+) => {
+  const previous = await getConfig<LastBroadcast>("newsletter_broadcast");
+
+  return claimAndSend<LastBroadcast>({
     configType: "newsletter_broadcast",
     emailType: "broadcast",
     data: {
@@ -268,8 +316,15 @@ export const sendBroadcast = async (
       sentAt: new Date(now).toISOString(),
       recipients: 0,
     },
-    previous: await getConfig<LastBroadcast>("newsletter_broadcast"),
-    canReplace: sql`(${config.data} ->> 'subject') IS DISTINCT FROM ${email.subject} OR (${config.data} ->> 'sentAt')::timestamptz < ${ts(new Date(now - BROADCAST_DEDUPE_MS))}`,
+    previous,
+    // shortcut: only the last broadcast is stored, so a cut-off one can't be finished once another
+    // subject went out; keep a row per broadcast if that ever matters.
+    resume:
+      previous?.subject === email.subject &&
+      isResumable(previous.sentAt, previous.progress, now),
+    canReplace: sql`((${config.data} ->> 'subject') IS DISTINCT FROM ${email.subject} OR (${config.data} ->> 'sentAt')::timestamptz < ${ts(new Date(now - BROADCAST_DEDUPE_MS))})
+      AND coalesce((${config.data} #>> '{progress,at}')::timestamptz < ${ts(new Date(now - SEND_MAX_DURATION_S * 1000))}, true)`,
     render: (unsubscribeUrl) => renderBroadcast(email, unsubscribeUrl),
     now,
   });
+};

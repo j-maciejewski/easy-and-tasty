@@ -63,18 +63,28 @@ describe("getClientIp", () => {
 });
 
 describe("limitLogin", () => {
-  it("blocks one email after 10 attempts, whatever the casing or IP", async () => {
-    for (let i = 0; i < 10; i++) {
-      const result = await limitLogin(`198.51.100.${i}`, "Cook@Example.com");
+  it.each(["198.51.100.1", null])(
+    "blocks 10 attempts at one email from %s without locking out its owner",
+    async (ip) => {
+      const email = `cook-${ip}@example.com`;
+      for (let i = 0; i < 10; i++) {
+        expect((await limitLogin(ip, email.toUpperCase())).allowed).toBe(true);
+      }
+
+      expect((await limitLogin(ip, ` ${email} `)).allowed).toBe(false);
+      expect((await limitLogin("198.51.100.99", email)).allowed).toBe(true);
+    },
+  );
+
+  it("blocks one email after 100 attempts from many IPs", async () => {
+    for (let i = 0; i < 100; i++) {
+      const result = await limitLogin(`203.0.113.${i}`, "target@example.com");
       expect(result.allowed).toBe(true);
     }
 
     expect(
-      (await limitLogin("198.51.100.99", " cook@example.com ")).allowed,
+      (await limitLogin("203.0.113.200", "target@example.com")).allowed,
     ).toBe(false);
-    expect(
-      (await limitLogin("198.51.100.99", "other@example.com")).allowed,
-    ).toBe(true);
   });
 
   it("blocks one IP after 30 attempts across many emails", async () => {
@@ -93,23 +103,26 @@ describe("limitLogin", () => {
 });
 
 describe("limitEmailRequest", () => {
-  it("allows 3 emails per address in the window", async () => {
-    for (let i = 0; i < 3; i++) {
-      expect((await limitEmailRequest(null, "reset@example.com")).allowed).toBe(
+  it.each(["198.51.100.1", null])(
+    "allows 3 emails per address from %s without blocking its owner",
+    async (ip) => {
+      const email = `reset-${ip}@example.com`;
+      for (let i = 0; i < 3; i++) {
+        expect((await limitEmailRequest(ip, email)).allowed).toBe(true);
+      }
+
+      expect((await limitEmailRequest(ip, email)).allowed).toBe(false);
+      expect((await limitEmailRequest("198.51.100.99", email)).allowed).toBe(
         true,
       );
-    }
-
-    expect((await limitEmailRequest(null, "reset@example.com")).allowed).toBe(
-      false,
-    );
-  });
+    },
+  );
 });
 
 describe("limitRegistration", () => {
   it("shares the per-address email quota across IPs", async () => {
     await limitEmailRequest(null, "taken@example.com");
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 9; i++) {
       const result = await limitRegistration(
         `203.0.113.${i}`,
         "Taken@Example.com",

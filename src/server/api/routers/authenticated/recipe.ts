@@ -1,7 +1,11 @@
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { assertPublished } from "@/server/api/engagement";
+import {
+  assertPublished,
+  engagementLimits,
+  limitEngagement,
+} from "@/server/api/engagement";
 import {
   type Database,
   joinedRatings,
@@ -72,6 +76,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
       await assertPublished(ctx.db, "recipe", recipeId);
+      await limitEngagement(engagementLimits.toggles, ctx.user.id);
       await ctx.db
         .insert(recipe_bookmarks)
         .values({ recipeId, userId: ctx.user.id })
@@ -81,6 +86,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   unbookmarkRecipe: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
+      await limitEngagement(engagementLimits.toggles, ctx.user.id);
       await ctx.db
         .delete(recipe_bookmarks)
         .where(ownedBy(recipe_bookmarks, recipeId, ctx.user.id));
@@ -139,8 +145,9 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "recipe", input.recipeId);
+      await limitEngagement(engagementLimits.ratings, ctx.user.id);
 
-      await ctx.db
+      const changed = await ctx.db
         .insert(recipe_ratings)
         .values({
           score: input.score,
@@ -150,18 +157,22 @@ export const authenticatedRecipeRouter = createTRPCRouter({
         .onConflictDoUpdate({
           target: [recipe_ratings.userId, recipe_ratings.recipeId],
           set: { score: input.score },
-        });
+          setWhere: ne(recipe_ratings.score, input.score),
+        })
+        .returning({ id: recipe_ratings.id });
 
-      await revalidateRatedRecipe(ctx.db, input.recipeId);
+      if (changed.length) await revalidateRatedRecipe(ctx.db, input.recipeId);
     }),
 
   unrateRecipe: authenticatedProcedure
     .input(z.number().positive())
     .mutation(async ({ ctx, input: recipeId }) => {
-      await ctx.db
+      await limitEngagement(engagementLimits.ratings, ctx.user.id);
+      const deleted = await ctx.db
         .delete(recipe_ratings)
-        .where(ownedBy(recipe_ratings, recipeId, ctx.user.id));
+        .where(ownedBy(recipe_ratings, recipeId, ctx.user.id))
+        .returning({ id: recipe_ratings.id });
 
-      await revalidateRatedRecipe(ctx.db, recipeId);
+      if (deleted.length) await revalidateRatedRecipe(ctx.db, recipeId);
     }),
 });

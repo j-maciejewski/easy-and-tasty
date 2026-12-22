@@ -1,4 +1,5 @@
-import { and, eq, exists, gte, isNotNull, notExists, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, eq, exists, isNotNull, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { z } from "zod";
@@ -10,6 +11,7 @@ import {
   isBot,
 } from "@/server/analytics";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
 import {
   articles,
   type EventMeta,
@@ -20,7 +22,17 @@ import {
   users,
 } from "@/server/db/schema";
 
-const EVENTS_PER_VISITOR_PER_MINUTE = 30;
+const eventsByVisitor = createRateLimiter({
+  name: "eventByVisitor",
+  limit: 30,
+  windowMs: 60 * 1000,
+});
+
+const repeatedEvents = createRateLimiter({
+  name: "repeatedEvent",
+  limit: 1,
+  windowMs: EVENT_DEDUPE_WINDOW_MINUTES * 60 * 1000,
+});
 
 const entitySchema = z.object({
   entityType: z.enum(["recipe", "article"]),
@@ -89,48 +101,27 @@ export const publicEventRouter = createTRPCRouter({
         meta = { term: input.term, resultCount: input.resultCount };
       }
 
-      const dedupeSince = new Date(
-        Date.now() - EVENT_DEDUPE_WINDOW_MINUTES * 60 * 1000,
-      );
-
-      // Only the meta keys that identify an event take part in deduping, so
-      // a repeated search with a different result count is still a repeat
-      const dedupeMeta =
-        input.type === "share"
-          ? sql`${events.meta}->>'channel' = ${input.channel}`
-          : input.type === "search"
-            ? sql`${events.meta}->>'term' = ${input.term}`
-            : undefined;
-
-      const recentEvent = ctx.db
-        .select({ id: events.id })
-        .from(events)
-        .where(
-          and(
-            eq(events.type, input.type),
-            sql`${events.entityType} IS NOT DISTINCT FROM ${entity?.entityType ?? null}`,
-            sql`${events.entityId} IS NOT DISTINCT FROM ${entity?.entityId ?? null}`,
-            userId
-              ? eq(events.userId, userId)
-              : eq(events.visitorHash, visitorHash),
-            gte(events.createdAt, dedupeSince),
-            dedupeMeta,
-          ),
-        );
-
-      // OFFSET finds the Nth recent row via the (visitor_hash, created_at) index
-      // without counting the rest.
-      const overRateLimit = ctx.db
-        .select({ id: events.id })
-        .from(events)
-        .where(
-          and(
-            eq(events.visitorHash, visitorHash),
-            gte(events.createdAt, new Date(Date.now() - 60 * 1000)),
-          ),
+      // Only the meta that identifies an event takes part in deduping, so
+      // a repeated search with a different result count is still a repeat.
+      // Hashed so the rate limit table doesn't tie accounts to what they read.
+      const dedupeKey = createHash("sha256")
+        .update(
+          JSON.stringify([
+            userId ?? visitorHash,
+            input.type,
+            entity?.entityType,
+            entity?.entityId,
+            input.type === "share" ? input.channel : undefined,
+            input.type === "search" ? input.term : undefined,
+          ]),
         )
-        .offset(EVENTS_PER_VISITOR_PER_MINUTE - 1)
-        .limit(1);
+        .digest("hex");
+
+      const limit = await consumeAll([
+        [eventsByVisitor, visitorHash],
+        [repeatedEvents, dedupeKey],
+      ]);
+      if (!limit.allowed) return;
 
       const table = entity?.entityType === "article" ? articles : recipes;
       const isPublished = entity
@@ -145,13 +136,13 @@ export const publicEventRouter = createTRPCRouter({
                 ),
               ),
           )
-        : undefined;
+        : sql`true`;
 
-      // Single round trip: the published check and dedupe run inside the
-      // INSERT. Params are cast because INSERT ... SELECT doesn't infer
-      // their types from the target columns. The user id goes through a
-      // lookup because getToken skips the jwt callback, so a deleted user's
-      // cookie still carries their id and would violate the foreign key.
+      // Single round trip: the published check runs inside the INSERT. Params
+      // are cast because INSERT ... SELECT doesn't infer their types from the
+      // target columns. The user id goes through a lookup because getToken
+      // skips the jwt callback, so a deleted user's cookie still carries their
+      // id and would violate the foreign key.
       await ctx.db.execute(sql`
         INSERT INTO ${events} (
           ${sql.identifier(events.type.name)},
@@ -170,7 +161,7 @@ export const publicEventRouter = createTRPCRouter({
           ${visitorHash}::varchar,
           ${source}::varchar,
           ${meta === null ? null : JSON.stringify(meta)}::jsonb
-        WHERE ${and(isPublished, notExists(recentEvent), notExists(overRateLimit))}
+        WHERE ${isPublished}
       `);
     }),
 });

@@ -19,7 +19,7 @@ export const authorizedNewsletterRouter = createTRPCRouter({
         throw new TRPCError({
           code: "CONFLICT",
           message:
-            "An email with this subject went out in the last 10 minutes.",
+            "An email with this subject went out in the last 10 minutes, or another one is still being sent.",
         });
       }
       return { recipients };

@@ -276,7 +276,18 @@ export const createSummaryStats = (db: Database) => {
 // Cursor pagination needs a unique sort key, so rows sharing a createdAt or
 // title (e.g. seeded in one insert) are tie-broken by id. createdAt is passed
 // around as Postgres text to keep its microsecond precision.
-export const cursorSchema = z.object({ value: z.string(), id: z.number() });
+export const cursorSchema = z.object({ value: z.string(), id: z.int32() });
+
+const PG_TIMESTAMP =
+  /^([1-9]\d{3}-\d\d-\d\d) (\d\d:\d\d:\d\d(?:\.\d{1,6})?)([+-](?:0\d|1[0-4]))(:\d\d)?$/;
+
+/** Whether the value is a timestamptz as Postgres prints it, e.g. `2026-01-31 09:30:00.123456+00` */
+const isPgTimestamp = (value: string) => {
+  const [, date, time, hours, minutes = ":00"] = PG_TIMESTAMP.exec(value) ?? [];
+  return z.iso
+    .datetime({ offset: true })
+    .safeParse(`${date}T${time}${hours}${minutes}`).success;
+};
 
 type CursorSortBy = "title" | "createdAt";
 
@@ -284,18 +295,24 @@ export const cursorPage = (
   table: { id: Column; title: Column; createdAt: Column },
   sortBy: CursorSortBy,
   cursor: z.infer<typeof cursorSchema> | undefined,
-) => ({
-  where: !cursor
-    ? undefined
-    : sortBy === "createdAt"
-      ? sql`(${table.createdAt}, ${table.id}) < (${cursor.value}::timestamptz, ${cursor.id})`
-      : sql`(${table.title}, ${table.id}) > (${cursor.value}, ${cursor.id})`,
-  orderBy:
-    sortBy === "createdAt"
-      ? [desc(table.createdAt), desc(table.id)]
-      : [asc(table.title), asc(table.id)],
-  createdAtCursor: sql<string>`${table.createdAt}::text`,
-});
+) => {
+  if (cursor && sortBy === "createdAt" && !isPgTimestamp(cursor.value)) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid cursor" });
+  }
+
+  return {
+    where: !cursor
+      ? undefined
+      : sortBy === "createdAt"
+        ? sql`(${table.createdAt}, ${table.id}) < (${cursor.value}::timestamptz, ${cursor.id})`
+        : sql`(${table.title}, ${table.id}) > (${cursor.value}, ${cursor.id})`,
+    orderBy:
+      sortBy === "createdAt"
+        ? [desc(table.createdAt), desc(table.id)]
+        : [asc(table.title), asc(table.id)],
+    createdAtCursor: sql<string>`${table.createdAt}::text`,
+  };
+};
 
 export const getNextCursor = (
   sortBy: CursorSortBy,

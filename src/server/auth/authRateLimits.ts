@@ -3,17 +3,23 @@ import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
 
 const MINUTE = 60 * 1000;
 
-// Per-email limits stop a distributed guess at one account; per-IP limits stop one client spraying
-// many accounts. The per-email ones stay loose enough that someone else can't easily lock a user out.
+// Per-IP limits stop one client spraying many accounts, and the tight per-IP-and-email ones stop it
+// hammering a single account without locking its owner out. The per-email ones are a loose backstop
+// against attacks spread over many IPs.
 const limiters = {
   loginByIp: createRateLimiter({
     name: "loginByIp",
     limit: 30,
     windowMs: 15 * MINUTE,
   }),
+  loginByIpAndEmail: createRateLimiter({
+    name: "loginByIpAndEmail",
+    limit: 10,
+    windowMs: 15 * MINUTE,
+  }),
   loginByEmail: createRateLimiter({
     name: "loginByEmail",
-    limit: 10,
+    limit: 100,
     windowMs: 15 * MINUTE,
   }),
   registerByIp: createRateLimiter({
@@ -27,9 +33,14 @@ const limiters = {
     limit: 10,
     windowMs: 15 * MINUTE,
   }),
+  emailRequestByIpAndEmail: createRateLimiter({
+    name: "emailRequestByIpAndEmail",
+    limit: 3,
+    windowMs: 15 * MINUTE,
+  }),
   emailRequestByEmail: createRateLimiter({
     name: "emailRequestByEmail",
-    limit: 3,
+    limit: 10,
     windowMs: 15 * MINUTE,
   }),
   // Tokens are 256-bit random, so this only caps how fast one client can try them
@@ -57,21 +68,28 @@ export const getClientIp = (headers: HeaderSource) =>
   readHeader(headers, "x-real-ip")?.trim() ||
   null;
 
+// Requests without an IP share one bucket per email, so they stay under the tight limit too
+const ipAndEmail = (ip: string | null, email: string) =>
+  `${ip ?? "unknown"}|${normalizeEmail(email)}`;
+
 export const limitLogin = (ip: string | null, email: string) =>
   consumeAll([
     [limiters.loginByIp, ip],
+    [limiters.loginByIpAndEmail, ipAndEmail(ip, email)],
     [limiters.loginByEmail, normalizeEmail(email)],
   ]);
 
 export const limitRegistration = (ip: string | null, email: string) =>
   consumeAll([
     [limiters.registerByIp, ip],
+    [limiters.emailRequestByIpAndEmail, ipAndEmail(ip, email)],
     [limiters.emailRequestByEmail, normalizeEmail(email)],
   ]);
 
 export const limitEmailRequest = (ip: string | null, email: string) =>
   consumeAll([
     [limiters.emailRequestByIp, ip],
+    [limiters.emailRequestByIpAndEmail, ipAndEmail(ip, email)],
     [limiters.emailRequestByEmail, normalizeEmail(email)],
   ]);
 

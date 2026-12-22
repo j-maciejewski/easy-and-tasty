@@ -2,11 +2,55 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, isNotNull } from "drizzle-orm";
 
 import { commentSources, type Database } from "@/server/api/helpers";
+import { tooManyAttemptsMessage } from "@/server/auth/authRateLimits";
+import {
+  consumeAll,
+  createRateLimiter,
+  type RateLimiter,
+} from "@/server/auth/rateLimit";
 
 type TargetType = keyof typeof commentSources;
 
 const notFound = (message: string) =>
   new TRPCError({ code: "NOT_FOUND", message });
+
+const WINDOW_MS = 10 * 60 * 1000;
+
+export const engagementLimits = {
+  // Comments go live without moderation, so cap how fast one account can post
+  comments: createRateLimiter({
+    name: "commentByUser",
+    limit: 10,
+    windowMs: WINDOW_MS,
+  }),
+  // Edits and ratings expire cached pages
+  commentEdits: createRateLimiter({
+    name: "commentEditByUser",
+    limit: 30,
+    windowMs: WINDOW_MS,
+  }),
+  ratings: createRateLimiter({
+    name: "ratingByUser",
+    limit: 30,
+    windowMs: WINDOW_MS,
+  }),
+  // Bookmarks and comment likes
+  toggles: createRateLimiter({
+    name: "toggleByUser",
+    limit: 100,
+    windowMs: WINDOW_MS,
+  }),
+};
+
+export const limitEngagement = async (limiter: RateLimiter, userId: string) => {
+  const result = await consumeAll([[limiter, userId]]);
+  if (!result.allowed) {
+    throw new TRPCError({
+      code: "TOO_MANY_REQUESTS",
+      message: tooManyAttemptsMessage(result.retryAfterMs),
+    });
+  }
+};
 
 // Engagement (comments, likes, bookmarks, ratings) is only allowed on
 // published content. Missing and draft targets both read as "not found",

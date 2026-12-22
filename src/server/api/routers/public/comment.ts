@@ -19,7 +19,7 @@ const getComments = async (
   const source = commentSources[type];
   const userId = (await ctx.getSession())?.user.id;
 
-  return ctx.db
+  const rows = await ctx.db
     .select({
       id: source.comments.id,
       text: source.comments.text,
@@ -44,6 +44,12 @@ const getComments = async (
     .groupBy(source.comments.id, users.id, users.name)
     .orderBy(desc(source.comments.createdAt))
     .limit(MAX_COMMENTS);
+
+  // Readers only get their own id, which the UI uses to offer edit and delete
+  return rows.map(({ user, ...comment }) => ({
+    ...comment,
+    user: user && { ...user, id: user.id === userId ? user.id : null },
+  }));
 };
 
 export const publicCommentRouter = createTRPCRouter({
