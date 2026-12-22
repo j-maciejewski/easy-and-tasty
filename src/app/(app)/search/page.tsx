@@ -7,6 +7,7 @@ import { Breadcrumbs, EmptyState, PageHeading } from "@/components/app";
 import { Button, Input } from "@/components/ui";
 import { APP_NAME } from "@/consts";
 import { parseMetadata } from "@/lib/metadata";
+import { TRPCReactProvider } from "@/trpc/react";
 import {
   getSearchPath,
   MAX_SEARCH_LENGTH,
@@ -102,14 +103,16 @@ async function SearchContent({
         <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
           {pluralize(results.total)}, best matches first
         </p>
-        <SearchResults
-          // Remount on a new query so the infinite list starts from its own
-          // first page
-          key={query}
-          query={query}
-          pageSize={SEARCH_PAGE_SIZE}
-          initialPage={results}
-        />
+        <TRPCReactProvider>
+          <SearchResults
+            // Remount on a new query so the infinite list starts from its own
+            // first page
+            key={query}
+            query={query}
+            pageSize={SEARCH_PAGE_SIZE}
+            initialPage={results}
+          />
+        </TRPCReactProvider>
       </>
     );
   };

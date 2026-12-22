@@ -2,6 +2,7 @@ import { Metadata } from "next";
 
 import { Breadcrumbs } from "@/components/app";
 import { APP_NAME } from "@/consts";
+import { TRPCReactProvider } from "@/trpc/react";
 
 import { BookmarksList } from "./BookmarksList";
 
@@ -17,7 +18,9 @@ export default function BookmarksPage() {
         paths={[{ label: "Saved recipes", href: "/bookmarks", active: true }]}
         structuredData={false}
       />
-      <BookmarksList />
+      <TRPCReactProvider>
+        <BookmarksList />
+      </TRPCReactProvider>
     </>
   );
 }

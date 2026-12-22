@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, History, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Dialog, VisuallyHidden } from "radix-ui";
 import {
   type FormEvent,
   type ReactNode,
@@ -14,7 +15,7 @@ import {
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSearchTracking } from "@/hooks";
-import { api } from "@/trpc/react";
+import { api, TRPCReactProvider } from "@/trpc/react";
 import {
   getSearchPath,
   MIN_SEARCH_LENGTH,
@@ -22,6 +23,7 @@ import {
 } from "@/utils";
 
 import { SearchResultItem } from "./SearchResultItem";
+import type { MobileOverlayProps } from "./useMobileOverlay";
 
 const RECENT_SEARCHES_KEY = "recent-searches";
 const MAX_RECENT_SEARCHES = 6;
@@ -117,7 +119,7 @@ const ResultSkeleton = () => (
   </ul>
 );
 
-export const MobileSearch = ({ handleClose }: CloseProps) => {
+const SearchPanel = ({ handleClose }: CloseProps) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -136,18 +138,6 @@ export const MobileSearch = ({ handleClose }: CloseProps) => {
     const handler = setTimeout(() => setDebouncedValue(query), 300);
     return () => clearTimeout(handler);
   }, [query]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    window.addEventListener(
-      "keydown",
-      (evt) => {
-        if (evt.key === "Escape") handleClose();
-      },
-      { signal: controller.signal },
-    );
-    return () => controller.abort();
-  }, [handleClose]);
 
   const { data, error, isFetching } =
     api.public.recipe.getRecipesByQuery.useQuery(trimmedDebounced, {
@@ -308,12 +298,7 @@ export const MobileSearch = ({ handleClose }: CloseProps) => {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Search recipes"
-      className="animate-in fade-in slide-in-from-bottom-4 bg-card fixed inset-0 z-100 flex h-dvh flex-col duration-200 motion-reduce:animate-none"
-    >
+    <>
       <form
         role="search"
         onSubmit={handleSubmit}
@@ -364,6 +349,28 @@ export const MobileSearch = ({ handleClose }: CloseProps) => {
       >
         {renderBody()}
       </div>
-    </div>
+    </>
   );
 };
+
+export const MobileSearch = ({
+  handleClose,
+  onCloseAutoFocus,
+}: MobileOverlayProps) => (
+  <Dialog.Root open onOpenChange={handleClose}>
+    <Dialog.Portal>
+      <Dialog.Content
+        aria-describedby={undefined}
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="animate-in fade-in slide-in-from-bottom-4 bg-card fixed inset-0 z-100 flex h-dvh flex-col duration-200 motion-reduce:animate-none"
+      >
+        <VisuallyHidden.Root>
+          <Dialog.Title>Search recipes</Dialog.Title>
+        </VisuallyHidden.Root>
+        <TRPCReactProvider>
+          <SearchPanel handleClose={handleClose} />
+        </TRPCReactProvider>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
+);

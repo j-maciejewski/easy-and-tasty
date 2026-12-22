@@ -19,7 +19,7 @@ const AvatarPlaceholder = () => (
 
 // The dropdown (radix menu + floating-ui) is only shown to signed-in users
 const AvatarDropdown = dynamic(
-  () => import("@/components/app/AvatarDropdown").then((m) => m.AvatarDropdown),
+  () => import("./SignedInMenu").then((m) => m.SignedInMenu),
   { ssr: false, loading: AvatarPlaceholder },
 );
 

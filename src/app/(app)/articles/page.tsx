@@ -12,6 +12,7 @@ import {
   getSeoMetadata,
   getTotalArticlesCount,
 } from "@/lib/data";
+import { TRPCReactProvider } from "@/trpc/react";
 
 export const generateMetadata = () =>
   getSeoMetadata("articles", "Articles", "/articles");
@@ -37,7 +38,9 @@ export default async function () {
             <ArticlesList articles={firstPage.articles} variant="cards" />
           }
         >
-          <InfiniteArticleList initialPage={firstPage} />
+          <TRPCReactProvider>
+            <InfiniteArticleList initialPage={firstPage} />
+          </TRPCReactProvider>
         </Suspense>
       ) : (
         <EmptyState
