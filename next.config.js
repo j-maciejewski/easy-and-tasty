@@ -61,8 +61,9 @@ const config = {
       },
     ],
     // Fewer than the defaults: every width is another slow cold encode, and counts
-    // towards Vercel's monthly limit. Uploads are stored at 1600px at most.
-    deviceSizes: [640, 828, 1200, 1920],
+    // towards Vercel's monthly limit. Uploads are stored at 1600px at most, so a
+    // wider variant would only re-encode the same pixels.
+    deviceSizes: [640, 828, 1200, 1600],
     // Uploaded files are immutable, so keep optimized variants cached for 30 days
     minimumCacheTTL: 2592000,
   },
