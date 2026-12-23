@@ -18,7 +18,11 @@ import {
   recipeContentSchema,
   recipeTitleSchema,
 } from "@/constants";
-import { recipeCacheTags } from "@/lib/cacheTags";
+import {
+  CACHE_TAGS,
+  changesSuggestedRecipes,
+  recipeCacheTags,
+} from "@/lib/cacheTags";
 import {
   countAll,
   createSummaryStats,
@@ -87,7 +91,10 @@ const deleteRecipesWithRelations = async (tx: Transaction, ids: number[]) => {
 const content = contentAdminProcedures({
   type: "recipe",
   table: recipes,
-  cacheTags: recipeCacheTags,
+  cacheTags: (slugs) => [
+    ...recipeCacheTags(slugs),
+    CACHE_TAGS.suggestedRecipes,
+  ],
   deleteWithRelations: deleteRecipesWithRelations,
 });
 
@@ -460,7 +467,10 @@ export const authorizedRecipeRouter = createTRPCRouter({
         }),
       );
 
-      revalidateContent(...recipeCacheTags([slug]));
+      revalidateContent(
+        ...recipeCacheTags([slug]),
+        ...(input.published ? [CACHE_TAGS.suggestedRecipes] : []),
+      );
 
       return created;
     }),
@@ -469,7 +479,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
     .input(recipeInput.extend({ id: idInput, updatedAt: z.date().nullable() }))
     .mutation(async ({ ctx, input }) => {
       const [previous] = await ctx.db
-        .select({ slug: recipes.slug, publishedAt: recipes.publishedAt })
+        .select({ ...recipeCardColumns, publishedAt: recipes.publishedAt })
         .from(recipes)
         .where(eq(recipes.id, input.id));
       // A published recipe keeps its URL when renamed; drafts follow the title.
@@ -530,6 +540,12 @@ export const authorizedRecipeRouter = createTRPCRouter({
 
       revalidateContent(
         ...recipeCacheTags(previous ? [previous.slug, slug] : [slug]),
+        ...(changesSuggestedRecipes(
+          previous && { ...previous, published: !!previous.publishedAt },
+          { ...toRecipeValues(input), published: input.published },
+        )
+          ? [CACHE_TAGS.suggestedRecipes]
+          : []),
       );
 
       return { updatedAt };

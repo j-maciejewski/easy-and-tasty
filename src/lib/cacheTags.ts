@@ -15,6 +15,8 @@ export const CACHE_TAGS = {
   cuisines: "cuisines",
   media: "media",
   comments: "comments",
+  /** Recipe card sets shown on every recipe page, kept off `recipes` so a plain edit doesn't expire them all. */
+  suggestedRecipes: "suggested-recipes",
   recipe: (slug: string) => `recipe:${slug}`,
   article: (slug: string) => `article:${slug}`,
   category: (slug: string) => `category:${slug}`,
@@ -26,6 +28,29 @@ export const recipeCacheTags = (slugs: string[]) => [
   CACHE_TAGS.recipes,
   ...slugs.map(CACHE_TAGS.recipe),
 ];
+
+const recipeCardFields = [
+  "title",
+  "description",
+  "image",
+  "difficulty",
+  "servings",
+  "time",
+] as const;
+
+type RecipeCardState = Record<(typeof recipeCardFields)[number], unknown> & {
+  published: boolean;
+};
+
+/** Whether a recipe edit changes what its card in the suggestion sets shows, or whether it is listed at all. */
+export const changesSuggestedRecipes = (
+  before: RecipeCardState | undefined,
+  after: RecipeCardState,
+) =>
+  !before ||
+  before.published !== after.published ||
+  (after.published &&
+    recipeCardFields.some((field) => before[field] !== after[field]));
 
 /** Tags to expire when the given articles change. Pass both old and new slugs on a rename. */
 export const articleCacheTags = (slugs: string[]) => [
