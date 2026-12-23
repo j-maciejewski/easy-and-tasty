@@ -11,6 +11,18 @@ import {
 test.describe("as an editor", () => {
   test.use({ storageState: EDITOR_STORAGE_STATE });
 
+  test("only the content pane scrolls, not the page", async ({ page }) => {
+    await page.goto("/dashboard/recipes");
+    // Screen-reader-only text below the fold is what can stretch the page.
+    await expect(page.getByText("More pages")).toBeAttached();
+
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      ),
+    ).toBe(0);
+  });
+
   test("editor creates and publishes a recipe", async ({ page, context }) => {
     // Unique per run, so the spec can be re-run against the same database.
     const title = `Smoke Test Lentil Soup ${Date.now()}`;
