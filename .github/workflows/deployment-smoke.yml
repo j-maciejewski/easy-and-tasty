@@ -38,6 +38,14 @@ jobs:
       - if: steps.secret.outputs.ok == 'true'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
+      # Restore only: ci.yml saves one entry per bun.lock on main.
+      - if: steps.secret.outputs.ok == 'true'
+        name: Restore bun install cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
       - if: steps.secret.outputs.ok == 'true'
         run: bun install --frozen-lockfile
 
