@@ -2,7 +2,7 @@
 export const DIGEST_MIN_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
 export const DIGEST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
-// How long a request that sends newsletters may run; every such route sets it as `maxDuration`.
+// How long a request that sends newsletters may run; every such route (cron, /api/trpc-send) sets it as `maxDuration`.
 // Hobby accepts up to 300, but only with `fluid` in vercel.json: otherwise more than 60 fails the deployment.
 export const SEND_MAX_DURATION_S = 60;
 

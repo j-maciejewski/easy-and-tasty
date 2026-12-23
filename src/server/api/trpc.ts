@@ -63,6 +63,8 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
+export const mergeRouters = t.mergeRouters;
+
 const isAuthenticated = middleware(async ({ ctx, next }) => {
   const session = await ctx.getSession();
 
