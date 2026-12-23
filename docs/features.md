@@ -19,7 +19,7 @@
 
 ## Dashboard
 
-Editors manage content: recipes, articles, categories, cuisines, comments, media and home page sections, plus the statistics. Admins can also manage users and roles, emails and the newsletter, navigation and SEO, and read the audit log.
+Editors manage content: recipes, articles, categories, cuisines, comments, media and home page sections, plus the statistics. Admins can also make people editors, email single users, manage navigation and SEO, and read the email and audit logs. Only the owner can add or remove admins, delete accounts, and send the newsletter or a broadcast by hand.
 
 ### Content
 

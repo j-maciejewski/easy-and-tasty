@@ -32,7 +32,7 @@ bun db:up && bun db:setup
 bun dev
 ```
 
-Open `http://localhost:3000` and sign in as `test1@mail.com` / `Test1234.` (an admin) to reach `/dashboard`.
+Open `http://localhost:3000` and sign in as `test1@mail.com` / `Test1234.` (the owner) to reach `/dashboard`.
 
 ## Documentation
 

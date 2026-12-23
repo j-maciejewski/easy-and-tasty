@@ -1,13 +1,13 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-// Accounts created by scripts/db/seed.ts: an admin, an editor and
+// Accounts created by scripts/db/seed.ts: the owner, an editor and
 // viewers. Specs that change a user's data use their own account so they
 // can run in parallel.
-export const ADMIN = { email: "test1@mail.com", password: "Test1234." };
+export const OWNER = { email: "test1@mail.com", password: "Test1234." };
 export const EDITOR = { email: "test4@mail.com", password: "Test1234." };
 export const VIEWER = { email: "test2@mail.com", password: "Test1234." };
 
-export const ADMIN_STORAGE_STATE = "e2e/.auth/admin.json";
+export const OWNER_STORAGE_STATE = "e2e/.auth/owner.json";
 export const EDITOR_STORAGE_STATE = "e2e/.auth/editor.json";
 
 export const logIn = async (

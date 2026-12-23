@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -27,6 +28,7 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 
 export const NewsletterOverview = () => {
   const api = useTRPC();
+  const isOwner = useSession().data?.user.role === "owner";
   const [confirmOpen, setConfirmOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data, error } = useQuery(
@@ -58,10 +60,12 @@ export const NewsletterOverview = () => {
       title="Newsletter"
       description="The weekly digest of new recipes, and one-off emails to every subscriber."
     >
-      <Button disabled={!data} onClick={() => setConfirmOpen(true)}>
-        <Send />
-        Send digest now
-      </Button>
+      {isOwner && (
+        <Button disabled={!data} onClick={() => setConfirmOpen(true)}>
+          <Send />
+          Send digest now
+        </Button>
+      )}
     </PageHeader>
   );
 
@@ -131,7 +135,7 @@ export const NewsletterOverview = () => {
             </p>
           )}
         </section>
-        <BroadcastForm subscribers={data.subscribers} />
+        {isOwner && <BroadcastForm subscribers={data.subscribers} />}
         <GenericConfirmModal
           open={confirmOpen}
           title="Send the weekly digest now?"

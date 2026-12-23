@@ -21,7 +21,7 @@ import {
 
 export const createTable = pgTableCreator((name) => `easy-and-tasty_${name}`);
 
-export const roleEnum = pgEnum("role", ["viewer", "editor", "admin"]);
+export const roleEnum = pgEnum("role", ["viewer", "editor", "admin", "owner"]);
 
 export const users = createTable(
   "user",

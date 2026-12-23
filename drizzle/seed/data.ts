@@ -8,7 +8,7 @@ export const USERS: (typeof users.$inferInsert & { password: string })[] = [
     name: "Allen Brown",
     email: "test1@mail.com",
     password: "Test1234.",
-    role: "admin",
+    role: "owner",
   },
   {
     id: "2",

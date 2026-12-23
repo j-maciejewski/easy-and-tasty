@@ -1,15 +1,15 @@
 import { expect, test as setup } from "@playwright/test";
 
 import {
-  ADMIN,
-  ADMIN_STORAGE_STATE,
   EDITOR,
   EDITOR_STORAGE_STATE,
   logIn,
+  OWNER,
+  OWNER_STORAGE_STATE,
 } from "./fixtures";
 
 for (const { role, account, path } of [
-  { role: "admin", account: ADMIN, path: ADMIN_STORAGE_STATE },
+  { role: "owner", account: OWNER, path: OWNER_STORAGE_STATE },
   { role: "editor", account: EDITOR, path: EDITOR_STORAGE_STATE },
 ]) {
   setup(`log in as the seeded ${role}`, async ({ page }) => {

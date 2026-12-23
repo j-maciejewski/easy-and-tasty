@@ -1,13 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
-import { ADMIN, ADMIN_STORAGE_STATE } from "./fixtures";
+import { OWNER, OWNER_STORAGE_STATE } from "./fixtures";
 
 const USERS = '"easy-and-tasty_user"';
 const EMAIL_LOG = '"easy-and-tasty_email_log"';
 
 test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
-  test.use({ storageState: ADMIN_STORAGE_STATE });
+  test.use({ storageState: OWNER_STORAGE_STATE });
 
   let sql: ReturnType<typeof connectDb>;
   let tag: string;
@@ -132,7 +132,7 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
   // Both test sends below share the admin's limit of 5 per 15 minutes
   const resetTestEmailLimit = () => sql`
     delete from "easy-and-tasty_rate_limit"
-    where key = 'testEmailByUser:' || (select id from ${sql.unsafe(USERS)} where email = ${ADMIN.email})`;
+    where key = 'testEmailByUser:' || (select id from ${sql.unsafe(USERS)} where email = ${OWNER.email})`;
 
   test("an admin can send a test email to themselves", async ({ page }) => {
     await resetTestEmailLimit();
@@ -144,7 +144,7 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
       .getByRole("button", { name: "Send test to me" })
       .click();
     await expect(
-      page.getByText(`Test email sent to ${ADMIN.email}.`),
+      page.getByText(`Test email sent to ${OWNER.email}.`),
     ).toBeVisible();
   });
 
@@ -159,7 +159,7 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
       .getByRole("button", { name: "Send test to me" })
       .click();
     await expect(
-      page.getByText(`Test email sent to ${ADMIN.email}.`),
+      page.getByText(`Test email sent to ${OWNER.email}.`),
     ).toBeVisible();
 
     // By subject, so the password reset test send above can't satisfy this
@@ -168,17 +168,17 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
         const rows = await sql`
           select status from ${sql.unsafe(EMAIL_LOG)}
           where type = 'test' and subject = '[Test] Confirm your email'
-            and lower(recipient) = lower(${ADMIN.email}) and created_at >= ${now}`;
+            and lower(recipient) = lower(${OWNER.email}) and created_at >= ${now}`;
         return rows.map((row) => row.status);
       })
       .toEqual(["skipped"]);
 
     await page.goto(
-      `/dashboard/emails?type=test&q=${encodeURIComponent(ADMIN.email)}`,
+      `/dashboard/emails?type=test&q=${encodeURIComponent(OWNER.email)}`,
     );
     await expect(
       page.getByRole("cell", { name: "t***@mail.com", exact: true }).first(),
     ).toBeVisible();
-    await expect(page.getByText(ADMIN.email, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(OWNER.email, { exact: true })).toHaveCount(0);
   });
 });

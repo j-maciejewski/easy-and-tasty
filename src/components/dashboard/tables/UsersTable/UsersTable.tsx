@@ -17,6 +17,7 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import { PaginationContext } from "@/context";
+import { canChangeRole } from "@/lib/roles";
 import { useTRPC } from "@/trpc/react";
 import {
   getUsersTableInput,
@@ -67,7 +68,7 @@ const ROLE_INFO = {
   admin: {
     label: "an admin",
     description:
-      "They will get full access to the dashboard, including managing users and sending emails.",
+      "They will get full access to the dashboard, except adding or removing admins, deleting accounts and emailing all subscribers.",
   },
 } satisfies Record<UserRole, { label: string; description: string }>;
 
@@ -104,6 +105,7 @@ export const UsersTable = () => {
   const { data: currentUser } = useQuery(
     api.authorized.user.getCurrentUser.queryOptions(),
   );
+  const isOwner = currentUser?.role === "owner";
   const { action, setAction, clearAction } = useModalAction<UserModalAction>();
   const {
     handleSetUserRole,
@@ -181,7 +183,10 @@ export const UsersTable = () => {
                       onClick: () => handleResendVerification({ id, name }),
                     },
                   ]),
-              ...USER_ROLES.filter((next) => next !== role).map((next) => ({
+              ...USER_ROLES.filter(
+                (next) =>
+                  next !== role && canChangeRole(currentUser.role, role, next),
+              ).map((next) => ({
                 label: `Make ${next}`,
                 onClick: () =>
                   setAction({ type: "role", user: { id, name }, role: next }),
@@ -190,12 +195,16 @@ export const UsersTable = () => {
                 label: "Send email",
                 onClick: () => setAction({ type: "email", user: { id, name } }),
               },
-              {
-                label: "Delete user",
-                onClick: () =>
-                  setAction({ type: "delete", user: { id, name } }),
-                variant: "destructive",
-              },
+              ...(isOwner
+                ? [
+                    {
+                      label: "Delete user",
+                      onClick: () =>
+                        setAction({ type: "delete", user: { id, name } }),
+                      variant: "destructive" as const,
+                    },
+                  ]
+                : []),
             ]}
           />
         ),
@@ -227,7 +236,8 @@ export const UsersTable = () => {
         </Tabs>
       }
       actions={
-        unverifiedView && (
+        unverifiedView &&
+        isOwner && (
           <div className="flex items-center gap-2">
             <Input
               type="number"

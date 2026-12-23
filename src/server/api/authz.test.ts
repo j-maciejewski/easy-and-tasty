@@ -42,9 +42,17 @@ const call = (c: ReturnType<typeof caller>, path: string) =>
 const ADMIN_ONLY =
   /^authorized\.(audit|email|navigation|newsletter|seo|user)\.(?!getCurrentUser$)/;
 
+const OWNER_ONLY =
+  /^authorized\.(newsletter\.send|user\.(deleteUser|deleteStaleUnverified)$)/;
+
 // Auth middleware runs before input parsing, so no input is needed.
 const paths = Object.keys(appRouter._def.procedures).filter((p) =>
   p.startsWith("authorized."),
+);
+
+// The newsletter uses the global db, not the one in the context
+const callable = paths.filter(
+  (path) => !path.startsWith("authorized.newsletter."),
 );
 
 describe("authorized procedures", () => {
@@ -60,7 +68,7 @@ describe("authorized procedures", () => {
 
   it.each(paths)("%s rejects non-editors", async (path) => {
     await expect(
-      call(caller(sessionWithRole("user")), path),
+      call(caller(sessionWithRole("viewer")), path),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
@@ -85,9 +93,30 @@ describe("authorized procedures", () => {
     },
   );
 
-  it("lets admins in", async () => {
-    await expect(
-      call(caller(sessionWithRole("admin")), "authorized.email.getTemplates"),
-    ).resolves.toBeTruthy();
+  it.each(paths.filter((path) => OWNER_ONLY.test(path)))(
+    "%s rejects admins",
+    async (path) => {
+      await expect(
+        call(caller(sessionWithRole("admin")), path),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    },
+  );
+
+  it.each(
+    callable.filter((path) => ADMIN_ONLY.test(path) && !OWNER_ONLY.test(path)),
+  )("%s lets admins in", async (path) => {
+    const error: unknown = await call(
+      caller(sessionWithRole("admin")),
+      path,
+    ).catch((e) => e);
+    expect(error).not.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it.each(callable)("%s lets the owner in", async (path) => {
+    const error: unknown = await call(
+      caller(sessionWithRole("owner")),
+      path,
+    ).catch((e) => e);
+    expect(error).not.toMatchObject({ code: "FORBIDDEN" });
   });
 });

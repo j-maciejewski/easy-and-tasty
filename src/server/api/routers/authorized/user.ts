@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
+import { canChangeRole } from "@/lib/roles";
 import {
   containsPattern,
   countAll,
@@ -27,6 +28,7 @@ import {
   adminProcedure,
   authorizedProcedure,
   createTRPCRouter,
+  ownerProcedure,
 } from "@/server/api/trpc";
 import {
   getClientIp,
@@ -84,21 +86,6 @@ const getTargetUser = async (tx: Database | Transaction, id: string) => {
   }
 
   return user;
-};
-
-const assertNotLastAdmin = async (tx: Transaction, id: string) => {
-  const admins = await tx
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.role, "admin"))
-    .for("update");
-
-  if (!admins.some((admin) => admin.id !== id)) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "At least one admin must remain.",
-    });
-  }
 };
 
 /** Deletes the users and everything tied to them. Returns slugs of recipes they rated. */
@@ -230,7 +217,10 @@ export const authorizedUserRouter = createTRPCRouter({
 
   setUserRole: adminProcedure
     .input(
-      z.object({ id: z.string().min(1), role: z.enum(roleEnum.enumValues) }),
+      z.object({
+        id: z.string().min(1),
+        role: z.enum(roleEnum.enumValues).exclude(["owner"]),
+      }),
     )
     .mutation(async ({ ctx, input }) => {
       if (input.id === ctx.user.id) {
@@ -244,12 +234,21 @@ export const authorizedUserRouter = createTRPCRouter({
         const user = await getTargetUser(tx, input.id);
 
         if (user.role === input.role) return;
-        if (user.role === "admin") await assertNotLastAdmin(tx, input.id);
+        if (!canChangeRole(ctx.user.role, user.role, input.role)) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message:
+              user.role === "owner"
+                ? "The owner's role can't be changed."
+                : "Only the owner can add or remove admins.",
+          });
+        }
 
         await tx
           .update(users)
           .set({ role: input.role, updatedAt: new Date() })
-          .where(eq(users.id, input.id));
+          // The role check above only holds for the role it read
+          .where(and(eq(users.id, input.id), eq(users.role, user.role)));
       });
     }),
 
@@ -274,7 +273,7 @@ export const authorizedUserRouter = createTRPCRouter({
       });
     }),
 
-  deleteUser: adminProcedure
+  deleteUser: ownerProcedure
     .input(z.string().min(1))
     .mutation(async ({ ctx, input: id }) => {
       if (id === ctx.user.id) {
@@ -286,8 +285,6 @@ export const authorizedUserRouter = createTRPCRouter({
 
       const ratedRecipeSlugs = await ctx.db.transaction(async (tx) => {
         const user = await getTargetUser(tx, id);
-
-        if (user.role === "admin") await assertNotLastAdmin(tx, id);
 
         return deleteUserData(tx, [user]);
       });
@@ -336,7 +333,7 @@ export const authorizedUserRouter = createTRPCRouter({
       await sendVerificationEmail(user.email, token);
     }),
 
-  deleteStaleUnverified: adminProcedure
+  deleteStaleUnverified: ownerProcedure
     .input(z.object({ olderThanDays: z.number().int().min(1).max(3650) }))
     .mutation(async ({ ctx, input }) => {
       const result = await ctx.db.transaction(async (tx) => {

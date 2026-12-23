@@ -38,6 +38,7 @@ import {
   Sidebar as SidebarWrapper,
 } from "@/components/ui";
 import { Path } from "@/config/paths";
+import { isAdmin } from "@/lib/roles";
 
 import { LinkSpinner } from "./LinkSpinner";
 import { NavUser } from "./NavUser";
@@ -129,7 +130,7 @@ const isItemActive = (pathname: string, { url, exact }: SidebarItem) =>
 
 export const Sidebar = () => {
   const pathname = usePathname();
-  const isAdmin = useSession().data?.user.role === "admin";
+  const hasAdminAccess = isAdmin(useSession().data?.user.role);
 
   return (
     <SidebarWrapper>
@@ -158,7 +159,7 @@ export const Sidebar = () => {
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
                 {group.items
-                  .filter((item) => isAdmin || !item.adminOnly)
+                  .filter((item) => hasAdminAccess || !item.adminOnly)
                   .map((item) => (
                     <SidebarMenuItem key={item.label}>
                       <SidebarMenuButton
