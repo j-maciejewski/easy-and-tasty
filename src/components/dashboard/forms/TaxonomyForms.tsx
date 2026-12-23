@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -12,7 +13,7 @@ import { Button, Form } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { categoryFormSchema } from "@/constants";
 import { useSlugAutofill } from "@/hooks";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import { useCategoriesActions, useCuisinesActions } from "@/utils/dashboard";
 
 import { PublishField, TextField } from "./shared/fields";
@@ -131,10 +132,13 @@ export namespace CategoryForm {
 }
 
 export function CategoryForm({ categoryId, onSubmit }: CategoryForm.Props) {
+  const api = useTRPC();
   const { handleCreateCategory, handleUpdateCategory } = useCategoriesActions();
-  const query = api.authorized.category.getCategory.useQuery(categoryId!, {
-    enabled: categoryId !== undefined,
-  });
+  const query = useQuery(
+    api.authorized.category.getCategory.queryOptions(categoryId!, {
+      enabled: categoryId !== undefined,
+    }),
+  );
 
   return (
     <TaxonomyForm
@@ -157,10 +161,13 @@ export namespace CuisineForm {
 }
 
 export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
+  const api = useTRPC();
   const { handleCreateCuisine, handleUpdateCuisine } = useCuisinesActions();
-  const query = api.authorized.cuisine.getCuisine.useQuery(cuisineId!, {
-    enabled: cuisineId !== undefined,
-  });
+  const query = useQuery(
+    api.authorized.cuisine.getCuisine.queryOptions(cuisineId!, {
+      enabled: cuisineId !== undefined,
+    }),
+  );
 
   return (
     <TaxonomyForm

@@ -1,31 +1,47 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
 
 import type { recipeFormSchema } from "@/constants";
 import { useRefreshCategories, useRefreshCuisines } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { createPublishableActions } from "./createPublishableActions";
 import { runAction } from "./runAction";
 
 export const useRecipesActions = () => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
   const refreshCategories = useRefreshCategories();
   const refreshCuisines = useRefreshCuisines();
   const { recipe } = api.authorized;
 
-  const bulkAddCategory = recipe.bulkAddCategory.useMutation();
-  const bulkAddCuisine = recipe.bulkAddCuisine.useMutation();
+  const bulkAddCategory = useMutation(recipe.bulkAddCategory.mutationOptions());
+  const bulkAddCuisine = useMutation(recipe.bulkAddCuisine.mutationOptions());
 
   const invalidateRecipeQueries = () =>
     Promise.all([
-      utils.authorized.recipe.getRecipes.invalidate(),
-      utils.authorized.recipe.getRecipe.invalidate(),
-      utils.authorized.media.getMedia.invalidate(),
-      utils.authorized.recipe.getSummaryStats.invalidate(),
-      utils.public.recipe.getRecipesSlugs.invalidate(),
-      utils.public.recipe.getRecipeBySlug.invalidate(),
-      utils.public.recipe.getRandomRecipes.invalidate(),
-      utils.public.comment.getCommentsByRecipeId.invalidate(),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getRecipes.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getRecipe.pathFilter(),
+      ),
+      queryClient.invalidateQueries(api.authorized.media.getMedia.pathFilter()),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getSummaryStats.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.public.recipe.getRecipesSlugs.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.public.recipe.getRecipeBySlug.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.public.recipe.getRandomRecipes.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.public.comment.getCommentsByRecipeId.pathFilter(),
+      ),
       refreshCategories(),
       refreshCuisines(),
     ]);
@@ -39,13 +55,15 @@ export const useRecipesActions = () => {
     noun: "recipe",
     plural: "recipes",
     mutations: {
-      add: recipe.addRecipe.useMutation().mutateAsync,
-      edit: recipe.editRecipe.useMutation().mutateAsync,
-      remove: recipe.deleteRecipe.useMutation().mutateAsync,
-      publish: recipe.publishRecipe.useMutation().mutateAsync,
-      unpublish: recipe.unpublishRecipe.useMutation().mutateAsync,
-      bulkSetPublished: recipe.bulkSetPublished.useMutation().mutateAsync,
-      bulkDelete: recipe.bulkDelete.useMutation().mutateAsync,
+      add: useMutation(recipe.addRecipe.mutationOptions()).mutateAsync,
+      edit: useMutation(recipe.editRecipe.mutationOptions()).mutateAsync,
+      remove: useMutation(recipe.deleteRecipe.mutationOptions()).mutateAsync,
+      publish: useMutation(recipe.publishRecipe.mutationOptions()).mutateAsync,
+      unpublish: useMutation(recipe.unpublishRecipe.mutationOptions())
+        .mutateAsync,
+      bulkSetPublished: useMutation(recipe.bulkSetPublished.mutationOptions())
+        .mutateAsync,
+      bulkDelete: useMutation(recipe.bulkDelete.mutationOptions()).mutateAsync,
     },
     refresh: invalidateRecipeQueries,
   });

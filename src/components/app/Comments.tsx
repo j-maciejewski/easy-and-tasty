@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Pencil, Trash2, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
@@ -25,7 +26,7 @@ import {
 } from "@/components/ui";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 const MAX_LENGTH = 256;
 
@@ -419,9 +420,12 @@ const Comments = <TTarget extends object>({
 };
 
 export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
   const options = mutationOptions(() =>
-    utils.public.comment.getCommentsByRecipeId.invalidate({ recipeId }),
+    queryClient.invalidateQueries(
+      api.public.comment.getCommentsByRecipeId.queryFilter({ recipeId }),
+    ),
   );
   const { comment } = api.authenticated;
 
@@ -429,28 +433,43 @@ export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
     <Comments
       kind="recipe"
       target={{ recipeId }}
-      query={api.public.comment.getCommentsByRecipeId.useQuery({ recipeId })}
-      add={comment.addComment.useMutation(
-        options("Failed to add comment", "Comment posted"),
+      query={useQuery(
+        api.public.comment.getCommentsByRecipeId.queryOptions({ recipeId }),
       )}
-      edit={comment.editComment.useMutation(
-        options("Failed to update comment", "Comment updated"),
+      add={useMutation(
+        comment.addComment.mutationOptions(
+          options("Failed to add comment", "Comment posted"),
+        ),
       )}
-      remove={comment.deleteComment.useMutation(
-        options("Failed to delete comment", "Comment deleted"),
+      edit={useMutation(
+        comment.editComment.mutationOptions(
+          options("Failed to update comment", "Comment updated"),
+        ),
       )}
-      like={comment.likeComment.useMutation(options("Failed to like comment"))}
-      unlike={comment.unlikeComment.useMutation(
-        options("Failed to unlike comment"),
+      remove={useMutation(
+        comment.deleteComment.mutationOptions(
+          options("Failed to delete comment", "Comment deleted"),
+        ),
+      )}
+      like={useMutation(
+        comment.likeComment.mutationOptions(options("Failed to like comment")),
+      )}
+      unlike={useMutation(
+        comment.unlikeComment.mutationOptions(
+          options("Failed to unlike comment"),
+        ),
       )}
     />
   );
 };
 
 export const ArticleComments = ({ articleId }: { articleId: number }) => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
   const options = mutationOptions(() =>
-    utils.public.comment.getCommentsByArticleId.invalidate({ articleId }),
+    queryClient.invalidateQueries(
+      api.public.comment.getCommentsByArticleId.queryFilter({ articleId }),
+    ),
   );
   const { comment } = api.authenticated;
 
@@ -458,21 +477,33 @@ export const ArticleComments = ({ articleId }: { articleId: number }) => {
     <Comments
       kind="article"
       target={{ articleId }}
-      query={api.public.comment.getCommentsByArticleId.useQuery({ articleId })}
-      add={comment.addArticleComment.useMutation(
-        options("Failed to add comment", "Comment posted"),
+      query={useQuery(
+        api.public.comment.getCommentsByArticleId.queryOptions({ articleId }),
       )}
-      edit={comment.editArticleComment.useMutation(
-        options("Failed to update comment", "Comment updated"),
+      add={useMutation(
+        comment.addArticleComment.mutationOptions(
+          options("Failed to add comment", "Comment posted"),
+        ),
       )}
-      remove={comment.deleteArticleComment.useMutation(
-        options("Failed to delete comment", "Comment deleted"),
+      edit={useMutation(
+        comment.editArticleComment.mutationOptions(
+          options("Failed to update comment", "Comment updated"),
+        ),
       )}
-      like={comment.likeArticleComment.useMutation(
-        options("Failed to like comment"),
+      remove={useMutation(
+        comment.deleteArticleComment.mutationOptions(
+          options("Failed to delete comment", "Comment deleted"),
+        ),
       )}
-      unlike={comment.unlikeArticleComment.useMutation(
-        options("Failed to unlike comment"),
+      like={useMutation(
+        comment.likeArticleComment.mutationOptions(
+          options("Failed to like comment"),
+        ),
+      )}
+      unlike={useMutation(
+        comment.unlikeArticleComment.mutationOptions(
+          options("Failed to unlike comment"),
+        ),
       )}
     />
   );

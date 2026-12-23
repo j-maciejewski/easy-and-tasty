@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,15 +17,19 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 export default function () {
-  const { data: templates, isLoading } =
-    api.authorized.email.getTemplates.useQuery();
-  const sendTest = api.authorized.email.sendTest.useMutation({
-    onSuccess: ({ to }) => toast.success(`Test email sent to ${to}.`),
-    onError: (error) => toast.error(error.message),
-  });
+  const api = useTRPC();
+  const { data: templates, isLoading } = useQuery(
+    api.authorized.email.getTemplates.queryOptions(),
+  );
+  const sendTest = useMutation(
+    api.authorized.email.sendTest.mutationOptions({
+      onSuccess: ({ to }) => toast.success(`Test email sent to ${to}.`),
+      onError: (error) => toast.error(error.message),
+    }),
+  );
 
   return (
     <>

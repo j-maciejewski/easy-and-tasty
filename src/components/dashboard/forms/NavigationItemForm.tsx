@@ -12,14 +12,14 @@ import { TextField } from "./shared/fields";
 
 const formSchema = z.object({
   label: z.string().min(2, {
-    message: "Label must be at least 2 characters.",
+    error: "Label must be at least 2 characters.",
   }),
   href: z.string().optional(),
 });
 
 const sublinkFormSchema = formSchema.extend({
   href: z.string({ error: "Sublinks need a link." }).trim().min(1, {
-    message: "Sublinks need a link.",
+    error: "Sublinks need a link.",
   }),
 });
 

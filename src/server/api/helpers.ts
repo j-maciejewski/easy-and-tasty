@@ -288,7 +288,10 @@ export const createSummaryStats = (db: Database) => {
 // Cursor pagination needs a unique sort key, so rows sharing a createdAt or
 // title (e.g. seeded in one insert) are tie-broken by id. createdAt is passed
 // around as Postgres text to keep its microsecond precision.
-export const cursorSchema = z.object({ value: z.string(), id: z.int32() });
+/** Null and undefined both mean the first page: TanStack Query sends null when refetching it */
+export const cursorSchema = z
+  .object({ value: z.string(), id: z.int32() })
+  .nullish();
 
 const PG_TIMESTAMP =
   /^([1-9]\d{3}-\d\d-\d\d) (\d\d:\d\d:\d\d(?:\.\d{1,6})?)([+-](?:0\d|1[0-4]))(:\d\d)?$/;
@@ -306,7 +309,7 @@ type CursorSortBy = "title" | "createdAt";
 export const cursorPage = (
   table: { id: Column; title: Column; createdAt: Column },
   sortBy: CursorSortBy,
-  cursor: z.infer<typeof cursorSchema> | undefined,
+  cursor: z.infer<typeof cursorSchema>,
 ) => {
   if (cursor && sortBy === "createdAt" && !isPgTimestamp(cursor.value)) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid cursor" });

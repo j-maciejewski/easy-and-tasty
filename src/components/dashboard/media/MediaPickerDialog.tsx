@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ImageOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { SearchBar } from "../tables/shared/SearchBar";
 import { MediaGrid } from "./MediaGrid";
@@ -31,6 +31,7 @@ export const MediaPickerDialog = ({
   onOpenChange,
   onSelect,
 }: MediaPickerDialogProps) => {
+  const api = useTRPC();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -45,11 +46,12 @@ export const MediaPickerDialog = ({
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, isLoading, isFetching } =
-    api.authorized.media.getMedia.useQuery(
+  const { data, isLoading, isFetching } = useQuery(
+    api.authorized.media.getMedia.queryOptions(
       { page: 1, limit, query: debouncedQuery || undefined },
       { enabled: open, placeholderData: keepPreviousData },
-    );
+    ),
+  );
 
   const items = data?.items ?? [];
   const activeKey = items.find(({ url }) => url === selectedUrl)?.key ?? null;

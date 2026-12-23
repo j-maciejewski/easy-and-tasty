@@ -50,24 +50,24 @@ const maxMessage = (field: string, max: number) => ({
 
 const slugSchema = z
   .string()
-  .min(2, { message: "Slug must be at least 2 characters." })
+  .min(2, { error: "Slug must be at least 2 characters." })
   .max(FIELD_LIMITS.slug, maxMessage("Slug", FIELD_LIMITS.slug))
-  .regex(SLUG_PATTERN, { message: SLUG_PATTERN_MESSAGE });
+  .regex(SLUG_PATTERN, { error: SLUG_PATTERN_MESSAGE });
 
 export const articleSlugSchema = slugSchema.refine(
   (slug) => !RESERVED_SLUGS.includes(slug),
-  { message: "This slug is used by another page." },
+  { error: "This slug is used by another page." },
 );
 
 const titleSchema = z
   .string()
-  .min(2, { message: "Title must be at least 2 characters." })
+  .min(2, { error: "Title must be at least 2 characters." })
   .max(FIELD_LIMITS.title, maxMessage("Title", FIELD_LIMITS.title));
 
 // Recipe slugs are derived from the title, so a title with no Latin letters or digits has no usable slug.
 export const recipeTitleSchema = titleSchema.refine(
   (title) => slugSchema.safeParse(slugify(title)).success,
-  { message: "Title needs at least 2 letters or numbers (a-z, 0-9)." },
+  { error: "Title needs at least 2 letters or numbers (a-z, 0-9)." },
 );
 
 export const imageSchema = z
@@ -77,24 +77,24 @@ export const imageSchema = z
 export const descriptionSchema = (max: number) =>
   z
     .string()
-    .min(2, { message: "Description must be at least 2 characters." })
+    .min(2, { error: "Description must be at least 2 characters." })
     .max(max, maxMessage("Description", max));
 
 export const recipeContentSchema = z
   .string()
-  .min(2, { message: "Content must be at least 2 characters." })
+  .min(2, { error: "Content must be at least 2 characters." })
   .max(
     FIELD_LIMITS.recipeContent,
     maxMessage("Content", FIELD_LIMITS.recipeContent),
   );
 
 export const positiveIntSchema = (message: string) =>
-  z.number().int().min(1, { message }).max(INT32_MAX);
+  z.number().int().min(1, { error: message }).max(INT32_MAX);
 
 export const categoryFormSchema = z.object({
   name: z
     .string()
-    .min(2, { message: "Name must be at least 2 characters." })
+    .min(2, { error: "Name must be at least 2 characters." })
     .max(FIELD_LIMITS.name, maxMessage("Name", FIELD_LIMITS.name)),
   slug: slugSchema,
   description: descriptionSchema(FIELD_LIMITS.shortDescription),
@@ -114,10 +114,10 @@ export const recipeFormSchema = z.object({
     .number()
     .pipe(positiveIntSchema("The dish should have at least 1 serving.")),
   cuisines: z.number().array().min(1, {
-    message: "The dish should have at least 1 cuisine.",
+    error: "The dish should have at least 1 cuisine.",
   }),
   categories: z.number().array().min(1, {
-    message: "The dish should have at least 1 category.",
+    error: "The dish should have at least 1 category.",
   }),
   published: z.boolean(),
 });
@@ -141,7 +141,7 @@ export const userEmailFormSchema = z.object({
   subject: z
     .string()
     .trim()
-    .min(1, { message: "Subject is required." })
+    .min(1, { error: "Subject is required." })
     .max(
       FIELD_LIMITS.emailSubject,
       maxMessage("Subject", FIELD_LIMITS.emailSubject),
@@ -149,6 +149,6 @@ export const userEmailFormSchema = z.object({
   body: z
     .string()
     .trim()
-    .min(1, { message: "Message is required." })
+    .min(1, { error: "Message is required." })
     .max(FIELD_LIMITS.emailBody, maxMessage("Message", FIELD_LIMITS.emailBody)),
 });

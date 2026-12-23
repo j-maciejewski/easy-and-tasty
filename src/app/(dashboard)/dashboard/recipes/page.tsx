@@ -1,5 +1,5 @@
 import { PageHeader, RecipesTable } from "@/components/dashboard";
-import { HydrateClient, trpc } from "@/trpc/server";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import {
   getRecipesTableInput,
   parseTableState,
@@ -12,7 +12,9 @@ export default async function ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
-  await trpc.authorized.recipe.getRecipes.prefetch(getRecipesTableInput(state));
+  await prefetch(
+    trpc.authorized.recipe.getRecipes.queryOptions(getRecipesTableInput(state)),
+  );
 
   return (
     <HydrateClient>

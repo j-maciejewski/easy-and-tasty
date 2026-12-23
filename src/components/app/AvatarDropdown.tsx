@@ -1,3 +1,4 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bookmark,
   LayoutDashboardIcon as Dashboard,
@@ -24,7 +25,7 @@ import {
 } from "@/components/ui";
 import { clearOfflinePages } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 const itemClassName =
   "focus:bg-muted focus:text-foreground gap-3 rounded-xl px-3 py-2.5 font-medium";
@@ -36,27 +37,31 @@ const links = [
 ];
 
 export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
+  const api = useTRPC();
   const [open, setOpen] = useState(false);
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
   // Fetched on first open rather than on every page load
-  const { data: isSubscribed } =
-    api.authenticated.user.isSubscribedToDigest.useQuery(undefined, {
+  const { data: isSubscribed } = useQuery(
+    api.authenticated.user.isSubscribedToDigest.queryOptions(undefined, {
       enabled: open,
-    });
-  const setDigest = api.authenticated.user.setDigestSubscription.useMutation({
-    onSuccess: (_, subscribed) => {
-      utils.authenticated.user.isSubscribedToDigest.setData(
-        undefined,
-        subscribed,
-      );
-      toast.success(
-        subscribed
-          ? "You'll get new recipes by email every week"
-          : "Weekly email turned off",
-      );
-    },
-    onError: () => toast.error("Couldn't update your email settings"),
-  });
+    }),
+  );
+  const setDigest = useMutation(
+    api.authenticated.user.setDigestSubscription.mutationOptions({
+      onSuccess: (_, subscribed) => {
+        queryClient.setQueryData(
+          api.authenticated.user.isSubscribedToDigest.queryKey(),
+          subscribed,
+        );
+        toast.success(
+          subscribed
+            ? "You'll get new recipes by email every week"
+            : "Weekly email turned off",
+        );
+      },
+      onError: () => toast.error("Couldn't update your email settings"),
+    }),
+  );
 
   const avatar = (
     <Avatar className="size-10">

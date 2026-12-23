@@ -1,5 +1,5 @@
 import { PageHeader, UsersTable } from "@/components/dashboard";
-import { HydrateClient, trpc } from "@/trpc/server";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import {
   getUsersTableInput,
   parseTableState,
@@ -12,7 +12,9 @@ export default async function ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
-  await trpc.authorized.user.getUsers.prefetch(getUsersTableInput(state));
+  await prefetch(
+    trpc.authorized.user.getUsers.queryOptions(getUsersTableInput(state)),
+  );
 
   return (
     <HydrateClient>

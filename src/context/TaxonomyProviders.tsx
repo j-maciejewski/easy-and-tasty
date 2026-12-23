@@ -1,8 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { type Context, createContext, type ReactNode, use } from "react";
 
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { useListById, useSyncedList } from "./useSyncedList";
 
@@ -53,18 +54,24 @@ export const CategoriesProvider = ({
 }: {
   categories: Promise<CategoryWithCount[]>;
   children: ReactNode;
-}) => (
-  <ListProvider
-    context={CategoriesContext}
-    channelName="categories-sync"
-    query={api.authorized.category.getCategories.useQuery(undefined, {
-      enabled: false,
-    })}
-    initial={categories}
-  >
-    {children}
-  </ListProvider>
-);
+}) => {
+  const api = useTRPC();
+
+  return (
+    <ListProvider
+      context={CategoriesContext}
+      channelName="categories-sync"
+      query={useQuery(
+        api.authorized.category.getCategories.queryOptions(undefined, {
+          enabled: false,
+        }),
+      )}
+      initial={categories}
+    >
+      {children}
+    </ListProvider>
+  );
+};
 
 export const CuisinesProvider = ({
   cuisines,
@@ -72,18 +79,24 @@ export const CuisinesProvider = ({
 }: {
   cuisines: Promise<CuisineWithCount[]>;
   children: ReactNode;
-}) => (
-  <ListProvider
-    context={CuisinesContext}
-    channelName="cuisines-sync"
-    query={api.authorized.cuisine.getCuisines.useQuery(undefined, {
-      enabled: false,
-    })}
-    initial={cuisines}
-  >
-    {children}
-  </ListProvider>
-);
+}) => {
+  const api = useTRPC();
+
+  return (
+    <ListProvider
+      context={CuisinesContext}
+      channelName="cuisines-sync"
+      query={useQuery(
+        api.authorized.cuisine.getCuisines.queryOptions(undefined, {
+          enabled: false,
+        }),
+      )}
+      initial={cuisines}
+    >
+      {children}
+    </ListProvider>
+  );
+};
 
 export const useCategories = () => {
   const { items, isFetching } = useList(CategoriesContext);

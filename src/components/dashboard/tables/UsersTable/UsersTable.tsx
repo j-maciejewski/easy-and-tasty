@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { use, useState } from "react";
 
 import { UserEmailForm } from "@/components/dashboard/forms";
@@ -17,7 +17,7 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import { PaginationContext } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   getUsersTableInput,
   type UserView,
@@ -61,6 +61,7 @@ const formatWaiting = (createdAt: Date) => {
 };
 
 export const UsersTable = () => {
+  const api = useTRPC();
   const { pagination, sort } = use(PaginationContext)!;
   const search = useDebouncedSearchQuery();
   const { view, setView } = useUserViewFilter();
@@ -72,17 +73,21 @@ export const UsersTable = () => {
     isLoading,
     isFetching,
     error,
-  } = api.authorized.user.getUsers.useQuery(
-    getUsersTableInput({
-      query: search.debouncedQuery,
-      sort,
-      pagination,
-      view,
-    }),
-    { placeholderData: keepPreviousData },
+  } = useQuery(
+    api.authorized.user.getUsers.queryOptions(
+      getUsersTableInput({
+        query: search.debouncedQuery,
+        sort,
+        pagination,
+        view,
+      }),
+      { placeholderData: keepPreviousData },
+    ),
   );
 
-  const { data: currentUser } = api.authorized.user.getCurrentUser.useQuery();
+  const { data: currentUser } = useQuery(
+    api.authorized.user.getCurrentUser.queryOptions(),
+  );
   const { action, setAction, clearAction } = useModalAction<UserModalAction>();
   const {
     handleSetUserRole,

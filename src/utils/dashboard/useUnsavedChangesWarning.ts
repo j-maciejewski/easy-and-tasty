@@ -33,10 +33,7 @@ export const useUnsavedChangesWarning = (
   useEffect(() => {
     if (!isDirty) return;
 
-    const handleBeforeUnload = (evt: BeforeUnloadEvent) => {
-      evt.preventDefault();
-      evt.returnValue = "";
-    };
+    const handleBeforeUnload = (evt: BeforeUnloadEvent) => evt.preventDefault();
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     document.addEventListener("click", handleClick, true);

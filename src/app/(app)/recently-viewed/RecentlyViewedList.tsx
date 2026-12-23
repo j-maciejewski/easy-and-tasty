@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { History, WifiOff } from "lucide-react";
 
 import {
@@ -12,25 +13,33 @@ import { toast } from "@/components/app/toast";
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 const recipeGridClassName =
   "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 
 export function RecentlyViewedList() {
+  const api = useTRPC();
   const { data: session, status } = useSession();
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
   const {
     data: recentRecipes,
     isLoading,
     isError,
-  } = api.authenticated.recipe.getRecentlyViewed.useQuery(undefined, {
-    enabled: !!session,
-  });
-  const clearHistory = api.authenticated.recipe.clearViewHistory.useMutation({
-    onSuccess: () => utils.authenticated.recipe.getRecentlyViewed.invalidate(),
-    onError: () => toast.error("Couldn't clear your history. Try again."),
-  });
+  } = useQuery(
+    api.authenticated.recipe.getRecentlyViewed.queryOptions(undefined, {
+      enabled: !!session,
+    }),
+  );
+  const clearHistory = useMutation(
+    api.authenticated.recipe.clearViewHistory.mutationOptions({
+      onSuccess: () =>
+        queryClient.invalidateQueries(
+          api.authenticated.recipe.getRecentlyViewed.pathFilter(),
+        ),
+      onError: () => toast.error("Couldn't clear your history. Try again."),
+    }),
+  );
 
   const renderContent = () => {
     if (status === "loading" || isLoading) {

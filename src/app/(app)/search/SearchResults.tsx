@@ -1,11 +1,12 @@
 "use client";
 
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 
 import { RecipeGrid } from "@/components/app";
 import { LoadMoreError } from "@/components/app/LoadMoreError";
 import { useLoadMore } from "@/components/app/useLoadMore";
-import { api, type RouterOutputs } from "@/trpc/react";
+import { type RouterOutputs, useTRPC } from "@/trpc/react";
 
 type SearchPage = RouterOutputs["public"]["recipe"]["searchRecipes"];
 
@@ -20,18 +21,21 @@ export const SearchResults = ({
   pageSize,
   initialPage,
 }: SearchResultsProps) => {
+  const api = useTRPC();
   const {
     data,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
-  } = api.public.recipe.searchRecipes.useInfiniteQuery(
-    { query, limit: pageSize },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-      initialData: { pages: [initialPage], pageParams: [undefined] },
-    },
+  } = useInfiniteQuery(
+    api.public.recipe.searchRecipes.infiniteQueryOptions(
+      { query, limit: pageSize },
+      {
+        getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+        initialData: { pages: [initialPage], pageParams: [null] },
+      },
+    ),
   );
 
   // After a failed page the button below retries, rather than the observer

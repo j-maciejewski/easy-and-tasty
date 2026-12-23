@@ -1,5 +1,5 @@
 import { CommentsTable, PageHeader } from "@/components/dashboard";
-import { HydrateClient, trpc } from "@/trpc/server";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import {
   getCommentsTableInput,
   parseTableState,
@@ -12,8 +12,10 @@ export default async function ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
-  await trpc.authorized.comment.getComments.prefetch(
-    getCommentsTableInput(state),
+  await prefetch(
+    trpc.authorized.comment.getComments.queryOptions(
+      getCommentsTableInput(state),
+    ),
   );
 
   return (

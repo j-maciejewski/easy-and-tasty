@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 type Navigation = {
   label: string;
@@ -83,11 +84,14 @@ const toSavedNavigation = (navigation: NavigationItem[]) =>
   }));
 
 export default function () {
-  const utils = api.useUtils();
-  const { data: savedNavigation, isLoading } =
-    api.authorized.navigation.getNavigation.useQuery();
-  const updateNavigation =
-    api.authorized.navigation.updateNavigation.useMutation();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: savedNavigation, isLoading } = useQuery(
+    api.authorized.navigation.getNavigation.queryOptions(),
+  );
+  const updateNavigation = useMutation(
+    api.authorized.navigation.updateNavigation.mutationOptions(),
+  );
 
   const parsedSavedNavigation = parseNavigation(savedNavigation ?? []);
 
@@ -118,8 +122,8 @@ export default function () {
     try {
       const navigationWithoutIds = toSavedNavigation(navigation);
       await updateNavigation.mutateAsync(navigationWithoutIds);
-      utils.authorized.navigation.getNavigation.setData(
-        undefined,
+      queryClient.setQueryData(
+        api.authorized.navigation.getNavigation.queryKey(),
         navigationWithoutIds.map((item) => ({
           ...item,
           sublinks: item.sublinks ?? [],

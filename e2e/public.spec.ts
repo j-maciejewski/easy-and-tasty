@@ -255,3 +255,31 @@ for (const { path, heading } of [
     ).toBeVisible();
   });
 }
+
+for (const path of ["/all-recipes", "/articles", "/search?q=chicken"]) {
+  test(`${path} can load its first page again`, async ({ page, context }) => {
+    const responses: string[] = [];
+    await page.route(
+      /\/api\/trpc\/public\.\w+\.(getInfinite|searchRecipes)/,
+      async (route) => {
+        const response = await route.fetch();
+        responses.push(await response.text());
+        await route.fulfill({ response });
+      },
+    );
+    await page.clock.install();
+    await page.goto(path);
+    await expect(page.locator("main a[href]").first()).toBeVisible();
+
+    // Coming back online refetches lists older than the query stale time;
+    // repeated because the page only listens once it has hydrated
+    await expect(async () => {
+      await page.clock.fastForward("01:00");
+      await context.setOffline(true);
+      await context.setOffline(false);
+      await expect.poll(() => responses.length, { timeout: 2000 }).not.toBe(0);
+    }).toPass();
+
+    expect(responses.join()).not.toContain("BAD_REQUEST");
+  });
+}

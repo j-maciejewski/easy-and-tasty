@@ -24,24 +24,24 @@ const EmailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .max(MAX_EMAIL_LENGTH, { message: "Please enter a valid email." })
-  .pipe(z.email({ message: "Please enter a valid email." }));
+  .max(MAX_EMAIL_LENGTH, { error: "Please enter a valid email." })
+  .pipe(z.email({ error: "Please enter a valid email." }));
 
 const PasswordSchema = z
   .string()
-  .min(8, { message: "Password must be at least 8 characters long" })
+  .min(8, { error: "Password must be at least 8 characters long" })
   .regex(/[a-zA-Z]/, {
-    message: "Password must contain at least one letter.",
+    error: "Password must contain at least one letter.",
   })
-  .regex(/[0-9]/, { message: "Password must contain at least one number." })
+  .regex(/[0-9]/, { error: "Password must contain at least one number." })
   .regex(/[^a-zA-Z0-9]/, {
-    message: "Password must contain at least one special character.",
+    error: "Password must contain at least one special character.",
   })
   .refine(
     (password) =>
       new TextEncoder().encode(password).length <= MAX_PASSWORD_BYTES,
     {
-      message: `Password is too long. Use at most ${MAX_PASSWORD_BYTES} characters, fewer with accents or emoji.`,
+      error: `Password is too long. Use at most ${MAX_PASSWORD_BYTES} characters, fewer with accents or emoji.`,
     },
   );
 
@@ -49,8 +49,8 @@ export const RegisterFormSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, { message: "Name must be at least 2 characters long." })
-    .max(80, { message: "Name must be at most 80 characters long." }),
+    .min(2, { error: "Name must be at least 2 characters long." })
+    .max(80, { error: "Name must be at most 80 characters long." }),
   email: EmailSchema,
   password: PasswordSchema,
 });

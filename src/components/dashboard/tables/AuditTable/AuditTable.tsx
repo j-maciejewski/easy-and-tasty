@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ScrollText } from "lucide-react";
 import Link from "next/link";
 import { use } from "react";
@@ -10,7 +10,7 @@ import {
   getDashboardRecipePath,
 } from "@/config/paths";
 import { PaginationContext } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   getAuditTableInput,
   useAuditFilters,
@@ -75,6 +75,7 @@ const getEntityLabel = (entityType: string) =>
   ENTITY_TYPES[entityType as keyof typeof ENTITY_TYPES] ?? entityType;
 
 export const AuditTable = () => {
+  const api = useTRPC();
   const { pagination, sort } = use(PaginationContext)!;
   const search = useDebouncedSearchQuery();
   const {
@@ -91,17 +92,21 @@ export const AuditTable = () => {
     isLoading,
     isFetching,
     error,
-  } = api.authorized.audit.getEntries.useQuery(
-    getAuditTableInput({
-      query: search.debouncedQuery,
-      sort,
-      pagination,
-      userId,
-      entityType,
-    }),
-    { placeholderData: keepPreviousData },
+  } = useQuery(
+    api.authorized.audit.getEntries.queryOptions(
+      getAuditTableInput({
+        query: search.debouncedQuery,
+        sort,
+        pagination,
+        userId,
+        entityType,
+      }),
+      { placeholderData: keepPreviousData },
+    ),
   );
-  const { data: users } = api.authorized.audit.getUsers.useQuery();
+  const { data: users } = useQuery(
+    api.authorized.audit.getUsers.queryOptions(),
+  );
   const replaceSearchParams = useReplaceSearchParams();
 
   useSyncTotalItems(entries?.pagination?.hitsCount, { trigger: entries });

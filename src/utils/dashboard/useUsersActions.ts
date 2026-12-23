@@ -1,4 +1,6 @@
-import { api } from "@/trpc/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { useTRPC } from "@/trpc/react";
 
 import { runAction } from "./runAction";
 
@@ -8,24 +10,41 @@ type ActionUser = { id: string; name: string | null };
 const getDisplayName = (name: string | null | undefined) => name || "User";
 
 export const useUsersActions = () => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
 
-  const setUserRole = api.authorized.user.setUserRole.useMutation();
-  const deleteUser = api.authorized.user.deleteUser.useMutation();
-  const resendVerification =
-    api.authorized.user.resendVerification.useMutation();
-  const deleteStaleUnverified =
-    api.authorized.user.deleteStaleUnverified.useMutation();
+  const setUserRole = useMutation(
+    api.authorized.user.setUserRole.mutationOptions(),
+  );
+  const deleteUser = useMutation(
+    api.authorized.user.deleteUser.mutationOptions(),
+  );
+  const resendVerification = useMutation(
+    api.authorized.user.resendVerification.mutationOptions(),
+  );
+  const deleteStaleUnverified = useMutation(
+    api.authorized.user.deleteStaleUnverified.mutationOptions(),
+  );
 
   const invalidateAfterDelete = () =>
     Promise.all([
-      utils.authorized.user.getUsers.invalidate(),
-      utils.authorized.comment.getComments.invalidate(),
-      utils.authorized.recipe.getSummaryStats.invalidate(),
-      utils.authorized.recipe.getRecipes.invalidate(),
-      utils.authorized.article.getSummaryStats.invalidate(),
+      queryClient.invalidateQueries(api.authorized.user.getUsers.pathFilter()),
+      queryClient.invalidateQueries(
+        api.authorized.comment.getComments.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getSummaryStats.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getRecipes.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.article.getSummaryStats.pathFilter(),
+      ),
     ]);
-  const sendEmail = api.authorized.user.sendEmail.useMutation();
+  const sendEmail = useMutation(
+    api.authorized.user.sendEmail.mutationOptions(),
+  );
 
   const handleSetUserRole = (
     user: ActionUser,
@@ -35,7 +54,9 @@ export const useUsersActions = () => {
     runAction(
       async () => {
         await setUserRole.mutateAsync({ id: user.id, role });
-        await utils.authorized.user.getUsers.invalidate();
+        await queryClient.invalidateQueries(
+          api.authorized.user.getUsers.pathFilter(),
+        );
       },
       `${getDisplayName(user.name)} is now ${role === "editor" ? "an editor" : "a viewer"}.`,
       "There was an error while changing the user's role.",

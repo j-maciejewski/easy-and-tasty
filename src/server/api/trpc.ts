@@ -1,7 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import { getServerSession, type Session } from "next-auth";
 import superjson from "superjson";
-import { ZodError } from "zod";
 
 import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
@@ -40,21 +39,11 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
       return {
         ...shape,
         message: "Something went wrong. Please try again later.",
-        data: {
-          ...data,
-          zodError: null,
-        },
+        data,
       };
     }
 
-    return {
-      ...shape,
-      data: {
-        ...shape.data,
-        zodError:
-          error.cause instanceof ZodError ? error.cause.flatten() : null,
-      },
-    };
+    return shape;
   },
 });
 

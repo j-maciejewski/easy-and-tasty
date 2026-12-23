@@ -1,12 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, History, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog, VisuallyHidden } from "radix-ui";
 import {
-  type FormEvent,
   type ReactNode,
+  type SubmitEvent,
   useEffect,
   useRef,
   useState,
@@ -15,7 +16,7 @@ import {
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSearchTracking } from "@/hooks";
-import { api, TRPCReactProvider } from "@/trpc/react";
+import { TRPCReactProvider, useTRPC } from "@/trpc/react";
 import {
   getSearchPath,
   MIN_SEARCH_LENGTH,
@@ -70,8 +71,13 @@ interface CloseProps {
 }
 
 const BrowseChips = ({ handleClose }: CloseProps) => {
-  const { data: categories } = api.public.category.getCategories.useQuery();
-  const { data: cuisines } = api.public.cuisine.getCuisines.useQuery();
+  const api = useTRPC();
+  const { data: categories } = useQuery(
+    api.public.category.getCategories.queryOptions(),
+  );
+  const { data: cuisines } = useQuery(
+    api.public.cuisine.getCuisines.queryOptions(),
+  );
 
   const rows = [
     { title: "Categories", basePath: Path.CATEGORIES, items: categories },
@@ -120,6 +126,7 @@ const ResultSkeleton = () => (
 );
 
 const SearchPanel = ({ handleClose }: CloseProps) => {
+  const api = useTRPC();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -139,10 +146,11 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, error, isFetching } =
-    api.public.recipe.getRecipesByQuery.useQuery(trimmedDebounced, {
+  const { data, error, isFetching } = useQuery(
+    api.public.recipe.getRecipesByQuery.queryOptions(trimmedDebounced, {
       enabled: trimmedDebounced.length >= MIN_SEARCH_LENGTH,
-    });
+    }),
+  );
 
   useSearchTracking(trimmedDebounced, data?.length);
 
@@ -173,7 +181,7 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
     handleClose();
   };
 
-  const handleSubmit = (evt: FormEvent) => {
+  const handleSubmit = (evt: SubmitEvent) => {
     evt.preventDefault();
     if (!isSearchable) return;
     openResultsPage();

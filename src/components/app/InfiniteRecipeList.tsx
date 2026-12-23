@@ -1,10 +1,10 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
-import { api, type RouterOutputs } from "@/trpc/react";
+import { type RouterOutputs, useTRPC } from "@/trpc/react";
 
 import { LoadMoreError } from "./LoadMoreError";
 import { RecipeGrid } from "./RecipeGrid";
@@ -23,6 +23,7 @@ type InfiniteRecipeListProps = (
 };
 
 export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
+  const api = useTRPC();
   const searchParams = useSearchParams();
   const sortBy: RecipeSortBy =
     searchParams.get("sortBy") === "title" ? "title" : "createdAt";
@@ -31,7 +32,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     getNextPageParam: (lastPage: RecipesPage) =>
       lastPage.nextCursor ?? undefined,
     initialData: initialPage
-      ? { pages: [initialPage], pageParams: [undefined] }
+      ? { pages: [initialPage], pageParams: [null] }
       : undefined,
     placeholderData: keepPreviousData,
   };
@@ -46,15 +47,19 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     fetchNextPage,
     hasNextPage,
   } = props.type === "all"
-    ? api.public.recipe.getInfiniteAllRecipes.useInfiniteQuery(
-        { sortBy },
-        queryOptions,
+    ? useInfiniteQuery(
+        api.public.recipe.getInfiniteAllRecipes.infiniteQueryOptions(
+          { sortBy },
+          queryOptions,
+        ),
       )
-    : api.public.recipe[
-        props.type === "category"
-          ? "getInfiniteRecipesByCategory"
-          : "getInfiniteRecipesByCuisine"
-      ].useInfiniteQuery({ slug: props.slug, sortBy }, queryOptions);
+    : useInfiniteQuery(
+        api.public.recipe[
+          props.type === "category"
+            ? "getInfiniteRecipesByCategory"
+            : "getInfiniteRecipesByCuisine"
+        ].infiniteQueryOptions({ slug: props.slug, sortBy }, queryOptions),
+      );
 
   const loadMoreRef = useLoadMore(
     fetchNextPage,

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, use, useEffect, useState } from "react";
 
 import { THEME_SCRIPT, THEME_STORAGE_KEY } from "./themeScript";
 
@@ -79,7 +79,7 @@ export function ThemeScript() {
 }
 
 export function useTheme() {
-  const context = useContext(ThemeContext);
+  const context = use(ThemeContext);
 
   if (!context) {
     throw new Error("useTheme must be used within ThemeProvider");

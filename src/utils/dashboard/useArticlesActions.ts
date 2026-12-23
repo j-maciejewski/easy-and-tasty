@@ -1,12 +1,14 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
 
 import type { pageFormSchema } from "@/constants";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { createPublishableActions } from "./createPublishableActions";
 
 export const useArticlesActions = () => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
   const { article } = api.authorized;
 
   type FormValues = z.infer<typeof pageFormSchema>;
@@ -18,22 +20,37 @@ export const useArticlesActions = () => {
     noun: "article",
     plural: "articles",
     mutations: {
-      add: article.addArticle.useMutation().mutateAsync,
-      edit: article.editArticle.useMutation().mutateAsync,
-      remove: article.deleteArticle.useMutation().mutateAsync,
-      publish: article.publishArticle.useMutation().mutateAsync,
-      unpublish: article.unpublishArticle.useMutation().mutateAsync,
-      bulkSetPublished: article.bulkSetPublished.useMutation().mutateAsync,
-      bulkDelete: article.bulkDelete.useMutation().mutateAsync,
+      add: useMutation(article.addArticle.mutationOptions()).mutateAsync,
+      edit: useMutation(article.editArticle.mutationOptions()).mutateAsync,
+      remove: useMutation(article.deleteArticle.mutationOptions()).mutateAsync,
+      publish: useMutation(article.publishArticle.mutationOptions())
+        .mutateAsync,
+      unpublish: useMutation(article.unpublishArticle.mutationOptions())
+        .mutateAsync,
+      bulkSetPublished: useMutation(article.bulkSetPublished.mutationOptions())
+        .mutateAsync,
+      bulkDelete: useMutation(article.bulkDelete.mutationOptions()).mutateAsync,
     },
     refresh: () =>
       Promise.all([
-        utils.authorized.article.getArticles.invalidate(),
-        utils.authorized.article.getArticleById.invalidate(),
-        utils.authorized.media.getMedia.invalidate(),
-        utils.authorized.article.getSummaryStats.invalidate(),
-        utils.public.article.getArticle.invalidate(),
-        utils.public.article.getArticlesSlugs.invalidate(),
+        queryClient.invalidateQueries(
+          api.authorized.article.getArticles.pathFilter(),
+        ),
+        queryClient.invalidateQueries(
+          api.authorized.article.getArticleById.pathFilter(),
+        ),
+        queryClient.invalidateQueries(
+          api.authorized.media.getMedia.pathFilter(),
+        ),
+        queryClient.invalidateQueries(
+          api.authorized.article.getSummaryStats.pathFilter(),
+        ),
+        queryClient.invalidateQueries(
+          api.public.article.getArticle.pathFilter(),
+        ),
+        queryClient.invalidateQueries(
+          api.public.article.getArticlesSlugs.pathFilter(),
+        ),
       ]),
   });
 

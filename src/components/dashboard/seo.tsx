@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import Image from "next/image";
 import { type ReactNode, useState } from "react";
@@ -26,7 +27,7 @@ import {
   TabsTrigger,
 } from "@/components/ui";
 import type { seo, staticPageTypeEnum } from "@/server/db/schema";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 type PageType = (typeof staticPageTypeEnum.enumValues)[number];
 
@@ -122,8 +123,10 @@ const SeoSection = ({
 };
 
 export const SeoContent = () => {
-  const { data: seoConfig, isLoading } =
-    api.authorized.seo.getSeoConfig.useQuery();
+  const api = useTRPC();
+  const { data: seoConfig, isLoading } = useQuery(
+    api.authorized.seo.getSeoConfig.queryOptions(),
+  );
 
   return (
     <>

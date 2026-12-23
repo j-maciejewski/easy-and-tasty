@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { redirect, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Resolver, useForm } from "react-hook-form";
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui";
 import { getDashboardRecipePath, Path } from "@/config/paths";
 import { recipeFormSchema } from "@/constants";
-import { api, type RouterOutputs } from "@/trpc/react";
+import { type RouterOutputs, useTRPC } from "@/trpc/react";
 import { slugify } from "@/utils";
 import { useRecipesActions } from "@/utils/dashboard";
 
@@ -54,14 +55,14 @@ export namespace RecipeForm {
 }
 
 export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
+  const api = useTRPC();
   const isEditMode = recipeId !== undefined;
   const { handleCreateRecipe, handleUpdateRecipe } = useRecipesActions();
 
-  const { data, isLoading } = api.authorized.recipe.getRecipe.useQuery(
-    recipeId!,
-    {
+  const { data, isLoading } = useQuery(
+    api.authorized.recipe.getRecipe.queryOptions(recipeId!, {
       enabled: isEditMode,
-    },
+    }),
   );
 
   const searchParams = useSearchParams();
@@ -71,16 +72,18 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
   const isDuplicate = duplicateId !== undefined;
   const [isPrefilled, setIsPrefilled] = useState(false);
 
-  const { data: source, isLoading: sourceLoading } =
-    api.authorized.recipe.getRecipe.useQuery(duplicateId!, {
+  const { data: source, isLoading: sourceLoading } = useQuery(
+    api.authorized.recipe.getRecipe.queryOptions(duplicateId!, {
       enabled: isDuplicate,
-    });
+    }),
+  );
   const copyTitle = source ? `${source.title} (copy)` : "";
-  const { data: similarRecipes, error: similarRecipesError } =
-    api.authorized.recipe.getRecipes.useQuery(
+  const { data: similarRecipes, error: similarRecipesError } = useQuery(
+    api.authorized.recipe.getRecipes.queryOptions(
       { title: copyTitle, limit: 100 },
       { enabled: !!source },
-    );
+    ),
+  );
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeFormSchema) as Resolver<RecipeFormValues>,

@@ -1,14 +1,19 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+
 import { getDashboardArticleStatsPath } from "@/config/paths";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { ActivityList, TopContentList } from "./ContentLists";
 import { SummarySection } from "./SummarySection";
 import { SummarySkeleton } from "./SummarySkeleton";
 
 export const ArticlesSummary = () => {
-  const { data, error } = api.authorized.article.getSummaryStats.useQuery();
+  const api = useTRPC();
+  const { data, error } = useQuery(
+    api.authorized.article.getSummaryStats.queryOptions(),
+  );
 
   if (error) {
     return <p className="text-destructive text-sm">{error.message}</p>;

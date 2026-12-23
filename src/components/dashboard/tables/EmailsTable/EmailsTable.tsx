@@ -1,12 +1,12 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { use } from "react";
 
 import { Badge } from "@/components/ui";
 import { PaginationContext } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   EMAIL_STATUSES,
   EMAIL_TYPES,
@@ -35,6 +35,7 @@ const toOptions = <T extends string>(values: readonly T[]) =>
   values.map((value) => ({ value, label: value }));
 
 export const EmailsTable = () => {
+  const api = useTRPC();
   const { pagination, sort } = use(PaginationContext)!;
   const search = useDebouncedSearchQuery();
   const {
@@ -51,15 +52,17 @@ export const EmailsTable = () => {
     isLoading,
     isFetching,
     error,
-  } = api.authorized.email.getEmails.useQuery(
-    getEmailsTableInput({
-      query: search.debouncedQuery,
-      sort,
-      pagination,
-      emailType,
-      emailStatus,
-    }),
-    { placeholderData: keepPreviousData },
+  } = useQuery(
+    api.authorized.email.getEmails.queryOptions(
+      getEmailsTableInput({
+        query: search.debouncedQuery,
+        sort,
+        pagination,
+        emailType,
+        emailStatus,
+      }),
+      { placeholderData: keepPreviousData },
+    ),
   );
 
   useSyncTotalItems(emails?.pagination?.hitsCount, { trigger: emails });

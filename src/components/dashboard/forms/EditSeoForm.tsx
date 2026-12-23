@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import type { z } from "zod";
 import { useDialogDirty } from "@/components/dashboard/modals";
 import { Button, Form } from "@/components/ui";
 import { seoFormSchema } from "@/constants";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { ImageField, TextField } from "./shared/fields";
 
@@ -22,13 +23,18 @@ export namespace EditSeoForm {
 }
 
 export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
-  const utils = api.useUtils();
-  const updateSeoConfig = api.authorized.seo.updateSeoConfig.useMutation();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
+  const updateSeoConfig = useMutation(
+    api.authorized.seo.updateSeoConfig.mutationOptions(),
+  );
 
   async function handleSubmit(values: z.infer<typeof seoFormSchema>) {
     try {
       await updateSeoConfig.mutateAsync({ ...values, pageType });
-      await utils.authorized.seo.getSeoConfig.invalidate();
+      await queryClient.invalidateQueries(
+        api.authorized.seo.getSeoConfig.pathFilter(),
+      );
 
       toast.success("Config was modified.");
 

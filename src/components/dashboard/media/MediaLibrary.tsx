@@ -1,6 +1,11 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ImageOff, Trash2 } from "lucide-react";
 import { use, useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui";
 import { PaginationContext } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   type MediaFilter,
   useDebouncedSearchQuery,
@@ -48,6 +53,7 @@ const filterLabels: Record<MediaFilter, string> = {
 };
 
 export const MediaLibrary = () => {
+  const api = useTRPC();
   const { query, setQuery, debouncedQuery, clearQuery } =
     useDebouncedSearchQuery();
   const { filter, setFilter, clearFilter } = useMediaFilter();
@@ -67,17 +73,21 @@ export const MediaLibrary = () => {
   const selectedKeys = new Set(selectedKeyList);
   const [deleteAction, setDeleteAction] = useState<DeleteAction | null>(null);
 
-  const utils = api.useUtils();
-  const { data, isLoading, error } = api.authorized.media.getMedia.useQuery(
-    {
-      page: pagination.currentPage,
-      limit: pagination.itemsPerPage,
-      filter,
-      query: debouncedQuery || undefined,
-    },
-    { placeholderData: keepPreviousData },
+  const queryClient = useQueryClient();
+  const { data, isLoading, error } = useQuery(
+    api.authorized.media.getMedia.queryOptions(
+      {
+        page: pagination.currentPage,
+        limit: pagination.itemsPerPage,
+        filter,
+        query: debouncedQuery || undefined,
+      },
+      { placeholderData: keepPreviousData },
+    ),
   );
-  const deleteMedia = api.authorized.media.deleteMedia.useMutation();
+  const deleteMedia = useMutation(
+    api.authorized.media.deleteMedia.mutationOptions(),
+  );
 
   const items = data?.items ?? [];
   const activeItem = items.find(({ key }) => key === activeKey) ?? null;
@@ -118,7 +128,9 @@ export const MediaLibrary = () => {
           setSelectedKeys(selectedKeyList.filter((k) => k !== action.item.key));
       } else clearSelection();
 
-      await utils.authorized.media.getMedia.invalidate();
+      await queryClient.invalidateQueries(
+        api.authorized.media.getMedia.pathFilter(),
+      );
 
       if (deleted)
         toast.success(

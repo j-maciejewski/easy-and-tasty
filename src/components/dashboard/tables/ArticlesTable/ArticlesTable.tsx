@@ -1,13 +1,13 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import {
   getDashboardArticlePath,
   getDashboardArticleStatsPath,
 } from "@/config/paths";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   getArticlesTableInput,
   useArticlesActions,
@@ -24,6 +24,7 @@ import {
 } from "../shared";
 
 export const ArticlesTable = () => {
+  const api = useTRPC();
   const table = usePublishableTable();
   const { search, status, sort, pagination } = table;
 
@@ -32,14 +33,16 @@ export const ArticlesTable = () => {
     isLoading,
     isFetching,
     error,
-  } = api.authorized.article.getArticles.useQuery(
-    getArticlesTableInput({
-      query: search.debouncedQuery,
-      sort,
-      pagination,
-      status,
-    }),
-    { placeholderData: keepPreviousData },
+  } = useQuery(
+    api.authorized.article.getArticles.queryOptions(
+      getArticlesTableInput({
+        query: search.debouncedQuery,
+        sort,
+        pagination,
+        status,
+      }),
+      { placeholderData: keepPreviousData },
+    ),
   );
   useSyncTotalItems(articles?.pagination.hitsCount, { trigger: articles });
 
