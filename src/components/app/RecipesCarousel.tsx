@@ -1,130 +1,106 @@
 "use client";
 
-import Autoplay from "embla-carousel-autoplay";
-import { Pause, Play } from "lucide-react";
-import { useState } from "react";
+import { Pause } from "lucide-react";
+import {
+  lazy,
+  Suspense,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   RecipeCardFull,
   type RecipeCardProps,
 } from "@/components/app/RecipeCards";
-import {
-  Carousel,
-  type CarouselApi,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui";
 import { cn } from "@/lib/utils";
 
-const autoplay = () =>
-  Autoplay({
-    delay: 6000,
-    stopOnInteraction: false,
-    stopOnMouseEnter: true,
-    breakpoints: { "(prefers-reduced-motion: reduce)": { active: false } },
-  });
+const EmblaCarousel = lazy(() =>
+  import("./EmblaRecipesCarousel").then((m) => ({
+    default: m.EmblaRecipesCarousel,
+  })),
+);
 
-export const RecipesCarousel = ({
-  recipes,
-  priority = false,
-}: {
+type Props = {
   recipes: RecipeCardProps["recipe"][];
   /** Load the first slide's image eagerly at high priority */
   priority?: boolean;
+};
+
+/**
+ * Below the fold, shows a native scrollable row with the carousel's exact
+ * layout and swaps in embla when the row nears the viewport.
+ */
+export const RecipesCarousel = (props: Props) => {
+  const [load, setLoad] = useState(props.priority);
+  // A transition keeps the row on screen until the chunk has loaded
+  const onNear = () => startTransition(() => setLoad(true));
+
+  const row = <ScrollableRow recipes={props.recipes} onNear={onNear} />;
+  return (
+    <Suspense fallback={row}>
+      {load ? <EmblaCarousel {...props} /> : row}
+    </Suspense>
+  );
+};
+
+const ScrollableRow = ({
+  recipes,
+  onNear,
+}: {
+  recipes: Props["recipes"];
+  onNear: () => void;
 }) => {
-  const [api, setApi] = useState<CarouselApi>();
-  const [selected, setSelected] = useState(0);
-  const [plugins] = useState(() => [autoplay()]);
-  const [paused, setPaused] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-  const onApi = (api: CarouselApi) => {
-    setApi(api);
-    api?.on("select", () => {
-      setSelected(api.selectedScrollSnap());
-      // The slide left behind turns inert, which would drop focus out of the
-      // carousel and stop the arrow keys from working
-      const track = api.containerNode();
-      if (track.contains(document.activeElement)) {
-        track.tabIndex = -1;
-        track.focus({ preventScroll: true });
-      }
-    });
-  };
-
-  // Neighbouring slides sit inside an overflow-hidden track, so lazy images
-  // would only start loading mid-transition and pop in.
-  const isNear = (index: number) => {
-    const distance = Math.abs(index - selected);
-    return Math.min(distance, recipes.length - distance) <= 1;
-  };
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        onNear();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [onNear]);
 
   return (
-    <div className="space-y-4">
-      <Carousel
+    <div ref={ref} className="space-y-4">
+      <div
         className="overflow-hidden rounded-3xl"
-        opts={{
-          duration: 30,
-          loop: true,
-          breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
-        }}
-        // Removed rather than stopped while paused: the plugin restarts itself
-        // on mouse leave, focus out and pointer up
-        plugins={paused ? [] : plugins}
-        setApi={onApi}
+        role="region"
+        aria-roledescription="carousel"
       >
-        <CarouselContent className="outline-none">
-          {recipes.map((recipe, index) => (
-            <CarouselItem
+        <div className="flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto">
+          {recipes.map((recipe) => (
+            <div
               key={recipe.id}
-              className="md:py-1"
-              inert={index !== selected}
+              role="group"
+              aria-roledescription="slide"
+              className="w-full shrink-0 snap-start md:py-1"
             >
-              <RecipeCardFull
-                recipe={recipe}
-                priority={priority && index === 0}
-                loading={api && isNear(index) ? "eager" : "lazy"}
-              />
-            </CarouselItem>
+              <RecipeCardFull recipe={recipe} loading="lazy" />
+            </div>
           ))}
-        </CarouselContent>
-        <CarouselPrevious className="left-4 max-md:hidden" />
-        <CarouselNext className="right-4 max-md:hidden" />
-      </Carousel>
+        </div>
+      </div>
       {recipes.length > 1 && (
-        <div className="flex items-center justify-center">
-          <button
-            type="button"
-            aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-            onClick={() => setPaused(!paused)}
-            className="text-foreground/70 hover:text-foreground p-2 motion-reduce:hidden"
-          >
-            {paused ? (
-              <Play className="size-4" aria-hidden />
-            ) : (
-              <Pause className="size-4" aria-hidden />
-            )}
-          </button>
+        // Holds the slideshow controls' space so they don't shift the page in
+        <div aria-hidden className="flex items-center justify-center">
+          <Pause className="text-foreground/70 m-2 size-4 motion-reduce:hidden" />
           {recipes.map((recipe, index) => (
-            <button
-              key={recipe.id}
-              type="button"
-              aria-label={`Go to slide ${index + 1}`}
-              aria-current={index === selected}
-              onClick={() => {
-                api?.scrollTo(index);
-                api?.plugins().autoplay?.reset();
-              }}
-              className="group p-2"
-            >
+            <span key={recipe.id} className="p-2">
               <span
                 className={cn(
-                  "bg-foreground/20 group-hover:bg-foreground/40 block h-2 w-2 rounded-full transition-[width,background-color] duration-300",
-                  index === selected && "bg-foreground/70 w-6",
+                  "bg-foreground/20 block h-2 w-2 rounded-full",
+                  index === 0 && "bg-foreground/70 w-6",
                 )}
               />
-            </button>
+            </span>
           ))}
         </div>
       )}
