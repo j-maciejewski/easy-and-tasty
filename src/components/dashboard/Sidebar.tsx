@@ -41,6 +41,7 @@ import {
 import { Path } from "@/config/paths";
 import { isAdmin } from "@/lib/roles";
 
+import { BrokenContentCount } from "./BrokenContentCount";
 import { LinkSpinner } from "./LinkSpinner";
 import { NavUser } from "./NavUser";
 
@@ -50,6 +51,7 @@ interface SidebarItem {
   icon: FC;
   exact?: boolean;
   adminOnly?: boolean;
+  Count?: FC;
 }
 
 const groups: { label: string; items: SidebarItem[] }[] = [
@@ -72,6 +74,7 @@ const groups: { label: string; items: SidebarItem[] }[] = [
         label: "Broken content",
         url: Path.DASHBOARD_BROKEN_CONTENT,
         icon: TriangleAlert,
+        Count: BrokenContentCount,
       },
     ],
   },
@@ -177,7 +180,10 @@ export const Sidebar = () => {
                         <Link href={item.url}>
                           <item.icon />
                           <span>{item.label}</span>
-                          <LinkSpinner className="ml-auto" />
+                          <div className="ml-auto flex items-center gap-1">
+                            <LinkSpinner />
+                            {item.Count && <item.Count />}
+                          </div>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
