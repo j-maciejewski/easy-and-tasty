@@ -16,13 +16,14 @@ Not required:
 ### Skips
 The required checks still pass when their job is skipped:
 - CI and E2E skip PRs that only touch docs (`docs/`, `.claude/`, `.github/screenshots/`, `*.md`).
-- Lighthouse skips PRs that only touch tests, docs, other workflows or the dashboard (`src/app/(dashboard)`, `src/components/dashboard`, `src/utils/dashboard`).
+- Lighthouse skips PRs that only touch tests (including the Playwright configs), docs, `.github/` (except its own workflow) or the dashboard (`src/app/(dashboard)`, `src/components/dashboard`, `src/utils/dashboard`).
 
 ## e2e tiers
-- Untagged tests are basic (read-only smoke). Tests that write data, need the service worker or are slow go in `test.describe(..., { tag: "@advanced" })`.
+- Untagged tests are basic (smoke tests; only `dashboard.spec.ts` writes, one new recipe per run). Other tests that write data, need the service worker or are slow go in `test.describe(..., { tag: "@advanced" })`.
 - CI picks the tier from the changed paths (`e2e.yml`): DB, server, caching, auth, dashboard, config or dependency changes run the full suite. The `e2e:full` PR label forces it.
 - Locally: `bun run test:e2e:basic` for small changes, `bun run test:e2e` for the full suite, after `bun run build` and against the local Docker DB.
 - Advanced tests must stay re-runnable and parallel-safe: unique names per run, and never modify seeded rows other specs read.
+- The suite starts the app on port 3100; set `E2E_PORT` to change it.
 - Repeated local runs can hit the login rate limit (30 per IP per 15 min): clear the `easy-and-tasty_rate_limit` table.
 
 ## After merge
@@ -30,7 +31,16 @@ The required checks still pass when their job is skipped:
 - Functions run in Frankfurt (`regions` in `vercel.json`), next to the Neon database. Opening a connection takes several round trips, so a distant region adds about a second to every uncached request. If the database moves, move this too.
 - **Deployment smoke** (`deployment-smoke.yml`) runs `e2e/preview/` (read-only, data-agnostic, real DB) against each deployment. Locally: `PREVIEW_URL=https://easy-and-tasty.vercel.app bunx playwright test -c playwright.preview.config.ts`.
 - **Vercel env** (`vercel-env.yml`, daily) checks that every variable `src/env.js` requires exists on both Production and Preview; a missing one fails every Preview build.
+- Deployment smoke needs the `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret and Vercel env needs `VERCEL_TOKEN`. Without them the jobs pass with a warning and check nothing.
 - **Warm images** (`warm-images.yml`, daily) requests every photo in the sizes screens use, because Vercel takes about 2 s to resize one for the first visitor. Run it by hand after publishing a lot of content. The Hobby plan allows 5,000 resizes a month (photos × widths, repeated every 30 days); past that, new photos fail to load, so keep `deviceSizes` in `next.config.js` short.
+
+## Scheduled jobs
+Vercel Cron calls these (`crons` in `vercel.json`, times in UTC) with `CRON_SECRET`:
+
+| Job | When | What it does |
+| --- | --- | --- |
+| `/api/cron/anonymize-events` | daily, 03:00 | Refreshes the view stats behind "most viewed", "trending" and "People also viewed". Deletes search and engaged-read events older than 90 days and anonymizes the rest. Deletes expired tokens and rate limits, and email log rows older than 30 days |
+| `/api/cron/newsletter-digest` | Thursday, 08:00 and 10:00 | Sends the weekly digest; the second run finishes a send that ran out of time |
 
 ## Production migrations
 Production deploys apply pending migrations before `next build` (`vercel.json` `buildCommand` → `bun db:migrate:prod`, `scripts/db/migrate-prod.ts`):

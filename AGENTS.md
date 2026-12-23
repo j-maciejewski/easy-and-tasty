@@ -31,6 +31,7 @@ Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Com
 ## Conventions
 - Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports; `export *` is a lint error because it bloats bundles.
 - Public pages: heavy or signed-in-only UI loads on intent, as in `CookModeButton.tsx`.
+- Client data: `useTRPC()` from `@/trpc/react`, then TanStack Query with `queryOptions()` / `mutationOptions()`. Dashboard pages load it with `prefetch` + `HydrateClient` from `@/trpc/server`.
 - Server inputs reuse the form schemas; limits match column sizes. Wrap writes to unique columns in `withUniqueConflict` so clashes return `CONFLICT`.
 - Dates rendered on both server and client need an explicit `timeZone`.
 - A new top-level route goes in `RESERVED_SLUGS`.
