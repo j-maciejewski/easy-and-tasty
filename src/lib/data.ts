@@ -158,7 +158,11 @@ export async function getCuisines() {
 
 export async function getAlsoViewedRecipes(recipeId: number, slug: string) {
   "use cache: remote";
-  tagged(CACHE_TAGS.suggestedRecipes, CACHE_TAGS.recipe(slug));
+  tagged(
+    CACHE_TAGS.suggestedRecipes,
+    CACHE_TAGS.viewStats,
+    CACHE_TAGS.recipe(slug),
+  );
   return api.public.recipe.getAlsoViewed(recipeId);
 }
 
@@ -203,6 +207,9 @@ export async function getRecipesForSection(
 ) {
   "use cache: remote";
   tagged(recipes);
+  if (input.mode === "most_viewed" || input.mode === "trending") {
+    cacheTag(CACHE_TAGS.viewStats);
+  }
   return api.public.recipe.getRecipesForSection(input);
 }
 
