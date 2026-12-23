@@ -213,7 +213,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     const comment = unique("E2E comment");
     const viewer = await viewerPage(browser);
 
-    await viewer.goto("/recipe/gyoza");
+    await viewer.goto("/recipe/gyoza#comments");
     await viewer.getByRole("textbox", { name: "Add a comment" }).fill(comment);
     await viewer.getByRole("button", { name: "Post comment" }).click();
     await expect(viewer.getByText(comment)).toBeVisible();

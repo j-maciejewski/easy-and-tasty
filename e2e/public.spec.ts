@@ -70,6 +70,29 @@ test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
   );
 });
 
+test("recipe page loads sharing on click and comments near the viewport", async ({
+  page,
+}) => {
+  await page.goto("/recipe/pad-thai");
+
+  await expect(page.getByText("Cooked it? Rate it")).toHaveCount(0);
+  await page.goto("/recipe/pad-thai#comments");
+  await expect(page.getByText("Cooked it? Rate it")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /^Comments/, level: 3 }),
+  ).toBeVisible();
+
+  const share = page.getByRole("button", { name: "Share recipe" });
+  await share.click();
+  const dialog = page.getByRole("dialog", { name: "Share recipe" });
+  await expect(
+    dialog.getByRole("textbox", { name: "Link to share" }),
+  ).toHaveValue(/\/recipe\/pad-thai$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(share).toBeFocused();
+});
+
 test("header search finds recipes and opens one", async ({ page }) => {
   await page.goto("/");
 
