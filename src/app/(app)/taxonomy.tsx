@@ -28,7 +28,7 @@ type RecipeListingProps = {
   title: string;
   description: string;
   recipesCount: number;
-  list: ListProps & { initialPages: NonNullable<ListProps["initialPages"]> };
+  list: ListProps & { initialPage: NonNullable<ListProps["initialPage"]> };
 };
 
 export const RecipeListing = ({
@@ -53,11 +53,7 @@ export const RecipeListing = ({
         <p className="text-muted-foreground mb-6 text-sm">
           {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
         </p>
-        <Suspense
-          fallback={
-            <RecipeGrid recipes={list.initialPages.createdAt.recipes} />
-          }
-        >
+        <Suspense fallback={<RecipeGrid recipes={list.initialPage.recipes} />}>
           <TRPCReactProvider>
             <InfiniteRecipeList {...list} />
           </TRPCReactProvider>
@@ -118,11 +114,10 @@ export const TaxonomyRecipesPage = async ({
   const { type, label, getOne, getCount, getFirstPage } = TAXONOMIES[taxonomy];
   const slug = (await params).slug;
 
-  const [item, recipesCount, newestPage, alphabeticalPage] = await Promise.all([
+  const [item, recipesCount, initialPage] = await Promise.all([
     getOne(slug),
     getCount(slug),
-    getFirstPage(slug, "createdAt"),
-    getFirstPage(slug, "title"),
+    getFirstPage(slug),
   ]);
 
   if (!item) notFound();
@@ -139,7 +134,7 @@ export const TaxonomyRecipesPage = async ({
       list={{
         type,
         slug,
-        initialPages: { createdAt: newestPage, title: alphabeticalPage },
+        initialPage,
       }}
     />
   );

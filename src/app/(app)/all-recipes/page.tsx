@@ -10,10 +10,9 @@ export const generateMetadata = () =>
   getSeoMetadata("recipes", "All recipes", "/all-recipes");
 
 export default async function () {
-  const [recipesCount, newestPage, alphabeticalPage] = await Promise.all([
+  const [recipesCount, initialPage] = await Promise.all([
     getTotalRecipesCount(),
-    getFirstAllRecipesPage("createdAt"),
-    getFirstAllRecipesPage("title"),
+    getFirstAllRecipesPage(),
   ]);
 
   return (
@@ -26,7 +25,7 @@ export default async function () {
       recipesCount={recipesCount}
       list={{
         type: "all",
-        initialPages: { createdAt: newestPage, title: alphabeticalPage },
+        initialPage,
       }}
     />
   );
