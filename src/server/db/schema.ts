@@ -8,6 +8,7 @@ import {
   json,
   jsonb,
   pgEnum,
+  pgMaterializedView,
   pgTableCreator,
   primaryKey,
   serial,
@@ -301,6 +302,58 @@ export const events = createTable(
       ),
   ],
 );
+
+const recipeViews = sql`${events} WHERE ${events.type} = 'view' AND ${events.entityType} = 'recipe' AND ${events.entityId} IS NOT NULL`;
+
+// Materialized views refreshed by the daily events cron, so home sections and
+// "also viewed" don't aggregate the ever-growing events table on every render.
+// Their unique indexes (needed for REFRESH ... CONCURRENTLY) live in a custom
+// migration, since drizzle can't declare indexes on views.
+export const recipeViewStats = pgMaterializedView(
+  "easy-and-tasty_recipe_view_stats",
+  {
+    recipeId: integer("recipe_id").notNull(),
+    views: integer("views").notNull(),
+    recentViews: integer("recent_views").notNull(),
+  },
+).as(sql`
+  SELECT ${events.entityId} AS recipe_id,
+    CAST(COUNT(*) AS int) AS views,
+    CAST(COUNT(*) FILTER (WHERE ${events.createdAt} >= now() - interval '7 days') AS int) AS recent_views
+  FROM ${recipeViews}
+  GROUP BY ${events.entityId}
+`);
+
+// Recipes opened by the same visitors (same day, or same account) as each
+// recipe in the last 90 days. Visitor hashes rotate daily and identities are
+// removed after 90 days, so matching on either is bounded in time.
+export const recipeCoViews = pgMaterializedView(
+  "easy-and-tasty_recipe_co_views",
+  {
+    recipeId: integer("recipe_id").notNull(),
+    otherRecipeId: integer("other_recipe_id").notNull(),
+    viewers: integer("viewers").notNull(),
+  },
+).as(sql`
+  WITH viewer AS (
+    SELECT DISTINCT ${events.entityId} AS recipe_id, ${events.userId} AS user_id, ${events.visitorHash} AS visitor_hash
+    FROM ${recipeViews}
+      AND (${events.userId} IS NOT NULL OR ${events.visitorHash} IS NOT NULL)
+  ), recent AS (
+    SELECT DISTINCT ${events.entityId} AS recipe_id, ${events.userId} AS user_id, ${events.visitorHash} AS visitor_hash
+    FROM ${recipeViews}
+      AND ${events.createdAt} >= now() - interval '90 days'
+  )
+  SELECT recipe_id, other_recipe_id, CAST(COUNT(DISTINCT viewer) AS int) AS viewers
+  FROM (
+    SELECT r.recipe_id, v.recipe_id AS other_recipe_id, COALESCE(v.user_id, v.visitor_hash) AS viewer
+    FROM recent r JOIN viewer v ON v.visitor_hash = r.visitor_hash AND v.recipe_id <> r.recipe_id
+    UNION ALL
+    SELECT r.recipe_id, v.recipe_id, COALESCE(v.user_id, v.visitor_hash)
+    FROM recent r JOIN viewer v ON v.user_id = r.user_id AND v.recipe_id <> r.recipe_id
+  ) pairs
+  GROUP BY recipe_id, other_recipe_id
+`);
 
 export type EventMeta = {
   channel?: "copy_link" | "facebook" | "twitter";
