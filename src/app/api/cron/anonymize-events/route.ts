@@ -10,8 +10,11 @@ import {
   emailLog,
   events,
   rateLimits,
+  recipeCoViews,
+  recipeViewStats,
   verificationTokens,
 } from "@/server/db/schema";
+import { revalidateViewStats } from "@/server/revalidate";
 
 export const maxDuration = 60;
 
@@ -33,13 +36,19 @@ const deleteBatch =
 // anything that ties them to a visitor or account. Also drops expired rate
 // limits, verification tokens and email log rows (the last two hold emails).
 // Works in batches so a backlog never holds many row locks or outlives the
-// function; whatever is left waits for the next run.
+// function; whatever is left waits for the next run. The view stats refresh
+// goes first: it must run daily, and its seconds come out of the budget.
 export async function GET(request: NextRequest) {
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const startedAt = Date.now();
+
+  await db.refreshMaterializedView(recipeViewStats).concurrently();
+  await db.refreshMaterializedView(recipeCoViews).concurrently();
+  revalidateViewStats();
+
   const cutoff = new Date(startedAt - EVENT_RETENTION_DAYS * DAY_MS);
   const identified = and(
     lt(events.createdAt, cutoff),

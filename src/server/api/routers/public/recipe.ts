@@ -11,7 +11,6 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
-import { alias, unionAll } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import { recipeDifficultyEnum, recipeFeedModeEnum } from "@/constants";
@@ -19,24 +18,23 @@ import { verifyPreviewToken } from "@/lib/preview";
 import {
   cursorPage,
   cursorSchema,
-  daysAgo,
   getNextCursor,
   joinedRatings,
   ratingsJoin,
   recipeCardColumns,
-  ts,
 } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import type { db as database } from "@/server/db";
 import {
   categories,
   cuisines,
-  events,
   recipe_bookmarks,
   recipe_categories,
   recipe_cuisines,
   recipe_ratings,
+  recipeCoViews,
   recipes,
+  recipeViewStats,
 } from "@/server/db/schema";
 import {
   MAX_SEARCH_LENGTH,
@@ -46,14 +44,11 @@ import {
   SEARCH_SUGGESTIONS_LIMIT,
 } from "@/utils";
 
-const recipeViewsCount = (since?: Date) =>
-  sql<number>`(
-    SELECT CAST(COUNT(*) as int) FROM ${events}
-    WHERE ${events.type} = 'view'
-      AND ${events.entityType} = 'recipe'
-      AND ${events.entityId} = ${recipes.id}
-      ${since ? sql`AND ${events.createdAt} >= ${ts(since)}` : sql``}
-  )`;
+const recipeViewsCount = (column: "views" | "recentViews") =>
+  sql<number>`COALESCE((
+    SELECT ${recipeViewStats[column]} FROM ${recipeViewStats}
+    WHERE ${recipeViewStats.recipeId} = ${recipes.id}
+  ), 0)`;
 
 const MAX_LIST_LIMIT = 48;
 const MAX_SECTION_IDS = 24;
@@ -372,51 +367,11 @@ export const publicRecipeRouter = createTRPCRouter({
   getAlsoViewed: publicProcedure
     .input(z.number().int().positive())
     .query(async ({ ctx, input: recipeId }) => {
-      const thisView = alias(events, "this_view");
-      const otherView = alias(events, "other_view");
-      const since = daysAgo(90);
-
-      // One join per identity instead of `visitorHash = … OR userId = …`, so
-      // each side can use its own index
-      const coViews = (sameViewer: SQL) =>
-        ctx.db
-          .select({
-            entityId: sql<number>`${otherView.entityId}`.as("entity_id"),
-            viewer:
-              sql<string>`COALESCE(${otherView.userId}, ${otherView.visitorHash})`.as(
-                "viewer",
-              ),
-          })
-          .from(thisView)
-          .innerJoin(
-            otherView,
-            and(
-              eq(otherView.type, "view"),
-              eq(otherView.entityType, "recipe"),
-              sql`${otherView.entityId} <> ${thisView.entityId}`,
-              sameViewer,
-            ),
-          )
-          .where(
-            and(
-              eq(thisView.type, "view"),
-              eq(thisView.entityType, "recipe"),
-              eq(thisView.entityId, recipeId),
-              gte(thisView.createdAt, since),
-            ),
-          );
-
-      const matches = unionAll(
-        coViews(eq(otherView.visitorHash, thisView.visitorHash)),
-        coViews(eq(otherView.userId, thisView.userId)),
-      ).as("matches");
-      const viewers = sql<number>`COUNT(DISTINCT ${matches.viewer})`;
-
       const ranked = await ctx.db
-        .select({ id: matches.entityId, viewers })
-        .from(matches)
-        .groupBy(matches.entityId)
-        .orderBy(desc(viewers))
+        .select({ id: recipeCoViews.otherRecipeId })
+        .from(recipeCoViews)
+        .where(eq(recipeCoViews.recipeId, recipeId))
+        .orderBy(desc(recipeCoViews.viewers))
         .limit(4);
 
       if (!ranked.length) return [];
@@ -541,8 +496,8 @@ export const publicRecipeRouter = createTRPCRouter({
           desc(ratings.count),
           newest,
         ],
-        most_viewed: [desc(recipeViewsCount()), newest],
-        trending: [desc(recipeViewsCount(daysAgo(7))), newest],
+        most_viewed: [desc(recipeViewsCount("views")), newest],
+        trending: [desc(recipeViewsCount("recentViews")), newest],
         most_bookmarked: [
           desc(
             sql`(SELECT COUNT(*) FROM ${recipe_bookmarks} WHERE ${recipe_bookmarks.recipeId} = ${recipes.id})`,

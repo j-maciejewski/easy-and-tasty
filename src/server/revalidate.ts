@@ -37,3 +37,8 @@ export function revalidateComments() {
 export function revalidateMedia() {
   revalidateTag(CACHE_TAGS.media, { expire: 0 });
 }
+
+/** Mark the most viewed, trending and "also viewed" lists stale after the daily view stats refresh. */
+export function revalidateViewStats() {
+  revalidateTag(CACHE_TAGS.viewStats, "max");
+}
