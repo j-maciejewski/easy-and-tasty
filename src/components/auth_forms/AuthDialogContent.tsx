@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { VisuallyHidden } from "radix-ui";
 
 import { Logo } from "@/components/app";
+import { LoadFailed } from "@/components/app/LoadFailed";
 import { DialogContent, DialogTitle } from "@/components/ui";
 
 const AuthModalSkeleton = () => (
@@ -18,7 +19,11 @@ const AuthModalSkeleton = () => (
 
 // Auth forms (zod + react-hook-form) are only needed once the dialog opens
 const AuthModal = dynamic(
-  () => import("@/components/auth_forms/AuthModal").then((m) => m.AuthModal),
+  () =>
+    import("@/components/auth_forms/AuthModal").then(
+      (m) => m.AuthModal,
+      () => LoadFailed,
+    ),
   { ssr: false, loading: AuthModalSkeleton },
 );
 

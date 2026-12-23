@@ -177,6 +177,7 @@ export function renderFeedSection(
       );
     }
     case "recipe_carousel":
+      if (!recipes.length) return null;
       return (
         <RecipesCarousel
           key={section.id}

@@ -17,9 +17,15 @@ import {
 import { cn } from "@/lib/utils";
 
 const EmblaCarousel = lazy(() =>
-  import("./EmblaRecipesCarousel").then((m) => ({
-    default: m.EmblaRecipesCarousel,
-  })),
+  import("./EmblaRecipesCarousel").then(
+    (m) => ({ default: m.EmblaRecipesCarousel }),
+    // The plain row scrolls without embla
+    () => ({
+      default: ({ recipes }: Props) => (
+        <ScrollableRow recipes={recipes} onNear={() => {}} />
+      ),
+    }),
+  ),
 );
 
 type Props = {

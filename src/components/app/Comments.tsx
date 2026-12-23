@@ -134,7 +134,7 @@ const Comments = <TTarget extends object>({
   like,
   unlike,
 }: CommentsProps<TTarget>) => {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const comments = data ?? [];
   const failedToLoad = isError && !data;
   const [commentText, setCommentText] = useState("");
@@ -186,7 +186,9 @@ const Comments = <TTarget extends object>({
         )}
       </h3>
 
-      {session ? (
+      {status === "loading" ? (
+        <Skeleton className="mb-6 h-9 w-60" />
+      ) : session ? (
         <div className="mb-6">
           <CommentInput
             placeholder="Add a comment"
