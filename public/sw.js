@@ -235,7 +235,6 @@ self.addEventListener("fetch", (event) => {
 
   if (
     url.pathname.startsWith("/icons/") ||
-    url.pathname.startsWith("/mock/") ||
     /^\/(favicon|logo|404-image)\.png$/.test(url.pathname)
   ) {
     event.respondWith(staleWhileRevalidate(event, STATIC_CACHE, MAX_STATIC));

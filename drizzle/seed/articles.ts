@@ -1,8 +1,8 @@
 import type { PageSection } from "@/constants/pageSections";
 
 import { RECIPES } from "./data";
+import { hasSeedImage, seedImage } from "./images";
 import {
-  hasLocalImage,
   hasRecipes,
   isPendingRecipe,
   MORE_RECIPES,
@@ -33,7 +33,7 @@ type SeedArticle = {
   sections: PageSection[];
 };
 
-/** Images live in public/mock/articles/<slug>.webp */
+/** Images live in mock/articles/<slug>.webp */
 const articles: SeedArticle[] = [
   {
     title: "A Christmas Baking Day, Hour by Hour",
@@ -1167,10 +1167,10 @@ A wrong quantity can ruin a dinner. If something looks off, [tell us](/contact) 
 ];
 
 const toRow = ({ date, sections, ...article }: SeedArticle) => {
-  const image = `/mock/articles/${article.slug}.webp`;
+  const image = `articles/${article.slug}.webp`;
   return {
     ...article,
-    image: hasLocalImage(image) ? image : null,
+    image: hasSeedImage(image) ? seedImage(image) : null,
     content: JSON.stringify(
       sections
         .filter(hasRecipes)

@@ -225,6 +225,13 @@
       "when": 1798044774992,
       "tag": "0031_promote_editors",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798047541888,
+      "tag": "0032_occasion-images-on-uploadthing",
+      "breakpoints": true
     }
   ]
 }

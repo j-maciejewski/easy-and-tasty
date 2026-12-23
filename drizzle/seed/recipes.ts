@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { hasSeedImage } from "./images";
 
 type SeedRecipe = {
   title: string;
@@ -14,7 +14,7 @@ type SeedRecipe = {
   content: string;
 };
 
-/** Images live in public/mock/recipes/<slug>.webp */
+/** Images live in mock/recipes/<slug>.webp */
 export const ALL_MORE_RECIPES: SeedRecipe[] = [
   {
     title: "Gazpacho",
@@ -7461,12 +7461,9 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
   },
 ];
 
-export const hasLocalImage = (path: string) =>
-  existsSync(new URL(`../../public${path}`, import.meta.url));
-
 // shortcut: content whose picture isn't generated yet stays out of the seed; drop these filters once every image exists
 export const MORE_RECIPES = ALL_MORE_RECIPES.filter(({ slug }) =>
-  hasLocalImage(`/mock/recipes/${slug}.webp`),
+  hasSeedImage(`recipes/${slug}.webp`),
 );
 
 const pendingSlugs = new Set(

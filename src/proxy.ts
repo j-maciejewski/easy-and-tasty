@@ -47,18 +47,18 @@ export const config = {
     "/reset-password",
     {
       source:
-        "/((?!api|_next/static|_next/image|favicon|mock/|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
+        "/((?!api|_next/static|_next/image|favicon|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
       has: [{ type: "query", key: "preview" }],
     },
     {
       source:
-        "/((?!api|_next/static|_next/image|favicon|mock/|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
+        "/((?!api|_next/static|_next/image|favicon|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
       has: [{ type: "cookie", key: "next-auth.session-token" }],
       missing: [{ type: "cookie", key: "signed-in" }],
     },
     {
       source:
-        "/((?!api|_next/static|_next/image|favicon|mock/|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
+        "/((?!api|_next/static|_next/image|favicon|icons/|sw\\.js|manifest\\.webmanifest|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico)$).*)",
       has: [{ type: "cookie", key: "__Secure-next-auth.session-token" }],
       missing: [{ type: "cookie", key: "signed-in" }],
     },

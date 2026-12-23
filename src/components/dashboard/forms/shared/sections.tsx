@@ -83,7 +83,8 @@ export const sharedSectionDefaults = () => ({
   banner: {
     title: "New banner title",
     text: "Banner description",
-    image: "/mock/banner.png",
+    image:
+      "https://mf7wcpsx4r.ufs.sh/f/jf0z5ACMkIGAjVtPEHCMkIGATz6aB7yRwcsp9XHvtgVCQZxU",
     href: "/",
   },
   recipe_full_card: { recipeFeed: randomRecipeFeed() },

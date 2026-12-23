@@ -21,6 +21,7 @@
     "db:setup": "bun scripts/db/setup.ts",
     "db:studio": "drizzle-kit studio",
     "db:up": "docker compose up -d --wait",
+    "db:upload-seed-images": "bun scripts/db/upload-seed-images.ts",
     "dev": "next dev --turbopack",
     "lint": "biome check ./src",
     "knip": "SKIP_ENV_VALIDATION=1 knip",
