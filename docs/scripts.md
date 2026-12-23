@@ -9,7 +9,7 @@
 | `bun lint:fix` | Run Biome checks and apply safe fixes |
 | `bun typecheck` | Generate Next.js route types and type-check with `tsc --noEmit` (needs a `.env`, or `SKIP_ENV_VALIDATION=1`) |
 | `bun run test` | Run the Vitest unit tests (`bun test` would run Bun's own runner instead) |
-| `bun test:e2e` / `bun test:e2e:basic` | Run the Playwright suite, or only the read-only smoke tests (needs a build and the local database) |
+| `bun test:e2e` / `bun test:e2e:basic` | Run the Playwright suite, or only the smoke tests (needs a build and the local database) |
 | `bun knip` | Find unused files, exports and dependencies |
 | `bun analyze [route…]` | Report initial client JS per route |
 | `bun db:up` / `bun db:down` | Start or stop the local database |

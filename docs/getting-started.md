@@ -15,7 +15,7 @@ bun install
 cp .env.example .env
 ```
 
-Then fill in `.env` (see [Environment variables](#environment-variables)), start the database and seed it, and run the dev server:
+Then set `UPLOADTHING_TOKEN` in `.env` (any text works until you upload images; see [Environment variables](#environment-variables)), start the database and seed it, and run the dev server:
 
 ```bash
 bun db:up
@@ -32,13 +32,13 @@ New accounts get the `viewer` role. The dashboard at `/dashboard` is only availa
 | Variable | Description |
 | --- | --- |
 | `APP_URL`, `NEXT_PUBLIC_APP_URL` | Public URL of the app, e.g. `http://localhost:3000` (`APP_URL` is required; `NEXT_PUBLIC_APP_URL` is optional and falls back to `APP_URL`) |
-| `DATABASE_URL` | PostgreSQL connection string (defaults to the local Docker database) |
+| `DATABASE_URL` | PostgreSQL connection string (`.env.example` points at the local Docker database) |
 | `DATABASE_PREPARE` | Use prepared statements (optional, default `true`; set `false` behind a transaction-mode pooler such as PgBouncer or Supavisor on port 6543) |
-| `UPLOADTHING_TOKEN` | UploadThing API token for image uploads |
+| `UPLOADTHING_TOKEN` | UploadThing API token for image uploads and the media library (required) |
 | `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | NextAuth.js settings (`NEXTAUTH_URL` is optional; the secret is required in production) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials (optional; Google login is enabled only when both are set) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | SMTP settings for confirmation and password reset emails (required in production) |
-| `CRON_SECRET` | Bearer token Vercel Cron sends to `/api/cron/anonymize-events` (optional, but the endpoint rejects every request when unset, so set it on Production) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | SMTP settings for every email the site sends (required in production, except `SMTP_PORT`, which defaults to 465) |
+| `CRON_SECRET` | Bearer token Vercel Cron sends to the [scheduled jobs](ci-and-deploys.md#scheduled-jobs) (required in production) |
 
 In development you can leave `SMTP_HOST` empty and emails are printed to the console instead.
 
@@ -51,7 +51,7 @@ bun run build
 bun start
 ```
 
-Every pull request runs Lighthouse on `/`, `/all-recipes`, `/articles` and a seeded recipe, and fails if a page misses the budgets in `lighthouserc.json` and `budget.json`. To run the same audit locally against a seeded database and a fresh build:
+Pull requests that can affect the public pages run Lighthouse on `/`, `/all-recipes`, `/articles` and a seeded recipe, and fails if a page misses the budgets in `lighthouserc.json` and `budget.json`. To run the same audit locally against a seeded database and a fresh build:
 
 ```bash
 bunx @lhci/cli@0.17.0 autorun
