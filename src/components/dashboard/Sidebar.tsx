@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { FC } from "react";
 
 import { Logo } from "@/components/app";
@@ -46,6 +47,7 @@ interface SidebarItem {
   url: string;
   icon: FC;
   exact?: boolean;
+  adminOnly?: boolean;
 }
 
 const groups: { label: string; items: SidebarItem[] }[] = [
@@ -70,7 +72,12 @@ const groups: { label: string; items: SidebarItem[] }[] = [
     label: "Community",
     items: [
       { label: "Comments", url: Path.DASHBOARD_COMMENTS, icon: MessageSquare },
-      { label: "Users", url: Path.DASHBOARD_USERS, icon: Users },
+      {
+        label: "Users",
+        url: Path.DASHBOARD_USERS,
+        icon: Users,
+        adminOnly: true,
+      },
     ],
   },
   {
@@ -81,25 +88,38 @@ const groups: { label: string; items: SidebarItem[] }[] = [
         url: Path.DASHBOARD_HOME_SECTIONS,
         icon: House,
       },
-      { label: "SEO", url: Path.DASHBOARD_SEO, icon: Search },
+      { label: "SEO", url: Path.DASHBOARD_SEO, icon: Search, adminOnly: true },
       {
         label: "Navigation",
         url: Path.DASHBOARD_NAVIGATION,
         icon: Navigation,
+        adminOnly: true,
       },
       {
         label: "Emails",
         url: Path.DASHBOARD_EMAILS,
         icon: Inbox,
         exact: true,
+        adminOnly: true,
       },
       {
         label: "Templates",
         url: Path.DASHBOARD_EMAIL_TEMPLATES,
         icon: Mail,
+        adminOnly: true,
       },
-      { label: "Newsletter", url: Path.DASHBOARD_NEWSLETTER, icon: Newspaper },
-      { label: "Audit log", url: Path.DASHBOARD_AUDIT, icon: ScrollText },
+      {
+        label: "Newsletter",
+        url: Path.DASHBOARD_NEWSLETTER,
+        icon: Newspaper,
+        adminOnly: true,
+      },
+      {
+        label: "Audit log",
+        url: Path.DASHBOARD_AUDIT,
+        icon: ScrollText,
+        adminOnly: true,
+      },
     ],
   },
 ];
@@ -109,6 +129,7 @@ const isItemActive = (pathname: string, { url, exact }: SidebarItem) =>
 
 export const Sidebar = () => {
   const pathname = usePathname();
+  const isAdmin = useSession().data?.user.role === "admin";
 
   return (
     <SidebarWrapper>
@@ -136,22 +157,24 @@ export const Sidebar = () => {
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.label}>
-                    <SidebarMenuButton
-                      asChild
-                      tooltip={item.label}
-                      isActive={isItemActive(pathname, item)}
-                      className="[&>svg]:text-muted-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:[&>svg]:text-sidebar-primary-foreground data-[active=true]:font-medium"
-                    >
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.label}</span>
-                        <LinkSpinner className="ml-auto" />
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {group.items
+                  .filter((item) => isAdmin || !item.adminOnly)
+                  .map((item) => (
+                    <SidebarMenuItem key={item.label}>
+                      <SidebarMenuButton
+                        asChild
+                        tooltip={item.label}
+                        isActive={isItemActive(pathname, item)}
+                        className="[&>svg]:text-muted-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:[&>svg]:text-sidebar-primary-foreground data-[active=true]:font-medium"
+                      >
+                        <Link href={item.url}>
+                          <item.icon />
+                          <span>{item.label}</span>
+                          <LinkSpinner className="ml-auto" />
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

@@ -2,12 +2,12 @@ import { z } from "zod";
 
 import { seoFormSchema } from "@/constants";
 import { CACHE_TAGS } from "@/lib/cacheTags";
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { seo, staticPageTypeEnum } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
 
 export const authorizedSeoRouter = createTRPCRouter({
-  getSeoConfig: authorizedProcedure.query(async ({ ctx }) => {
+  getSeoConfig: adminProcedure.query(async ({ ctx }) => {
     const results = await ctx.db.query.seo.findMany();
 
     return Object.fromEntries(
@@ -18,7 +18,7 @@ export const authorizedSeoRouter = createTRPCRouter({
     >;
   }),
 
-  updateSeoConfig: authorizedProcedure
+  updateSeoConfig: adminProcedure
     .input(
       seoFormSchema.extend({
         image: seoFormSchema.shape.image.optional(),

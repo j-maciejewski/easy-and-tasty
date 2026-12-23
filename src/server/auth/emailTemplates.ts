@@ -97,7 +97,7 @@ export const renderPlainText = (text: string) =>
     )
     .join("\n    ");
 
-/** A one-off message an editor writes from the dashboard; `body` is plain text, `footer` HTML. */
+/** A one-off message an admin writes from the dashboard; `body` is plain text, `footer` HTML. */
 export const buildCustomEmail = (
   subject: string,
   body: string,

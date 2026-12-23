@@ -12,7 +12,7 @@ sudo usermod -aG docker $USER
 
 ## Setup and seed
 
-`bun db:setup` creates the schema, marks the existing migrations as applied so `bun db:migrate` behaves like it does in production, and seeds the content in `drizzle/seed/`: recipes, categories, cuisines, articles and pages, plus the header navigation and home page. Its images live in `public/mock/`. It also creates three test users with the password `Test1234.`; `test1@mail.com` has the `editor` role. It is safe to run again.
+`bun db:setup` creates the schema, marks the existing migrations as applied so `bun db:migrate` behaves like it does in production, and seeds the content in `drizzle/seed/`: recipes, categories, cuisines, articles and pages, plus the header navigation and home page. Its images live in `public/mock/`. It also creates four test users with the password `Test1234.`; `test1@mail.com` is an `admin`, `test4@mail.com` an `editor` and the others are viewers. It is safe to run again.
 
 The seed and setup scripts refuse to run unless `DATABASE_URL` points at `localhost`.
 

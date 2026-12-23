@@ -4,7 +4,7 @@ import { useTRPC } from "@/trpc/react";
 
 import { runAction } from "./runAction";
 
-type UserRole = "viewer" | "editor";
+export type UserRole = "viewer" | "editor" | "admin";
 type ActionUser = { id: string; name: string | null };
 
 const getDisplayName = (name: string | null | undefined) => name || "User";
@@ -58,7 +58,7 @@ export const useUsersActions = () => {
           api.authorized.user.getUsers.pathFilter(),
         );
       },
-      `${getDisplayName(user.name)} is now ${role === "editor" ? "an editor" : "a viewer"}.`,
+      `${getDisplayName(user.name)} is now ${role === "viewer" ? "a viewer" : `an ${role}`}.`,
       "There was an error while changing the user's role.",
       onSuccess,
     );

@@ -17,7 +17,9 @@
 - 🎯 SEO: schema.org JSON-LD, a generated sitemap and per-page metadata
 - 📄 Contact, FAQ and privacy policy pages
 
-## Editor dashboard
+## Dashboard
+
+Editors manage content: recipes, articles, categories, cuisines, comments, media and home page sections, plus the statistics. Admins can also manage users and roles, emails and the newsletter, navigation and SEO, and read the audit log.
 
 ### Content
 

@@ -23,9 +23,9 @@ bun db:setup
 bun dev
 ```
 
-The app runs at `http://localhost:3000`. `bun db:setup` creates three test users with the password `Test1234.`; `test1@mail.com` has the `editor` role. See [Local database](local-database.md) for what it does.
+The app runs at `http://localhost:3000`. `bun db:setup` creates four test users with the password `Test1234.`; `test1@mail.com` is an `admin`, `test4@mail.com` an `editor` and the others are viewers. See [Local database](local-database.md) for what it does.
 
-New accounts get the `viewer` role. The dashboard at `/dashboard` is only available to users with the `editor` role, which you can set in the `users` table (for example with `bun db:studio`).
+New accounts get the `viewer` role. The dashboard at `/dashboard` needs the `editor` role (content only) or `admin` (everything). An admin changes roles on the Users page; set the first admin in the `users` table (for example with `bun db:studio`).
 
 ## Environment variables
 

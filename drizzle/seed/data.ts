@@ -1,24 +1,31 @@
-export const USERS = [
+import type { users } from "@/server/db/schema";
+
+export const USERS: (typeof users.$inferInsert & { password: string })[] = [
   {
     id: "1",
     name: "Allen Brown",
     email: "test1@mail.com",
     password: "Test1234.",
-    image: null,
+    role: "admin",
   },
   {
     id: "2",
     name: "Joann Osinski",
     email: "test2@mail.com",
     password: "Test1234.",
-    image: null,
   },
   {
     id: "3",
     name: "Marcella Huels",
     email: "test3@mail.com",
     password: "Test1234.",
-    image: null,
+  },
+  {
+    id: "4",
+    name: "Nora Whitfield",
+    email: "test4@mail.com",
+    password: "Test1234.",
+    role: "editor",
   },
 ];
 

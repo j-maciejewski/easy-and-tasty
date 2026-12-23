@@ -218,6 +218,13 @@
       "when": 1798044445814,
       "tag": "0030_admin_role",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798044774992,
+      "tag": "0031_promote_editors",
+      "breakpoints": true
     }
   ]
 }

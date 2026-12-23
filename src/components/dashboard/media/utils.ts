@@ -38,3 +38,7 @@ export const getUsageHref = (usage: MediaUsage) => {
       return Path.DASHBOARD_SEO;
   }
 };
+
+/** Editors can't open the page this usage links to. */
+export const isAdminOnlyUsage = (usage: MediaUsage) =>
+  usage.type === "seo" || usage.id === "header_navigation";

@@ -47,4 +47,4 @@ export {
 export { useRowSelection } from "./useRowSelection";
 export { useDebouncedSearchQuery } from "./useSearchQuery";
 export { useUnsavedChangesWarning } from "./useUnsavedChangesWarning";
-export { useUsersActions } from "./useUsersActions";
+export { type UserRole, useUsersActions } from "./useUsersActions";

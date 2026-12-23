@@ -1,15 +1,26 @@
 import { expect, test as setup } from "@playwright/test";
 
-import { EDITOR, EDITOR_STORAGE_STATE, logIn } from "./fixtures";
+import {
+  ADMIN,
+  ADMIN_STORAGE_STATE,
+  EDITOR,
+  EDITOR_STORAGE_STATE,
+  logIn,
+} from "./fixtures";
 
-setup("log in as the seeded editor", async ({ page }) => {
-  await page.goto("/login");
-  await logIn(page, EDITOR);
+for (const { role, account, path } of [
+  { role: "admin", account: ADMIN, path: ADMIN_STORAGE_STATE },
+  { role: "editor", account: EDITOR, path: EDITOR_STORAGE_STATE },
+]) {
+  setup(`log in as the seeded ${role}`, async ({ page }) => {
+    await page.goto("/login");
+    await logIn(page, account);
 
-  await page.waitForURL("**/dashboard");
-  await expect(
-    page.getByRole("link", { name: "Recipes", exact: true }),
-  ).toBeVisible();
+    await page.waitForURL("**/dashboard");
+    await expect(
+      page.getByRole("link", { name: "Recipes", exact: true }),
+    ).toBeVisible();
 
-  await page.context().storageState({ path: EDITOR_STORAGE_STATE });
-});
+    await page.context().storageState({ path });
+  });
+}

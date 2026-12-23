@@ -47,6 +47,7 @@ Production deploys apply pending migrations before `next build` (`vercel.json` `
 - Only when `VERCEL_ENV` is `production`. Preview builds skip it, since they may point at the production database.
 - All pending migrations run in one transaction under a Postgres advisory lock, so concurrent production builds wait, then find nothing to do.
 - Any failure fails the build and the previous deployment stays live. The schema can still be ahead of the live code if a later build step fails, so migrations must stay compatible with the code currently deployed (add first, drop in a later PR).
+- An enum value can't be used in the transaction that adds it: ship `ADD VALUE` in one PR and the migration that uses it in the next, after the first has deployed.
 - It refuses to run when `drizzle.__drizzle_migrations` doesn't match `drizzle/`: an empty table, a migration missing below the last recorded one, or a migration edited after it was applied. drizzle's own migrator would replay or silently skip those.
 
 Check production from a `main` checkout with the direct (non-pooled) connection string, passed inline and never saved to `.env`:
