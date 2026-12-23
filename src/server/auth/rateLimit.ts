@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { type SQL, sql } from "drizzle-orm";
 import { TransactionRollbackError } from "drizzle-orm/errors";
 
 import { db } from "@/server/db";
@@ -10,6 +10,28 @@ export type RateLimitResult =
 export type RateLimiter = { name: string; limit: number; windowMs: number };
 
 export const createRateLimiter = (limiter: RateLimiter) => limiter;
+
+const countAttempt = {
+  count: sql`CASE WHEN ${rateLimits.expiresAt} <= now() THEN 1 ELSE ${rateLimits.count} + 1 END`,
+  expiresAt: sql`CASE WHEN ${rateLimits.expiresAt} <= now() THEN excluded.expires_at ELSE ${rateLimits.expiresAt} END`,
+};
+
+/**
+ * One counter as a statement to embed in a CTE, e.g. alongside the write it guards. Returns one
+ * `allowed` row, or none when `when` is false; unlike consumeAll, nothing is rolled back.
+ */
+export const consumeSql = (
+  { name, limit, windowMs }: RateLimiter,
+  key: string,
+  when: SQL = sql`true`,
+) => sql`
+  INSERT INTO ${rateLimits} (${sql.identifier(rateLimits.key.name)}, ${sql.identifier(rateLimits.count.name)}, ${sql.identifier(rateLimits.expiresAt.name)})
+  SELECT ${`${name}:${key}`}::text, 1, now() + ${windowMs}::integer * interval '1 millisecond'
+  WHERE ${when}
+  ON CONFLICT (${sql.identifier(rateLimits.key.name)}) DO UPDATE SET
+    ${sql.identifier(rateLimits.count.name)} = ${countAttempt.count},
+    ${sql.identifier(rateLimits.expiresAt.name)} = ${countAttempt.expiresAt}
+  RETURNING ${rateLimits.count} <= ${limit}::integer AS allowed`;
 
 type Hit = { limit: number; count: number; retryAfterMs: number };
 
@@ -51,13 +73,7 @@ export const consumeAll = async (
             expiresAt: sql`now() + ${windowMs} * interval '1 millisecond'`,
           })),
         )
-        .onConflictDoUpdate({
-          target: rateLimits.key,
-          set: {
-            count: sql`CASE WHEN ${rateLimits.expiresAt} <= now() THEN 1 ELSE ${rateLimits.count} + 1 END`,
-            expiresAt: sql`CASE WHEN ${rateLimits.expiresAt} <= now() THEN excluded.expires_at ELSE ${rateLimits.expiresAt} END`,
-          },
-        })
+        .onConflictDoUpdate({ target: rateLimits.key, set: countAttempt })
         .returning({
           key: rateLimits.key,
           count: rateLimits.count,
