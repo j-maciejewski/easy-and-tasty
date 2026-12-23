@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart, Pencil, Trash2, X } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { type ReactNode, useState } from "react";
 
 import { toast } from "@/components/app/toast";
@@ -24,6 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui";
+import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 

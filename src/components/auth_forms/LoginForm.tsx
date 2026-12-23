@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { resendVerificationEmail } from "@/actions/auth";
 import { Button, Label } from "@/components/ui";
+import { refreshSession } from "@/hooks";
 import { api } from "@/trpc/react";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
@@ -91,6 +92,7 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
       // Comment queries resolve like state from the session cookie, not
       // their input, so cached results from before sign-in are stale.
       void utils.public.comment.invalidate();
+      void refreshSession();
       // The modal needs no closing: it is only rendered while signed out
       if (callbackUrl) router.push(callbackUrl);
       router.refresh();

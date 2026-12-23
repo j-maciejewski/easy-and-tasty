@@ -5,7 +5,7 @@ import {
   APP_THEME_COLOR,
   APP_THEME_COLOR_DARK,
 } from "@/consts";
-import { NextAuthProvider, ThemeProvider, ThemeScript } from "@/context";
+import { ThemeProvider, ThemeScript } from "@/context";
 import { env } from "@/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import "@/styles/globals.css";
@@ -61,10 +61,8 @@ export default function ({ children }: React.PropsWithChildren) {
       </head>
       <body className="overflow-x-hidden!">
         <ThemeProvider>
-          <NextAuthProvider refetchOnWindowFocus={false}>
-            {children}
-            <ServiceWorkerRegistration />
-          </NextAuthProvider>
+          {children}
+          <ServiceWorkerRegistration />
         </ThemeProvider>
         <SpeedInsights />
       </body>

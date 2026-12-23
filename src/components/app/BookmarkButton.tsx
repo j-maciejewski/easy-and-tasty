@@ -2,7 +2,6 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { Bookmark, BookmarkMinus } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
 
 import { toast } from "@/components/app/toast";
@@ -15,6 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui";
+import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 

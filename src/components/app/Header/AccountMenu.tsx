@@ -2,7 +2,6 @@
 
 import { User } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useSession } from "next-auth/react";
 
 import { AuthDialogContent } from "@/components/auth_forms";
 import {
@@ -12,6 +11,7 @@ import {
   Dialog,
   DialogTrigger,
 } from "@/components/ui";
+import { useSession } from "@/hooks";
 
 const AvatarPlaceholder = () => (
   <div className="skeleton size-10 rounded-full" />

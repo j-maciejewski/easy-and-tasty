@@ -1,7 +1,6 @@
 "use client";
 
 import { History } from "lucide-react";
-import { useSession } from "next-auth/react";
 
 import {
   EmptyState,
@@ -11,6 +10,7 @@ import {
 } from "@/components/app";
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
+import { useSession } from "@/hooks";
 import { api } from "@/trpc/react";
 
 const recipeGridClassName =

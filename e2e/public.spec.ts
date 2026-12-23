@@ -26,6 +26,21 @@ test("home page renders the header, sections and footer", async ({ page }) => {
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
 
+test("anonymous visitors don't fetch the session", async ({ page }) => {
+  const sessionRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/auth/session")) {
+      sessionRequests.push(request.url());
+    }
+  });
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("button", { name: "Log in or sign up" }).first(),
+  ).toBeVisible();
+  expect(sessionRequests).toEqual([]);
+});
+
 test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
   await page.goto("/recipe/pad-thai");
 
