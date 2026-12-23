@@ -47,7 +47,8 @@ export default async function ({ children }: React.PropsWithChildren) {
       <SidebarProvider>
         <div className="flex h-svh w-full overflow-hidden">
           <Sidebar />
-          <div className="bg-background flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto md:my-2 md:mr-2 md:rounded-xl md:border md:shadow-xs">
+          {/* relative: absolute children (sr-only text) would otherwise escape the pane and make the page scroll too */}
+          <div className="bg-background relative flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto md:my-2 md:mr-2 md:rounded-xl md:border md:shadow-xs">
             <Header />
             <main className="mx-auto w-full max-w-screen-2xl flex-1 px-6 py-8">
               <Suspense>
