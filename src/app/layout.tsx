@@ -1,5 +1,4 @@
 import { ServiceWorkerRegistration } from "@/components/app";
-import { TooltipProvider } from "@/components/ui";
 import {
   APP_DESCRIPTION,
   APP_NAME,
@@ -63,10 +62,8 @@ export default function ({ children }: React.PropsWithChildren) {
       <body className="overflow-x-hidden!">
         <ThemeProvider>
           <NextAuthProvider refetchOnWindowFocus={false}>
-            <TooltipProvider delayDuration={300} disableHoverableContent>
-              {children}
-              <ServiceWorkerRegistration />
-            </TooltipProvider>
+            {children}
+            <ServiceWorkerRegistration />
           </NextAuthProvider>
         </ThemeProvider>
         <SpeedInsights />
