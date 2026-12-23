@@ -402,15 +402,17 @@ html.dark [data-view="dashboard"] [data-slot="card"] {
   max-width: min(100%, 80rem);
 }
 
-/* Offsets the fixed desktop header: logo row plus nav row, then one row on lg */
+/* Offsets the fixed desktop header: logo row plus nav row, then one row on lg.
+   Scoped to the app view: after client navigation the hidden public tree stays
+   in the DOM, so a body-level :has() would also pad the dashboard main. */
 @media screen and (width >= 48rem) {
-  body:has(header[data-is-scrolled]) main {
+  [data-view="app"]:has(header[data-is-scrolled]) main {
     padding-top: 7.5rem;
   }
 }
 
 @media screen and (width >= 64rem) {
-  body:has(header[data-is-scrolled]) main {
+  [data-view="app"]:has(header[data-is-scrolled]) main {
     padding-top: 4.5rem;
   }
 }
