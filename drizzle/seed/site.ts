@@ -1,7 +1,8 @@
 import type { HomeSection } from "@/constants/homeSections";
 
 import { recipesBySlug } from "./articles";
-import { hasLocalImage, hasRecipes } from "./recipes";
+import { hasSeedImage, seedImage } from "./images";
+import { hasRecipes } from "./recipes";
 
 export const NAVIGATION: HeaderNavigation = [
   {
@@ -39,7 +40,7 @@ export const NAVIGATION: HeaderNavigation = [
 ];
 
 const bannerImage = (image: string, fallback: string) =>
-  hasLocalImage(image) ? image : fallback;
+  seedImage(hasSeedImage(image) ? image : fallback);
 
 export const HOME_SECTIONS: HomeSection[] = (
   [
@@ -49,8 +50,8 @@ export const HOME_SECTIONS: HomeSection[] = (
       title: "Soup weather",
       text: "Eight soups for cold evenings, from a 40-minute red lentil soup to slow Polish rosół, and how to season, thicken and freeze them.",
       image: bannerImage(
-        "/mock/articles/soup-banner.webp",
-        "/mock/occasions/comfort-food-banner.webp",
+        "articles/soup-banner.webp",
+        "occasions/comfort-food-banner.webp",
       ),
       href: "/winter-soups",
     },
@@ -100,8 +101,8 @@ export const HOME_SECTIONS: HomeSection[] = (
       title: "Bake something",
       text: "Bread, biscuits, pies and cakes, sorted by how much time and nerve they ask for.",
       image: bannerImage(
-        "/mock/articles/baking-banner.webp",
-        "/mock/occasions/holiday-feasts.webp",
+        "articles/baking-banner.webp",
+        "occasions/holiday-feasts.webp",
       ),
       href: "/baking",
     },

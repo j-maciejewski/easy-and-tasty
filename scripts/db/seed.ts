@@ -10,6 +10,7 @@ import {
   USERS,
 } from "drizzle/seed/data";
 import { spreadDates } from "drizzle/seed/dates";
+import { seedImage } from "drizzle/seed/images";
 import { MORE_RECIPES } from "drizzle/seed/recipes";
 import { HOME_SECTIONS, NAVIGATION } from "drizzle/seed/site";
 import { getTableName, sql } from "drizzle-orm";
@@ -39,7 +40,7 @@ const moreRecipes = MORE_RECIPES.map(
     recipe: {
       ...recipe,
       id: RECIPES.length + i + 1,
-      image: `/mock/recipes/${recipe.slug}.webp`,
+      image: seedImage(`recipes/${recipe.slug}.webp`),
     },
     cuisineIds: cuisineSlugs.map((slug) => idBySlug(CUISINES, slug)),
     categoryIds: categorySlugs.map((slug) => idBySlug(CATEGORIES, slug)),

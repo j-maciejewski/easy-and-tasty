@@ -186,7 +186,8 @@ export const defaultHomeSections: HomeSection[] = [
     type: "banner",
     title: "Comfort Foods",
     text: "Warm, hearty meals perfect for cozy evenings and family gatherings. From creamy casseroles and slow-cooked stews to savory pies and baked classics, these recipes bring comfort and nostalgia to your table, making every bite feel like home.",
-    image: "/mock/occasions/comfort-food-banner.webp",
+    image:
+      "https://mf7wcpsx4r.ufs.sh/f/jf0z5ACMkIGAjVtPEHCMkIGATz6aB7yRwcsp9XHvtgVCQZxU",
     href: "/comfort-food-classics",
   },
   {

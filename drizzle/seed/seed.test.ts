@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { homeSectionsSchema } from "@/constants/homeSections";
@@ -7,19 +7,16 @@ import { parseRecipeContent } from "@/utils";
 
 import { MORE_ARTICLES, PAGES } from "./articles";
 import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
+import { hasSeedImage } from "./images";
+import uploaded from "./images.json";
 import { ALL_MORE_RECIPES, MORE_RECIPES } from "./recipes";
 import { HOME_SECTIONS, NAVIGATION } from "./site";
 
 const articles = [...PAGES, ...ARTICLES, ...MORE_ARTICLES];
-const localImages = [
-  ...RECIPES.map(({ image }) => image),
-  ...MORE_RECIPES.map(({ slug }) => `/mock/recipes/${slug}.webp`),
-  ...articles.map(({ image }) => image),
-  ...HOME_SECTIONS.flatMap((s) => (s.type === "banner" ? [s.image] : [])),
-  ...[...RECIPES, ...MORE_RECIPES].flatMap(({ content }) =>
-    [...content.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map(([, src]) => src!),
-  ),
-].filter((image): image is string => !!image?.startsWith("/"));
+const seedImages = readdirSync(new URL("mock/", import.meta.url), {
+  recursive: true,
+  encoding: "utf8",
+}).filter((path) => path.includes("."));
 
 describe("seed content", () => {
   it("uses each slug and title once", () => {
@@ -58,8 +55,11 @@ describe("seed content", () => {
     expect(counts.filter(({ recipes }) => recipes < 8)).toEqual([]);
   });
 
-  it("has a file for every local image", () => {
-    expect(localImages.filter((i) => !existsSync(`public${i}`))).toEqual([]);
+  it("has every image file uploaded, and a file for every upload", () => {
+    expect(seedImages.filter((path) => !hasSeedImage(path))).toEqual([]);
+    expect(
+      Object.keys(uploaded).filter((path) => !seedImages.includes(path)),
+    ).toEqual([]);
   });
 
   it("links only to seeded recipes and articles", () => {
