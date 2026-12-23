@@ -40,3 +40,4 @@ export { SortSelect } from "./SortSelect";
 export { TaxonomyGrid } from "./TaxonomyGrid";
 export { ToggleThemeButton } from "./ToggleThemeButton";
 export { Tracker } from "./Tracker";
+export { LazyToaster } from "./toast";

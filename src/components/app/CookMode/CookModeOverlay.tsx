@@ -22,8 +22,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/components/app/toast";
 import { Checkbox } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { scaleIngredient } from "@/utils";

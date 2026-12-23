@@ -1,5 +1,4 @@
-import { Footer, Header } from "@/components/app";
-import { Toaster } from "@/components/ui";
+import { Footer, Header, LazyToaster } from "@/components/app";
 import { AuthDataProvider } from "@/context";
 import { getNavigation } from "@/lib/data";
 
@@ -31,7 +30,7 @@ export default async function ({ children }: React.PropsWithChildren) {
 
         <Footer />
       </AuthDataProvider>
-      <Toaster position="bottom-center" richColors />
+      <LazyToaster position="bottom-center" richColors />
     </div>
   );
 }
