@@ -10,6 +10,7 @@ export { CopyIngredientsButton } from "./CookMode/CopyIngredientsButton";
 export { RecipeContent } from "./CookMode/RecipeContent";
 export { ServingsProvider, ServingsStepper } from "./CookMode/Servings";
 export { getIngredientGroups } from "./CookMode/splitIngredientsSection";
+export { UnitSwitch } from "./CookMode/UnitSwitch";
 export { EmptyState } from "./EmptyState";
 export { Footer } from "./Footer";
 export { FullWidthWrapper } from "./FullWidthWrapper";

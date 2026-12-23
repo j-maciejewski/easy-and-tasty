@@ -1,4 +1,4 @@
-import Markdown from "markdown-to-jsx/react";
+import Markdown, { type MarkdownToJSX, RuleType } from "markdown-to-jsx/react";
 import {
   Children,
   cloneElement,
@@ -8,23 +8,28 @@ import {
   type ReactNode,
 } from "react";
 
-import { parseQuantity } from "@/utils";
+import { convertIngredient, findTemperatures, parseQuantity } from "@/utils";
 
 import { IngredientChecklist } from "./IngredientChecklist";
 import { segmentStep } from "./parseTimers";
 import { ScaledIngredient, ScaledNote } from "./Servings";
 import { splitIngredientsSection } from "./splitIngredientsSection";
+import { UnitText } from "./UnitText";
+
+const followsServingsOrUnits = (text: string) =>
+  parseQuantity(text) !== null ||
+  convertIngredient(text, "us") !== convertIngredient(text, "metric");
 
 /**
  * Swaps the leading text of a list item for a client component that scales
- * it. Everything else, including the rest of the markdown, stays server
+ * and converts it. Everything else, including the rest of the markdown, stays server
  * rendered, so the only client code is the scaling itself.
  */
 function scaleLeadingText(children: ReactNode): ReactNode {
   const [first, ...rest] = Children.toArray(children);
 
   if (typeof first === "string") {
-    return parseQuantity(first)
+    return followsServingsOrUnits(first)
       ? [<ScaledIngredient key="scaled" text={first} />, ...rest]
       : children;
   }
@@ -93,9 +98,27 @@ const StepItem = ({ children, ...props }: React.ComponentProps<"li">) => (
   <li {...props}>{boldDurations(children)}</li>
 );
 
+const renderTemperatures = (text: string): ReactNode => {
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  for (const { start, end, metric, us } of findTemperatures(text)) {
+    parts.push(
+      text.slice(cursor, start),
+      <UnitText key={start} metric={metric} us={us} />,
+    );
+    cursor = end;
+  }
+  return parts.length > 0 ? [...parts, text.slice(cursor)] : text;
+};
+
 const markdownOptions = { wrapper: Fragment };
-const stepOptions = {
+const textOptions: MarkdownToJSX.Options = {
   ...markdownOptions,
+  renderRule: (next, node) =>
+    node.type === RuleType.text ? renderTemperatures(node.text) : next(),
+};
+const stepOptions: MarkdownToJSX.Options = {
+  ...textOptions,
   overrides: {
     li: StepItem,
     img: {
@@ -113,7 +136,8 @@ const hash = (text: string) =>
 
 /**
  * Recipe markdown with the quantities in its ingredients section following
- * the servings chosen in the surrounding `ServingsProvider`.
+ * the servings chosen in the surrounding `ServingsProvider`, and those and the
+ * temperatures following the reader's units.
  */
 export const RecipeContent = ({
   slug,
@@ -126,7 +150,7 @@ export const RecipeContent = ({
 
   return (
     <>
-      {before && <Markdown options={markdownOptions}>{before}</Markdown>}
+      {before && <Markdown options={textOptions}>{before}</Markdown>}
       {ingredients && (
         <>
           <IngredientChecklist
