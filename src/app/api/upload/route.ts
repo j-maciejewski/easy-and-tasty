@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { UTApi } from "uploadthing/server";
 
 import { authOptions } from "@/lib/auth";
+import { isStaff } from "@/lib/roles";
 import { revalidateMedia } from "@/server/revalidate";
 
 const MAX_IMAGE_SIZE = 1600;
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session) return errorResponse("You must be logged in", 401);
-  if (session.user.role !== "editor")
+  if (!isStaff(session.user.role))
     return errorResponse("You don't have permission to upload files", 403);
 
   // Reject obviously oversized bodies before buffering them.

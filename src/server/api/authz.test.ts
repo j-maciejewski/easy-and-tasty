@@ -50,4 +50,10 @@ describe("authorized procedures", () => {
       call(caller(sessionWithRole("user")), path),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
+
+  it.each(["editor", "admin"])("lets an %s in", async (role) => {
+    await expect(
+      call(caller(sessionWithRole(role)), "authorized.email.getTemplates"),
+    ).resolves.toBeTruthy();
+  });
 });
