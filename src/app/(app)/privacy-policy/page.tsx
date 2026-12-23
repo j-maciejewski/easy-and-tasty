@@ -20,7 +20,7 @@ ${APP_NAME} is a recipe site run by a small team of home cooks. This policy expl
 
 **When you create an account**, we store your name, email address and a securely hashed password. If you sign in with Google, we receive your name, email address and profile picture from Google instead of a password.
 
-**When you use your account**, we store the recipes you bookmark, the ratings you give, the comments you write and the comments you like, as well as the recipes you've recently viewed.
+**When you use your account**, we store the recipes you bookmark, the collections you sort them into, the ratings you give, the comments you write and the comments you like, as well as the recipes you've recently viewed.
 
 **When you browse the site**, we record anonymous page views to understand which recipes and articles are popular. To count unique visitors we use a salted hash of your IP address and browser details. The salt changes every day, so we never store your IP address and can't link your visits across days.
 
