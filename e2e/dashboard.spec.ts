@@ -286,14 +286,12 @@ test.describe("as an editor", () => {
     const link = (name: string) =>
       page.getByRole("link", { name, exact: true });
 
-    for (const name of [
-      "Recipes",
-      "Comments",
-      "Media",
-      "Broken content",
-      "Home sections",
-    ])
+    for (const name of ["Recipes", "Comments", "Media", "Home sections"])
       await expect(link(name)).toBeVisible();
+    // Its name ends with the number of broken items when there are any
+    await expect(
+      page.getByRole("link", { name: /^Broken content( \d+)?$/ }),
+    ).toBeVisible();
     for (const name of [
       "Users",
       "SEO",
