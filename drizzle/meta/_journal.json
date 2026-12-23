@@ -232,6 +232,13 @@
       "when": 1798047541888,
       "tag": "0032_occasion-images-on-uploadthing",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798048067586,
+      "tag": "0033_detailed_recipe_content",
+      "breakpoints": true
     }
   ]
 }
