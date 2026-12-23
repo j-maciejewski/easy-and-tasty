@@ -30,6 +30,7 @@ export enum Path {
   DASHBOARD_SEO = "/dashboard/seo",
   DASHBOARD_COMMENTS = "/dashboard/comments",
   DASHBOARD_MEDIA = "/dashboard/media",
+  DASHBOARD_BROKEN_CONTENT = "/dashboard/broken-content",
   DASHBOARD_TRACKING = "/dashboard/tracking",
   DASHBOARD_EMAIL_TEMPLATES = "/dashboard/emails/templates",
   DASHBOARD_AUDIT = "/dashboard/audit",

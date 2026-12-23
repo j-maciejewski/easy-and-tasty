@@ -17,6 +17,7 @@ import {
   Newspaper,
   ScrollText,
   Search,
+  TriangleAlert,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -67,6 +68,11 @@ const groups: { label: string; items: SidebarItem[] }[] = [
       { label: "Media", url: Path.DASHBOARD_MEDIA, icon: Images },
       { label: "Categories", url: Path.DASHBOARD_CATEGORIES, icon: Ham },
       { label: "Cuisines", url: Path.DASHBOARD_CUISINES, icon: Earth },
+      {
+        label: "Broken content",
+        url: Path.DASHBOARD_BROKEN_CONTENT,
+        icon: TriangleAlert,
+      },
     ],
   },
   {
