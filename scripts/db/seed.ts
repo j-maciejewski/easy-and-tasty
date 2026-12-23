@@ -9,6 +9,7 @@ import {
   RECIPES,
   USERS,
 } from "drizzle/seed/data";
+import { spreadDates } from "drizzle/seed/dates";
 import { MORE_RECIPES } from "drizzle/seed/recipes";
 import { HOME_SECTIONS, NAVIGATION } from "drizzle/seed/site";
 import { getTableName, sql } from "drizzle-orm";
@@ -45,6 +46,16 @@ const moreRecipes = MORE_RECIPES.map(
   }),
 );
 
+// A believable publishing history: one or two recipes on a day, never on a day an article went out
+const recipeDates = spreadDates(
+  RECIPES.length + moreRecipes.length,
+  new Date("2024-05-01T00:00:00Z"),
+  new Date("2026-12-20T23:59:59Z"),
+  [...PAGES, ...ARTICLES, ...MORE_ARTICLES].map(({ publishedAt }) =>
+    publishedAt.toISOString().slice(0, 10),
+  ),
+);
+
 export const seed = async () => {
   const { conn, db } = connectLocal();
   const now = new Date();
@@ -76,14 +87,19 @@ export const seed = async () => {
         .onConflictDoNothing();
       await tx
         .insert(recipes)
-        .values([
-          ...RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
+        .values(
+          [
+            ...RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
+              ...recipe,
+              difficulty: recipe.difficulty as "easy" | "medium" | "hard",
+            })),
+            ...moreRecipes.map(({ recipe }) => recipe),
+          ].map((recipe, i) => ({
             ...recipe,
-            difficulty: recipe.difficulty as "easy" | "medium" | "hard",
-            publishedAt: now,
+            createdAt: recipeDates[i],
+            publishedAt: recipeDates[i],
           })),
-          ...moreRecipes.map(({ recipe }) => ({ ...recipe, publishedAt: now })),
-        ])
+        )
         .onConflictDoNothing();
       await tx
         .insert(recipe_cuisines)
