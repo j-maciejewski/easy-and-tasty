@@ -162,30 +162,28 @@ export async function getAlsoViewedRecipes(recipeId: number, slug: string) {
   return api.public.recipe.getAlsoViewed(recipeId);
 }
 
-type RecipeSortBy = "createdAt" | "title";
-
-export async function getFirstAllRecipesPage(sortBy: RecipeSortBy) {
+export async function getFirstAllRecipesPage() {
   "use cache: remote";
   tagged(recipes, categories);
-  return api.public.recipe.getInfiniteAllRecipes({ sortBy });
+  return api.public.recipe.getInfiniteAllRecipes({ sortBy: "createdAt" });
 }
 
-export async function getFirstCategoryRecipesPage(
-  slug: string,
-  sortBy: RecipeSortBy,
-) {
+export async function getFirstCategoryRecipesPage(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.category(slug));
-  return api.public.recipe.getInfiniteRecipesByCategory({ slug, sortBy });
+  return api.public.recipe.getInfiniteRecipesByCategory({
+    slug,
+    sortBy: "createdAt",
+  });
 }
 
-export async function getFirstCuisineRecipesPage(
-  slug: string,
-  sortBy: RecipeSortBy,
-) {
+export async function getFirstCuisineRecipesPage(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.cuisine(slug));
-  return api.public.recipe.getInfiniteRecipesByCuisine({ slug, sortBy });
+  return api.public.recipe.getInfiniteRecipesByCuisine({
+    slug,
+    sortBy: "createdAt",
+  });
 }
 
 export async function getFirstArticlesPage() {

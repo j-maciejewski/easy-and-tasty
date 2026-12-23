@@ -18,15 +18,15 @@ type InfiniteRecipeListProps = (
   | { type: "all" }
   | { slug: string; type: "cuisine" | "category" }
 ) & {
-  /** Server-fetched first page for each sort order */
-  initialPages?: Record<RecipeSortBy, RecipesPage>;
+  /** Server-fetched first page of the default (newest) order; the title order loads on demand */
+  initialPage?: RecipesPage;
 };
 
 export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   const searchParams = useSearchParams();
   const sortBy: RecipeSortBy =
     searchParams.get("sortBy") === "title" ? "title" : "createdAt";
-  const initialPage = props.initialPages?.[sortBy];
+  const initialPage = sortBy === "createdAt" ? props.initialPage : undefined;
   const queryOptions = {
     getNextPageParam: (lastPage: RecipesPage) =>
       lastPage.nextCursor ?? undefined,
