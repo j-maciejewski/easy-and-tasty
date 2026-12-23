@@ -3,7 +3,7 @@
 //   (stale-while-revalidate), falling back to /offline on a cache miss.
 // - Next.js build assets: cache first (their URLs are content hashed).
 // - Optimized images: cache first, successful responses only.
-// - Dashboard, auth and API requests are never cached.
+// - Dashboard, auth, search and API requests are never cached.
 // - /offline and the build assets it references are precached per deploy.
 // Bump VERSION to drop every cache on the next activation.
 
@@ -35,6 +35,8 @@ const UNCACHED_PREFIXES = [
   "/verify-email",
   "/post-login",
   "/preview",
+  // Every query is a new URL; caching them would evict saved recipe pages.
+  "/search",
 ];
 
 const isCacheablePage = (url) =>
