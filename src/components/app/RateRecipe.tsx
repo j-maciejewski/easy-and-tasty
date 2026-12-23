@@ -4,8 +4,8 @@ import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/components/app/toast";
 import { AuthDialogContent } from "@/components/auth_forms";
 import { Button, Dialog, DialogTrigger } from "@/components/ui";
 import { cn } from "@/lib/utils";

@@ -4,8 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Bookmark, BookmarkMinus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/components/app/toast";
 import { AuthDialogContent } from "@/components/auth_forms";
 import {
   Button,

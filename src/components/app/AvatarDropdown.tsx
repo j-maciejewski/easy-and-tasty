@@ -8,8 +8,8 @@ import Link from "next/link";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/components/app/toast";
 import {
   Avatar,
   AvatarFallback,
