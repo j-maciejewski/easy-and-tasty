@@ -4,6 +4,7 @@ import {
   DIGEST_MIN_INTERVAL_MS,
   hasTimeToSend,
   isResumable,
+  keysetPages,
   SEND_MAX_DURATION_S,
   shouldSendDigest,
 } from "./schedule";
@@ -73,5 +74,63 @@ describe("isResumable", () => {
       false,
     );
     expect(isResumable(ago(DIGEST_MIN_INTERVAL_MS), stalled, NOW)).toBe(false);
+  });
+});
+
+describe("keysetPages", () => {
+  const rows = Array.from({ length: 5 }, (_, i) => ({
+    createdAt: `2026-01-0${i + 1}`,
+    id: `u${i}`,
+  }));
+  const source = () => {
+    const calls: (string | null)[] = [];
+    const fetchPage = async (
+      after: { createdAt: string; id: string } | null,
+      limit: number,
+    ) => {
+      calls.push(after?.id ?? null);
+      const start = after ? rows.findIndex((r) => r.id === after.id) + 1 : 0;
+      return rows.slice(start, start + limit);
+    };
+    return { calls, fetchPage };
+  };
+  const collect = async <T>(gen: AsyncGenerator<T>) => {
+    const out: T[] = [];
+    for await (const row of gen) out.push(row);
+    return out;
+  };
+
+  it("walks every row in bounded pages, continuing from the last one", async () => {
+    const { calls, fetchPage } = source();
+    expect(await collect(keysetPages(fetchPage, null, 2))).toEqual(rows);
+    expect(calls).toEqual([null, "u1", "u3"]);
+  });
+
+  it("starts after the resume cursor", async () => {
+    const { fetchPage } = source();
+    const ids = (
+      await collect(
+        keysetPages(fetchPage, { createdAt: "2026-01-03", id: "u2" }, 2),
+      )
+    ).map((r) => r.id);
+    expect(ids).toEqual(["u3", "u4"]);
+  });
+
+  it("stops on an exactly full last page after one empty fetch", async () => {
+    const { calls, fetchPage } = source();
+    expect(
+      await collect(
+        keysetPages(fetchPage, { createdAt: "2026-01-01", id: "u0" }, 2),
+      ),
+    ).toHaveLength(4);
+    expect(calls).toEqual(["u0", "u2", "u4"]);
+  });
+
+  it("fetches no further page once the caller stops", async () => {
+    const { calls, fetchPage } = source();
+    for await (const row of keysetPages(fetchPage, null, 2)) {
+      if (row.id === "u1") break;
+    }
+    expect(calls).toEqual([null]);
   });
 });

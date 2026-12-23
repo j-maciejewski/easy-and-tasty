@@ -19,6 +19,26 @@ export type SendProgress = {
   after: { createdAt: string; id: string } | null;
 };
 
+type Cursor = NonNullable<SendProgress["after"]>;
+
+const SUBSCRIBER_PAGE_SIZE = 500;
+
+/** Yields rows after `after` in keyset order, fetching `pageSize` at a time and only when needed. */
+export async function* keysetPages<T extends Cursor>(
+  fetchPage: (after: Cursor | null, limit: number) => Promise<T[]>,
+  after: Cursor | null,
+  pageSize = SUBSCRIBER_PAGE_SIZE,
+): AsyncGenerator<T> {
+  let cursor = after;
+  while (true) {
+    const page = await fetchPage(cursor, pageSize);
+    yield* page;
+    const last = page.at(-1);
+    if (!last || page.length < pageSize) return;
+    cursor = { createdAt: last.createdAt, id: last.id };
+  }
+}
+
 /** Whether a send was cut off (its function was killed) recently enough to finish it. */
 export const isResumable = (
   startedAt: string,
