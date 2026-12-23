@@ -1,7 +1,6 @@
 "use client";
 
 import { Bookmark, WifiOff } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 
 import {
@@ -11,6 +10,7 @@ import {
   RecipeGridSkeleton,
 } from "@/components/app";
 import { Path } from "@/config/paths";
+import { useSession } from "@/hooks";
 import { cachePagesForOffline } from "@/lib/pwa";
 import { api } from "@/trpc/react";
 
