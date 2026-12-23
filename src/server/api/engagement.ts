@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 
 import { commentSources, type Database } from "@/server/api/helpers";
 import { tooManyAttemptsMessage } from "@/server/auth/authRateLimits";
@@ -71,6 +71,29 @@ export const assertPublished = async (
   if (!found) {
     throw notFound(`${type === "recipe" ? "Recipe" : "Article"} not found`);
   }
+};
+
+/** Replies are one level deep and stay on their parent's recipe or article. */
+export const assertReplyParent = async (
+  db: Database,
+  type: TargetType,
+  parentId: number,
+  targetId: number,
+) => {
+  const source = commentSources[type];
+  const [parent] = await db
+    .select({ id: source.comments.id })
+    .from(source.comments)
+    .where(
+      and(
+        eq(source.comments.id, parentId),
+        eq(source.targetId, targetId),
+        isNull(source.comments.parentId),
+      ),
+    )
+    .limit(1);
+
+  if (!parent) throw notFound("Comment not found");
 };
 
 export const assertCommentOnPublished = async (

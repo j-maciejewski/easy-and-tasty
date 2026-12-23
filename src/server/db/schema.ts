@@ -126,12 +126,20 @@ export const comments = createTable(
     recipeId: integer("recipe_id")
       .notNull()
       .references(() => recipes.id),
+    // Set on replies: the top-level comment they belong to
+    parentId: integer("parent_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     updatedAt: timestamp("updatedAt", { withTimezone: true }),
   },
   (comment) => [
+    foreignKey({
+      name: "comment_parent_id_fk",
+      columns: [comment.parentId],
+      foreignColumns: [comment.id],
+    }).onDelete("cascade"),
+    index("comment_parent_idx").on(comment.parentId, comment.createdAt),
     index("comment_recipe_idx").on(comment.recipeId, comment.createdAt),
     index("comment_user_idx").on(comment.userId),
     // Dashboard comment search uses ILIKE '%…%'
@@ -156,7 +164,7 @@ export const comment_likes = createTable(
       name: "comment_like_comment_id_fk",
       columns: [like.commentId],
       foreignColumns: [comments.id],
-    }),
+    }).onDelete("cascade"),
     uniqueIndex("comment_like_user_comment_idx").on(
       like.userId,
       like.commentId,
@@ -172,12 +180,19 @@ export const article_comments = createTable(
     text: varchar("text", { length: 256 }).notNull(),
     userId: text("user_id").notNull(),
     articleId: integer("article_id").notNull(),
+    parentId: integer("parent_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
     updatedAt: timestamp("updatedAt", { withTimezone: true }),
   },
   (comment) => [
+    foreignKey({
+      name: "article_comment_parent_id_fk",
+      columns: [comment.parentId],
+      foreignColumns: [comment.id],
+    }).onDelete("cascade"),
+    index("article_comment_parent_idx").on(comment.parentId, comment.createdAt),
     foreignKey({
       name: "article_comment_user_id_fk",
       columns: [comment.userId],
@@ -217,7 +232,7 @@ export const article_comment_likes = createTable(
       name: "article_comment_like_article_comment_id_fk",
       columns: [like.articleCommentId],
       foreignColumns: [article_comments.id],
-    }),
+    }).onDelete("cascade"),
     uniqueIndex("article_comment_like_user_comment_idx").on(
       like.userId,
       like.articleCommentId,

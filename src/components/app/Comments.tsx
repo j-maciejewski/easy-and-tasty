@@ -15,6 +15,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  Badge,
   Button,
   Dialog,
   DialogTrigger,
@@ -29,6 +30,8 @@ import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/react";
 
 const MAX_LENGTH = 256;
+// Longer threads start collapsed
+const MAX_OPEN_REPLIES = 3;
 
 interface Mutation<TInput> {
   mutate(input: TInput, options?: { onSuccess?: () => void }): void;
@@ -42,20 +45,25 @@ interface CommentItem {
   updatedAt: Date | null;
   likesCount: number;
   isLikedByUser: boolean;
-  user: { id: string; name: string | null } | null;
+  isTeam: boolean;
+  user: { id: string | null; name: string | null } | null;
+}
+
+interface CommentThread extends CommentItem {
+  replies: CommentItem[];
 }
 
 interface CommentsProps<TTarget> {
   kind: "recipe" | "article";
   target: TTarget;
   query: {
-    data?: CommentItem[];
+    data?: CommentThread[];
     isPending: boolean;
     isError: boolean;
     isFetching: boolean;
     refetch: () => Promise<unknown>;
   };
-  add: Mutation<TTarget & { text: string }>;
+  add: Mutation<TTarget & { text: string; parentId?: number }>;
   edit: Mutation<{ commentId: number; text: string }>;
   remove: Mutation<number>;
   like: Mutation<number>;
@@ -86,21 +94,34 @@ const validate = (text: string) => {
   return true;
 };
 
+const countLabel = (count: number) =>
+  `${count} ${count === 1 ? "reply" : "replies"}`;
+
+const authorName = ({ user }: CommentItem) => user?.name || "Anonymous";
+
+const focusOnMount = (element: HTMLTextAreaElement | null) => element?.focus();
+
 const CommentInput = ({
   value,
   onChange,
   className,
   placeholder,
+  label,
+  focused = false,
   children,
 }: {
   value: string;
   onChange: (value: string) => void;
   className: string;
   placeholder?: string;
+  label?: string;
+  focused?: boolean;
   children: ReactNode;
 }) => (
   <>
     <Textarea
+      ref={focused ? focusOnMount : undefined}
+      aria-label={label}
       placeholder={placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -141,7 +162,23 @@ const Comments = <TTarget extends object>({
   const [commentText, setCommentText] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
-  const [commentToDelete, setCommentToDelete] = useState<number | null>(null);
+  const [commentToDelete, setCommentToDelete] = useState<{
+    id: number;
+    repliesCount: number;
+  } | null>(null);
+  const [replyTarget, setReplyTarget] = useState<{
+    id: number;
+    parentId: number;
+    name: string;
+  } | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [toggledThreads, setToggledThreads] = useState<Record<number, boolean>>(
+    {},
+  );
+  const commentsCount = comments.reduce(
+    (count, { replies }) => count + 1 + replies.length,
+    0,
+  );
   const isArticle = kind === "article";
 
   const handleSubmitComment = () => {
@@ -169,11 +206,190 @@ const Comments = <TTarget extends object>({
     );
   };
 
+  const closeReply = () => {
+    if (replyTarget)
+      document.getElementById(`reply-to-${replyTarget.id}`)?.focus();
+    setReplyTarget(null);
+    setReplyText("");
+  };
+
+  const handleSubmitReply = (parentId: number) => {
+    if (!validate(replyText)) return;
+    add.mutate(
+      { ...target, text: replyText.trim(), parentId },
+      {
+        onSuccess: () => {
+          setToggledThreads((threads) => ({ ...threads, [parentId]: true }));
+          closeReply();
+        },
+      },
+    );
+  };
+
   const confirmDelete = () => {
     if (commentToDelete) {
-      remove.mutate(commentToDelete);
+      remove.mutate(commentToDelete.id);
       setCommentToDelete(null);
     }
+  };
+
+  const renderComment = (
+    comment: CommentItem,
+    parentId: number,
+    repliesCount = 0,
+  ) => {
+    const noun = comment.id === parentId ? "comment" : "reply";
+    const isOwner = !!session && session.user.id === comment.user?.id;
+    const isLiked = comment.isLikedByUser;
+    const likes = comment.likesCount > 0 ? comment.likesCount : "";
+
+    return (
+      <>
+        <div className="mb-2 flex items-start justify-between">
+          <div>
+            <p className="flex items-center gap-2 font-medium">
+              {authorName(comment)}
+              {comment.isTeam && <Badge variant="secondary">Team</Badge>}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {formatDate(comment.createdAt)}
+              {comment.updatedAt &&
+                comment.updatedAt !== comment.createdAt &&
+                " (edited)"}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {isOwner ? (
+              comment.likesCount > 0 && (
+                <div className="text-muted-foreground flex h-8 items-center gap-1 px-2">
+                  <Heart className="h-4 w-4" />
+                  <span className="text-xs">{comment.likesCount}</span>
+                </div>
+              )
+            ) : session ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "h-8 gap-1",
+                  isLiked && "text-red-500 hover:text-red-600",
+                )}
+                onClick={() => (isLiked ? unlike : like).mutate(comment.id)}
+                aria-label={`${isLiked ? "Unlike" : "Like"} ${noun}`}
+              >
+                <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
+                <span className="text-xs">{likes}</span>
+              </Button>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 gap-1"
+                      disabled
+                      aria-label={`Sign in to like this ${noun}`}
+                    >
+                      <Heart className="h-4 w-4" />
+                      <span className="text-xs">{likes}</span>
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Sign in to like this {noun}</p>
+                </TooltipContent>
+              </Tooltip>
+            )}
+            {isOwner && editingCommentId !== comment.id && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() => startEdit(comment.id, comment.text)}
+                  aria-label={`Edit ${noun}`}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={() =>
+                    setCommentToDelete({ id: comment.id, repliesCount })
+                  }
+                  disabled={remove.isPending}
+                  aria-label={`Delete ${noun}`}
+                >
+                  <Trash2 className="text-destructive h-4 w-4" />
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+        {editingCommentId === comment.id ? (
+          <div className="space-y-2">
+            <CommentInput
+              value={editText}
+              onChange={setEditText}
+              className={isArticle ? "min-h-20" : "min-h-25"}
+            >
+              <div className="flex gap-2">
+                <Button
+                  variant={isArticle ? "outline" : "ghost"}
+                  size="sm"
+                  onClick={() => startEdit(null)}
+                  disabled={!isArticle && edit.isPending}
+                >
+                  <X
+                    className={cn("mr-1", isArticle ? "h-3 w-3" : "h-4 w-4")}
+                  />
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => handleSaveEdit(comment.id)}
+                  disabled={edit.isPending || !editText.trim()}
+                >
+                  {edit.isPending ? "Saving…" : "Save"}
+                </Button>
+              </div>
+            </CommentInput>
+          </div>
+        ) : (
+          <p
+            className={cn(
+              "text-sm wrap-break-word",
+              isArticle && "leading-relaxed",
+            )}
+          >
+            {comment.text}
+          </p>
+        )}
+        {session && editingCommentId !== comment.id && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-3 mt-1"
+            aria-label={`Reply to ${authorName(comment)}`}
+            id={`reply-to-${comment.id}`}
+            aria-expanded={replyTarget?.id === comment.id}
+            onClick={() =>
+              replyTarget?.id === comment.id
+                ? closeReply()
+                : setReplyTarget({
+                    id: comment.id,
+                    parentId,
+                    name: authorName(comment),
+                  })
+            }
+          >
+            Reply
+          </Button>
+        )}
+      </>
+    );
   };
 
   return (
@@ -182,7 +398,7 @@ const Comments = <TTarget extends object>({
         Comments
         {data && (
           <span className="text-muted-foreground ml-2 text-base tabular-nums">
-            {comments.length}
+            {commentsCount}
           </span>
         )}
       </h3>
@@ -250,138 +466,62 @@ const Comments = <TTarget extends object>({
         <p className="text-muted-foreground py-2">No comments yet</p>
       ) : (
         <div className="space-y-4">
-          {comments.map((comment) => {
-            const isOwner = !!session && session.user.id === comment.user?.id;
-            const isLiked = comment.isLikedByUser;
-            const likes = comment.likesCount > 0 ? comment.likesCount : "";
+          {comments.map((thread) => {
+            const { id, replies } = thread;
+            const isOpen =
+              toggledThreads[id] ?? replies.length <= MAX_OPEN_REPLIES;
 
             return (
-              <div key={comment.id} className="rounded-2xl border p-4">
-                <div className="mb-2 flex items-start justify-between">
-                  <div>
-                    <p className="font-medium">
-                      {comment.user?.name || "Anonymous"}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      {formatDate(comment.createdAt)}
-                      {comment.updatedAt &&
-                        comment.updatedAt !== comment.createdAt &&
-                        " (edited)"}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {isOwner ? (
-                      comment.likesCount > 0 && (
-                        <div className="text-muted-foreground flex h-8 items-center gap-1 px-2">
-                          <Heart className="h-4 w-4" />
-                          <span className="text-xs">{comment.likesCount}</span>
-                        </div>
-                      )
-                    ) : session ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={cn(
-                          "h-8 gap-1",
-                          isLiked && "text-red-500 hover:text-red-600",
-                        )}
-                        onClick={() =>
-                          (isLiked ? unlike : like).mutate(comment.id)
-                        }
-                        aria-label={isLiked ? "Unlike comment" : "Like comment"}
-                      >
-                        <Heart
-                          className={cn("h-4 w-4", isLiked && "fill-current")}
-                        />
-                        <span className="text-xs">{likes}</span>
-                      </Button>
-                    ) : (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 gap-1"
-                              disabled
-                              aria-label="Sign in to like this comment"
-                            >
-                              <Heart className="h-4 w-4" />
-                              <span className="text-xs">{likes}</span>
-                            </Button>
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Sign in to like this comment</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    )}
-                    {isOwner && editingCommentId !== comment.id && (
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => startEdit(comment.id, comment.text)}
-                          aria-label="Edit comment"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => setCommentToDelete(comment.id)}
-                          disabled={remove.isPending}
-                          aria-label="Delete comment"
-                        >
-                          <Trash2 className="text-destructive h-4 w-4" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-                {editingCommentId === comment.id ? (
-                  <div className="space-y-2">
+              <div key={id} className="rounded-2xl border p-4">
+                {renderComment(thread, id, replies.length)}
+                {replies.length > MAX_OPEN_REPLIES && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="mt-2"
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setToggledThreads({ ...toggledThreads, [id]: !isOpen })
+                    }
+                  >
+                    {isOpen ? "Hide" : "Show"} {countLabel(replies.length)}
+                  </Button>
+                )}
+                {isOpen && replies.length > 0 && (
+                  <ul
+                    aria-label={`Replies to ${authorName(thread)}`}
+                    className="mt-4 space-y-4 border-l pl-4"
+                  >
+                    {replies.map((reply) => (
+                      <li key={reply.id}>{renderComment(reply, id)}</li>
+                    ))}
+                  </ul>
+                )}
+                {replyTarget?.parentId === id && (
+                  // Keyed so that picking another comment moves focus here again
+                  <div key={replyTarget.id} className="mt-4 space-y-2">
                     <CommentInput
-                      value={editText}
-                      onChange={setEditText}
-                      className={isArticle ? "min-h-20" : "min-h-25"}
+                      focused
+                      label={`Reply to ${replyTarget.name}`}
+                      placeholder={`Reply to ${replyTarget.name}`}
+                      value={replyText}
+                      onChange={setReplyText}
+                      className="min-h-20"
                     >
                       <div className="flex gap-2">
-                        <Button
-                          variant={isArticle ? "outline" : "ghost"}
-                          size="sm"
-                          onClick={() => startEdit(null)}
-                          disabled={!isArticle && edit.isPending}
-                        >
-                          <X
-                            className={cn(
-                              "mr-1",
-                              isArticle ? "h-3 w-3" : "h-4 w-4",
-                            )}
-                          />
+                        <Button variant="ghost" size="sm" onClick={closeReply}>
                           Cancel
                         </Button>
                         <Button
                           size="sm"
-                          onClick={() => handleSaveEdit(comment.id)}
-                          disabled={edit.isPending || !editText.trim()}
+                          onClick={() => handleSubmitReply(id)}
+                          disabled={add.isPending || !replyText.trim()}
                         >
-                          {edit.isPending ? "Saving…" : "Save"}
+                          {add.isPending ? "Posting…" : "Post reply"}
                         </Button>
                       </div>
                     </CommentInput>
                   </div>
-                ) : (
-                  <p
-                    className={cn(
-                      "text-sm wrap-break-word",
-                      isArticle && "leading-relaxed",
-                    )}
-                  >
-                    {comment.text}
-                  </p>
                 )}
               </div>
             );
@@ -399,6 +539,8 @@ const Comments = <TTarget extends object>({
               {isArticle ? "Delete Comment?" : "Delete Comment"}
             </AlertDialogTitle>
             <AlertDialogDescription>
+              {!!commentToDelete?.repliesCount &&
+                `This also deletes ${countLabel(commentToDelete.repliesCount)} to it, including other people's. `}
               {isArticle
                 ? "This action cannot be undone. This will permanently delete your comment."
                 : "Are you sure you want to delete this comment? This action cannot be undone."}

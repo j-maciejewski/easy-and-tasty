@@ -1,13 +1,24 @@
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import type { Session } from "next-auth";
 import { z } from "zod";
 
+import { isStaff } from "@/lib/roles";
 import { commentSources, type Database, idInput } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { comments, recipes, users } from "@/server/db/schema";
 
-// Hard cap until the comment lists get pagination.
+// Hard caps until the comment lists get pagination.
 const MAX_COMMENTS = 200;
+const MAX_REPLIES = 1000;
 
 // Comments are only readable while their recipe or article is published, matching the
 // published checks on the comment mutations in `@/server/api/engagement`.
@@ -19,36 +30,67 @@ const getComments = async (
   const source = commentSources[type];
   const userId = (await ctx.getSession())?.user.id;
 
-  const rows = await ctx.db
-    .select({
-      id: source.comments.id,
-      text: source.comments.text,
-      createdAt: source.comments.createdAt,
-      updatedAt: source.comments.updatedAt,
-      user: {
-        id: users.id,
-        name: users.name,
-      },
-      likesCount: sql<number>`CAST(COUNT(DISTINCT ${source.likes.id}) as int)`,
-      isLikedByUser: userId
-        ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${source.likes.userId} = ${userId} THEN 1 END) as int) > 0`
-        : sql<boolean>`false`,
-    })
-    .from(source.comments)
-    .innerJoin(source.target, eq(source.target.id, source.targetId))
-    .where(
-      and(eq(source.targetId, targetId), isNotNull(source.target.publishedAt)),
-    )
-    .leftJoin(users, eq(users.id, source.comments.userId))
-    .leftJoin(source.likes, eq(source.likeCommentId, source.comments.id))
-    .groupBy(source.comments.id, users.id, users.name)
-    .orderBy(desc(source.comments.createdAt))
-    .limit(MAX_COMMENTS);
+  const select = async (where: SQL, limit: number) => {
+    const rows = await ctx.db
+      .select({
+        id: source.comments.id,
+        parentId: source.comments.parentId,
+        text: source.comments.text,
+        createdAt: source.comments.createdAt,
+        updatedAt: source.comments.updatedAt,
+        user: {
+          id: users.id,
+          name: users.name,
+          role: users.role,
+        },
+        likesCount: sql<number>`CAST(COUNT(DISTINCT ${source.likes.id}) as int)`,
+        isLikedByUser: userId
+          ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${source.likes.userId} = ${userId} THEN 1 END) as int) > 0`
+          : sql<boolean>`false`,
+      })
+      .from(source.comments)
+      .innerJoin(source.target, eq(source.target.id, source.targetId))
+      .where(
+        and(
+          eq(source.targetId, targetId),
+          isNotNull(source.target.publishedAt),
+          where,
+        ),
+      )
+      .leftJoin(users, eq(users.id, source.comments.userId))
+      .leftJoin(source.likes, eq(source.likeCommentId, source.comments.id))
+      .groupBy(source.comments.id, users.id)
+      .orderBy(desc(source.comments.createdAt), desc(source.comments.id))
+      .limit(limit);
 
-  // Readers only get their own id, which the UI uses to offer edit and delete
-  return rows.map(({ user, ...comment }) => ({
-    ...comment,
-    user: user && { ...user, id: user.id === userId ? user.id : null },
+    // Readers only get their own id, which the UI uses to offer edit and delete,
+    // and never a role: replies just say whether the team wrote them
+    return rows.map(({ user, ...comment }) => ({
+      ...comment,
+      isTeam: comment.parentId !== null && isStaff(user?.role),
+      user: user && {
+        id: user.id === userId ? user.id : null,
+        name: user.name,
+      },
+    }));
+  };
+
+  const parents = await select(isNull(source.comments.parentId), MAX_COMMENTS);
+  if (!parents.length) return [];
+
+  const replies = await select(
+    inArray(
+      source.comments.parentId,
+      parents.map(({ id }) => id),
+    ),
+    MAX_REPLIES,
+  );
+  // Fetched newest first so the cap drops the oldest; shown oldest first
+  replies.reverse();
+
+  return parents.map((parent) => ({
+    ...parent,
+    replies: replies.filter(({ parentId }) => parentId === parent.id),
   }));
 };
 
