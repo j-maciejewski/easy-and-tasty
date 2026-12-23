@@ -10,6 +10,7 @@ import { NextAuthProvider, ThemeProvider, ThemeScript } from "@/context";
 import { env } from "@/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import "@/styles/globals.css";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Metadata, Viewport } from "next";
 
 import { bricolage, geistSans } from "./fonts";
@@ -68,6 +69,7 @@ export default function ({ children }: React.PropsWithChildren) {
             </TooltipProvider>
           </NextAuthProvider>
         </ThemeProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
