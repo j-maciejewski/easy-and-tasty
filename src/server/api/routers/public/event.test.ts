@@ -1,3 +1,5 @@
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -5,15 +7,9 @@ vi.mock("@/env", () => ({ env: { NODE_ENV: "test" } }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/server/db", () => ({ db: {} }));
 
-const { consumeAll } = vi.hoisted(() => ({ consumeAll: vi.fn() }));
-vi.mock("@/server/auth/rateLimit", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  consumeAll,
-}));
-
 import { createCaller } from "@/server/api/root";
 
-const execute = vi.fn();
+const execute = vi.fn<(query: SQL) => Promise<unknown>>();
 const { track } = createCaller({
   db: { execute },
   getSession: async () => null,
@@ -23,28 +19,32 @@ const { track } = createCaller({
 const search = (term: string, resultCount = 1) =>
   track({ type: "search", term, resultCount });
 
-describe("event.track", () => {
-  beforeEach(() => {
-    const seen = new Set<string>();
-    execute.mockReset();
-    consumeAll.mockReset().mockImplementation(async (checks) => {
-      const key = checks[1][1];
-      const allowed = !seen.has(key);
-      seen.add(key);
-      return { allowed };
-    });
-  });
+const dedupeKeys = () =>
+  execute.mock.calls.map(([query]) =>
+    new PgDialect()
+      .sqlToQuery(query)
+      .params.find((param) => String(param).startsWith("repeatedEvent:")),
+  );
 
-  it("stores parallel repeats once, whatever the result count", async () => {
+describe("event.track", () => {
+  beforeEach(() => execute.mockReset());
+
+  it("dedupes repeats, whatever the result count", async () => {
     await Promise.all([search("soup"), search(" Soup "), search("soup", 9)]);
 
-    expect(execute).toHaveBeenCalledTimes(1);
+    expect(new Set(dedupeKeys()).size).toBe(1);
   });
 
   it("keeps different events apart", async () => {
     await search("soup");
     await search("stew");
 
-    expect(execute).toHaveBeenCalledTimes(2);
+    expect(new Set(dedupeKeys()).size).toBe(2);
+  });
+
+  it("stores the event in one statement", async () => {
+    await search("soup");
+
+    expect(execute).toHaveBeenCalledTimes(1);
   });
 });

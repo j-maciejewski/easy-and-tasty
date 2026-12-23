@@ -11,7 +11,7 @@ import {
   isBot,
 } from "@/server/analytics";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
+import { consumeSql, createRateLimiter } from "@/server/auth/rateLimit";
 import {
   articles,
   type EventMeta,
@@ -117,12 +117,6 @@ export const publicEventRouter = createTRPCRouter({
         )
         .digest("hex");
 
-      const limit = await consumeAll([
-        [eventsByVisitor, visitorHash],
-        [repeatedEvents, dedupeKey],
-      ]);
-      if (!limit.allowed) return;
-
       const table = entity?.entityType === "article" ? articles : recipes;
       const isPublished = entity
         ? exists(
@@ -138,12 +132,17 @@ export const publicEventRouter = createTRPCRouter({
           )
         : sql`true`;
 
-      // Single round trip: the published check runs inside the INSERT. Params
-      // are cast because INSERT ... SELECT doesn't infer their types from the
-      // target columns. The user id goes through a lookup because getToken
-      // skips the jwt callback, so a deleted user's cookie still carries their
-      // id and would violate the foreign key.
+      // Single round trip without a transaction: dedupe, rate limit and the
+      // published check run inside the INSERT. Repeats don't count against the
+      // visitor limit; an event over that limit still takes its dedupe slot,
+      // which only drops a retry from a visitor already past 30 events a minute.
+      // Params are cast because INSERT ... SELECT doesn't infer their types
+      // from the target columns. The user id goes through a lookup because
+      // getToken skips the jwt callback, so a deleted user's cookie still
+      // carries their id and would violate the foreign key.
       await ctx.db.execute(sql`
+        WITH repeat AS (${consumeSql(repeatedEvents, dedupeKey)}),
+        visitor AS (${consumeSql(eventsByVisitor, visitorHash, sql`(SELECT allowed FROM repeat)`)})
         INSERT INTO ${events} (
           ${sql.identifier(events.type.name)},
           ${sql.identifier(events.entityType.name)},
@@ -161,7 +160,7 @@ export const publicEventRouter = createTRPCRouter({
           ${visitorHash}::varchar,
           ${source}::varchar,
           ${meta === null ? null : JSON.stringify(meta)}::jsonb
-        WHERE ${isPublished}
+        WHERE (SELECT allowed FROM visitor) AND ${isPublished}
       `);
     }),
 });
