@@ -12,9 +12,8 @@ import {
   JsonLd,
   PreviewBanner,
   PrintButton,
-  RateRecipe,
-  RecipeComments,
   RecipeContent,
+  RecipeFeedback,
   RecipeInformation,
   RecipesList,
   ServingsProvider,
@@ -185,12 +184,7 @@ export const RecipeView = ({
               )}
             </ul>
           )}
-          {!preview && (
-            <div className="print:hidden">
-              <RateRecipe recipeId={recipe.id} />
-              <RecipeComments recipeId={recipe.id} />
-            </div>
-          )}
+          {!preview && <RecipeFeedback recipeId={recipe.id} />}
           <p className="text-muted-foreground mt-8 hidden border-t pt-3 text-sm print:block">
             Find this recipe online at{" "}
             {`${env.NEXT_PUBLIC_APP_URL}/recipe/${recipe.slug}`.replace(
