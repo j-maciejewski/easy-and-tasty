@@ -29,7 +29,6 @@ export const useArticlesActions = () => {
     refresh: () =>
       Promise.all([
         utils.authorized.article.getArticles.invalidate(),
-        utils.authorized.article.getArticle.invalidate(),
         utils.authorized.article.getArticleById.invalidate(),
         utils.authorized.media.getMedia.invalidate(),
         utils.authorized.article.getSummaryStats.invalidate(),

@@ -24,6 +24,7 @@ import {
   recipeCacheTags,
 } from "@/lib/cacheTags";
 import {
+  containsPattern,
   countAll,
   createSummaryStats,
   type Database,
@@ -372,7 +373,9 @@ export const authorizedRecipeRouter = createTRPCRouter({
     )
     .query(async ({ ctx, input }) => {
       const where = and(
-        input.title ? ilike(recipes.title, `%${input.title}%`) : undefined,
+        input.title
+          ? ilike(recipes.title, containsPattern(input.title))
+          : undefined,
         statusFilter(recipes.publishedAt, input.status),
         input.categoryId === undefined
           ? undefined

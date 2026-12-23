@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   commentSources,
+  containsPattern,
   type Database,
   direction,
   idsInput,
@@ -66,7 +67,7 @@ export const authorizedCommentRouter = createTRPCRouter({
       // joined tables is only checked after the joins, on every row.
       // `= any(array(…))` rather than `in (…)`: a subquery IN can't drive an
       // index scan (200k comments: 104 ms → 1–28 ms).
-      const pattern = `%${input.query}%`;
+      const pattern = containsPattern(input.query ?? "");
       const where = input.query
         ? or(
             ilike(source.comments.text, pattern),

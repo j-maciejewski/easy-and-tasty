@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { z } from "zod";
 
 import { Path } from "@/config/paths";
@@ -52,6 +53,25 @@ const parseForm = <S extends z.ZodObject>(schema: S, formData: FormData) =>
     ),
   );
 
+/**
+ * Sends after the response, so neither its timing nor a mail failure reveals whether the account
+ * exists. `after` is best-effort and isn't retried: a lost email means requesting a new link, and
+ * failed sends show up in the dashboard's email log.
+ */
+const sendTokenEmail = (
+  type: Parameters<typeof createToken>[0],
+  email: string,
+  send: (email: string, token: string) => Promise<unknown>,
+) =>
+  after(async () => {
+    try {
+      const token = await createToken(type, email);
+      if (token) await send(email, token);
+    } catch (error) {
+      console.error(`Failed to send the ${type} email:`, error);
+    }
+  });
+
 /** Applies the rate limit, then runs `action`, logging and reporting any error */
 const runLimited = async (
   limit: Promise<RateLimitResult>,
@@ -91,9 +111,8 @@ export async function register(
     },
     async () => {
       // An existing address gets the same response as a new one, so registration doesn't reveal accounts
-      const notifyExisting = async () => {
-        const token = await createToken("reset-password", email);
-        if (token) await sendAccountExistsEmail(email, token);
+      const notifyExisting = () => {
+        sendTokenEmail("reset-password", email, sendAccountExistsEmail);
         return { success: true };
       };
 
@@ -114,14 +133,8 @@ export async function register(
         throw error;
       }
 
-      // The account exists at this point, so a failed email shouldn't fail the registration.
-      // The user can request a new confirmation link from the login form.
-      try {
-        const token = await createToken("verify-email", email);
-        if (token) await sendVerificationEmail(email, token);
-      } catch (error) {
-        console.error("Verification email error:", error);
-      }
+      // If it fails, the user can request a new link from the login form
+      sendTokenEmail("verify-email", email, sendVerificationEmail);
 
       return { success: true };
     },
@@ -148,8 +161,7 @@ export async function resendVerificationEmail(
 
       // Respond the same way whether or not the account exists to avoid leaking registered emails
       if (user?.password && !user.emailVerified) {
-        const token = await createToken("verify-email", email);
-        if (token) await sendVerificationEmail(email, token);
+        sendTokenEmail("verify-email", email, sendVerificationEmail);
       }
 
       return { success: true };
@@ -178,8 +190,7 @@ export async function requestPasswordReset(
     async () => {
       // Respond the same way whether or not the account exists to avoid leaking registered emails
       if (await findUserByEmail(email)) {
-        const token = await createToken("reset-password", email);
-        if (token) await sendPasswordResetEmail(email, token);
+        sendTokenEmail("reset-password", email, sendPasswordResetEmail);
       }
 
       return { success: true };

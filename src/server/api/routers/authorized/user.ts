@@ -8,13 +8,13 @@ import {
   isNotNull,
   isNull,
   or,
-  sql,
 } from "drizzle-orm";
 import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
 import {
+  containsPattern,
   countAll,
   type Database,
   direction,
@@ -53,9 +53,6 @@ import {
 import { revalidateContent } from "@/server/revalidate";
 
 import { staleUnverifiedUsers } from "./unverifiedUsers";
-
-// Length of the users.preferences varchar column
-const PREFERENCES_MAX_LENGTH = 512;
 
 const sortableColumns = {
   name: users.name,
@@ -178,8 +175,8 @@ export const authorizedUserRouter = createTRPCRouter({
       const where = and(
         input.query
           ? or(
-              ilike(users.name, `%${input.query}%`),
-              ilike(users.email, `%${input.query}%`),
+              ilike(users.name, containsPattern(input.query)),
+              ilike(users.email, containsPattern(input.query)),
             )
           : undefined,
         input.verified === undefined
@@ -226,30 +223,6 @@ export const authorizedUserRouter = createTRPCRouter({
       where: (users, { eq }) => eq(users.id, ctx.user.id),
     });
   }),
-
-  updateUserPreferences: authorizedProcedure
-    .input(
-      z
-        .record(
-          z.string().max(64),
-          z.union([z.string().max(256), z.number(), z.boolean(), z.null()]),
-        )
-        .refine(
-          // Leaves room for the other keys stored alongside (the digest opt-in)
-          (dashboard) =>
-            JSON.stringify({ dashboard, digest: true }).length <=
-            PREFERENCES_MAX_LENGTH,
-          "Preferences are too large",
-        ),
-    )
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db
-        .update(users)
-        .set({
-          preferences: sql`jsonb_set(coalesce(${users.preferences}, '{}')::jsonb, '{dashboard}', ${JSON.stringify(input)}::jsonb)::text`,
-        })
-        .where(eq(users.id, ctx.user.id));
-    }),
 
   setUserRole: authorizedProcedure
     .input(

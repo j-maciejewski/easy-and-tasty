@@ -18,7 +18,7 @@ export const FIELD_LIMITS = {
   emailBody: 5000,
 };
 
-const INT32_MAX = 2_147_483_647;
+export const INT32_MAX = 2_147_483_647;
 
 /** Top-level routes that would shadow an article served by `(app)/[...slug]`. */
 export const RESERVED_SLUGS = [

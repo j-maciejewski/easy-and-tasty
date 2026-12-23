@@ -80,7 +80,7 @@ describe("toAuditEntry", () => {
 
   it("skips mutations not worth auditing", () => {
     expect(
-      toAuditEntry("authorized.user.updateUserPreferences", {}, undefined),
+      toAuditEntry("authorized.analytics.exportCsv", {}, undefined),
     ).toBeNull();
   });
 });

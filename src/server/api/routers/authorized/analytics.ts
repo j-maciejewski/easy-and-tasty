@@ -177,7 +177,7 @@ export const authorizedAnalyticsRouter = createTRPCRouter({
         ),
         taxonomyViews(recipe_cuisines, recipe_cuisines.cuisineId, cuisines),
         searchTerms(),
-        searchTerms(sql`(${events.meta}->>'resultCount')::int = 0`),
+        searchTerms(sql`${events.meta}->>'resultCount' = '0'`),
       ]);
 
       const titles = await getEntityTitles(
