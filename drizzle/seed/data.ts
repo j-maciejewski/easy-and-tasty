@@ -1615,7 +1615,7 @@ export const RECIPES = [
     servings: 4,
     slug: "pork-schnitzel",
     time: 30,
-    cuisines: [],
+    cuisines: [22], // German
     categories: [3, 22], // Dinner, Pork
   },
   {
@@ -1962,7 +1962,7 @@ export const RECIPES = [
     servings: 2,
     slug: "rice-waffles-with-ketchup",
     time: 5,
-    cuisines: [],
+    cuisines: [23], // Polish
     categories: [11], // Snacks
   },
   {
