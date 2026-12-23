@@ -38,6 +38,8 @@ const ACTION_LABELS: Record<string, string> = {
   "user.resendVerification": "Resent verification email",
   "user.deleteStaleUnverified": "Deleted unverified users",
   "email.sendTest": "Sent test email",
+  "newsletter.send": "Sent digest",
+  "newsletter.sendBroadcast": "Sent broadcast",
   "media.deleteMedia": "Deleted media",
   "home.updateSections": "Updated home page",
   "navigation.updateNavigation": "Updated navigation",
@@ -58,6 +60,7 @@ const ENTITY_TYPES = {
   home: "Home page",
   seo: "SEO",
   email: "Email",
+  newsletter: "Newsletter",
 };
 
 const getEditPath = (entityType: string, entityId: string | null) => {

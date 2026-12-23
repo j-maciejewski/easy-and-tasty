@@ -12,7 +12,7 @@ const fail = (code: string, message: string) => () =>
   );
 
 describe("runAction", () => {
-  it.each(["CONFLICT", "TOO_MANY_REQUESTS"])(
+  it.each(["CONFLICT", "PRECONDITION_FAILED", "TOO_MANY_REQUESTS"])(
     "shows the server message for %s",
     async (code) => {
       await runAction(fail(code, "Server says no"), "ok", "Failed");

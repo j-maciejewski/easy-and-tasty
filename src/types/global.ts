@@ -28,13 +28,6 @@ declare global {
     href?: string;
     children?: { id: string; label: string; href: string }[];
   };
-
-  type DataColumn<T> = {
-    label: string;
-    render: (item: T) => React.ReactNode;
-    sortKey?: string;
-    hidden?: boolean;
-  };
 }
 
 declare module "next-auth" {

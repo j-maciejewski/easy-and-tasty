@@ -33,7 +33,7 @@ type RatingsData = {
   }[];
 };
 
-const averageFormat = new Intl.NumberFormat(undefined, {
+const averageFormat = new Intl.NumberFormat("en-GB", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
