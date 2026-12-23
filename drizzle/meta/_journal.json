@@ -239,6 +239,13 @@
       "when": 1798048067586,
       "tag": "0033_detailed_recipe_content",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798064212471,
+      "tag": "0034_add_remaining_recipes",
+      "breakpoints": true
     }
   ]
 }
