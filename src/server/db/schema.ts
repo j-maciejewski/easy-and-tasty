@@ -45,6 +45,9 @@ export const users = createTable(
   (table) => [
     // Emails are compared case-insensitively, so uniqueness must be too
     uniqueIndex("user_email_lower_idx").on(sql`lower(${table.email})`),
+    uniqueIndex("user_single_owner_idx")
+      .on(table.role)
+      .where(sql`${table.role} = 'owner'`),
   ],
 );
 

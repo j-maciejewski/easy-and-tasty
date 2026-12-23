@@ -253,6 +253,13 @@
       "when": 1798064914903,
       "tag": "0035_owner_role",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798065597216,
+      "tag": "0036_single_owner",
+      "breakpoints": true
     }
   ]
 }
