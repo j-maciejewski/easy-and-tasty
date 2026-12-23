@@ -1,4 +1,5 @@
 import { Path } from "./config/paths";
+import { isStaff } from "./lib/roles";
 
 const PREVIEW_QUERY_KEY = "preview";
 
@@ -54,7 +55,7 @@ export const getAuthRedirect = (
   const lowerPath = pathname.toLowerCase();
 
   if (isDashboardPath(lowerPath)) {
-    if (session?.role === "editor") return null;
+    if (isStaff(session?.role)) return null;
     if (lowerPath === Path.DASHBOARD) return Path.LOGIN;
 
     return `${Path.LOGIN}?from=${encodeURIComponent(pathname + search)}`;

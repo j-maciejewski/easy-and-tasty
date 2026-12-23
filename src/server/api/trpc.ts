@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 
 import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
+import { isStaff } from "@/lib/roles";
 import { toAuditEntry } from "@/server/api/audit";
 import { db } from "@/server/db";
 import { audit_log } from "@/server/db/schema";
@@ -85,7 +86,7 @@ const isAuthenticated = middleware(async ({ ctx, next }) => {
 });
 
 const isAuthorized = isAuthenticated.unstable_pipe(({ ctx, next }) => {
-  if (ctx.user.role !== "editor") {
+  if (!isStaff(ctx.user.role)) {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "You don't have permission to access this resource",

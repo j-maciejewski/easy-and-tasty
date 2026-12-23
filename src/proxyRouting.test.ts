@@ -8,6 +8,7 @@ import {
 } from "@/proxyRouting";
 
 const editor = { role: "editor" };
+const admin = { role: "admin" };
 const user = { role: "user" };
 
 describe("getPreviewRedirect", () => {
@@ -86,6 +87,10 @@ describe("getAuthRedirect", () => {
     it("lets editors in", () => {
       expect(redirect("/dashboard", editor)).toBeNull();
       expect(redirect("/dashboard/recipes/1", editor)).toBeNull();
+    });
+
+    it("lets admins in", () => {
+      expect(redirect("/dashboard/users", admin)).toBeNull();
     });
 
     it("matches the dashboard case-insensitively", () => {

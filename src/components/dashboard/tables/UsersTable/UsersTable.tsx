@@ -38,7 +38,11 @@ import {
 type UserModalAction =
   | {
       type: "role" | "delete" | "email";
-      user: { id: string; name: string | null; role: "viewer" | "editor" };
+      user: {
+        id: string;
+        name: string | null;
+        role: "viewer" | "editor" | "admin";
+      };
     }
   | { type: "deleteStale"; olderThanDays: number };
 
@@ -108,7 +112,7 @@ export const UsersTable = () => {
       label: "Role",
       sortKey: "role",
       render: ({ role }) => (
-        <Badge variant={role === "editor" ? "default" : "secondary"}>
+        <Badge variant={role === "viewer" ? "secondary" : "default"}>
           {role}
         </Badge>
       ),
@@ -157,7 +161,7 @@ export const UsersTable = () => {
                     },
                   ]),
               {
-                label: role === "editor" ? "Make viewer" : "Make editor",
+                label: role === "viewer" ? "Make editor" : "Make viewer",
                 onClick: () =>
                   setAction({ type: "role", user: { id, name, role } }),
               },
@@ -232,21 +236,21 @@ export const UsersTable = () => {
       <GenericConfirmModal
         open={action?.type === "role"}
         title={
-          actionUser?.role === "editor"
-            ? `Make ${actionUserName} a viewer?`
-            : `Make ${actionUserName} an editor?`
+          actionUser?.role === "viewer"
+            ? `Make ${actionUserName} an editor?`
+            : `Make ${actionUserName} a viewer?`
         }
         description={
-          actionUser?.role === "editor"
-            ? "They will lose access to the dashboard."
-            : "They will get full access to the dashboard, including managing content and users."
+          actionUser?.role === "viewer"
+            ? "They will get full access to the dashboard, including managing content and users."
+            : "They will lose access to the dashboard."
         }
         handleClose={clearAction}
         handleConfirm={async () => {
           if (action?.type === "role")
             await handleSetUserRole(
               action.user,
-              action.user.role === "editor" ? "viewer" : "editor",
+              action.user.role === "viewer" ? "editor" : "viewer",
             );
         }}
       />

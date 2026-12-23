@@ -14,6 +14,7 @@ import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
+import { isStaff } from "@/lib/roles";
 import {
   countAll,
   type Database,
@@ -46,7 +47,6 @@ import {
   recipe_bookmarks,
   recipe_ratings,
   recipes,
-  roleEnum,
   users,
   verificationTokens,
 } from "@/server/db/schema";
@@ -89,7 +89,7 @@ const assertNotLastEditor = async (tx: Transaction, id: string) => {
   const editors = await tx
     .select({ id: users.id })
     .from(users)
-    .where(eq(users.role, "editor"))
+    .where(inArray(users.role, ["editor", "admin"]))
     .for("update");
 
   if (!editors.some((editor) => editor.id !== id)) {
@@ -253,7 +253,7 @@ export const authorizedUserRouter = createTRPCRouter({
 
   setUserRole: authorizedProcedure
     .input(
-      z.object({ id: z.string().min(1), role: z.enum(roleEnum.enumValues) }),
+      z.object({ id: z.string().min(1), role: z.enum(["viewer", "editor"]) }),
     )
     .mutation(async ({ ctx, input }) => {
       if (input.id === ctx.user.id) {
@@ -267,7 +267,7 @@ export const authorizedUserRouter = createTRPCRouter({
         const user = await getTargetUser(tx, input.id);
 
         if (user.role === input.role) return;
-        if (user.role === "editor") await assertNotLastEditor(tx, input.id);
+        if (isStaff(user.role)) await assertNotLastEditor(tx, input.id);
 
         await tx
           .update(users)
@@ -310,7 +310,7 @@ export const authorizedUserRouter = createTRPCRouter({
       const ratedRecipeSlugs = await ctx.db.transaction(async (tx) => {
         const user = await getTargetUser(tx, id);
 
-        if (user.role === "editor") await assertNotLastEditor(tx, id);
+        if (isStaff(user.role)) await assertNotLastEditor(tx, id);
 
         return deleteUserData(tx, [user]);
       });

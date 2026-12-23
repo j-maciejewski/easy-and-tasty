@@ -15,6 +15,7 @@ import {
 } from "@/context";
 import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
+import { isStaff } from "@/lib/roles";
 import { api } from "@/trpc/server";
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default async function ({ children }: React.PropsWithChildren) {
 
   if (!session) redirect(Path.LOGIN);
   // The proxy reads the role from the cookie, which can predate a demotion
-  if (session.user.role !== "editor") redirect(Path.HOME);
+  if (!isStaff(session.user.role)) redirect(Path.HOME);
 
   const categories = api.authorized.category.getCategories();
   const cuisines = api.authorized.cuisine.getCuisines();
