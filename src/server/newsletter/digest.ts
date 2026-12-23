@@ -37,6 +37,7 @@ import {
   type DigestDecision,
   hasTimeToSend,
   isResumable,
+  keysetPages,
   SEND_MAX_DURATION_S,
   type SendProgress,
   shouldSendDigest,
@@ -143,26 +144,33 @@ const claimAndSend = async <T extends SendState>({
     .returning({ configType: config.configType });
   if (!claimed.length) return null;
 
-  const subscribers = await db
-    .select({
-      id: users.id,
-      email: users.email,
-      createdAt: sql<string>`${users.createdAt}::text`,
-    })
-    .from(users)
-    .where(
-      and(
-        isRecipient,
-        after
-          ? sql`(${users.createdAt}, ${users.id}) > (${after.createdAt}::timestamptz, ${after.id})`
-          : undefined,
-      ),
-    )
-    .orderBy(asc(users.createdAt), asc(users.id));
+  const subscribers = keysetPages(
+    (cursor, limit) =>
+      db
+        .select({
+          id: users.id,
+          email: users.email,
+          createdAt: sql<string>`${users.createdAt}::text`,
+        })
+        .from(users)
+        .where(
+          and(
+            isRecipient,
+            cursor
+              ? sql`(${users.createdAt}, ${users.id}) > (${cursor.createdAt}::timestamptz, ${cursor.id})`
+              : undefined,
+          ),
+        )
+        .orderBy(asc(users.createdAt), asc(users.id))
+        .limit(limit),
+    after,
+  );
 
   let recipients = state.recipients;
   let finished = true;
-  for (const { id, email, createdAt } of subscribers) {
+  let remaining = false;
+  for await (const { id, email, createdAt } of subscribers) {
+    remaining = true;
     if (!hasTimeToSend(now)) {
       finished = false;
       break;
@@ -191,7 +199,7 @@ const claimAndSend = async <T extends SendState>({
   }
 
   const sentAny = recipients > (resumed?.recipients ?? 0);
-  if (sentAny || (resumed && !subscribers.length)) {
+  if (sentAny || (resumed && !remaining)) {
     await save({
       ...state,
       recipients,
