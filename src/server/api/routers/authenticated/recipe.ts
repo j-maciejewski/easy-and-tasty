@@ -8,6 +8,7 @@ import {
 } from "@/server/api/engagement";
 import {
   type Database,
+  idInput,
   joinedRatings,
   ratingsJoin,
   recipeCardColumns,
@@ -73,7 +74,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   }),
 
   bookmarkRecipe: authenticatedProcedure
-    .input(z.number().positive())
+    .input(idInput)
     .mutation(async ({ ctx, input: recipeId }) => {
       await assertPublished(ctx.db, "recipe", recipeId);
       await limitEngagement(engagementLimits.toggles, ctx.user.id);
@@ -84,7 +85,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     }),
 
   unbookmarkRecipe: authenticatedProcedure
-    .input(z.number().positive())
+    .input(idInput)
     .mutation(async ({ ctx, input: recipeId }) => {
       await limitEngagement(engagementLimits.toggles, ctx.user.id);
       await ctx.db
@@ -113,7 +114,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   }),
 
   isRecipeBookmarked: authenticatedProcedure
-    .input(z.number().positive())
+    .input(idInput)
     .query(async ({ ctx, input: recipeId }) => {
       const bookmark = await ctx.db
         .select({ id: recipe_bookmarks.id })
@@ -125,7 +126,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     }),
 
   getUserRating: authenticatedProcedure
-    .input(z.number().positive())
+    .input(idInput)
     .query(async ({ ctx, input: recipeId }) => {
       const rating = await ctx.db
         .select({ score: recipe_ratings.score })
@@ -140,7 +141,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .input(
       z.object({
         score: z.number().int().min(1).max(5),
-        recipeId: z.number().positive(),
+        recipeId: idInput,
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -165,7 +166,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     }),
 
   unrateRecipe: authenticatedProcedure
-    .input(z.number().positive())
+    .input(idInput)
     .mutation(async ({ ctx, input: recipeId }) => {
       await limitEngagement(engagementLimits.ratings, ctx.user.id);
       const deleted = await ctx.db

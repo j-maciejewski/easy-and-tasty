@@ -4,6 +4,7 @@ import { z } from "zod";
 import { pageFormSchema, stringifyPageSections } from "@/constants";
 import { articleCacheTags } from "@/lib/cacheTags";
 import {
+  containsPattern,
   countAll,
   createSummaryStats,
   idInput,
@@ -125,7 +126,7 @@ export const authorizedArticleRouter = createTRPCRouter({
       }),
     )
     .query(async ({ ctx, input }) => {
-      const pattern = `%${input.query ?? ""}%`;
+      const pattern = containsPattern(input.query ?? "");
       const where = and(
         input.query
           ? or(
@@ -177,15 +178,6 @@ export const authorizedArticleRouter = createTRPCRouter({
     }),
 
   getPreviewLink: content.getPreviewLink,
-
-  getArticle: authorizedProcedure
-    .input(z.string())
-    .query(({ ctx, input: articleSlug }) => {
-      return ctx.db.query.articles.findFirst({
-        orderBy: (articles, { desc }) => [desc(articles.createdAt)],
-        where: eq(articles.slug, articleSlug.toLowerCase()),
-      });
-    }),
 
   getArticleById: authorizedProcedure
     .input(idInput)

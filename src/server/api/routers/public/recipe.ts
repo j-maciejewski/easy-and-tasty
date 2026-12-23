@@ -19,6 +19,7 @@ import {
   cursorPage,
   cursorSchema,
   getNextCursor,
+  idInput,
   joinedRatings,
   ratingsJoin,
   recipeCardColumns,
@@ -365,12 +366,18 @@ export const publicRecipeRouter = createTRPCRouter({
   // Recipes opened by the same visitors (same day, or same account) who
   // opened this one
   getAlsoViewed: publicProcedure
-    .input(z.number().int().positive())
+    .input(idInput)
     .query(async ({ ctx, input: recipeId }) => {
       const ranked = await ctx.db
         .select({ id: recipeCoViews.otherRecipeId })
         .from(recipeCoViews)
-        .where(eq(recipeCoViews.recipeId, recipeId))
+        .innerJoin(recipes, eq(recipes.id, recipeCoViews.otherRecipeId))
+        .where(
+          and(
+            eq(recipeCoViews.recipeId, recipeId),
+            isNotNull(recipes.publishedAt),
+          ),
+        )
         .orderBy(desc(recipeCoViews.viewers))
         .limit(4);
 

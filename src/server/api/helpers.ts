@@ -16,6 +16,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import { defaultHomeSections, homeSectionsSchema } from "@/constants";
+import { INT32_MAX } from "@/constants/formSchemas";
 import {
   createPreviewToken,
   getPreviewPath,
@@ -61,9 +62,13 @@ export const pageInput = {
 
 export const statusInput = z.enum(["published", "draft"]).optional();
 
-export const idInput = z.number().int().positive();
+export const idInput = z.number().int().positive().max(INT32_MAX);
 
 export const idsInput = idInput.array().min(1).max(1000);
+
+/** An `ilike` pattern matching `query` anywhere, with its wildcards taken literally */
+export const containsPattern = (query: string) =>
+  `%${query.replace(/[\\%_]/g, "\\$&")}%`;
 
 export const direction = (column: Column | SQL, dir: "asc" | "desc") =>
   dir === "desc" ? desc(column) : asc(column);

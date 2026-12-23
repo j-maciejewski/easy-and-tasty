@@ -8,7 +8,7 @@ import {
   engagementLimits,
   limitEngagement,
 } from "@/server/api/engagement";
-import { commentSources, type Database } from "@/server/api/helpers";
+import { commentSources, type Database, idInput } from "@/server/api/helpers";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   article_comment_likes,
@@ -31,7 +31,7 @@ const commentProcedures = (
 
   return {
     edit: authenticatedProcedure
-      .input(z.object({ commentId: z.number().positive(), text: commentText }))
+      .input(z.object({ commentId: idInput, text: commentText }))
       .mutation(async ({ ctx, input }) => {
         await limitEngagement(engagementLimits.commentEdits, ctx.user.id);
         const updated = await ctx.db
@@ -44,7 +44,7 @@ const commentProcedures = (
       }),
 
     delete: authenticatedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(async ({ ctx, input: commentId }) => {
         await ctx.db.transaction(async (tx) => {
           const [comment] = await tx
@@ -72,7 +72,7 @@ const commentProcedures = (
       }),
 
     like: authenticatedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(async ({ ctx, input: commentId }) => {
         await assertCommentOnPublished(ctx.db, type, commentId);
         await limitEngagement(engagementLimits.toggles, ctx.user.id);
@@ -80,7 +80,7 @@ const commentProcedures = (
       }),
 
     unlike: authenticatedProcedure
-      .input(z.number().positive())
+      .input(idInput)
       .mutation(async ({ ctx, input: commentId }) => {
         await limitEngagement(engagementLimits.toggles, ctx.user.id);
         await ctx.db
@@ -108,7 +108,7 @@ const article = commentProcedures("article", (db, commentId, userId) =>
 
 export const authenticatedCommentRouter = createTRPCRouter({
   addComment: authenticatedProcedure
-    .input(z.object({ text: commentText, recipeId: z.number().positive() }))
+    .input(z.object({ text: commentText, recipeId: idInput }))
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "recipe", input.recipeId);
       await limitEngagement(engagementLimits.comments, ctx.user.id);
@@ -125,7 +125,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
   unlikeComment: recipe.unlike,
 
   addArticleComment: authenticatedProcedure
-    .input(z.object({ text: commentText, articleId: z.number().positive() }))
+    .input(z.object({ text: commentText, articleId: idInput }))
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "article", input.articleId);
       await limitEngagement(engagementLimits.comments, ctx.user.id);

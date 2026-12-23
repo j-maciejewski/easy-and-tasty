@@ -10,6 +10,7 @@ import {
   getVisitorHash,
   isBot,
 } from "@/server/analytics";
+import { idInput } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { consumeSql, createRateLimiter } from "@/server/auth/rateLimit";
 import {
@@ -36,7 +37,7 @@ const repeatedEvents = createRateLimiter({
 
 const entitySchema = z.object({
   entityType: z.enum(["recipe", "article"]),
-  entityId: z.number().int().positive(),
+  entityId: idInput,
 });
 
 const utmValue = z.string().trim().max(128).optional();
@@ -158,7 +159,7 @@ export const publicEventRouter = createTRPCRouter({
           ${entity?.entityId ?? null}::integer,
           (SELECT ${users.id} FROM ${users} WHERE ${users.id} = ${userId}::text),
           ${visitorHash}::varchar,
-          ${source}::varchar,
+          ${source}::varchar(128),
           ${meta === null ? null : JSON.stringify(meta)}::jsonb
         WHERE (SELECT allowed FROM visitor) AND ${isPublished}
       `);

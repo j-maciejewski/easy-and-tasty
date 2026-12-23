@@ -268,7 +268,7 @@ export const eventEntityTypeEnum = pgEnum("event_entity_type", [
 
 // Polymorphic: entityId points at recipes or articles depending on
 // entityType, so there is no foreign key. Search events have no entity.
-// visitorHash is a salted hash of IP and user agent that rotates daily, so
+// visitorHash is a salted hash of the IP that rotates daily, so
 // raw IPs are never stored and visitors can't be linked across days.
 export const events = createTable(
   "event",

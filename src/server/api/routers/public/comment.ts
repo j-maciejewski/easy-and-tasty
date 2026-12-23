@@ -2,7 +2,7 @@ import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { Session } from "next-auth";
 import { z } from "zod";
 
-import { commentSources, type Database } from "@/server/api/helpers";
+import { commentSources, type Database, idInput } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { comments, recipes, users } from "@/server/db/schema";
 
@@ -54,11 +54,11 @@ const getComments = async (
 
 export const publicCommentRouter = createTRPCRouter({
   getCommentsByRecipeId: publicProcedure
-    .input(z.object({ recipeId: z.number().positive() }))
+    .input(z.object({ recipeId: idInput }))
     .query(({ ctx, input }) => getComments(ctx, "recipe", input.recipeId)),
 
   getCommentsByArticleId: publicProcedure
-    .input(z.object({ articleId: z.number().positive() }))
+    .input(z.object({ articleId: idInput }))
     .query(({ ctx, input }) => getComments(ctx, "article", input.articleId)),
 
   getRecentRecipeComments: publicProcedure

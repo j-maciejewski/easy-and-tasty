@@ -1,7 +1,12 @@
 import { and, asc, desc, eq, ilike } from "drizzle-orm";
 import { z } from "zod";
 
-import { countAll, pageInput, toPagination } from "@/server/api/helpers";
+import {
+  containsPattern,
+  countAll,
+  pageInput,
+  toPagination,
+} from "@/server/api/helpers";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { audit_log, users } from "@/server/db/schema";
 
@@ -17,7 +22,9 @@ export const authorizedAuditRouter = createTRPCRouter({
     )
     .query(async ({ ctx, input }) => {
       const where = and(
-        input.query ? ilike(audit_log.action, `%${input.query}%`) : undefined,
+        input.query
+          ? ilike(audit_log.action, containsPattern(input.query))
+          : undefined,
         input.userId ? eq(audit_log.userId, input.userId) : undefined,
         input.entityType
           ? eq(audit_log.entityType, input.entityType)

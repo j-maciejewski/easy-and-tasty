@@ -45,9 +45,14 @@ export async function GET(request: NextRequest) {
 
   const startedAt = Date.now();
 
-  await db.refreshMaterializedView(recipeViewStats).concurrently();
-  await db.refreshMaterializedView(recipeCoViews).concurrently();
-  revalidateViewStats();
+  // A failed refresh only leaves the stats a day old; the cleanup must still run
+  try {
+    await db.refreshMaterializedView(recipeViewStats).concurrently();
+    await db.refreshMaterializedView(recipeCoViews).concurrently();
+    revalidateViewStats();
+  } catch (error) {
+    console.error("View stats refresh error:", error);
+  }
 
   const cutoff = new Date(startedAt - EVENT_RETENTION_DAYS * DAY_MS);
   const identified = and(
