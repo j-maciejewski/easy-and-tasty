@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "user_single_owner_idx" ON "easy-and-tasty_user" USING btree ("role") WHERE "easy-and-tasty_user"."role" = 'owner';
