@@ -4,6 +4,7 @@ import {
   articleCacheTags,
   CACHE_TAGS,
   categoryCacheTags,
+  changesSuggestedRecipes,
   cuisineCacheTags,
   recipeCacheTags,
 } from "./cacheTags";
@@ -75,5 +76,41 @@ describe("cuisineCacheTags", () => {
       "cuisine:thai",
       "recipe:pasta",
     ]);
+  });
+});
+
+describe("changesSuggestedRecipes", () => {
+  const card = {
+    title: "Pasta",
+    description: "Quick",
+    image: "a.jpg",
+    difficulty: "easy",
+    servings: 2,
+    time: 20,
+    published: true,
+  };
+
+  it("ignores edits that leave the card unchanged", () => {
+    expect(changesSuggestedRecipes(card, { ...card })).toBe(false);
+  });
+
+  it("ignores card changes on drafts", () => {
+    const draft = { ...card, published: false };
+    expect(changesSuggestedRecipes(draft, { ...draft, title: "Soup" })).toBe(
+      false,
+    );
+  });
+
+  it("expires on card changes, publish state changes and unknown rows", () => {
+    expect(changesSuggestedRecipes(card, { ...card, image: "b.jpg" })).toBe(
+      true,
+    );
+    expect(changesSuggestedRecipes(card, { ...card, published: false })).toBe(
+      true,
+    );
+    expect(changesSuggestedRecipes({ ...card, published: false }, card)).toBe(
+      true,
+    );
+    expect(changesSuggestedRecipes(undefined, card)).toBe(true);
   });
 });

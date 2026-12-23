@@ -91,7 +91,7 @@ export const SUGGESTED_RECIPES_COUNT = 6;
 // for the page to drop its own recipe and still show a full list.
 export async function getSuggestedRecipes() {
   "use cache: remote";
-  tagged(recipes);
+  tagged(CACHE_TAGS.suggestedRecipes);
   return api.public.recipe.getRandomRecipes(SUGGESTED_RECIPES_COUNT + 1);
 }
 
@@ -158,7 +158,7 @@ export async function getCuisines() {
 
 export async function getAlsoViewedRecipes(recipeId: number, slug: string) {
   "use cache: remote";
-  tagged(recipes, CACHE_TAGS.recipe(slug));
+  tagged(CACHE_TAGS.suggestedRecipes, CACHE_TAGS.recipe(slug));
   return api.public.recipe.getAlsoViewed(recipeId);
 }
 
