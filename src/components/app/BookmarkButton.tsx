@@ -27,7 +27,7 @@ export const BookmarkButton = ({
   recipeId: number;
   className?: string;
 }) => {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const queryClient = useQueryClient();
   const utils = api.useUtils();
   // Only bumped by a click, so a bookmark loading in doesn't set off the burst
@@ -143,7 +143,9 @@ export const BookmarkButton = ({
             <DialogTrigger asChild>
               <Button
                 variant="ghost"
-                className={cn("size-6", className)}
+                className={cn("size-6 disabled:opacity-100", className)}
+                // Until the session is known, a signed-in reader would get the login dialog
+                disabled={status === "loading"}
                 aria-label="Sign in to bookmark recipe"
               >
                 {icon}

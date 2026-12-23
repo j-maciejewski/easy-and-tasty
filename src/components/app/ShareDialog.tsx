@@ -12,12 +12,18 @@ import {
 } from "@/components/ui";
 import { useTrackEvent } from "@/hooks";
 
+import { LoadFailed } from "./LoadFailed";
 import type { ShareChannel } from "./ShareDialogContent";
 import { getShareUrl } from "./shareUrl";
 
 // Fetched on intent and rendered on click, like cook mode
 const loadContent = () => import("./ShareDialogContent");
-const ShareDialogContent = dynamic(loadContent);
+const ShareDialogContent = dynamic(() =>
+  loadContent().then(
+    (m) => m.default,
+    () => LoadFailed,
+  ),
+);
 
 export interface ShareDialogProps {
   shareConfig: {
@@ -39,7 +45,7 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
   const [hasOpened, setHasOpened] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const preload = () => void loadContent();
+  const preload = () => void loadContent().catch(() => {});
   const openDialog = () => {
     setHasOpened(true);
     setOpen(true);

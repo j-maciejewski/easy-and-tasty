@@ -6,12 +6,18 @@ import { useRef, useState, useTransition } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { LoadFailed } from "../LoadFailed";
 import type { IngredientGroup } from "./splitIngredientsSection";
 
 // Fetched on intent (hover, focus or touch) and rendered on click, so the
 // recipe page ships none of cook mode's code up front
 const loadOverlay = () => import("./CookModeOverlay");
-const CookModeOverlay = dynamic(loadOverlay);
+const CookModeOverlay = dynamic(() =>
+  loadOverlay().then(
+    (m) => m.default,
+    () => LoadFailed,
+  ),
+);
 
 interface CookModeButtonProps {
   title: string;
@@ -31,7 +37,7 @@ export const CookModeButton = ({
   const [isPending, startTransition] = useTransition();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const preload = () => void loadOverlay();
+  const preload = () => void loadOverlay().catch(() => {});
 
   return (
     <>

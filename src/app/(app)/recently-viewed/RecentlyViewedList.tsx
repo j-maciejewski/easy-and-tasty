@@ -1,6 +1,6 @@
 "use client";
 
-import { History } from "lucide-react";
+import { History, WifiOff } from "lucide-react";
 
 import {
   EmptyState,
@@ -8,6 +8,7 @@ import {
   RecipeCard,
   RecipeGridSkeleton,
 } from "@/components/app";
+import { toast } from "@/components/app/toast";
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";
@@ -19,12 +20,16 @@ const recipeGridClassName =
 export function RecentlyViewedList() {
   const { data: session, status } = useSession();
   const utils = api.useUtils();
-  const { data: recentRecipes, isLoading } =
-    api.authenticated.recipe.getRecentlyViewed.useQuery(undefined, {
-      enabled: !!session,
-    });
+  const {
+    data: recentRecipes,
+    isLoading,
+    isError,
+  } = api.authenticated.recipe.getRecentlyViewed.useQuery(undefined, {
+    enabled: !!session,
+  });
   const clearHistory = api.authenticated.recipe.clearViewHistory.useMutation({
     onSuccess: () => utils.authenticated.recipe.getRecentlyViewed.invalidate(),
+    onError: () => toast.error("Couldn't clear your history. Try again."),
   });
 
   const renderContent = () => {
@@ -39,6 +44,17 @@ export function RecentlyViewedList() {
           title="Sign in to see your recently viewed recipes"
           description="Recipes you open while signed in will show up here."
           action={{ label: "Sign in", href: Path.LOGIN }}
+        />
+      );
+    }
+
+    if (isError && !recentRecipes) {
+      return (
+        <EmptyState
+          icon={WifiOff}
+          title="Can't load your recently viewed recipes"
+          description="You might be offline. Recipes you've opened on this device are still available."
+          action={{ label: "See offline recipes", href: "/offline" }}
         />
       );
     }

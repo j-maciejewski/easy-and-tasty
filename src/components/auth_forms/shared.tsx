@@ -67,7 +67,8 @@ export const useCallbackUrl = (type: AuthFormType) => {
 const ALERT_STYLES = {
   success: {
     icon: CheckCircle2,
-    className: "mb-4 border-green-500 text-green-500",
+    className:
+      "mb-4 border-green-700 text-green-700 dark:border-green-400 dark:text-green-400",
   },
   info: { icon: AlertCircle, className: "mb-4" },
   error: { icon: AlertCircle, className: "mb-4" },

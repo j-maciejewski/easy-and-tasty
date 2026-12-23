@@ -8,17 +8,27 @@ import { type FormEvent, useState } from "react";
 import { Input } from "@/components/ui";
 import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 
+import { LoadFailed } from "../LoadFailed";
 import { SearchResultItem } from "./SearchResultItem";
 
 // Loaded on focus so pages that don't query anything skip the tRPC client
 const loadSuggestions = () =>
-  import("./SearchSuggestions").then((m) => m.SearchSuggestions);
+  import("./SearchSuggestions").then(
+    (m) => m.SearchSuggestions,
+    () => LoadFailed,
+  );
 const SearchSuggestions = dynamic(loadSuggestions, {
   ssr: false,
   loading: () => (
     <LoaderCircle className="text-muted-foreground mx-auto my-3 animate-spin" />
   ),
 });
+
+// The panel stays open while focus is inside it
+const releaseFocus = () => {
+  if (document.activeElement instanceof HTMLElement)
+    document.activeElement.blur();
+};
 
 export const Searchbar = () => {
   const router = useRouter();
@@ -28,6 +38,7 @@ export const Searchbar = () => {
     evt.preventDefault();
     if (query.trim().length >= MIN_SEARCH_LENGTH) {
       router.push(getSearchPath(query));
+      releaseFocus();
     }
   };
 
@@ -37,6 +48,7 @@ export const Searchbar = () => {
       <form
         role="search"
         onSubmit={handleSubmit}
+        onKeyDown={(evt) => evt.key === "Escape" && releaseFocus()}
         className="group/search absolute top-0 right-0 w-full focus-within:w-[calc(100%+3rem)] motion-safe:transition-[width] motion-safe:duration-200"
       >
         <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" />
