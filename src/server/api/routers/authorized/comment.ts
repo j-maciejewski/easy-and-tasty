@@ -1,9 +1,11 @@
 import { desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import {
   commentSources,
   containsPattern,
+  countAll,
   type Database,
   direction,
   idsInput,
@@ -61,6 +63,9 @@ export const authorizedCommentRouter = createTRPCRouter({
     )
     .query(async ({ ctx, input }) => {
       const source = commentSources[input.type];
+      const parent = alias(source.comments, "parent");
+      const parentAuthor = alias(users, "parent_author");
+      const reply = alias(source.comments, "reply");
 
       // Every branch filters the comments table, so Postgres can BitmapOr the
       // text trigram index with the target and user indexes; an OR across the
@@ -111,13 +116,24 @@ export const authorizedCommentRouter = createTRPCRouter({
               id: users.id,
               name: users.name,
             },
+            parent: { id: parent.id, text: parent.text },
+            parentAuthor: parentAuthor.name,
+            repliesCount: sql<number>`(${ctx.db.select({ count: countAll }).from(reply).where(eq(reply.parentId, source.comments.id))})`,
           })
           .from(source.comments)
           .innerJoin(source.target, eq(source.targetId, source.target.id))
           .innerJoin(users, eq(source.comments.userId, users.id))
+          .leftJoin(parent, eq(parent.id, source.comments.parentId))
+          .leftJoin(parentAuthor, eq(parentAuthor.id, parent.userId))
           .leftJoin(source.likes, eq(source.likeCommentId, source.comments.id))
           .where(where)
-          .groupBy(source.comments.id, source.target.id, users.id)
+          .groupBy(
+            source.comments.id,
+            source.target.id,
+            users.id,
+            parent.id,
+            parentAuthor.id,
+          )
           .orderBy(
             direction(sortColumn, input.orderDir),
             desc(source.comments.id),

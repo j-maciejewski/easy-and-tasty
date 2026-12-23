@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   assertCommentOnPublished,
   assertPublished,
+  assertReplyParent,
   engagementLimits,
   limitEngagement,
 } from "@/server/api/engagement";
@@ -108,13 +109,28 @@ const article = commentProcedures("article", (db, commentId, userId) =>
 
 export const authenticatedCommentRouter = createTRPCRouter({
   addComment: authenticatedProcedure
-    .input(z.object({ text: commentText, recipeId: idInput }))
+    .input(
+      z.object({
+        text: commentText,
+        recipeId: idInput,
+        parentId: idInput.optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "recipe", input.recipeId);
+      if (input.parentId) {
+        await assertReplyParent(
+          ctx.db,
+          "recipe",
+          input.parentId,
+          input.recipeId,
+        );
+      }
       await limitEngagement(engagementLimits.comments, ctx.user.id);
       await ctx.db.insert(comments).values({
         text: input.text,
         recipeId: input.recipeId,
+        parentId: input.parentId,
         userId: ctx.user.id,
       });
     }),
@@ -125,13 +141,28 @@ export const authenticatedCommentRouter = createTRPCRouter({
   unlikeComment: recipe.unlike,
 
   addArticleComment: authenticatedProcedure
-    .input(z.object({ text: commentText, articleId: idInput }))
+    .input(
+      z.object({
+        text: commentText,
+        articleId: idInput,
+        parentId: idInput.optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "article", input.articleId);
+      if (input.parentId) {
+        await assertReplyParent(
+          ctx.db,
+          "article",
+          input.parentId,
+          input.articleId,
+        );
+      }
       await limitEngagement(engagementLimits.comments, ctx.user.id);
       await ctx.db.insert(article_comments).values({
         text: input.text,
         articleId: input.articleId,
+        parentId: input.parentId,
         userId: ctx.user.id,
       });
     }),

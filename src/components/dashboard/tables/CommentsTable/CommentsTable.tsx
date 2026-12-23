@@ -29,7 +29,7 @@ import {
 } from "../shared";
 
 type CommentModalAction =
-  | { type: "delete"; id: number }
+  | { type: "delete"; id: number; repliesCount: number }
   | { type: "deleteByUser"; userId: string; userName: string | null };
 
 const getCommentTargetPath = (type: CommentType, slug: string) =>
@@ -68,8 +68,15 @@ export const CommentsTable = () => {
     {
       label: "Comment",
       sortKey: "text",
-      render: ({ text }) => (
-        <p className="line-clamp-2 max-w-md whitespace-normal">{text}</p>
+      render: ({ text, parent, parentAuthor }) => (
+        <div className="max-w-md whitespace-normal">
+          {parent && (
+            <p className="text-muted-foreground line-clamp-1 text-xs">
+              Reply to {parentAuthor ?? "Anonymous"}: “{parent.text}”
+            </p>
+          )}
+          <p className="line-clamp-2">{text}</p>
+        </div>
       ),
     },
     {
@@ -105,9 +112,9 @@ export const CommentsTable = () => {
     },
     {
       label: "Actions",
-      render: ({ id, target, user }) => (
+      render: ({ id, target, user, parent, repliesCount }) => (
         <TableDropdownActions
-          label={`comment by ${user.name ?? "unknown user"} on ${target.title}`}
+          label={`${parent ? "reply" : "comment"} by ${user.name ?? "unknown user"} on ${target.title}`}
           actions={[
             {
               label: "View on site",
@@ -119,8 +126,8 @@ export const CommentsTable = () => {
                 ),
             },
             {
-              label: "Delete comment",
-              onClick: () => setAction({ type: "delete", id }),
+              label: parent ? "Delete reply" : "Delete comment",
+              onClick: () => setAction({ type: "delete", id, repliesCount }),
               variant: "destructive",
             },
             {
@@ -179,7 +186,11 @@ export const CommentsTable = () => {
       <GenericConfirmModal
         open={action?.type === "delete"}
         title="Delete comment?"
-        description="The comment and its likes will be permanently removed. This action cannot be undone."
+        description={`The comment${
+          action?.type === "delete" && action.repliesCount > 0
+            ? `, its replies (${action.repliesCount})`
+            : ""
+        } and its likes will be permanently removed. This action cannot be undone.`}
         confirmText="Delete"
         confirmVariant="destructive"
         handleClose={clearAction}
@@ -194,7 +205,7 @@ export const CommentsTable = () => {
         title={`Delete all ${typeLabel} comments by ${
           (action?.type === "deleteByUser" && action.userName) || "this user"
         }?`}
-        description={`Every ${typeLabel} comment posted by this user, along with its likes, will be permanently removed. This action cannot be undone.`}
+        description={`Every ${typeLabel} comment posted by this user, along with its likes and any replies to it by other people, will be permanently removed. This action cannot be undone.`}
         confirmText="Delete all"
         confirmVariant="destructive"
         handleClose={clearAction}

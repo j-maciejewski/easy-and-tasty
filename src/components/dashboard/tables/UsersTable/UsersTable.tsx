@@ -293,7 +293,7 @@ export const UsersTable = () => {
       <GenericConfirmModal
         open={action?.type === "delete"}
         title={`Delete ${actionUserName}?`}
-        description="The account will be permanently deleted, along with all of its comments, ratings and bookmarks. This action cannot be undone."
+        description="The account will be permanently deleted, along with all of its comments, replies to them by other people, ratings and bookmarks. This action cannot be undone."
         confirmText="Delete"
         confirmVariant="destructive"
         handleClose={clearAction}
