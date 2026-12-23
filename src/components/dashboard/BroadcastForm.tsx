@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -10,7 +11,7 @@ import type { z } from "zod";
 import { Button, Form } from "@/components/ui";
 import { userEmailFormSchema } from "@/constants";
 import { renderBroadcast } from "@/lib/newsletterEmail";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { TextField } from "./forms/shared/fields";
 import { GenericConfirmModal } from "./modals/GenericConfirmModal";
@@ -18,8 +19,11 @@ import { GenericConfirmModal } from "./modals/GenericConfirmModal";
 type Values = z.infer<typeof userEmailFormSchema>;
 
 export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
+  const api = useTRPC();
   const [pending, setPending] = useState<Values | null>(null);
-  const sendBroadcast = api.authorized.newsletter.sendBroadcast.useMutation();
+  const sendBroadcast = useMutation(
+    api.authorized.newsletter.sendBroadcast.mutationOptions(),
+  );
   const form = useForm<Values>({
     resolver: zodResolver(userEmailFormSchema),
     defaultValues: { subject: "", body: "" },

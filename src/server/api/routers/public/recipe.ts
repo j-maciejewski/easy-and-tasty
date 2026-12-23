@@ -56,7 +56,7 @@ const MAX_SECTION_IDS = 24;
 
 const infiniteRecipesInput = z.object({
   limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
-  cursor: cursorSchema.optional(),
+  cursor: cursorSchema,
   sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
 });
 
@@ -254,7 +254,7 @@ const searchCursorSchema = z.object({
 const searchRecipesInput = z.object({
   query: z.string().max(MAX_SEARCH_LENGTH * 2),
   limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
-  cursor: searchCursorSchema.optional(),
+  cursor: searchCursorSchema.nullish(),
 });
 
 // The parsed queries are built once in a one-row subquery and referenced by
@@ -309,8 +309,9 @@ const searchRecipes = async (
       .where(
         and(
           filter,
-          input.cursor &&
-            sql`${position} < (${input.cursor.exact}, ${input.cursor.rank}::real, ${input.cursor.id})`,
+          input.cursor
+            ? sql`${position} < (${input.cursor.exact}, ${input.cursor.rank}::real, ${input.cursor.id})`
+            : undefined,
         ),
       )
       .orderBy(desc(match.isExact), desc(match.rank), desc(recipes.id))

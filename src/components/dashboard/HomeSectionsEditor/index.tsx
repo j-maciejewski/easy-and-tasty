@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,7 +14,7 @@ import {
   homeSectionTypeEnum,
   randomRecipeFeed,
 } from "@/constants";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { useLeaveGuard, useSyncedState } from "../forms/shared";
 import {
@@ -60,9 +61,14 @@ function getHomeSectionSummary(section: HomeSection) {
 }
 
 export function HomeSectionsEditor() {
-  const utils = api.useUtils();
-  const { data, isLoading } = api.authorized.home.getSections.useQuery();
-  const updateSections = api.authorized.home.updateSections.useMutation();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useQuery(
+    api.authorized.home.getSections.queryOptions(),
+  );
+  const updateSections = useMutation(
+    api.authorized.home.updateSections.mutationOptions(),
+  );
 
   const [sections, setSections, sectionsChanged] = useSyncedState<
     HomeSection[]
@@ -90,7 +96,10 @@ export function HomeSectionsEditor() {
     try {
       const savedSections = sections;
       await updateSections.mutateAsync(savedSections);
-      utils.authorized.home.getSections.setData(undefined, savedSections);
+      queryClient.setQueryData(
+        api.authorized.home.getSections.queryKey(),
+        savedSections,
+      );
       toast.success("Home sections saved.");
     } catch (error) {
       toast.error((error as Error).message ?? "Failed to save sections.");

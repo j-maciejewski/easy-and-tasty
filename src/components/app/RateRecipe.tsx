@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import { AuthDialogContent } from "@/components/auth_forms";
 import { Button, Dialog, DialogTrigger } from "@/components/ui";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { StarBurst } from "./StarBurst";
 
@@ -42,6 +43,7 @@ const StarRow = () => (
 );
 
 export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
+  const api = useTRPC();
   const { status } = useSession();
   const isAuthenticated = status === "authenticated";
   const [previewStar, setPreviewStar] = useState<number | null>(null);
@@ -50,19 +52,21 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
   const headingId = useId();
   const router = useRouter();
 
-  const { data: userRating = null } =
-    api.authenticated.recipe.getUserRating.useQuery(recipeId, {
+  const { data: userRating = null } = useQuery(
+    api.authenticated.recipe.getUserRating.queryOptions(recipeId, {
       enabled: isAuthenticated,
-    });
+    }),
+  );
 
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
 
-  const userRatingCache = utils.authenticated.recipe.getUserRating;
+  const { getUserRating } = api.authenticated.recipe;
+  const userRatingKey = getUserRating.queryKey(recipeId);
 
   const applyOptimistic = async (score: number | null) => {
-    await userRatingCache.cancel(recipeId);
-    const previous = userRatingCache.getData(recipeId);
-    userRatingCache.setData(recipeId, score);
+    await queryClient.cancelQueries(getUserRating.queryFilter(recipeId));
+    const previous = queryClient.getQueryData(userRatingKey);
+    queryClient.setQueryData(userRatingKey, score);
     return { previous };
   };
 
@@ -77,28 +81,33 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
       _input: unknown,
       context: { previous?: number | null } | undefined,
     ) => {
-      if (context) userRatingCache.setData(recipeId, context.previous ?? null);
+      if (context)
+        queryClient.setQueryData(userRatingKey, context.previous ?? null);
       toast.error(error.message || errorMessage);
     },
     onSettled: () => {
-      void userRatingCache.invalidate(recipeId);
+      void queryClient.invalidateQueries(getUserRating.queryFilter(recipeId));
       // Recipe listings/details expose the aggregate rating
-      void utils.public.recipe.invalidate();
+      void queryClient.invalidateQueries(api.public.recipe.pathFilter());
       // The average/count on the detail page are server-rendered, so client cache invalidation alone
       // leaves them stale; the mutation has already expired the recipe's cache tag by now.
       router.refresh();
     },
   });
 
-  const rateRecipe = api.authenticated.recipe.rateRecipe.useMutation({
-    onMutate: ({ score }) => applyOptimistic(score),
-    ...handlers("Rating saved", "Failed to submit rating"),
-  });
+  const rateRecipe = useMutation(
+    api.authenticated.recipe.rateRecipe.mutationOptions({
+      onMutate: ({ score }) => applyOptimistic(score),
+      ...handlers("Rating saved", "Failed to submit rating"),
+    }),
+  );
 
-  const unrateRecipe = api.authenticated.recipe.unrateRecipe.useMutation({
-    onMutate: () => applyOptimistic(null),
-    ...handlers("Rating removed", "Failed to remove rating"),
-  });
+  const unrateRecipe = useMutation(
+    api.authenticated.recipe.unrateRecipe.mutationOptions({
+      onMutate: () => applyOptimistic(null),
+      ...handlers("Rating removed", "Failed to remove rating"),
+    }),
+  );
 
   const handleRating = (score: number) => {
     if (userRating === score) {

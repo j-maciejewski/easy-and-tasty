@@ -3,7 +3,7 @@
 import { LoaderCircle, Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type SubmitEvent, useState } from "react";
 
 import { Input } from "@/components/ui";
 import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
@@ -34,7 +34,7 @@ export const Searchbar = () => {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
-  const handleSubmit = (evt: FormEvent) => {
+  const handleSubmit = (evt: SubmitEvent) => {
     evt.preventDefault();
     if (query.trim().length >= MIN_SEARCH_LENGTH) {
       router.push(getSearchPath(query));

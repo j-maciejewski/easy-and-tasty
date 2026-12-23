@@ -1,11 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useSearchTracking } from "@/hooks";
-import { api, TRPCReactProvider } from "@/trpc/react";
+import { TRPCReactProvider, useTRPC } from "@/trpc/react";
 import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
 
 import type { SearchResultItem } from "./SearchResultItem";
@@ -22,6 +23,7 @@ const releaseFocus = () => {
 };
 
 const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
+  const api = useTRPC();
   const [debouncedValue, setDebouncedValue] = useState("");
 
   useEffect(() => {
@@ -30,10 +32,11 @@ const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
   }, [query]);
 
   const q = debouncedValue.trim();
-  const { data, error, isLoading } =
-    api.public.recipe.getRecipesByQuery.useQuery(q, {
+  const { data, error, isLoading } = useQuery(
+    api.public.recipe.getRecipesByQuery.queryOptions(q, {
       enabled: q.length >= MIN_SEARCH_LENGTH,
-    });
+    }),
+  );
 
   useSearchTracking(q, data?.length);
 

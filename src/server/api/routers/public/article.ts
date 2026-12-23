@@ -115,7 +115,7 @@ export const publicArticleRouter = createTRPCRouter({
     .input(
       z.object({
         limit: z.number().int().min(1).max(48).default(12),
-        cursor: cursorSchema.optional(),
+        cursor: cursorSchema,
         sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
       }),
     )

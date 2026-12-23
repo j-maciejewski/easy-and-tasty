@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { useState } from "react";
 import { resendVerificationEmail } from "@/actions/auth";
 import { Button, Label } from "@/components/ui";
 import { refreshSession } from "@/hooks";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { AuthFormWrapper } from "./AuthFormWrapper";
 import { AuthInput } from "./AuthInput";
@@ -42,8 +43,9 @@ const getAuthErrorMessage = (code: string | null): string | null => {
 };
 
 export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
+  const api = useTRPC();
   const router = useRouter();
-  const utils = api.useUtils();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const callbackUrl = useCallbackUrl(type);
 
@@ -55,7 +57,7 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
   const [verificationResent, setVerificationResent] = useState(false);
 
   const handleCredentialsLogIn = async (
-    e: React.FormEvent<HTMLFormElement>,
+    e: React.SubmitEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
     setIsLoading(true);
@@ -91,7 +93,7 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
 
       // Comment queries resolve like state from the session cookie, not
       // their input, so cached results from before sign-in are stale.
-      void utils.public.comment.invalidate();
+      void queryClient.invalidateQueries(api.public.comment.pathFilter());
       void refreshSession();
       // The modal needs no closing: it is only rendered while signed out
       if (callbackUrl) router.push(callbackUrl);

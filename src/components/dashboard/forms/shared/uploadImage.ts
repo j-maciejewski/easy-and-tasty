@@ -1,6 +1,7 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { shrinkImage } from "./shrinkImage";
 
@@ -41,11 +42,15 @@ async function uploadImage(file: File) {
 
 /** Uploads a file and refreshes the media library, so the picker lists it. */
 export const useUploadImage = () => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
 
   return async (file: File) => {
     const image = await uploadImage(file);
-    if (image) void utils.authorized.media.getMedia.invalidate();
+    if (image)
+      void queryClient.invalidateQueries(
+        api.authorized.media.getMedia.pathFilter(),
+      );
     return image;
   };
 };

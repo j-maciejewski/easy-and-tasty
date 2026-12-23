@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Eye, Link2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -9,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 export type PreviewTarget = {
   type: "recipe" | "article";
@@ -21,13 +22,18 @@ interface PreviewActionsProps extends PreviewTarget {
 }
 
 export const PreviewActions = ({ type, id, isDirty }: PreviewActionsProps) => {
-  const recipeLink = api.authorized.recipe.getPreviewLink.useQuery(
-    { id },
-    { enabled: type === "recipe" },
+  const api = useTRPC();
+  const recipeLink = useQuery(
+    api.authorized.recipe.getPreviewLink.queryOptions(
+      { id },
+      { enabled: type === "recipe" },
+    ),
   );
-  const articleLink = api.authorized.article.getPreviewLink.useQuery(
-    { id },
-    { enabled: type === "article" },
+  const articleLink = useQuery(
+    api.authorized.article.getPreviewLink.queryOptions(
+      { id },
+      { enabled: type === "article" },
+    ),
   );
   const url = (type === "recipe" ? recipeLink : articleLink).data?.url;
 

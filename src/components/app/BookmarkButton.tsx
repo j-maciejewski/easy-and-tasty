@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, BookmarkMinus } from "lucide-react";
 import { useState } from "react";
 
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { StarBurst } from "./StarBurst";
 
@@ -27,16 +27,17 @@ export const BookmarkButton = ({
   recipeId: number;
   className?: string;
 }) => {
+  const api = useTRPC();
   const { data: session, status } = useSession();
   const queryClient = useQueryClient();
-  const utils = api.useUtils();
   // Only bumped by a click, so a bookmark loading in doesn't set off the burst
   const [burstCount, setBurstCount] = useState(0);
 
-  const { data: isBookmarked = false } =
-    api.authenticated.recipe.isRecipeBookmarked.useQuery(recipeId, {
+  const { data: isBookmarked = false } = useQuery(
+    api.authenticated.recipe.isRecipeBookmarked.queryOptions(recipeId, {
       enabled: !!session,
-    });
+    }),
+  );
 
   // Bookmark and unbookmark mutations for the same recipe share a scope, so
   // React Query runs their requests one at a time in click order. The UI
@@ -61,11 +62,14 @@ export const BookmarkButton = ({
       });
     },
     onMutate: async () => {
-      await utils.authenticated.recipe.isRecipeBookmarked.cancel(recipeId);
-      const previous =
-        utils.authenticated.recipe.isRecipeBookmarked.getData(recipeId);
-      utils.authenticated.recipe.isRecipeBookmarked.setData(
-        recipeId,
+      await queryClient.cancelQueries(
+        api.authenticated.recipe.isRecipeBookmarked.queryFilter(recipeId),
+      );
+      const previous = queryClient.getQueryData(
+        api.authenticated.recipe.isRecipeBookmarked.queryKey(recipeId),
+      );
+      queryClient.setQueryData(
+        api.authenticated.recipe.isRecipeBookmarked.queryKey(recipeId),
         nextValue,
       );
       return { previous };
@@ -75,8 +79,8 @@ export const BookmarkButton = ({
       _recipeId: number,
       context: { previous: boolean | undefined } | undefined,
     ) => {
-      utils.authenticated.recipe.isRecipeBookmarked.setData(
-        recipeId,
+      queryClient.setQueryData(
+        api.authenticated.recipe.isRecipeBookmarked.queryKey(recipeId),
         context?.previous,
       );
       toast.error(error.message || errorMessage, { id: scopeId });
@@ -90,30 +94,39 @@ export const BookmarkButton = ({
       if (pending > 1) return;
 
       await Promise.all([
-        utils.authenticated.recipe.isRecipeBookmarked.invalidate(recipeId),
-        utils.authenticated.recipe.getBookmarkedRecipes.invalidate(),
+        queryClient.invalidateQueries(
+          api.authenticated.recipe.isRecipeBookmarked.queryFilter(recipeId),
+        ),
+        queryClient.invalidateQueries(
+          api.authenticated.recipe.getBookmarkedRecipes.pathFilter(),
+        ),
       ]);
     },
   });
 
-  const bookmarkRecipe = api.authenticated.recipe.bookmarkRecipe.useMutation(
-    optimisticHandlers(true, "Recipe saved", "Failed to bookmark recipe"),
+  const bookmarkRecipe = useMutation(
+    api.authenticated.recipe.bookmarkRecipe.mutationOptions(
+      optimisticHandlers(true, "Recipe saved", "Failed to bookmark recipe"),
+    ),
   );
 
-  const unbookmarkRecipe =
-    api.authenticated.recipe.unbookmarkRecipe.useMutation(
+  const unbookmarkRecipe = useMutation(
+    api.authenticated.recipe.unbookmarkRecipe.mutationOptions(
       optimisticHandlers(
         false,
         "Bookmark removed",
         "Failed to remove bookmark",
       ),
-    );
+    ),
+  );
 
   const handleBookmarkToggle = () => {
     // Read from the cache rather than the render value so a second click
     // before re-render still toggles from the latest optimistic state.
     const current =
-      utils.authenticated.recipe.isRecipeBookmarked.getData(recipeId) ?? false;
+      queryClient.getQueryData(
+        api.authenticated.recipe.isRecipeBookmarked.queryKey(recipeId),
+      ) ?? false;
 
     if (current) {
       unbookmarkRecipe.mutate(recipeId);

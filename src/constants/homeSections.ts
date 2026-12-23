@@ -120,7 +120,7 @@ export const sharedSectionSchemas = [
     ...sectionBase,
     type: z.literal("recipes_group"),
     taxonomy: taxonomyEnum,
-    slug: z.string().min(1, { message: "Select a category or cuisine." }),
+    slug: z.string().min(1, { error: "Select a category or cuisine." }),
   }),
   z.object({
     ...sectionBase,
@@ -129,11 +129,11 @@ export const sharedSectionSchemas = [
     items: z
       .array(
         z.object({
-          question: z.string().min(2, { message: "Add a question." }),
-          answer: z.string().min(2, { message: "Add an answer." }),
+          question: z.string().min(2, { error: "Add a question." }),
+          answer: z.string().min(2, { error: "Add an answer." }),
         }),
       )
-      .min(1, { message: "Add at least one question." })
+      .min(1, { error: "Add at least one question." })
       .max(20),
   }),
   z.object({
@@ -141,14 +141,14 @@ export const sharedSectionSchemas = [
     type: z.literal("callout"),
     variant: calloutVariantEnum,
     title: z.string().optional(),
-    text: z.string().min(2, { message: "Add the callout text." }),
+    text: z.string().min(2, { error: "Add the callout text." }),
   }),
   z.object({
     ...sectionBase,
     type: z.literal("video"),
     title: z.string().min(2),
     url: z.string().refine((url) => !!getYoutubeId(url), {
-      message: "Use a YouTube video link.",
+      error: "Use a YouTube video link.",
     }),
   }),
 ] as const;

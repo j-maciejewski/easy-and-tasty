@@ -1,23 +1,41 @@
-import { api } from "@/trpc/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { useTRPC } from "@/trpc/react";
 
 import { runAction } from "./runAction";
 import type { CommentType } from "./tableParams";
 
 export const useCommentsActions = () => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
 
-  const deleteComments = api.authorized.comment.deleteComments.useMutation();
-  const deleteCommentsByUser =
-    api.authorized.comment.deleteCommentsByUser.useMutation();
+  const deleteComments = useMutation(
+    api.authorized.comment.deleteComments.mutationOptions(),
+  );
+  const deleteCommentsByUser = useMutation(
+    api.authorized.comment.deleteCommentsByUser.mutationOptions(),
+  );
 
   const invalidateCommentQueries = () =>
     Promise.all([
-      utils.authorized.comment.getComments.invalidate(),
-      utils.authorized.recipe.getSummaryStats.invalidate(),
-      utils.authorized.recipe.getRecipes.invalidate(),
-      utils.authorized.article.getSummaryStats.invalidate(),
-      utils.public.comment.getCommentsByRecipeId.invalidate(),
-      utils.public.comment.getCommentsByArticleId.invalidate(),
+      queryClient.invalidateQueries(
+        api.authorized.comment.getComments.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getSummaryStats.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.recipe.getRecipes.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.authorized.article.getSummaryStats.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.public.comment.getCommentsByRecipeId.pathFilter(),
+      ),
+      queryClient.invalidateQueries(
+        api.public.comment.getCommentsByArticleId.pathFilter(),
+      ),
     ]);
 
   const handleDeleteComment = (

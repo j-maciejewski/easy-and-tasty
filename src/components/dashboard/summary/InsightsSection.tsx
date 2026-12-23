@@ -1,7 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+
 import { Skeleton } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { BarList } from "./BarList";
 import { EngagementFunnel } from "./EngagementFunnel";
@@ -24,9 +26,12 @@ export const InsightsSection = ({
 }: {
   entityType: "recipe" | "article";
 }) => {
-  const { data, error } = api.authorized.analytics.getInsights.useQuery({
-    entityType,
-  });
+  const api = useTRPC();
+  const { data, error } = useQuery(
+    api.authorized.analytics.getInsights.queryOptions({
+      entityType,
+    }),
+  );
 
   if (error) {
     return <p className="text-destructive text-sm">{error.message}</p>;

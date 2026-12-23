@@ -29,7 +29,7 @@ export const pageSectionSchema = z.discriminatedUnion("type", [
 ]);
 
 export const pageSectionsSchema = z.array(pageSectionSchema).min(1, {
-  message: "At least one section is required.",
+  error: "At least one section is required.",
 });
 
 export type PageSection = z.infer<typeof pageSectionSchema>;

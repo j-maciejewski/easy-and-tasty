@@ -1,9 +1,10 @@
 "use client";
 
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
-import { api, type RouterOutputs } from "@/trpc/react";
+import { type RouterOutputs, useTRPC } from "@/trpc/react";
 
 import { ArticlesList } from "./ArticlesList";
 import { LoadMoreError } from "./LoadMoreError";
@@ -17,11 +18,12 @@ export const InfiniteArticleList = ({
   /** Server-fetched first page for the default sort */
   initialPage?: ArticlesPage;
 }) => {
+  const api = useTRPC();
   const searchParams = useSearchParams();
   const sortBy = searchParams.get("sortBy") || "createdAt";
   const initialData =
     initialPage && sortBy === "createdAt"
-      ? { pages: [initialPage], pageParams: [undefined] }
+      ? { pages: [initialPage], pageParams: [null] }
       : undefined;
 
   const {
@@ -33,12 +35,14 @@ export const InfiniteArticleList = ({
     isFetchNextPageError,
     fetchNextPage,
     hasNextPage,
-  } = api.public.article.getInfiniteArticles.useInfiniteQuery(
-    { sortBy: sortBy as "title" | "createdAt" },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
-      initialData,
-    },
+  } = useInfiniteQuery(
+    api.public.article.getInfiniteArticles.infiniteQueryOptions(
+      { sortBy: sortBy as "title" | "createdAt" },
+      {
+        getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
+        initialData,
+      },
+    ),
   );
 
   const loadMoreRef = useLoadMore(

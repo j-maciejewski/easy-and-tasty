@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 
@@ -9,7 +10,7 @@ import { Form } from "@/components/ui";
 import { getDashboardArticlePath, Path } from "@/config/paths";
 import { pageFormSchema, parsePageSections } from "@/constants";
 import { useSlugAutofill } from "@/hooks";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import { useArticlesActions } from "@/utils/dashboard";
 
 import { EditorLayout, FormSection, useEditorSubmit } from "../shared";
@@ -25,14 +26,14 @@ export namespace PageForm {
 }
 
 export function PageForm({ pageId, onSubmit }: PageForm.Props) {
+  const api = useTRPC();
   const { handleCreateArticle, handleUpdateArticle } = useArticlesActions();
   const isEditMode = pageId !== undefined;
 
-  const { data, isLoading } = api.authorized.article.getArticleById.useQuery(
-    pageId!,
-    {
+  const { data, isLoading } = useQuery(
+    api.authorized.article.getArticleById.queryOptions(pageId!, {
       enabled: isEditMode,
-    },
+    }),
   );
 
   const form = useForm<PageFormValues>({

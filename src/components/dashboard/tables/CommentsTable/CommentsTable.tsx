@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { use } from "react";
@@ -9,7 +9,7 @@ import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { PaginationContext } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   type CommentType,
   getCommentsTableInput,
@@ -36,6 +36,7 @@ const getCommentTargetPath = (type: CommentType, slug: string) =>
   type === "recipe" ? `${Path.RECIPE}/${slug}` : `/${slug}`;
 
 export const CommentsTable = () => {
+  const api = useTRPC();
   const { pagination, sort } = use(PaginationContext)!;
   const search = useDebouncedSearchQuery();
   const { debouncedQuery, clearQuery } = search;
@@ -49,9 +50,11 @@ export const CommentsTable = () => {
     isLoading,
     isFetching,
     error,
-  } = api.authorized.comment.getComments.useQuery(
-    getCommentsTableInput({ query: debouncedQuery, sort, pagination, type }),
-    { placeholderData: keepPreviousData },
+  } = useQuery(
+    api.authorized.comment.getComments.queryOptions(
+      getCommentsTableInput({ query: debouncedQuery, sort, pagination, type }),
+      { placeholderData: keepPreviousData },
+    ),
   );
 
   const { handleDeleteComment, handleDeleteCommentsByUser } =

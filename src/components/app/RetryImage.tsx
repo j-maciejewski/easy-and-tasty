@@ -20,7 +20,6 @@ export const RetryImage = ({
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [fade, setFade] = useState<"pending" | "run">();
   const eager =
-    props.priority ||
     props.preload ||
     props.loading === "eager" ||
     props.fetchPriority === "high";

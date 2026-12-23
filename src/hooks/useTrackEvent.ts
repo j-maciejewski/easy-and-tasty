@@ -1,19 +1,26 @@
 "use client";
 
-import { api } from "@/trpc/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { useTRPC } from "@/trpc/react";
 
 // Tracking is best-effort: failures are swallowed so they never surface to
 // readers. The returned mutate function is stable across renders, so it is
 // safe to list in effect dependencies.
 export const useTrackEvent = () => {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
 
-  return api.public.event.track.useMutation({
-    onSuccess: (_data, input) => {
-      if (input.type === "view" && input.entityType === "recipe") {
-        void utils.authenticated.recipe.getRecentlyViewed.invalidate();
-      }
-    },
-    onError: () => {},
-  }).mutate;
+  return useMutation(
+    api.public.event.track.mutationOptions({
+      onSuccess: (_data, input) => {
+        if (input.type === "view" && input.entityType === "recipe") {
+          void queryClient.invalidateQueries(
+            api.authenticated.recipe.getRecentlyViewed.pathFilter(),
+          );
+        }
+      },
+      onError: () => {},
+    }),
+  ).mutate;
 };

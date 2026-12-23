@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { PageForm } from "@/components/dashboard";
 import { parseId } from "@/lib/utils";
-import { api, getQueryClient, getQueryKey, HydrateClient } from "@/trpc/server";
+import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
 
 export default async function ({
   params,
@@ -12,10 +12,9 @@ export default async function ({
   const id = parseId((await params).id);
   if (!id) notFound();
 
-  const article = await getQueryClient().fetchQuery({
-    queryKey: getQueryKey("authorized.article.getArticleById", id),
-    queryFn: () => api.authorized.article.getArticleById(id),
-  });
+  const article = await getQueryClient().query(
+    trpc.authorized.article.getArticleById.queryOptions(id),
+  );
   if (!article) notFound();
 
   return (

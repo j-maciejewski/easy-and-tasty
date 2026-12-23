@@ -1,5 +1,5 @@
 import { EmailsTable, PageHeader } from "@/components/dashboard";
-import { HydrateClient, trpc } from "@/trpc/server";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import {
   getEmailsTableInput,
   parseTableState,
@@ -12,7 +12,9 @@ export default async function ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
-  await trpc.authorized.email.getEmails.prefetch(getEmailsTableInput(state));
+  await prefetch(
+    trpc.authorized.email.getEmails.queryOptions(getEmailsTableInput(state)),
+  );
 
   return (
     <HydrateClient>

@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Globe, ImageOff, Tag } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,7 @@ import {
   getDashboardRecipeStatsPath,
 } from "@/config/paths";
 import { useCategories, useCuisines } from "@/context";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 import {
   getRecipesTableInput,
   useRecipesActions,
@@ -39,6 +39,7 @@ const toOptions = (
   }));
 
 export const RecipesTable = () => {
+  const api = useTRPC();
   const { categories } = useCategories();
   const { cuisines } = useCuisines();
   const {
@@ -63,16 +64,18 @@ export const RecipesTable = () => {
     isLoading,
     isFetching,
     error,
-  } = api.authorized.recipe.getRecipes.useQuery(
-    getRecipesTableInput({
-      query: search.debouncedQuery,
-      sort,
-      pagination,
-      status,
-      categoryId,
-      cuisineId,
-    }),
-    { placeholderData: keepPreviousData },
+  } = useQuery(
+    api.authorized.recipe.getRecipes.queryOptions(
+      getRecipesTableInput({
+        query: search.debouncedQuery,
+        sort,
+        pagination,
+        status,
+        categoryId,
+        cuisineId,
+      }),
+      { placeholderData: keepPreviousData },
+    ),
   );
   useSyncTotalItems(recipes && (recipes.pagination?.hitsCount ?? 0), {
     trigger: recipes,

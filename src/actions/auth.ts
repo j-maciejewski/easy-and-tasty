@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { Path } from "@/config/paths";
 import {
@@ -98,7 +98,7 @@ export async function register(
   const validatedFields = parseForm(RegisterFormSchema, formData);
 
   if (!validatedFields.success) {
-    return { errors: validatedFields.error.flatten().fieldErrors };
+    return { errors: z.flattenError(validatedFields.error).fieldErrors };
   }
 
   const { name, email, password } = validatedFields.data;
@@ -176,7 +176,7 @@ export async function requestPasswordReset(
   const validatedFields = parseForm(RequestPasswordResetFormSchema, formData);
 
   if (!validatedFields.success) {
-    return { errors: validatedFields.error.flatten().fieldErrors };
+    return { errors: z.flattenError(validatedFields.error).fieldErrors };
   }
 
   const { email } = validatedFields.data;
@@ -205,7 +205,7 @@ export async function resetPassword(
   const validatedFields = parseForm(ResetPasswordFormSchema, formData);
 
   if (!validatedFields.success) {
-    const { password } = validatedFields.error.flatten().fieldErrors;
+    const { password } = z.flattenError(validatedFields.error).fieldErrors;
     return password ? { errors: { password } } : INVALID_RESET_LINK;
   }
 

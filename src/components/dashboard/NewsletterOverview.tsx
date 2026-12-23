@@ -1,11 +1,12 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button, Card, Skeleton } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 import { BroadcastForm } from "./BroadcastForm";
 import { GenericConfirmModal } from "./modals/GenericConfirmModal";
@@ -25,25 +26,32 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 );
 
 export const NewsletterOverview = () => {
+  const api = useTRPC();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const utils = api.useUtils();
-  const { data, error } = api.authorized.newsletter.getStatus.useQuery();
-  const send = api.authorized.newsletter.send.useMutation({
-    onSuccess: (result) => {
-      void utils.authorized.newsletter.getStatus.invalidate();
-      if ("recipients" in result) {
-        if (result.finished) {
-          toast.success(`Digest sent to ${result.recipients} subscribers`);
-        } else {
-          toast.warning(
-            `Time ran out after ${result.recipients} subscribers. Send the digest again in a minute to reach the rest.`,
-          );
+  const queryClient = useQueryClient();
+  const { data, error } = useQuery(
+    api.authorized.newsletter.getStatus.queryOptions(),
+  );
+  const send = useMutation(
+    api.authorized.newsletter.send.mutationOptions({
+      onSuccess: (result) => {
+        void queryClient.invalidateQueries(
+          api.authorized.newsletter.getStatus.pathFilter(),
+        );
+        if ("recipients" in result) {
+          if (result.finished) {
+            toast.success(`Digest sent to ${result.recipients} subscribers`);
+          } else {
+            toast.warning(
+              `Time ran out after ${result.recipients} subscribers. Send the digest again in a minute to reach the rest.`,
+            );
+          }
+        } else if (!result.send) {
+          toast.info(`Nothing sent. ${skipReasons[result.reason]}`);
         }
-      } else if (!result.send) {
-        toast.info(`Nothing sent. ${skipReasons[result.reason]}`);
-      }
-    },
-  });
+      },
+    }),
+  );
 
   const header = (
     <PageHeader

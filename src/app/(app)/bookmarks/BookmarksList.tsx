@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Bookmark, WifiOff } from "lucide-react";
 import { useEffect } from "react";
 
@@ -12,20 +13,23 @@ import {
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";
 import { cachePagesForOffline } from "@/lib/pwa";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 const recipeGridClassName =
   "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 
 export function BookmarksList() {
+  const api = useTRPC();
   const { data: session, status } = useSession();
   const {
     data: bookmarkedRecipes,
     isLoading,
     isError,
-  } = api.authenticated.recipe.getBookmarkedRecipes.useQuery(undefined, {
-    enabled: !!session,
-  });
+  } = useQuery(
+    api.authenticated.recipe.getBookmarkedRecipes.queryOptions(undefined, {
+      enabled: !!session,
+    }),
+  );
 
   // Keep saved recipes readable offline, even ones not opened on this device
   useEffect(() => {

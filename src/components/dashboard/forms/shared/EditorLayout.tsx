@@ -96,7 +96,7 @@ interface EditorLayoutProps {
   preview?: PreviewTarget;
   submitLabel?: string;
   onCancel: () => void;
-  onSubmit: React.FormEventHandler<HTMLFormElement>;
+  onSubmit: React.SubmitEventHandler<HTMLFormElement>;
   children: React.ReactNode;
   sidebar: React.ReactNode;
 }

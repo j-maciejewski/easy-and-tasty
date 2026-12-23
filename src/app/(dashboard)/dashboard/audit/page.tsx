@@ -1,5 +1,5 @@
 import { AuditTable, PageHeader } from "@/components/dashboard";
-import { HydrateClient, trpc } from "@/trpc/server";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import {
   getAuditTableInput,
   parseTableState,
@@ -13,8 +13,10 @@ export default async function ({
 }) {
   const state = parseTableState(toURLSearchParams(await searchParams));
   await Promise.all([
-    trpc.authorized.audit.getEntries.prefetch(getAuditTableInput(state)),
-    trpc.authorized.audit.getUsers.prefetch(),
+    prefetch(
+      trpc.authorized.audit.getEntries.queryOptions(getAuditTableInput(state)),
+    ),
+    prefetch(trpc.authorized.audit.getUsers.queryOptions()),
   ]);
 
   return (

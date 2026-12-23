@@ -1,5 +1,5 @@
 import { PageHeader, SummaryStats } from "@/components/dashboard";
-import { HydrateClient, trpc } from "@/trpc/server";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import { toURLSearchParams } from "@/utils/dashboard";
 
 export default async function ({
@@ -10,8 +10,8 @@ export default async function ({
   const tab = toURLSearchParams(await searchParams).get("tab");
 
   if (tab === "articles")
-    await trpc.authorized.article.getSummaryStats.prefetch();
-  else await trpc.authorized.recipe.getSummaryStats.prefetch();
+    await prefetch(trpc.authorized.article.getSummaryStats.queryOptions());
+  else await prefetch(trpc.authorized.recipe.getSummaryStats.queryOptions());
 
   return (
     <HydrateClient>

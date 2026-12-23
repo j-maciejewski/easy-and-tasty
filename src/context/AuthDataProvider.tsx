@@ -34,10 +34,7 @@ const AuthDataProvider = (props: { children: ReactNode }) => {
     setAuthData((prev) => ({ ...prev, [evt.target.name]: evt.target.value }));
 
   return (
-    <AuthDataContext.Provider
-      value={{ authData, handleChangeAuthData }}
-      {...props}
-    />
+    <AuthDataContext value={{ authData, handleChangeAuthData }} {...props} />
   );
 };
 

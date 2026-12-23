@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ChevronsUpDown, ExternalLink, LogOut } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { clearOfflinePages } from "@/lib/pwa";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 const getInitials = (value: string) =>
   value
@@ -32,9 +33,11 @@ const getInitials = (value: string) =>
     .join("");
 
 export const NavUser = () => {
+  const api = useTRPC();
   const { isMobile } = useSidebar();
-  const { data: user, isLoading } =
-    api.authorized.user.getCurrentUser.useQuery();
+  const { data: user, isLoading } = useQuery(
+    api.authorized.user.getCurrentUser.queryOptions(),
+  );
 
   const displayName = user?.name || user?.email || "User";
 

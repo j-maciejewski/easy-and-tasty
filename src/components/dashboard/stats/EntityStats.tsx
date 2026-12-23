@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 
@@ -10,7 +11,7 @@ import {
   TrendChart,
 } from "@/components/dashboard/summary";
 import { Card, Skeleton } from "@/components/ui";
-import { api } from "@/trpc/react";
+import { useTRPC } from "@/trpc/react";
 
 const shareChannelLabels: Record<string, string> = {
   copy_link: "Copied link",
@@ -30,10 +31,13 @@ export const EntityStats = ({
   entityType: "recipe" | "article";
   id: number;
 }) => {
-  const { data, error } = api.authorized.analytics.getEntityStats.useQuery({
-    entityType,
-    id,
-  });
+  const api = useTRPC();
+  const { data, error } = useQuery(
+    api.authorized.analytics.getEntityStats.queryOptions({
+      entityType,
+      id,
+    }),
+  );
 
   if (error) {
     return <p className="text-destructive text-sm">{error.message}</p>;
