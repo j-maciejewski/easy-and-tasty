@@ -1,3 +1,10 @@
+export {
+  convertIngredient,
+  convertTemperatures,
+  findTemperatures,
+  leadingAmountEnd,
+  type Units,
+} from "./convertUnits";
 export { diffIds } from "./diffIds";
 export { getDifficultyIcon } from "./getDifficultyIcon";
 export { getPaginationTiles } from "./getPaginationTiles";

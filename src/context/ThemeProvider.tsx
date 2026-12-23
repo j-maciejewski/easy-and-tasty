@@ -3,6 +3,7 @@
 import { createContext, use, useEffect, useState } from "react";
 
 import { THEME_SCRIPT, THEME_STORAGE_KEY } from "./themeScript";
+import { UNITS_SCRIPT } from "./unitsScript";
 
 type Theme = "light" | "dark" | "system";
 
@@ -72,8 +73,8 @@ export function ThemeScript() {
     <script
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: constant theme script, no user input
-      dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: constant scripts, no user input
+      dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${UNITS_SCRIPT}` }}
     />
   );
 }

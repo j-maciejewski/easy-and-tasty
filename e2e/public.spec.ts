@@ -70,6 +70,65 @@ test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
   );
 });
 
+test("unit switch converts the whole recipe and is remembered", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/recipe/baked-ziti");
+
+  const recipe = page.getByRole("article");
+  const us = page.getByRole("button", { name: "US", exact: true });
+  const metric = page.getByRole("button", { name: "Metric", exact: true });
+  await expect(metric).toHaveAttribute("aria-pressed", "true");
+  await expect(recipe.getByText("500 g ziti or penne")).toBeVisible();
+  await expect(recipe.getByText("1 lb 2 oz ziti or penne")).toBeHidden();
+  await expect(recipe.getByText("°F").first()).toBeHidden();
+
+  await us.click();
+  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await expect(recipe.getByText("1 lb 2 oz ziti or penne")).toBeVisible();
+  await expect(recipe.getByText("500 g ziti or penne")).toBeHidden();
+  await expect(recipe.getByText("°F").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Copy ingredients" }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("- 1 lb 2 oz ziti or penne");
+
+  await page.getByRole("button", { name: "Start cooking" }).click();
+  const cookMode = page.getByRole("dialog");
+  await expect(cookMode.getByText("1 lb 2 oz ziti or penne")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Remembered on another recipe, and applied before hydration
+  await page.goto("/recipe/pad-thai", { waitUntil: "commit" });
+  await expect(page.locator("html")).toHaveAttribute("data-units", "us");
+  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ media: "print" });
+  await expect(recipe.getByText(/^\d+ g /).first()).toBeHidden();
+  await expect(us).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("unit switch works when storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/recipe/baked-ziti");
+
+  await page.getByRole("button", { name: "US", exact: true }).click();
+  await expect(
+    page.getByRole("article").getByText("1 lb 2 oz ziti or penne"),
+  ).toBeVisible();
+});
+
 test("recipe page loads sharing on click and comments near the viewport", async ({
   page,
 }) => {

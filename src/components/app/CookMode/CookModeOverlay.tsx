@@ -25,8 +25,13 @@ import {
 
 import { toast } from "@/components/app/toast";
 import { Checkbox } from "@/components/ui";
+import { useUnits } from "@/context";
 import { cn } from "@/lib/utils";
-import { scaleIngredient } from "@/utils";
+import {
+  convertIngredient,
+  convertTemperatures,
+  scaleIngredient,
+} from "@/utils";
 
 import {
   formatCountdown,
@@ -75,6 +80,7 @@ export default function CookModeOverlay({
   returnFocusRef,
 }: CookModeOverlayProps) {
   const { servings, factor } = useServings();
+  const units = useUnits();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
@@ -279,7 +285,9 @@ export default function CookModeOverlay({
                       : "motion-safe:slide-in-from-left-6",
                   )}
                 >
-                  {segmentStep(steps[step] ?? "").map(renderSegment)}
+                  {segmentStep(
+                    convertTemperatures(steps[step] ?? "", units),
+                  ).map(renderSegment)}
                 </p>
                 {step === lastStep && (
                   <p className="text-muted-foreground mt-8 flex items-center gap-2 text-lg">
@@ -349,7 +357,10 @@ export default function CookModeOverlay({
                                     isChecked && "bg-size-[100%_2px]",
                                   )}
                                 >
-                                  {scaleIngredient(item, factor)}
+                                  {convertIngredient(
+                                    scaleIngredient(item, factor),
+                                    units,
+                                  )}
                                 </span>
                               </span>
                             </label>

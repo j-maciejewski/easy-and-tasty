@@ -4,7 +4,9 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { createContext, type ReactNode, use, useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { parseQuantity, scaleIngredient } from "@/utils";
+import { convertIngredient, leadingAmountEnd, scaleIngredient } from "@/utils";
+
+import { UnitText } from "./UnitText";
 
 type ServingsContextValue = {
   baseServings: number;
@@ -56,11 +58,22 @@ export const ServingsProvider = ({
   );
 };
 
-/** An ingredient line whose leading quantity follows the chosen servings */
+const BoldAmount = ({ text }: { text: string }) => {
+  const end = leadingAmountEnd(text);
+  return (
+    <>
+      <strong>{text.slice(0, end)}</strong>
+      {text.slice(end)}
+    </>
+  );
+};
+
+/** An ingredient line that follows the chosen servings and units */
 export const ScaledIngredient = ({ text }: { text: string }) => {
   const { factor } = useServings();
   const scaled = scaleIngredient(text, factor);
-  const quantityEnd = parseQuantity(scaled)?.end ?? 0;
+  const metric = convertIngredient(scaled, "metric");
+  const us = convertIngredient(scaled, "us");
   // Keyed on factor so the highlight replays on each change; skipped at the
   // original amount so it doesn't flash on page load.
   return (
@@ -68,8 +81,14 @@ export const ScaledIngredient = ({ text }: { text: string }) => {
       key={factor}
       className={cn(factor !== 1 && "motion-safe:animate-highlight rounded-sm")}
     >
-      <strong>{scaled.slice(0, quantityEnd)}</strong>
-      {scaled.slice(quantityEnd)}
+      {metric === us ? (
+        <BoldAmount text={metric} />
+      ) : (
+        <UnitText
+          metric={<BoldAmount text={metric} />}
+          us={<BoldAmount text={us} />}
+        />
+      )}
     </span>
   );
 };

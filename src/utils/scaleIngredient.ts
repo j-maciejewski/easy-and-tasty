@@ -64,7 +64,7 @@ export function parseNumber(text: string): number | null {
 }
 
 /** Grams or millilitres per unit, and the spellings that name it */
-const METRIC_UNITS = {
+export const METRIC_UNITS = {
   mg: { family: "mass", base: 0.001, aliases: "mg|milligram(?:me)?s?" },
   g: { family: "mass", base: 1, aliases: "g|gr|grams?|grammes?" },
   kg: { family: "mass", base: 1000, aliases: "kg|kilos?|kilogram(?:me)?s?" },
@@ -74,7 +74,7 @@ const METRIC_UNITS = {
   l: { family: "volume", base: 1000, aliases: "l|lit(?:re|er)s?" },
 } as const;
 
-type MetricUnit = keyof typeof METRIC_UNITS;
+export type MetricUnit = keyof typeof METRIC_UNITS;
 
 const METRIC_UNIT_ALIASES = Object.entries(METRIC_UNITS).map(
   ([unit, { aliases }]) =>
@@ -132,10 +132,10 @@ export function parseQuantity(line: string): ParsedQuantity | null {
   return { min, max, unit, end: match[0].length };
 }
 
-const roundTo = (value: number, step: number) =>
+export const roundTo = (value: number, step: number) =>
   Math.round(value / step) * step;
 
-const trimNumber = (value: number, decimals: number) =>
+export const trimNumber = (value: number, decimals: number) =>
   String(Number(value.toFixed(decimals)));
 
 /** Rounds grams or millilitres to a precision that makes sense in a kitchen */
@@ -148,7 +148,7 @@ function roundMetricBase(value: number) {
   return roundTo(value, 100);
 }
 
-function formatMetric(
+export function formatMetric(
   values: number[],
   family: (typeof METRIC_UNITS)[MetricUnit]["family"],
   originalUnit: MetricUnit,

@@ -21,6 +21,7 @@ import {
   ShareDialog,
   SharedHeroImage,
   Tracker,
+  UnitSwitch,
 } from "@/components/app";
 import { env } from "@/env";
 import {
@@ -141,6 +142,10 @@ export const RecipeView = ({
                   className="md:order-2 print:hidden"
                 />
               )}
+              {/* Its own row until the one above has space for it next to "Reset to" */}
+              <div className="md:order-4 md:max-xl:basis-full xl:order-2 print:hidden">
+                <UnitSwitch className="w-fit" />
+              </div>
               {/* Phones: stays in thumb reach for as long as the recipe is on
                 screen. Wider screens: part of the row above the recipe. */}
               <div className="bg-card sticky bottom-0 z-30 order-5 -mx-4 flex basis-[calc(100%+2rem)] items-center gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:contents print:hidden">

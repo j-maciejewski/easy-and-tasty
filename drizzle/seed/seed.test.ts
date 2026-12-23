@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { homeSectionsSchema } from "@/constants/homeSections";
 import { pageSectionsSchema } from "@/constants/pageSections";
-import { parseRecipeContent } from "@/utils";
+import { convertIngredient, parseRecipeContent } from "@/utils";
 
 import { MORE_ARTICLES, PAGES } from "./articles";
 import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
@@ -35,6 +35,20 @@ describe("seed content", () => {
       expect(recipe.content.length).toBeLessThanOrEqual(8192);
     },
   );
+
+  it("writes ingredients in metric units that convert to US ones", () => {
+    const metric = /\d\s?(?:g|kg|ml|litres?)\b/;
+    const packSize =
+      /\b(?:tins?|cans?|jars?|sachets?|packs?|bottles?)\b|saffron/;
+    for (const { slug, content } of [...RECIPES, ...MORE_RECIPES]) {
+      for (const line of parseRecipeContent(content).ingredients) {
+        expect(convertIngredient(line, "metric"), slug).toBe(line);
+        if (!packSize.test(line)) {
+          expect(convertIngredient(line, "us"), slug).not.toMatch(metric);
+        }
+      }
+    }
+  });
 
   it("stores sections the site can render", () => {
     for (const { content } of articles)

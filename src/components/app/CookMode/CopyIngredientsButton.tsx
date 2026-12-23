@@ -4,8 +4,9 @@ import { Check, ClipboardList } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { toast } from "@/components/app/toast";
+import { useUnits } from "@/context";
 import { cn } from "@/lib/utils";
-import { scaleIngredient } from "@/utils";
+import { convertIngredient, scaleIngredient } from "@/utils";
 
 import { useServings } from "./Servings";
 import type { IngredientGroup } from "./splitIngredientsSection";
@@ -17,7 +18,7 @@ interface CopyIngredientsButtonProps {
 }
 
 /**
- * Copies the ingredients, scaled to the chosen servings, as a plain-text
+ * Copies the ingredients, in the chosen servings and units, as a plain-text
  * shopping list. Touch devices get the share sheet instead, so the list can
  * go straight into a notes or messaging app.
  */
@@ -27,6 +28,7 @@ export const CopyIngredientsButton = ({
   className,
 }: CopyIngredientsButtonProps) => {
   const { servings, factor } = useServings();
+  const units = useUnits();
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -38,7 +40,10 @@ export const CopyIngredientsButton = ({
       ...ingredientGroups.map((group) =>
         [
           group.title ? `${group.title}:` : null,
-          ...group.items.map((item) => `- ${scaleIngredient(item, factor)}`),
+          ...group.items.map(
+            (item) =>
+              `- ${convertIngredient(scaleIngredient(item, factor), units)}`,
+          ),
         ]
           .filter(Boolean)
           .join("\n"),
