@@ -81,10 +81,12 @@ export const buildContentSecurityPolicy = ({
   upgradeInsecureRequests = true,
 } = {}) => {
   let directives = baseDirectives;
-  // React needs eval in development to rebuild server error stacks
+  // React needs eval in development to rebuild server error stacks. Speed
+  // Insights loads its debug script from Vercel's CDN in development; deployed
+  // it is served same-origin from /_vercel/speed-insights.
   if (isDev)
     directives = mergeDirectives(directives, {
-      "script-src": ["'unsafe-eval'"],
+      "script-src": ["'unsafe-eval'", "https://va.vercel-scripts.com"],
     });
   if (isVercelPreview)
     directives = mergeDirectives(directives, vercelToolbarDirectives);
