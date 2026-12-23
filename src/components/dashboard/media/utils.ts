@@ -33,8 +33,8 @@ export const getUsageHref = (usage: MediaUsage) => {
     case "config":
       return usage.id === "header_navigation"
         ? Path.DASHBOARD_NAVIGATION
-        : Path.DASHBOARD_ARTICLES;
-    default:
-      return Path.DASHBOARD_ARTICLES;
+        : Path.DASHBOARD_HOME_SECTIONS;
+    case "seo":
+      return Path.DASHBOARD_SEO;
   }
 };

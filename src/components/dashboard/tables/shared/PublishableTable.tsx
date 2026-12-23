@@ -174,18 +174,23 @@ export const PublishableTable = <T extends PublishableRow>({
 
   const confirmAction =
     action?.type === "add" || action?.type === "edit" ? undefined : action;
+  // The row may have left the (filtered) list, so bulk actions mustn't include it
+  const deselect = (id: number) => () =>
+    setSelectedKeys(selectedKeys.filter((key) => key !== id));
   const confirmModal =
     confirmAction &&
     {
       publish: {
         title: `Publish ${noun}?`,
         confirmText: "Publish",
-        handleConfirm: () => actions.handlePublish(confirmAction.id),
+        handleConfirm: () =>
+          actions.handlePublish(confirmAction.id, deselect(confirmAction.id)),
       },
       unpublish: {
         title: `Unpublish ${noun}?`,
         confirmText: "Unpublish",
-        handleConfirm: () => actions.handleUnpublish(confirmAction.id),
+        handleConfirm: () =>
+          actions.handleUnpublish(confirmAction.id, deselect(confirmAction.id)),
       },
       delete: {
         title: `Delete ${noun}?`,
@@ -193,11 +198,7 @@ export const PublishableTable = <T extends PublishableRow>({
         confirmText: "Delete",
         confirmVariant: "destructive" as const,
         handleConfirm: () =>
-          actions.handleDelete(confirmAction.id, () =>
-            setSelectedKeys(
-              selectedKeys.filter((key) => key !== confirmAction.id),
-            ),
-          ),
+          actions.handleDelete(confirmAction.id, deselect(confirmAction.id)),
       },
     }[confirmAction.type];
 

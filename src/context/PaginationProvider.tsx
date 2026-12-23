@@ -62,6 +62,7 @@ const PaginationProvider = ({ children }: { children: ReactNode }) => {
 
       if (sortKey !== key) {
         params.set("sortKey", key);
+        params.delete("sortOrder");
       } else if (sortOrder === "asc") {
         params.set("sortOrder", "desc");
       } else {

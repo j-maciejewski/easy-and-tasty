@@ -5,6 +5,7 @@ const USER_FACING_CODES = new Set([
   "CONFLICT",
   "FORBIDDEN",
   "NOT_FOUND",
+  "PRECONDITION_FAILED",
   "TOO_MANY_REQUESTS",
 ]);
 

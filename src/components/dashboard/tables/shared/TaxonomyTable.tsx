@@ -90,8 +90,8 @@ export const TaxonomyTable = <T extends TaxonomyItem>({
       ]}
       deleteDescriptions={{
         single:
-          "Recipes using it will be untagged, not deleted. This action cannot be undone.",
-        bulk: "Recipes using them will be untagged, not deleted. This action cannot be undone.",
+          "Its recipes stay, and must each have another one. This action cannot be undone.",
+        bulk: "Their recipes stay, and must each have another one. This action cannot be undone.",
       }}
       renderForm={renderForm}
     />
