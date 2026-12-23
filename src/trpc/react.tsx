@@ -1,7 +1,7 @@
 "use client";
 
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchStreamLink, loggerLink } from "@trpc/client";
+import { httpBatchStreamLink, loggerLink, splitLink } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useState } from "react";
@@ -28,9 +28,17 @@ const rawTrpcClient = api.createClient({
         process.env.NODE_ENV === "development" ||
         (op.direction === "down" && op.result instanceof Error),
     }),
-    httpBatchStreamLink({
-      transformer: SuperJSON,
-      url: getBaseUrl() + "/api/trpc",
+    splitLink({
+      // Matches sendRouter in src/server/api/root.ts
+      condition: (op) => op.path.startsWith("authorized.newsletter.send"),
+      true: httpBatchStreamLink({
+        transformer: SuperJSON,
+        url: getBaseUrl() + "/api/trpc-send",
+      }),
+      false: httpBatchStreamLink({
+        transformer: SuperJSON,
+        url: getBaseUrl() + "/api/trpc",
+      }),
     }),
   ],
 });

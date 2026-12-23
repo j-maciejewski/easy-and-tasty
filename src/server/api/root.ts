@@ -1,4 +1,8 @@
-import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
+import {
+  createCallerFactory,
+  createTRPCRouter,
+  mergeRouters,
+} from "@/server/api/trpc";
 
 import {
   authenticatedCommentRouter,
@@ -17,6 +21,7 @@ import {
   authorizedMediaRouter,
   authorizedNavigationRouter,
   authorizedNewsletterRouter,
+  authorizedNewsletterSendRouter,
   authorizedRecipeRouter,
   authorizedSeoRouter,
   authorizedUserRouter,
@@ -33,7 +38,7 @@ import {
   publicSeoRouter,
 } from "./routers/public";
 
-export const appRouter = createTRPCRouter({
+const routes = {
   public: {
     recipe: publicRecipeRouter,
     cuisine: publicCuisineRouter,
@@ -50,21 +55,44 @@ export const appRouter = createTRPCRouter({
     recipe: authenticatedRecipeRouter,
     user: authenticatedUserRouter,
   },
+};
+
+const authorized = {
+  category: authorizedCategoryRouter,
+  comment: authorizedCommentRouter,
+  cuisine: authorizedCuisineRouter,
+  email: authorizedEmailRouter,
+  recipe: authorizedRecipeRouter,
+  user: authorizedUserRouter,
+  navigation: authorizedNavigationRouter,
+  home: authorizedHomeRouter,
+  article: authorizedArticleRouter,
+  seo: authorizedSeoRouter,
+  media: authorizedMediaRouter,
+  analytics: authorizedAnalyticsRouter,
+  audit: authorizedAuditRouter,
+};
+
+/** Served by /api/trpc. Newsletter sends are left out so its `maxDuration` can stay short. */
+export const queryRouter = createTRPCRouter({
+  ...routes,
+  authorized: { ...authorized, newsletter: authorizedNewsletterRouter },
+});
+
+/** Served by /api/trpc-send, which gives a newsletter send the time it needs. */
+export const sendRouter = createTRPCRouter({
+  authorized: { newsletter: authorizedNewsletterSendRouter },
+});
+
+/** Every procedure: the client's type and server-side callers. */
+export const appRouter = createTRPCRouter({
+  ...routes,
   authorized: {
-    category: authorizedCategoryRouter,
-    comment: authorizedCommentRouter,
-    cuisine: authorizedCuisineRouter,
-    email: authorizedEmailRouter,
-    recipe: authorizedRecipeRouter,
-    user: authorizedUserRouter,
-    navigation: authorizedNavigationRouter,
-    home: authorizedHomeRouter,
-    article: authorizedArticleRouter,
-    seo: authorizedSeoRouter,
-    media: authorizedMediaRouter,
-    analytics: authorizedAnalyticsRouter,
-    audit: authorizedAuditRouter,
-    newsletter: authorizedNewsletterRouter,
+    ...authorized,
+    newsletter: mergeRouters(
+      authorizedNewsletterRouter,
+      authorizedNewsletterSendRouter,
+    ),
   },
 });
 

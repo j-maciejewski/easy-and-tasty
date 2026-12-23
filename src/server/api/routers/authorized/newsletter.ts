@@ -10,6 +10,9 @@ import {
 
 export const authorizedNewsletterRouter = createTRPCRouter({
   getStatus: authorizedProcedure.query(() => getDigestStatus()),
+});
+
+export const authorizedNewsletterSendRouter = createTRPCRouter({
   send: authorizedProcedure.mutation(() => sendDigest()),
   sendBroadcast: authorizedProcedure
     .input(userEmailFormSchema)

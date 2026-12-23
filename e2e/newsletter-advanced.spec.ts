@@ -183,7 +183,7 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
         on conflict ("configType") do update set data = excluded.data`;
 
       const send = () =>
-        page.request.post("/api/trpc/authorized.newsletter.send", {
+        page.request.post("/api/trpc-send/authorized.newsletter.send", {
           data: { json: null },
         });
       // Two at once: only one may take the cut-off send over
