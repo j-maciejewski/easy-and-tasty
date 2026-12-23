@@ -20,6 +20,7 @@ import { PaginationContext } from "@/context";
 import { useTRPC } from "@/trpc/react";
 import {
   getUsersTableInput,
+  type UserRole,
   type UserView,
   useDebouncedSearchQuery,
   useModalAction,
@@ -35,15 +36,11 @@ import {
   useSyncTotalItems,
 } from "../shared";
 
+type ActionUser = { id: string; name: string | null };
+
 type UserModalAction =
-  | {
-      type: "role" | "delete" | "email";
-      user: {
-        id: string;
-        name: string | null;
-        role: "viewer" | "editor" | "admin";
-      };
-    }
+  | { type: "delete" | "email"; user: ActionUser }
+  | { type: "role"; user: ActionUser; role: UserRole }
   | { type: "deleteStale"; olderThanDays: number };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -54,6 +51,25 @@ const USER_VIEWS: { value: UserView; label: string }[] = [
   { value: "verified", label: "Verified" },
   { value: "unverified", label: "Unverified" },
 ];
+
+const USER_ROLES: UserRole[] = ["viewer", "editor", "admin"];
+
+const ROLE_INFO = {
+  viewer: {
+    label: "a viewer",
+    description: "They won't have access to the dashboard.",
+  },
+  editor: {
+    label: "an editor",
+    description:
+      "They will be able to manage content, media and comments, but not users, emails, navigation, SEO or the audit log.",
+  },
+  admin: {
+    label: "an admin",
+    description:
+      "They will get full access to the dashboard, including managing users and sending emails.",
+  },
+} satisfies Record<UserRole, { label: string; description: string }>;
 
 const formatWaiting = (createdAt: Date) => {
   const days = Math.floor((Date.now() - createdAt.getTime()) / DAY);
@@ -165,20 +181,19 @@ export const UsersTable = () => {
                       onClick: () => handleResendVerification({ id, name }),
                     },
                   ]),
-              {
-                label: role === "viewer" ? "Make editor" : "Make viewer",
+              ...USER_ROLES.filter((next) => next !== role).map((next) => ({
+                label: `Make ${next}`,
                 onClick: () =>
-                  setAction({ type: "role", user: { id, name, role } }),
-              },
+                  setAction({ type: "role", user: { id, name }, role: next }),
+              })),
               {
                 label: "Send email",
-                onClick: () =>
-                  setAction({ type: "email", user: { id, name, role } }),
+                onClick: () => setAction({ type: "email", user: { id, name } }),
               },
               {
                 label: "Delete user",
                 onClick: () =>
-                  setAction({ type: "delete", user: { id, name, role } }),
+                  setAction({ type: "delete", user: { id, name } }),
                 variant: "destructive",
               },
             ]}
@@ -188,6 +203,7 @@ export const UsersTable = () => {
   ];
 
   const actionUser = action && "user" in action ? action.user : undefined;
+  const nextRole: UserRole = action?.type === "role" ? action.role : "viewer";
   const actionUserName = actionUser?.name || "this user";
 
   return (
@@ -240,23 +256,12 @@ export const UsersTable = () => {
     >
       <GenericConfirmModal
         open={action?.type === "role"}
-        title={
-          actionUser?.role === "viewer"
-            ? `Make ${actionUserName} an editor?`
-            : `Make ${actionUserName} a viewer?`
-        }
-        description={
-          actionUser?.role === "viewer"
-            ? "They will get full access to the dashboard, including managing content and users."
-            : "They will lose access to the dashboard."
-        }
+        title={`Make ${actionUserName} ${ROLE_INFO[nextRole].label}?`}
+        description={ROLE_INFO[nextRole].description}
         handleClose={clearAction}
         handleConfirm={async () => {
           if (action?.type === "role")
-            await handleSetUserRole(
-              action.user,
-              action.user.role === "viewer" ? "editor" : "viewer",
-            );
+            await handleSetUserRole(action.user, action.role);
         }}
       />
 
@@ -290,7 +295,7 @@ export const UsersTable = () => {
       <GenericConfirmModal
         open={action?.type === "deleteStale"}
         title="Delete unverified users?"
-        description={`Every unverified viewer account created more than ${action?.type === "deleteStale" ? action.olderThanDays : staleDays} days ago will be permanently deleted. Editors are never included. This action cannot be undone.`}
+        description={`Every unverified viewer account created more than ${action?.type === "deleteStale" ? action.olderThanDays : staleDays} days ago will be permanently deleted. Editors and admins are never included. This action cannot be undone.`}
         confirmText="Delete"
         confirmVariant="destructive"
         handleClose={clearAction}

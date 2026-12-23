@@ -107,4 +107,15 @@ const withAuditLog = isAuthorized.unstable_pipe(
 export const publicProcedure = t.procedure;
 
 export const authenticatedProcedure = t.procedure.use(isAuthenticated);
+/** Editors and admins. */
 export const authorizedProcedure = t.procedure.use(withAuditLog);
+export const adminProcedure = authorizedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Only admins can access this resource",
+    });
+  }
+
+  return next();
+});

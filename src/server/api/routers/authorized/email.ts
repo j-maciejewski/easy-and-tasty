@@ -9,7 +9,7 @@ import {
   pageInput,
   toPagination,
 } from "@/server/api/helpers";
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { tooManyAttemptsMessage } from "@/server/auth/authRateLimits";
 import { getLink, sendEmail } from "@/server/auth/email";
 import {
@@ -41,7 +41,7 @@ const sortableColumns = {
 };
 
 export const authorizedEmailRouter = createTRPCRouter({
-  getEmails: authorizedProcedure
+  getEmails: adminProcedure
     .input(
       z.object({
         email: z.string().trim().max(256).optional(),
@@ -82,7 +82,7 @@ export const authorizedEmailRouter = createTRPCRouter({
       ]);
 
       return {
-        // Addresses never leave the server unmasked; editors find a person by exact-match filter.
+        // Addresses never leave the server unmasked; admins find a person by exact-match filter.
         results: results.map(({ recipient, error, ...row }) => ({
           ...row,
           recipient: maskEmail(recipient),
@@ -96,7 +96,7 @@ export const authorizedEmailRouter = createTRPCRouter({
       };
     }),
 
-  getTemplates: authorizedProcedure.query(() =>
+  getTemplates: adminProcedure.query(() =>
     templateIds.map((id) => ({
       id,
       label: emailTemplates[id].label,
@@ -104,10 +104,10 @@ export const authorizedEmailRouter = createTRPCRouter({
     })),
   ),
 
-  sendTest: authorizedProcedure
+  sendTest: adminProcedure
     .input(z.enum(templateIds as [EmailTemplateId, ...EmailTemplateId[]]))
     .mutation(async ({ ctx, input }) => {
-      // Always the editor's own address, so this can't be used to email anyone else
+      // Always the admin's own address, so this can't be used to email anyone else
       const to = ctx.user.email;
       if (!to) {
         throw new TRPCError({

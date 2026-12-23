@@ -3,8 +3,8 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
 import {
+  ADMIN_STORAGE_STATE,
   createRecipe,
-  EDITOR_STORAGE_STATE,
   logIn,
   setDigestOptIn,
   VIEWER,
@@ -108,7 +108,7 @@ test.describe("digest opt-in", { tag: "@advanced" }, () => {
 });
 
 test.describe("newsletter sending", { tag: "@advanced" }, () => {
-  test.use({ storageState: EDITOR_STORAGE_STATE });
+  test.use({ storageState: ADMIN_STORAGE_STATE });
   test.describe.configure({ mode: "serial" });
 
   test.beforeEach(async ({ page }) => {

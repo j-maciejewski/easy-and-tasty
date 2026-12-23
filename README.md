@@ -2,7 +2,7 @@
 
 # Easy and Tasty
 
-A recipe site with an editor dashboard, built with Next.js 16, React 19 and TypeScript.
+A recipe site with a dashboard for editors and admins, built with Next.js 16, React 19 and TypeScript.
 
 ![Easy and Tasty: the home page, the editor dashboard and a recipe on mobile](.github/hero.jpg)
 
@@ -13,8 +13,8 @@ A recipe site with an editor dashboard, built with Next.js 16, React 19 and Type
 - 🍲 Recipe pages with ratings, comments, bookmarks, sharing, a print view and cook mode (servings scaling, step timers, screen kept awake)
 - 🔍 Full-text search, category, cuisine and article browsing with infinite scroll
 - 📶 Installable PWA with offline access to visited pages
-- 🛠️ Editor dashboard: Markdown editing with live preview, media library, drag-and-drop navigation and page sections, comment moderation
-- 📬 Weekly new-recipes email with one-click unsubscribe, broadcasts, an email log and an audit log of editor actions
+- 🛠️ Dashboard for editors and admins: Markdown editing with live preview, media library, drag-and-drop navigation and page sections, comment moderation
+- 📬 Weekly new-recipes email with one-click unsubscribe, broadcasts, an email log and an audit log of dashboard actions
 - 📊 Privacy-friendly reader analytics: no raw IPs stored, bots filtered, events anonymized after 90 days
 
 Full list: [Features](docs/features.md). More screens: [Screenshots](docs/screenshots.md).
@@ -32,7 +32,7 @@ bun db:up && bun db:setup
 bun dev
 ```
 
-Open `http://localhost:3000` and sign in as `test1@mail.com` / `Test1234.` (an editor) to reach `/dashboard`.
+Open `http://localhost:3000` and sign in as `test1@mail.com` / `Test1234.` (an admin) to reach `/dashboard`.
 
 ## Documentation
 

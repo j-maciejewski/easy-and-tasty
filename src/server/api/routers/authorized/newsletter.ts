@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 
 import { userEmailFormSchema } from "@/constants";
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   getDigestStatus,
   sendBroadcast,
@@ -9,12 +9,12 @@ import {
 } from "@/server/newsletter/digest";
 
 export const authorizedNewsletterRouter = createTRPCRouter({
-  getStatus: authorizedProcedure.query(() => getDigestStatus()),
+  getStatus: adminProcedure.query(() => getDigestStatus()),
 });
 
 export const authorizedNewsletterSendRouter = createTRPCRouter({
-  send: authorizedProcedure.mutation(() => sendDigest()),
-  sendBroadcast: authorizedProcedure
+  send: adminProcedure.mutation(() => sendDigest()),
+  sendBroadcast: adminProcedure
     .input(userEmailFormSchema)
     .mutation(async ({ input }) => {
       const result = await sendBroadcast(input);

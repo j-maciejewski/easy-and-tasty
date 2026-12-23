@@ -2,11 +2,11 @@ import z from "zod";
 
 import { CACHE_TAGS } from "@/lib/cacheTags";
 import { getConfigData, setConfigData } from "@/server/api/helpers";
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { revalidateContent } from "@/server/revalidate";
 
 export const authorizedNavigationRouter = createTRPCRouter({
-  getNavigation: authorizedProcedure.query(
+  getNavigation: adminProcedure.query(
     async ({ ctx }) =>
       ((await getConfigData(ctx.db, "header_navigation")) as {
         label: string;
@@ -15,7 +15,7 @@ export const authorizedNavigationRouter = createTRPCRouter({
       }[]) ?? [],
   ),
 
-  updateNavigation: authorizedProcedure
+  updateNavigation: adminProcedure
     .input(
       z.array(
         z.object({

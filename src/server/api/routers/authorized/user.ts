@@ -13,7 +13,6 @@ import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
-import { isStaff } from "@/lib/roles";
 import {
   containsPattern,
   countAll,
@@ -24,7 +23,11 @@ import {
   type Transaction,
   toPagination,
 } from "@/server/api/helpers";
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import {
+  adminProcedure,
+  authorizedProcedure,
+  createTRPCRouter,
+} from "@/server/api/trpc";
 import {
   getClientIp,
   limitEmailRequest,
@@ -47,6 +50,7 @@ import {
   recipe_bookmarks,
   recipe_ratings,
   recipes,
+  roleEnum,
   users,
   verificationTokens,
 } from "@/server/db/schema";
@@ -63,7 +67,7 @@ const sortableColumns = {
   updatedAt: users.updatedAt,
 };
 
-const customEmailsByEditor = createRateLimiter({
+const customEmailsByAdmin = createRateLimiter({
   name: "customEmailByEditor",
   limit: 20,
   windowMs: 60 * 60 * 1000,
@@ -82,17 +86,17 @@ const getTargetUser = async (tx: Database | Transaction, id: string) => {
   return user;
 };
 
-const assertNotLastEditor = async (tx: Transaction, id: string) => {
-  const editors = await tx
+const assertNotLastAdmin = async (tx: Transaction, id: string) => {
+  const admins = await tx
     .select({ id: users.id })
     .from(users)
-    .where(inArray(users.role, ["editor", "admin"]))
+    .where(eq(users.role, "admin"))
     .for("update");
 
-  if (!editors.some((editor) => editor.id !== id)) {
+  if (!admins.some((admin) => admin.id !== id)) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "At least one editor must remain.",
+      message: "At least one admin must remain.",
     });
   }
 };
@@ -162,7 +166,7 @@ const deleteUserData = async (
 };
 
 export const authorizedUserRouter = createTRPCRouter({
-  getUsers: authorizedProcedure
+  getUsers: adminProcedure
     .input(
       z.object({
         query: z.string().optional(),
@@ -224,9 +228,9 @@ export const authorizedUserRouter = createTRPCRouter({
     });
   }),
 
-  setUserRole: authorizedProcedure
+  setUserRole: adminProcedure
     .input(
-      z.object({ id: z.string().min(1), role: z.enum(["viewer", "editor"]) }),
+      z.object({ id: z.string().min(1), role: z.enum(roleEnum.enumValues) }),
     )
     .mutation(async ({ ctx, input }) => {
       if (input.id === ctx.user.id) {
@@ -240,7 +244,7 @@ export const authorizedUserRouter = createTRPCRouter({
         const user = await getTargetUser(tx, input.id);
 
         if (user.role === input.role) return;
-        if (isStaff(user.role)) await assertNotLastEditor(tx, input.id);
+        if (user.role === "admin") await assertNotLastAdmin(tx, input.id);
 
         await tx
           .update(users)
@@ -250,12 +254,12 @@ export const authorizedUserRouter = createTRPCRouter({
     }),
 
   // Takes a user id, never an address, so the dashboard can't relay mail to arbitrary inboxes
-  sendEmail: authorizedProcedure
+  sendEmail: adminProcedure
     .input(userEmailFormSchema.extend({ id: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
       const user = await getTargetUser(ctx.db, input.id);
 
-      const result = await consumeAll([[customEmailsByEditor, ctx.user.id]]);
+      const result = await consumeAll([[customEmailsByAdmin, ctx.user.id]]);
       if (!result.allowed) {
         throw new TRPCError({
           code: "TOO_MANY_REQUESTS",
@@ -270,7 +274,7 @@ export const authorizedUserRouter = createTRPCRouter({
       });
     }),
 
-  deleteUser: authorizedProcedure
+  deleteUser: adminProcedure
     .input(z.string().min(1))
     .mutation(async ({ ctx, input: id }) => {
       if (id === ctx.user.id) {
@@ -283,7 +287,7 @@ export const authorizedUserRouter = createTRPCRouter({
       const ratedRecipeSlugs = await ctx.db.transaction(async (tx) => {
         const user = await getTargetUser(tx, id);
 
-        if (isStaff(user.role)) await assertNotLastEditor(tx, id);
+        if (user.role === "admin") await assertNotLastAdmin(tx, id);
 
         return deleteUserData(tx, [user]);
       });
@@ -292,7 +296,7 @@ export const authorizedUserRouter = createTRPCRouter({
       revalidateContent(...recipeCacheTags(ratedRecipeSlugs));
     }),
 
-  resendVerification: authorizedProcedure
+  resendVerification: adminProcedure
     .input(z.string().min(1))
     .mutation(async ({ ctx, input: id }) => {
       const user = await ctx.db.query.users.findFirst({
@@ -332,7 +336,7 @@ export const authorizedUserRouter = createTRPCRouter({
       await sendVerificationEmail(user.email, token);
     }),
 
-  deleteStaleUnverified: authorizedProcedure
+  deleteStaleUnverified: adminProcedure
     .input(z.object({ olderThanDays: z.number().int().min(1).max(3650) }))
     .mutation(async ({ ctx, input }) => {
       const result = await ctx.db.transaction(async (tx) => {

@@ -1,8 +1,8 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import {
+  ADMIN_STORAGE_STATE,
   createRecipe,
-  EDITOR_STORAGE_STATE,
   fillSearch,
   logIn,
 } from "./fixtures";
@@ -10,7 +10,7 @@ import {
 // Tests here write to the database, so every name is unique per run and no
 // test changes seeded rows that other specs read.
 test.describe("dashboard", { tag: "@advanced" }, () => {
-  test.use({ storageState: EDITOR_STORAGE_STATE });
+  test.use({ storageState: ADMIN_STORAGE_STATE });
 
   const unique = (prefix: string) => `${prefix} ${Date.now()}`;
 
@@ -196,7 +196,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
   });
 
   const viewerPage = async (browser: Browser) => {
-    // A fresh context: the editor's storage state must not leak into it.
+    // A fresh context: the admin's storage state must not leak into it.
     const context = await browser.newContext({ storageState: undefined });
     const page = await context.newPage();
     await page.goto("/login");
@@ -268,7 +268,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(dialog).toBeHidden();
   });
 
-  test("editor actions show up in the audit log", async ({ page }) => {
+  test("dashboard actions show up in the audit log", async ({ page }) => {
     // Five dashboard round trips before the checks.
     test.slow();
     const title = unique("E2E Audited Soup");

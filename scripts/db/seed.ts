@@ -55,11 +55,10 @@ export const seed = async () => {
         .insert(users)
         .values(
           await Promise.all(
-            USERS.map(async (user, index) => ({
+            USERS.map(async (user) => ({
               ...user,
               password: await hash(user.password, 10),
               emailVerified: now,
-              role: index === 0 ? ("editor" as const) : ("viewer" as const),
             })),
           ),
         )
@@ -179,7 +178,7 @@ export const seed = async () => {
     `Seeded ${USERS.length} users, ${RECIPES.length + MORE_RECIPES.length} recipes, ${ARTICLES.length + MORE_ARTICLES.length} articles, ${PAGES.length} pages`,
   );
   console.log(
-    `Log in as ${USERS[0]?.email} / ${USERS[0]?.password} (editor) to use the dashboard`,
+    `Log in as ${USERS[0]?.email} / ${USERS[0]?.password} (admin) to use the dashboard`,
   );
 };
 

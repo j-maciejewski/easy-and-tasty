@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import {
+  ADMIN_STORAGE_STATE,
   createRecipe,
   EDITOR_STORAGE_STATE,
   fillSearch,
@@ -8,8 +9,8 @@ import {
   VIEWER,
 } from "./fixtures";
 
-test.describe("as an editor", () => {
-  test.use({ storageState: EDITOR_STORAGE_STATE });
+test.describe("as an admin", () => {
+  test.use({ storageState: ADMIN_STORAGE_STATE });
 
   test("only the content pane scrolls, not the page", async ({ page }) => {
     await page.goto("/dashboard/recipes");
@@ -23,7 +24,7 @@ test.describe("as an editor", () => {
     ).toBe(0);
   });
 
-  test("editor creates and publishes a recipe", async ({ page, context }) => {
+  test("admin creates and publishes a recipe", async ({ page, context }) => {
     // Unique per run, so the spec can be re-run against the same database.
     const title = `Smoke Test Lentil Soup ${Date.now()}`;
 
@@ -237,7 +238,7 @@ test.describe("as an editor", () => {
 });
 
 test.describe("audit log", () => {
-  test.use({ storageState: EDITOR_STORAGE_STATE });
+  test.use({ storageState: ADMIN_STORAGE_STATE });
 
   test("filters by entity type and user", async ({ page }) => {
     await page.goto("/dashboard/audit");
@@ -270,6 +271,80 @@ test.describe("audit log", () => {
 
     await main.getByRole("button", { name: "Clear filter" }).click();
     await expect(page).not.toHaveURL(/entity=/);
+  });
+});
+
+test.describe("as an editor", () => {
+  test.use({ storageState: EDITOR_STORAGE_STATE });
+
+  test("the sidebar only links to content pages", async ({ page }) => {
+    await page.goto("/dashboard");
+    const link = (name: string) =>
+      page.getByRole("link", { name, exact: true });
+
+    for (const name of ["Recipes", "Comments", "Media", "Home sections"])
+      await expect(link(name)).toBeVisible();
+    for (const name of [
+      "Users",
+      "SEO",
+      "Navigation",
+      "Emails",
+      "Templates",
+      "Newsletter",
+      "Audit log",
+    ])
+      await expect(link(name)).toHaveCount(0);
+  });
+
+  for (const path of [
+    "users",
+    "seo",
+    "navigation",
+    "emails",
+    "emails/templates",
+    "emails/newsletter",
+    "audit",
+  ]) {
+    test(`/dashboard/${path} redirects to the summary`, async ({ page }) => {
+      await page.goto(`/dashboard/${path}`);
+      await expect(page).toHaveURL((url) => url.pathname === "/dashboard");
+      await expect(
+        page.getByRole("main").getByRole("tab", { name: "Recipes" }),
+      ).toBeVisible();
+    });
+  }
+
+  test("content pages never call an admin-only procedure", async ({ page }) => {
+    test.slow();
+    // Batched calls can fail inside a 200 response, so read the bodies.
+    const bodies: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (response.url().includes("/api/trpc"))
+        bodies.push(response.text().catch(() => ""));
+    });
+
+    for (const path of [
+      "",
+      "/tracking",
+      "/recipes",
+      "/recipes/1",
+      "/recipes/1/stats",
+      "/articles",
+      "/articles/new",
+      "/media",
+      "/categories",
+      "/cuisines",
+      "/comments",
+      "/home-sections",
+    ]) {
+      await page.goto(`/dashboard${path}`);
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveURL(new RegExp(`/dashboard${path}$`));
+      await expect(page.getByRole("main")).not.toBeEmpty();
+    }
+    const calls = await Promise.all(bodies);
+    expect(calls.join("")).toContain('"result"');
+    expect(calls.filter((body) => body.includes("FORBIDDEN"))).toEqual([]);
   });
 });
 

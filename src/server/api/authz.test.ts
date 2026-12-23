@@ -8,9 +8,19 @@ vi.mock("@/server/db", () => ({ db: {} }));
 
 import { appRouter, createCaller } from "@/server/api/root";
 
+// Every query builder chain on it ends in a rejection.
+const db: unknown = new Proxy(() => {}, {
+  get: (_, key) =>
+    key === "then"
+      ? (_resolve: unknown, reject: (error: Error) => void) =>
+          reject(new Error("no database"))
+      : db,
+  apply: () => db,
+});
+
 const caller = (session: Session | null) =>
   createCaller({
-    db: {},
+    db,
     getSession: async () => session,
     headers: new Headers(),
   } as never);
@@ -28,6 +38,9 @@ const call = (c: ReturnType<typeof caller>, path: string) =>
       .split(".")
       .reduce((node, key) => (node as never)[key], c as unknown) as Fn
   )();
+
+const ADMIN_ONLY =
+  /^authorized\.(audit|email|navigation|newsletter|seo|user)\.(?!getCurrentUser$)/;
 
 // Auth middleware runs before input parsing, so no input is needed.
 const paths = Object.keys(appRouter._def.procedures).filter((p) =>
@@ -51,9 +64,30 @@ describe("authorized procedures", () => {
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it.each(["editor", "admin"])("lets an %s in", async (role) => {
+  it.each(paths.filter((path) => ADMIN_ONLY.test(path)))(
+    "%s rejects editors",
+    async (path) => {
+      await expect(
+        call(caller(sessionWithRole("editor")), path),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    },
+  );
+
+  // Past the role check these fail on the missing input or the database instead.
+  it.each(paths.filter((path) => !ADMIN_ONLY.test(path)))(
+    "%s lets editors in",
+    async (path) => {
+      const error: unknown = await call(
+        caller(sessionWithRole("editor")),
+        path,
+      ).catch((e) => e);
+      expect(error).not.toMatchObject({ code: "FORBIDDEN" });
+    },
+  );
+
+  it("lets admins in", async () => {
     await expect(
-      call(caller(sessionWithRole(role)), "authorized.email.getTemplates"),
+      call(caller(sessionWithRole("admin")), "authorized.email.getTemplates"),
     ).resolves.toBeTruthy();
   });
 });

@@ -7,11 +7,11 @@ import {
   pageInput,
   toPagination,
 } from "@/server/api/helpers";
-import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { audit_log, users } from "@/server/db/schema";
 
 export const authorizedAuditRouter = createTRPCRouter({
-  getEntries: authorizedProcedure
+  getEntries: adminProcedure
     .input(
       z.object({
         query: z.string().max(128).optional(),
@@ -57,7 +57,7 @@ export const authorizedAuditRouter = createTRPCRouter({
       };
     }),
 
-  getUsers: authorizedProcedure.query(({ ctx }) =>
+  getUsers: adminProcedure.query(({ ctx }) =>
     ctx.db
       .selectDistinct({ id: users.id, name: users.name, email: users.email })
       .from(audit_log)

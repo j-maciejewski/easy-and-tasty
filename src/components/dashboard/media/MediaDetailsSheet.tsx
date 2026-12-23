@@ -3,6 +3,7 @@
 import { Copy, ExternalLink, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 import {
@@ -17,13 +18,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
 import { UsageBadge } from "./MediaGrid";
 import {
   formatFileSize,
   formatUploadDate,
   getUsageHref,
+  isAdminOnlyUsage,
   type MediaItem,
+  type MediaUsage,
 } from "./utils";
 
 const usageTypeLabels = {
@@ -39,6 +43,18 @@ interface MediaDetailsSheetProps {
   onDelete: (item: MediaItem) => void;
 }
 
+const usageRowClassName =
+  "flex items-center justify-between gap-3 px-3 py-2 text-sm";
+
+const UsageRow = ({ usage }: { usage: MediaUsage }) => (
+  <>
+    <span className="truncate">{usage.title}</span>
+    <span className="text-muted-foreground shrink-0 text-xs">
+      {usageTypeLabels[usage.type]}
+    </span>
+  </>
+);
+
 export const MediaDetailsSheet = ({
   item,
   onClose,
@@ -53,6 +69,7 @@ export const MediaDetailsSheet = ({
     }
   };
 
+  const isAdmin = useSession().data?.user.role === "admin";
   const isUsed = !!item?.usages.length;
 
   return (
@@ -123,15 +140,21 @@ export const MediaDetailsSheet = ({
                   <ul className="divide-y rounded-lg border">
                     {item.usages.map((usage) => (
                       <li key={`${usage.type}-${usage.id}`}>
-                        <Link
-                          href={getUsageHref(usage)}
-                          className="hover:bg-muted/50 flex items-center justify-between gap-3 px-3 py-2 text-sm transition-colors"
-                        >
-                          <span className="truncate">{usage.title}</span>
-                          <span className="text-muted-foreground shrink-0 text-xs">
-                            {usageTypeLabels[usage.type]}
-                          </span>
-                        </Link>
+                        {isAdmin || !isAdminOnlyUsage(usage) ? (
+                          <Link
+                            href={getUsageHref(usage)}
+                            className={cn(
+                              usageRowClassName,
+                              "hover:bg-muted/50 transition-colors",
+                            )}
+                          >
+                            <UsageRow usage={usage} />
+                          </Link>
+                        ) : (
+                          <div className={usageRowClassName}>
+                            <UsageRow usage={usage} />
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -233,9 +233,8 @@ export const AuditTable = () => {
             })
           : {
               icon: ScrollText,
-              title: "No editor actions yet",
-              description:
-                "Changes editors make in the dashboard will be listed here.",
+              title: "No actions yet",
+              description: "Changes made in the dashboard will be listed here.",
             }
       }
     />
