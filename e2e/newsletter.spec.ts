@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { ADMIN_STORAGE_STATE } from "./fixtures";
+import { OWNER_STORAGE_STATE } from "./fixtures";
 
 test("the digest cron rejects requests without the secret", async ({
   request,
@@ -10,7 +10,7 @@ test("the digest cron rejects requests without the secret", async ({
 });
 
 test.describe("newsletter dashboard", () => {
-  test.use({ storageState: ADMIN_STORAGE_STATE });
+  test.use({ storageState: OWNER_STORAGE_STATE });
 
   test("shows the subscriber count and the next digest", async ({ page }) => {
     await page.goto("/dashboard/emails/newsletter");

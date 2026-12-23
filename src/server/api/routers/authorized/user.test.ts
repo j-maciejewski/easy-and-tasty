@@ -97,17 +97,13 @@ describe("authorized.user.sendEmail", () => {
   });
 });
 
-describe("last admin guard", () => {
-  // The target lookup resolves at `where`, the guard's locked admin list at `for`
-  const removing = (target: { id: string; role: string }, admins: string[]) => {
+describe("changing roles and deleting accounts", () => {
+  const as = (actorRole: string, target: { id: string; role: string }) => {
     const update = vi.fn(() => ({ set: () => ({ where: async () => [] }) }));
     const chain = {
       select: () => chain,
       from: () => chain,
-      where: () =>
-        Object.assign(Promise.resolve([target]), {
-          for: async () => admins.map((id) => ({ id })),
-        }),
+      where: async () => [target],
       update,
       insert: () => ({ values: async () => [] }),
       transaction: (run: (tx: unknown) => unknown) => run(chain),
@@ -116,54 +112,47 @@ describe("last admin guard", () => {
       db: chain,
       getSession: async () =>
         ({
-          user: { id: "admin-1", role: "admin" },
+          user: { id: "actor", role: actorRole },
           expires: "2999-01-01T00:00:00.000Z",
         }) as Session,
       headers: new Headers(),
     } as never).authorized.user;
     return { caller, update };
   };
-  const lastAdmin = { code: "BAD_REQUEST" };
+  const forbidden = { code: "FORBIDDEN" };
 
-  it("refuses to demote or delete the only admin left", async () => {
-    const { caller, update } = removing({ id: "2", role: "admin" }, ["2"]);
+  it.each([
+    ["admin", "viewer", "editor", true],
+    ["admin", "editor", "viewer", true],
+    ["admin", "editor", "admin", false],
+    ["admin", "admin", "viewer", false],
+    ["admin", "owner", "viewer", false],
+    ["owner", "viewer", "admin", true],
+    ["owner", "admin", "editor", true],
+    ["owner", "owner", "admin", false],
+  ] as const)("%s changing %s to %s: %s", async (actor, from, to, allowed) => {
+    const { caller, update } = as(actor, { id: "2", role: from });
+    const change = caller.setUserRole({ id: "2", role: to });
 
-    for (const role of ["editor", "viewer"] as const)
-      await expect(caller.setUserRole({ id: "2", role })).rejects.toMatchObject(
-        lastAdmin,
-      );
-    await expect(caller.deleteUser("2")).rejects.toMatchObject(lastAdmin);
-    expect(update).not.toHaveBeenCalled();
+    if (allowed) await change;
+    else await expect(change).rejects.toMatchObject(forbidden);
+    expect(update).toHaveBeenCalledTimes(allowed ? 1 : 0);
   });
 
-  it("demotes an admin while another remains", async () => {
-    const { caller, update } = removing({ id: "2", role: "admin" }, [
-      "admin-1",
-      "2",
-    ]);
+  it("never grants the owner role", async () => {
+    const { caller } = as("owner", { id: "2", role: "admin" });
 
-    await caller.setUserRole({ id: "2", role: "editor" });
-    expect(update).toHaveBeenCalledOnce();
-  });
-
-  it("doesn't count editors as admins", async () => {
-    const { caller, update } = removing({ id: "2", role: "editor" }, []);
-
-    await caller.setUserRole({ id: "2", role: "viewer" });
-    expect(update).toHaveBeenCalledOnce();
+    await expect(
+      caller.setUserRole({ id: "2", role: "owner" as never }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
   it("refuses to demote or delete yourself", async () => {
-    const { caller } = removing({ id: "admin-1", role: "admin" }, [
-      "admin-1",
-      "2",
-    ]);
+    const { caller } = as("owner", { id: "actor", role: "owner" });
 
     await expect(
-      caller.setUserRole({ id: "admin-1", role: "editor" }),
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(caller.deleteUser("admin-1")).rejects.toMatchObject({
-      code: "FORBIDDEN",
-    });
+      caller.setUserRole({ id: "actor", role: "editor" }),
+    ).rejects.toMatchObject(forbidden);
+    await expect(caller.deleteUser("actor")).rejects.toMatchObject(forbidden);
   });
 });

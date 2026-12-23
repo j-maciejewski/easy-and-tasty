@@ -4,7 +4,7 @@ import superjson from "superjson";
 
 import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
-import { isStaff } from "@/lib/roles";
+import { isAdmin, isStaff } from "@/lib/roles";
 import { toAuditEntry } from "@/server/api/audit";
 import { db } from "@/server/db";
 import { audit_log } from "@/server/db/schema";
@@ -107,13 +107,25 @@ const withAuditLog = isAuthorized.unstable_pipe(
 export const publicProcedure = t.procedure;
 
 export const authenticatedProcedure = t.procedure.use(isAuthenticated);
-/** Editors and admins. */
+/** Editors, admins and the owner. */
 export const authorizedProcedure = t.procedure.use(withAuditLog);
+/** Admins and the owner. */
 export const adminProcedure = authorizedProcedure.use(({ ctx, next }) => {
-  if (ctx.user.role !== "admin") {
+  if (!isAdmin(ctx.user.role)) {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Only admins can access this resource",
+    });
+  }
+
+  return next();
+});
+/** For what can't be undone: deleting accounts and mass emails. */
+export const ownerProcedure = authorizedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "owner") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Only the owner can access this resource",
     });
   }
 

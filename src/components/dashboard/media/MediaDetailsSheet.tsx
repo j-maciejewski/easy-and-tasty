@@ -18,6 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui";
+import { isAdmin } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 import { UsageBadge } from "./MediaGrid";
@@ -69,7 +70,7 @@ export const MediaDetailsSheet = ({
     }
   };
 
-  const isAdmin = useSession().data?.user.role === "admin";
+  const hasAdminAccess = isAdmin(useSession().data?.user.role);
   const isUsed = !!item?.usages.length;
 
   return (
@@ -140,7 +141,7 @@ export const MediaDetailsSheet = ({
                   <ul className="divide-y rounded-lg border">
                     {item.usages.map((usage) => (
                       <li key={`${usage.type}-${usage.id}`}>
-                        {isAdmin || !isAdminOnlyUsage(usage) ? (
+                        {hasAdminAccess || !isAdminOnlyUsage(usage) ? (
                           <Link
                             href={getUsageHref(usage)}
                             className={cn(

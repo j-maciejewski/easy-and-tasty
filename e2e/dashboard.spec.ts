@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 import {
-  ADMIN_STORAGE_STATE,
   createRecipe,
   EDITOR_STORAGE_STATE,
   fillSearch,
   logIn,
+  OWNER_STORAGE_STATE,
   VIEWER,
 } from "./fixtures";
 
-test.describe("as an admin", () => {
-  test.use({ storageState: ADMIN_STORAGE_STATE });
+test.describe("as the owner", () => {
+  test.use({ storageState: OWNER_STORAGE_STATE });
 
   test("only the content pane scrolls, not the page", async ({ page }) => {
     await page.goto("/dashboard/recipes");
@@ -238,7 +238,7 @@ test.describe("as an admin", () => {
 });
 
 test.describe("audit log", () => {
-  test.use({ storageState: ADMIN_STORAGE_STATE });
+  test.use({ storageState: OWNER_STORAGE_STATE });
 
   test("filters by entity type and user", async ({ page }) => {
     await page.goto("/dashboard/audit");

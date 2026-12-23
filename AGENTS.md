@@ -18,7 +18,7 @@ Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Com
 
 ## Where things are
 - `src/app/(app)` public, `src/app/(dashboard)/dashboard` admin, `src/app/api` routes.
-- `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / staff (`authorizedProcedure` for editors and admins, `adminProcedure` for admins only; admin pages live in `dashboard/(admin)`). Shared: `helpers.ts` one level up; `authorized/contentAdmin.ts` (recipe + article admin); `{authorized,public}/taxonomy.ts` (build the category and cuisine routers).
+- `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / staff (`authorizedProcedure` for editors and admins, `adminProcedure` for admins, `ownerProcedure` for deleting accounts and mass emails; the owner passes every check, so compare roles with `src/lib/roles.ts`; admin pages live in `dashboard/(admin)`). Shared: `helpers.ts` one level up; `authorized/contentAdmin.ts` (recipe + article admin); `{authorized,public}/taxonomy.ts` (build the category and cuisine routers).
 - `src/constants/formSchemas.ts`: zod schemas and `FIELD_LIMITS`, used by forms and server inputs. Home/page sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
 - Dashboard tables: `src/components/dashboard/tables/shared/`; publish/delete actions: `src/utils/dashboard/createPublishableActions.ts`; form fields: `src/components/dashboard/forms/shared/`.
 - Global types (Recipe, Category, Session…): `src/types/global.ts`.

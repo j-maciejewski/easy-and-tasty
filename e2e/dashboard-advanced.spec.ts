@@ -1,16 +1,16 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import {
-  ADMIN_STORAGE_STATE,
   createRecipe,
   fillSearch,
   logIn,
+  OWNER_STORAGE_STATE,
 } from "./fixtures";
 
 // Tests here write to the database, so every name is unique per run and no
 // test changes seeded rows that other specs read.
 test.describe("dashboard", { tag: "@advanced" }, () => {
-  test.use({ storageState: ADMIN_STORAGE_STATE });
+  test.use({ storageState: OWNER_STORAGE_STATE });
 
   const unique = (prefix: string) => `${prefix} ${Date.now()}`;
 
