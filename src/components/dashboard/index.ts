@@ -12,6 +12,7 @@ export { TrackingStats } from "./TrackingStats";
 export {
   ArticlesTable,
   AuditTable,
+  BrokenContentTable,
   CategoriesTable,
   CommentsTable,
   CuisinesTable,

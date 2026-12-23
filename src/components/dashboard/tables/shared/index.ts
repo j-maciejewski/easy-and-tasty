@@ -11,6 +11,7 @@ export {
   usePublishableTable,
 } from "./PublishableTable";
 export { SearchBar } from "./SearchBar";
+export { StatusBadge } from "./StatusBadge";
 export { TableDropdownActions } from "./TableDropdownActions";
 export { TableShell } from "./TableShell";
 export { TableToolbar } from "./TableToolbar";

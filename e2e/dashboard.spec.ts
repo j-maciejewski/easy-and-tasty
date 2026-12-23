@@ -80,6 +80,10 @@ test.describe("as the owner", () => {
       ready: { role: "searchbox", name: "Search files" },
     },
     {
+      path: "/dashboard/broken-content",
+      ready: { role: "searchbox", name: "Search broken content" },
+    },
+    {
       path: "/dashboard/tracking",
       ready: { role: "heading", name: "Reader insights" },
     },
@@ -282,7 +286,13 @@ test.describe("as an editor", () => {
     const link = (name: string) =>
       page.getByRole("link", { name, exact: true });
 
-    for (const name of ["Recipes", "Comments", "Media", "Home sections"])
+    for (const name of [
+      "Recipes",
+      "Comments",
+      "Media",
+      "Broken content",
+      "Home sections",
+    ])
       await expect(link(name)).toBeVisible();
     for (const name of [
       "Users",
@@ -334,6 +344,7 @@ test.describe("as an editor", () => {
       "/articles",
       "/articles/new",
       "/media",
+      "/broken-content",
       "/categories",
       "/cuisines",
       "/comments",

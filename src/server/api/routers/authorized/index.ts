@@ -1,6 +1,7 @@
 export { authorizedAnalyticsRouter } from "./analytics";
 export { authorizedArticleRouter } from "./article";
 export { authorizedAuditRouter } from "./audit";
+export { authorizedBrokenContentRouter } from "./brokenContent";
 export { authorizedCategoryRouter } from "./category";
 export { authorizedCommentRouter } from "./comment";
 export { authorizedCuisineRouter } from "./cuisine";

@@ -13,6 +13,7 @@ import {
   authorizedAnalyticsRouter,
   authorizedArticleRouter,
   authorizedAuditRouter,
+  authorizedBrokenContentRouter,
   authorizedCategoryRouter,
   authorizedCommentRouter,
   authorizedCuisineRouter,
@@ -58,6 +59,7 @@ const routes = {
 };
 
 const authorized = {
+  brokenContent: authorizedBrokenContentRouter,
   category: authorizedCategoryRouter,
   comment: authorizedCommentRouter,
   cuisine: authorizedCuisineRouter,
