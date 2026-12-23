@@ -316,11 +316,13 @@ test.describe("as an editor", () => {
 
   test("content pages never call an admin-only procedure", async ({ page }) => {
     test.slow();
-    // Batched calls can fail inside a 200 response, so read the bodies.
-    const bodies: Promise<string>[] = [];
-    page.on("response", (response) => {
-      if (response.url().includes("/api/trpc"))
-        bodies.push(response.text().catch(() => ""));
+    // Batched calls can fail inside a 200 response, so read the bodies. They
+    // are streamed: response.text() can come back empty once the page moves on.
+    const bodies: string[] = [];
+    await page.route("**/api/trpc/**", async (route) => {
+      const response = await route.fetch();
+      bodies.push(await response.text());
+      await route.fulfill({ response });
     });
 
     for (const path of [
@@ -342,9 +344,8 @@ test.describe("as an editor", () => {
       await expect(page).toHaveURL(new RegExp(`/dashboard${path}$`));
       await expect(page.getByRole("main")).not.toBeEmpty();
     }
-    const calls = await Promise.all(bodies);
-    expect(calls.join("")).toContain('"result"');
-    expect(calls.filter((body) => body.includes("FORBIDDEN"))).toEqual([]);
+    expect(bodies.join("")).toContain('"result"');
+    expect(bodies.filter((body) => body.includes("FORBIDDEN"))).toEqual([]);
   });
 });
 
