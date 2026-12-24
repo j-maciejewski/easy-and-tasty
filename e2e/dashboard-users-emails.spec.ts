@@ -65,6 +65,8 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
         .getByRole("button", { name: "Open menu" })
         .click();
       await page.getByRole("menuitem", { name: "Resend verification" }).click();
+      // A click on the trigger while the menu animates out only closes it again
+      await expect(page.getByRole("menu")).toBeHidden();
     };
 
     await resend();

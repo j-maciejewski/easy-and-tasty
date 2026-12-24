@@ -6,6 +6,8 @@ import {
   logIn,
   OWNER,
   OWNER_STORAGE_STATE,
+  VIEWER,
+  VIEWER_STORAGE_STATE,
 } from "./fixtures";
 
 for (const { role, account, path } of [
@@ -24,3 +26,11 @@ for (const { role, account, path } of [
     await page.context().storageState({ path });
   });
 }
+
+setup("log in as the seeded viewer", async ({ page }) => {
+  await page.goto("/login");
+  await logIn(page, VIEWER);
+  await page.waitForURL((url) => url.pathname === "/");
+
+  await page.context().storageState({ path: VIEWER_STORAGE_STATE });
+});
