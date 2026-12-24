@@ -113,6 +113,13 @@ describe("seed content", () => {
     expect(migrated).toEqual(matched);
   });
 
+  it("has a budget on every recipe", () => {
+    const missing = [...RECIPES, ...ALL_MORE_RECIPES].filter(
+      ({ budget }) => !["cheap", "medium", "pricey"].includes(budget),
+    );
+    expect(missing.map(({ slug }) => slug)).toEqual([]);
+  });
+
   it("stores sections the site can render", () => {
     for (const { content } of articles)
       pageSectionsSchema.parse(JSON.parse(content));

@@ -1,12 +1,12 @@
 import clsx from "clsx";
-import { Star, Timer, Users } from "lucide-react";
+import { Star, Timer, Users, Wallet } from "lucide-react";
 
 import { getDifficultyIcon } from "@/utils";
 
 interface RecipeInformationProps {
   recipe: Pick<
     Recipe,
-    "difficulty" | "servings" | "time" | "prepTime" | "cookTime"
+    "budget" | "difficulty" | "servings" | "time" | "prepTime" | "cookTime"
   > &
     RecipeRatingOptions;
   className?: string;
@@ -39,6 +39,23 @@ export const RecipeInformation = ({
       icon: getDifficultyIcon(recipe.difficulty),
       value: <span className="capitalize">{recipe.difficulty}</span>,
     },
+    ...(recipe.budget
+      ? [
+          {
+            label: "Budget",
+            icon: <Wallet className="size-4" strokeWidth={1.75} aria-hidden />,
+            value: (
+              <span>
+                <span className="capitalize">{recipe.budget}</span>
+                {/* Phones hide the labels, and difficulty can be "Medium" too */}
+                {recipe.budget === "medium" && (
+                  <span className="sm:hidden"> cost</span>
+                )}
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       label: isRated
         ? `${recipe.ratingsCount} ${recipe.ratingsCount === 1 ? "rating" : "ratings"}`
@@ -72,7 +89,7 @@ export const RecipeInformation = ({
   return (
     <dl
       className={clsx(
-        "flex flex-wrap justify-between gap-x-4 gap-y-1 border-b py-3 sm:grid sm:grid-cols-4 sm:divide-x sm:border-t sm:py-5",
+        "flex flex-wrap justify-between gap-x-4 gap-y-1 border-b py-3 sm:grid sm:auto-cols-[minmax(min-content,1fr)] sm:grid-flow-col sm:divide-x sm:border-t sm:py-5",
         className,
       )}
     >
@@ -80,7 +97,7 @@ export const RecipeInformation = ({
         <div
           key={item.label}
           // Phones: the detail gets its own line below all items
-          className="flex flex-col gap-1.5 max-sm:contents sm:px-5 sm:first:pl-0"
+          className="flex flex-col gap-1.5 max-sm:contents sm:px-4 sm:first:pl-0"
         >
           <dt className="text-muted-foreground text-sm max-sm:sr-only">
             {item.label}

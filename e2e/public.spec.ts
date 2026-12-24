@@ -114,6 +114,7 @@ test("unit switch converts the whole recipe and is remembered", async ({
   await page.emulateMedia({ media: "print" });
   await expect(recipe.getByText(/^\d+ g /).first()).toBeHidden();
   await expect(us).toBeHidden();
+  await expect(page.getByText("Budget", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

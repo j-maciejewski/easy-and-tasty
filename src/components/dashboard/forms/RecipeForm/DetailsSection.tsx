@@ -61,6 +61,35 @@ export const DetailsSection = () => {
           </FormItem>
         )}
       />
+      <FormField
+        control={form.control}
+        name="budget"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Budget (optional)</FormLabel>
+            <Select
+              onValueChange={(val) => {
+                if (!val) return;
+                field.onChange(val === "none" ? null : val);
+              }}
+              value={field.value ?? "none"}
+            >
+              <FormControl>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem value="none">Not set</SelectItem>
+                <SelectItem value="cheap">Cheap</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="pricey">Pricey</SelectItem>
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
       <div className="grid grid-cols-2 gap-4">
         {numberFields.map(({ name, label, min, optional }) => (
           <FormField

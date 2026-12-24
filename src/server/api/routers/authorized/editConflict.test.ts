@@ -68,6 +68,20 @@ const article = {
   published: true,
 };
 
+it("editRecipe leaves the budget alone unless it is sent", async () => {
+  const { caller, getUpdate } = setup({ exists: true, matches: true });
+  await caller.authorized.recipe.editRecipe({ ...recipe, updatedAt: null });
+  expect(getUpdate()?.sql).not.toContain('"budget"');
+
+  const cleared = setup({ exists: true, matches: true });
+  await cleared.caller.authorized.recipe.editRecipe({
+    ...recipe,
+    budget: null,
+    updatedAt: null,
+  });
+  expect(cleared.getUpdate()?.sql).toContain('"budget"');
+});
+
 type Caller = ReturnType<typeof setup>["caller"];
 
 describe.each([

@@ -139,6 +139,7 @@ export const recipeFormSchema = z
     content: recipeContentSchema,
     difficulty: recipeDifficultyEnum,
     diets: recipeDietsSchema,
+    budget: z.enum(["cheap", "medium", "pricey"]).nullable(),
     time: z.coerce
       .number()
       .pipe(positiveIntSchema("Time must be at least 1 minute.")),

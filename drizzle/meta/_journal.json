@@ -330,6 +330,13 @@
       "when": 1798073821544,
       "tag": "0046_ingredient_links",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798074296305,
+      "tag": "0047_recipe_budgets",
+      "breakpoints": true
     }
   ]
 }

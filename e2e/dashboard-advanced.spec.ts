@@ -35,6 +35,8 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await page
       .getByRole("textbox", { name: "Description" })
       .fill("Now with extra smoked paprika.");
+    await page.getByRole("combobox", { name: "Budget" }).click();
+    await page.getByRole("option", { name: "Pricey" }).click();
     // The creation toast still covers the button, so submit by keyboard
     // instead of waiting ~4 s for it to time out.
     await page.getByRole("button", { name: "Save changes" }).press("Enter");
@@ -43,6 +45,9 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await page.goto(`/recipe/${recipeSlug(title)}`);
     await expect(
       page.getByText("Now with extra smoked paprika."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("definition").filter({ hasText: "pricey" }),
     ).toBeVisible();
   });
 
@@ -124,6 +129,9 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
 
     await openRowMenu(page, "recipes", title);
     await page.getByRole("menuitem", { name: "Duplicate Recipe" }).click();
+    await expect(page.getByRole("combobox", { name: "Budget" })).toHaveText(
+      "Cheap",
+    );
     await page.getByRole("button", { name: "Create recipe" }).click();
     await expect(
       page.getByRole("heading", { name: `${title} (copy)`, level: 1 }),
