@@ -157,18 +157,15 @@ export const recipeCardColumns = {
   time: recipes.time,
 };
 
-// For queries that LEFT JOIN recipe_ratings and GROUP BY recipe.
-export const joinedRatings = {
-  avgRating: sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`,
-  ratingsCount: sql<number>`CAST(COUNT(DISTINCT ${recipe_ratings.id}) as int)`,
-};
+// Spelled out because drizzle drops the table name from columns in single-table
+// selects, and a bare "id" inside a subquery is the rating's own id.
+const outerRecipeId = sql`${recipes}.${sql.identifier(recipes.id.name)}`;
 
-export const ratingsJoin = eq(recipe_ratings.recipeId, recipes.id);
-
-// Correlated subqueries, for queries whose joins would multiply rating rows.
+// Correlated subqueries, which Postgres runs only for the rows left after a
+// limit; joining and grouping reads every rating of every matching recipe.
 export const subqueryRatings = {
-  avgRating: sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as float)`,
-  ratingsCount: sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${recipes.id}) as int)`,
+  avgRating: sql<number>`CAST((SELECT ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${outerRecipeId}) as float)`,
+  ratingsCount: sql<number>`CAST((SELECT COUNT(*) FROM ${recipe_ratings} WHERE ${recipe_ratings.recipeId} = ${outerRecipeId}) as int)`,
 };
 
 const emptyWindowCounts = {

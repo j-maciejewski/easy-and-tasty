@@ -358,6 +358,13 @@
       "when": 1798075566903,
       "tag": "0050_link_recipes_in_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798085434864,
+      "tag": "0051_drop_event_visitor_index",
+      "breakpoints": true
     }
   ]
 }

@@ -395,7 +395,6 @@ export const events = createTable(
     ),
     index("event_type_created_at_idx").on(event.type, event.createdAt),
     index("event_user_idx").on(event.userId, event.createdAt),
-    index("event_visitor_idx").on(event.visitorHash, event.createdAt),
     // For the daily cron that anonymizes old events
     index("event_identified_created_at_idx")
       .on(event.createdAt)
