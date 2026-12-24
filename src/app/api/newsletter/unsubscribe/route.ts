@@ -17,7 +17,7 @@ const getUserId = (request: NextRequest) =>
 
 const invalidLink = () =>
   page(
-    "<p>This unsubscribe link is invalid or has expired. You can turn the weekly email off from your account menu.</p>",
+    "<p>This unsubscribe link is invalid or has expired. You can turn the weekly email off on your account page.</p>",
     400,
   );
 

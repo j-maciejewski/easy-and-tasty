@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { connectDb } from "./db";
 import {
   createRecipe,
+  digestSwitch,
   logInAsViewer,
   OWNER_STORAGE_STATE,
   setDigestOptIn,
@@ -22,22 +23,10 @@ const unsubscribeToken = (userId: string) => {
   return `${data}.${signature}`;
 };
 
-const digestItem = (page: Page) =>
-  page.getByRole("menuitemcheckbox", { name: "Weekly recipe email" });
-
 const expectOptIn = async (page: Page, subscribed: boolean) => {
   await page.reload();
-  await expect(async () => {
-    if (!(await digestItem(page).isVisible())) {
-      await page.getByRole("button", { name: "Open user menu" }).click();
-    }
-    await expect(digestItem(page)).toBeEnabled({ timeout: 2000 });
-  }).toPass();
-  await expect(digestItem(page)).toHaveAttribute(
-    "aria-checked",
-    String(subscribed),
-  );
-  await page.keyboard.press("Escape");
+  await expect(digestSwitch(page)).toBeEnabled();
+  await expect(digestSwitch(page)).toBeChecked({ checked: subscribed });
 };
 
 // Both tests change the viewer's opt-in, so they must not overlap.
@@ -48,7 +37,7 @@ test.describe("digest opt-in", { tag: "@advanced" }, () => {
     await logInAsViewer(page);
   });
 
-  test("viewer opts in and out from the account menu", async ({ page }) => {
+  test("viewer opts in and out on the account page", async ({ page }) => {
     await setDigestOptIn(page, true);
     await expectOptIn(page, true);
 
@@ -108,7 +97,6 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
   test.describe.configure({ mode: "serial" });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
     await setDigestOptIn(page, true);
   });
 

@@ -4,6 +4,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 
+import type { AvatarEmoji } from "@/constants/avatars";
 import { env } from "@/env";
 import { createAuthAdapter } from "@/server/auth/adapter";
 import { getClientIp, limitLogin } from "@/server/auth/authRateLimits";
@@ -94,6 +95,8 @@ export const authOptions: NextAuthOptions = {
       // `token.role` is refreshed from the DB in the jwt callback, which
       // always runs before this one.
       session.user.role = token.role as string | undefined;
+      session.user.name = token.name;
+      session.user.avatar = token.avatar as AvatarEmoji | null | undefined;
       return session;
     },
     async jwt({ token, user }) {
@@ -102,14 +105,19 @@ export const authOptions: NextAuthOptions = {
         return token;
       }
 
-      // Re-read the role on every session read (/api/auth/session,
-      // getServerSession) so promotions/demotions take effect without a
+      // Re-read the role and profile on every session read (/api/auth/session,
+      // getServerSession) so changes to them take effect without a
       // re-login. When this runs via /api/auth/session, next-auth re-encodes
       // the session cookie, so the middleware's getToken() sees the new role.
       // One primary-key lookup per call is acceptable at this app's scale.
       if (token.sub) {
         const dbUser = await db.query.users.findFirst({
-          columns: { role: true, passwordChangedAt: true },
+          columns: {
+            role: true,
+            name: true,
+            avatar: true,
+            passwordChangedAt: true,
+          },
           where: eq(users.id, token.sub),
         });
         // Deleted user or password changed since login: drop the identity so
@@ -121,6 +129,8 @@ export const authOptions: NextAuthOptions = {
           return {};
         }
         token.role = dbUser.role;
+        token.name = dbUser.name;
+        token.avatar = dbUser.avatar;
       }
       return token;
     },

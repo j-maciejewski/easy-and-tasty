@@ -198,6 +198,7 @@ export const authorizedUserRouter = createTRPCRouter({
         id: true,
         email: true,
         name: true,
+        avatar: true,
         role: true,
       },
       where: (users, { eq }) => eq(users.id, ctx.user.id),

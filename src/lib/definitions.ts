@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { AVATAR_EMOJIS } from "@/constants/avatars";
+import { USER_NAME_MAX, USER_NAME_MIN } from "@/constants/site";
+
 // Size of the users.email column
 const MAX_EMAIL_LENGTH = 256;
 // bcrypt ignores everything after this
@@ -45,12 +48,23 @@ const PasswordSchema = z
     },
   );
 
+const UserNameSchema = z
+  .string()
+  .trim()
+  .min(USER_NAME_MIN, {
+    error: `Name must be at least ${USER_NAME_MIN} characters long.`,
+  })
+  .max(USER_NAME_MAX, {
+    error: `Name must be at most ${USER_NAME_MAX} characters long.`,
+  });
+
+export const ProfileSchema = z.object({
+  name: UserNameSchema,
+  avatar: z.enum(AVATAR_EMOJIS),
+});
+
 export const RegisterFormSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, { error: "Name must be at least 2 characters long." })
-    .max(80, { error: "Name must be at most 80 characters long." }),
+  name: UserNameSchema,
   email: EmailSchema,
   password: PasswordSchema,
 });

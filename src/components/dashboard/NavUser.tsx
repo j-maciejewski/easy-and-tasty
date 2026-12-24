@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronsUpDown, ExternalLink, LogOut } from "lucide-react";
+import { ChevronsUpDown, ExternalLink, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 
@@ -21,16 +21,9 @@ import {
   useSidebar,
 } from "@/components/ui";
 import { Path } from "@/config/paths";
+import { DEFAULT_AVATAR } from "@/constants/avatars";
 import { clearOfflinePages } from "@/lib/pwa";
 import { useTRPC } from "@/trpc/react";
-
-const getInitials = (value: string) =>
-  value
-    .split(/[\s@._-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 
 export const NavUser = () => {
   const api = useTRPC();
@@ -44,8 +37,8 @@ export const NavUser = () => {
   const userInfo = (
     <>
       <Avatar className="size-8 rounded-lg">
-        <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border rounded-lg border text-xs font-medium">
-          {getInitials(displayName)}
+        <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border rounded-lg border text-base">
+          {user?.avatar ?? DEFAULT_AVATAR}
         </AvatarFallback>
       </Avatar>
       <div className="grid flex-1 text-left text-sm leading-tight">
@@ -97,6 +90,12 @@ export const NavUser = () => {
               )}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className="cursor-pointer">
+              <Link href={Path.ACCOUNT}>
+                <Settings />
+                Your account
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild className="cursor-pointer">
               <Link href={Path.HOME} target="_blank" rel="noopener noreferrer">
                 <ExternalLink />

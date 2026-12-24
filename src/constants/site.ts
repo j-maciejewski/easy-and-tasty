@@ -13,3 +13,7 @@ export const APP_THEME_COLOR_DARK = "#171a16";
 
 // Public inbox shown on the contact, FAQ and privacy pages
 export const CONTACT_EMAIL = "hello@easyandtasty.com";
+
+/** Length of a user's own name, checked by forms and the server */
+export const USER_NAME_MIN = 2;
+export const USER_NAME_MAX = 80;
