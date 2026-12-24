@@ -3,19 +3,28 @@ import { Metadata } from "next";
 import Form from "next/form";
 import { Suspense } from "react";
 
-import { Breadcrumbs, EmptyState, PageHeading } from "@/components/app";
+import {
+  Breadcrumbs,
+  EmptyState,
+  NoFilteredRecipes,
+  PageHeading,
+  RecipeFilters,
+} from "@/components/app";
 import { Button, Input } from "@/components/ui";
 import { APP_NAME } from "@/consts";
 import { parseMetadata } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";
 import {
+  type RecipeFilters as Filters,
+  getRecipeFilterParams,
   getSearchPath,
+  hasRecipeFilters,
   MAX_SEARCH_LENGTH,
   MIN_SEARCH_LENGTH,
   SEARCH_PATH,
 } from "@/utils";
 
-import { getFirstSearchPage, readSearchParam, SEARCH_PAGE_SIZE } from "./data";
+import { getSearch, SEARCH_PAGE_SIZE } from "./data";
 import { SearchResults } from "./SearchResults";
 
 type SearchPageProps = PageProps<"/search">;
@@ -26,8 +35,7 @@ const pluralize = (count: number) =>
 export async function generateMetadata({
   searchParams,
 }: SearchPageProps): Promise<Metadata> {
-  const query = readSearchParam((await searchParams).q);
-  const results = await getFirstSearchPage(query);
+  const { query, results } = await getSearch(searchParams);
 
   // Blank and empty result pages are thin content, and every misspelling
   // would be its own URL: keep them out of the index, but let crawlers follow
@@ -63,8 +71,7 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
 async function SearchContent({
   searchParams,
 }: Pick<SearchPageProps, "searchParams">) {
-  const query = readSearchParam((await searchParams).q);
-  const results = await getFirstSearchPage(query);
+  const { query, filters, results } = await getSearch(searchParams);
 
   const renderResults = () => {
     if (!query) {
@@ -87,7 +94,7 @@ async function SearchContent({
       );
     }
 
-    if (!results.total) {
+    if (!results.total && !hasRecipeFilters(filters)) {
       return (
         <EmptyState
           icon={Search}
@@ -101,30 +108,42 @@ async function SearchContent({
     return (
       <>
         <h2 className="sr-only">Recipes</h2>
+        <RecipeFilters />
         <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
-          {pluralize(results.total)}, best matches first
+          {pluralize(results.total ?? 0)}
+          {!!results.total && ", best matches first"}
         </p>
-        <TRPCReactProvider>
-          <SearchResults
-            // Remount on a new query so the infinite list starts from its own
-            // first page
-            key={query}
-            query={query}
-            pageSize={SEARCH_PAGE_SIZE}
-            initialPage={results}
-          />
-        </TRPCReactProvider>
+        {results.total ? (
+          <TRPCReactProvider>
+            <SearchResults
+              // Remount on a new search so the infinite list starts from its own
+              // first page
+              key={JSON.stringify([query, filters])}
+              query={query}
+              filters={filters}
+              pageSize={SEARCH_PAGE_SIZE}
+              initialPage={results}
+            />
+          </TRPCReactProvider>
+        ) : (
+          <NoFilteredRecipes />
+        )}
       </>
     );
   };
 
-  return <SearchLayout query={query}>{renderResults()}</SearchLayout>;
+  return (
+    <SearchLayout query={query} filters={filters}>
+      {renderResults()}
+    </SearchLayout>
+  );
 }
 
 const SearchLayout = ({
   query,
+  filters = {},
   children,
-}: React.PropsWithChildren<{ query: string }>) => (
+}: React.PropsWithChildren<{ query: string; filters?: Filters }>) => (
   <div className="w-full">
     <Breadcrumbs
       paths={[{ label: "Search", href: SEARCH_PATH, active: true }]}
@@ -149,6 +168,9 @@ const SearchLayout = ({
           className="bg-muted focus-visible:bg-card h-11 rounded-xl border-transparent pl-10 shadow-none"
         />
       </div>
+      {getRecipeFilterParams(filters).map(([name, value]) => (
+        <input key={value} type="hidden" name={name} value={value} />
+      ))}
       <Button type="submit" size="lg" className="h-11 rounded-xl px-6">
         Search
       </Button>

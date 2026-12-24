@@ -24,6 +24,7 @@ import {
   Tracker,
   UnitSwitch,
 } from "@/components/app";
+import { DIET_LABELS } from "@/constants";
 import { env } from "@/env";
 import {
   type getRecipe,
@@ -135,6 +136,18 @@ export const RecipeView = ({
             className="aspect-3/2 w-full object-cover"
           />
           <RecipeInformation recipe={recipe} className="mt-4" />
+          {recipe.diets.length > 0 && (
+            <ul aria-label="Diet" className="mt-4 flex flex-wrap gap-2 text-sm">
+              {recipe.diets.map((diet) => (
+                <li
+                  key={diet}
+                  className="bg-basil/10 text-basil dark:bg-leaf/15 dark:text-leaf rounded-full px-3.5 py-1.5 font-medium"
+                >
+                  {DIET_LABELS[diet]}
+                </li>
+              ))}
+            </ul>
+          )}
           <ServingsProvider baseServings={recipe.servings}>
             <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-8 print:mt-0">
               {ingredientGroups.length > 0 && (

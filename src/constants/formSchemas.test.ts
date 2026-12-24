@@ -9,6 +9,7 @@ const valid = {
   description: "Tasty",
   content: "Steps",
   difficulty: "easy",
+  diets: [],
   time: 30,
   servings: 2,
   cuisines: [1],
@@ -33,5 +34,13 @@ describe("recipe slugs", () => {
 describe("recipeFormSchema", () => {
   it("accepts a valid recipe", () => {
     expect(fails({})).toBe(false);
+  });
+
+  it("labels a vegan recipe vegetarian and dairy-free too", () => {
+    expect(
+      recipeFormSchema.parse({ ...valid, diets: ["gluten-free", "vegan"] })
+        .diets,
+    ).toEqual(["vegetarian", "vegan", "gluten-free", "dairy-free"]);
+    expect(fails({ diets: ["keto"] })).toBe(true);
   });
 });

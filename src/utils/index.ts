@@ -15,6 +15,12 @@ export {
 } from "./parseRecipeContent";
 export { readingMinutes } from "./readingTime";
 export {
+  getRecipeFilterParams,
+  hasRecipeFilters,
+  parseRecipeFilters,
+  type RecipeFilters,
+} from "./recipeFilters";
+export {
   NUMBER_PATTERN,
   parseNumber,
   parseQuantity,

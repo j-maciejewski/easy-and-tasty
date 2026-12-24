@@ -288,6 +288,13 @@
       "when": 1798070855069,
       "tag": "0040_recipe_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798071171154,
+      "tag": "0041_diet_labels",
+      "breakpoints": true
     }
   ]
 }

@@ -352,6 +352,63 @@ for (const { path, heading } of [
   });
 }
 
+test("recipes can be filtered, shared by URL and cleared", async ({ page }) => {
+  await page.goto("/all-recipes");
+  const main = page.getByRole("main");
+  const count = main.getByText(/^\d+ recipes?$/);
+  const vegan = main.getByRole("button", { name: "Vegan", exact: true });
+  const total = await count.textContent();
+
+  // A click before hydration does nothing
+  await expect(async () => {
+    await vegan.click();
+    await expect(page).toHaveURL(/\?diet=vegan$/, { timeout: 5_000 });
+  }).toPass();
+  await main.getByRole("button", { name: "Gluten-free" }).click();
+  await expect(page).toHaveURL(/\?diet=vegan&diet=gluten-free$/);
+
+  await page.reload();
+  await expect(vegan).toHaveAttribute("aria-pressed", "true");
+  await expect(count).not.toHaveText(total!);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/all-recipes$/,
+  );
+
+  await main.locator('a[href^="/recipe/"]').first().click();
+  const diet = page.getByRole("list", { name: "Diet" });
+  await expect(diet.getByText("Vegan")).toBeVisible();
+  await expect(diet.getByText("Gluten-free")).toBeVisible();
+
+  await page.goto("/all-recipes?diet=vegan&maxTime=15&difficulty=hard");
+  await expect(main.getByText("No recipes match these filters")).toBeVisible();
+  await main.getByRole("link", { name: "Clear all filters" }).click();
+  await expect(page).toHaveURL(/\/all-recipes$/);
+  // Not compared with the first total: parallel tests publish recipes
+  await expect(main.locator('a[href^="/recipe/"]').first()).toBeVisible();
+});
+
+test("search results can be filtered", async ({ page }) => {
+  await page.goto("/search?q=chicken");
+  const main = page.getByRole("main");
+  const count = main.getByText(/^\d+ recipes?, best matches first$/);
+  const total = await count.textContent();
+
+  await expect(async () => {
+    await main.getByRole("combobox", { name: "Maximum time" }).click();
+    await page.getByRole("option", { name: "Up to 45 min" }).click();
+    await expect(page).toHaveURL(/\?q=chicken&maxTime=45$/, { timeout: 5_000 });
+  }).toPass();
+  await expect(count).not.toHaveText(total!);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/search\?q=chicken$/,
+  );
+
+  await main.getByRole("button", { name: "Clear filters" }).click();
+  await expect(count).toHaveText(total!);
+});
+
 for (const path of ["/all-recipes", "/articles", "/search?q=chicken"]) {
   test(`${path} can load its first page again`, async ({ page, context }) => {
     const responses: string[] = [];

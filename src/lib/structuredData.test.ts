@@ -40,6 +40,7 @@ const recipe = {
   ratingsCount: 12,
   categories: [{ name: "Pasta" }, { name: "Dinner" }],
   cuisines: [{ name: "Italian" }],
+  diets: ["vegetarian" as const, "dairy-free" as const],
 };
 
 const article = {
@@ -83,6 +84,10 @@ describe("getRecipeStructuredData", () => {
       recipeYield: "2",
       recipeCategory: ["Pasta", "Dinner"],
       recipeCuisine: ["Italian"],
+      suitableForDiet: [
+        "https://schema.org/VegetarianDiet",
+        "https://schema.org/LowLactoseDiet",
+      ],
       recipeIngredient: ["200 g spaghetti", "2 eggs"],
       recipeInstructions: [
         { "@type": "HowToStep", text: "Boil the pasta." },

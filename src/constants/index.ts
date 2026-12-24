@@ -1,4 +1,11 @@
 export {
+  DIET_LABELS,
+  DIETS,
+  type Diet,
+  normalizeDiets,
+  VEGAN_IMPLIES,
+} from "./diets";
+export {
   categoryFormSchema,
   descriptionSchema,
   FIELD_LIMITS,
@@ -6,6 +13,7 @@ export {
   pageFormSchema,
   positiveIntSchema,
   recipeContentSchema,
+  recipeDietsSchema,
   recipeFormSchema,
   recipeTitleSchema,
   seoFormSchema,

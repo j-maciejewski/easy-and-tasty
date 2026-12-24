@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Diet } from "@/constants";
 import { APP_NAME } from "@/consts";
 import { env } from "@/env";
 import { parseRecipeContent } from "@/utils";
@@ -16,6 +17,14 @@ const organization = () => ({
 const toIsoDate = (date: Date | string | null | undefined) =>
   date ? new Date(date).toISOString() : undefined;
 
+// schema.org has no dairy-free diet; low lactose is the closest it defines
+const SCHEMA_DIETS: Record<Diet, string> = {
+  vegetarian: "https://schema.org/VegetarianDiet",
+  vegan: "https://schema.org/VeganDiet",
+  "gluten-free": "https://schema.org/GlutenFreeDiet",
+  "dairy-free": "https://schema.org/LowLactoseDiet",
+};
+
 type RecipeForStructuredData = {
   title: string;
   description: string;
@@ -24,6 +33,7 @@ type RecipeForStructuredData = {
   content: string;
   time: number;
   servings: number;
+  diets: Diet[];
   createdAt: Date;
   updatedAt: Date | null;
   publishedAt: Date | null;
@@ -54,6 +64,9 @@ export function getRecipeStructuredData(recipe: RecipeForStructuredData) {
     }),
     ...(recipe.cuisines.length > 0 && {
       recipeCuisine: recipe.cuisines.map((cuisine) => cuisine.name),
+    }),
+    ...(recipe.diets.length > 0 && {
+      suitableForDiet: recipe.diets.map((diet) => SCHEMA_DIETS[diet]),
     }),
     ...(ingredients.length > 0 && { recipeIngredient: ingredients }),
     ...(instructions.length > 0 && {

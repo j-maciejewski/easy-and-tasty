@@ -1,18 +1,21 @@
 import { useFormContext } from "react-hook-form";
 
 import {
+  Checkbox,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
   Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
+import { DIET_LABELS, DIETS, normalizeDiets, VEGAN_IMPLIES } from "@/constants";
 
 import { FormSection } from "../shared";
 import type { RecipeFormValues } from "./types";
@@ -81,6 +84,41 @@ export const DetailsSection = () => {
           />
         ))}
       </div>
+      <FormField
+        control={form.control}
+        name="diets"
+        render={({ field }) => (
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm leading-none font-medium">
+              Diet
+            </legend>
+            {DIETS.map((diet) => (
+              <div key={diet} className="flex items-center gap-2">
+                <Checkbox
+                  id={`diet-${diet}`}
+                  checked={field.value.includes(diet)}
+                  disabled={
+                    field.value.includes("vegan") &&
+                    VEGAN_IMPLIES.includes(diet)
+                  }
+                  onCheckedChange={(checked) =>
+                    field.onChange(
+                      normalizeDiets(
+                        checked
+                          ? [...field.value, diet]
+                          : field.value.filter((value) => value !== diet),
+                      ),
+                    )
+                  }
+                />
+                <Label htmlFor={`diet-${diet}`} className="font-normal">
+                  {DIET_LABELS[diet]}
+                </Label>
+              </div>
+            ))}
+          </fieldset>
+        )}
+      />
     </FormSection>
   );
 };

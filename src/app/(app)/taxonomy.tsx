@@ -5,9 +5,12 @@ import { type ComponentProps, Suspense } from "react";
 import {
   Breadcrumbs,
   EmptyState,
+  FilteredRecipesCount,
   InfiniteRecipeList,
   PageHeading,
+  RecipeFilters,
   RecipeGrid,
+  RecipesCount,
   SortSelect,
 } from "@/components/app";
 import {
@@ -50,11 +53,21 @@ export const RecipeListing = ({
     {recipesCount !== 0 ? (
       <>
         <h2 className="sr-only">Recipes</h2>
-        <p className="text-muted-foreground mb-6 text-sm">
-          {recipesCount} {recipesCount === 1 ? "recipe" : "recipes"}
-        </p>
-        <Suspense fallback={<RecipeGrid recipes={list.initialPage.recipes} />}>
+        {list.type === "all" && <RecipeFilters />}
+        <Suspense
+          fallback={
+            <>
+              <RecipesCount count={recipesCount} />
+              <RecipeGrid recipes={list.initialPage.recipes} />
+            </>
+          }
+        >
           <TRPCReactProvider>
+            {list.type === "all" ? (
+              <FilteredRecipesCount total={recipesCount} />
+            ) : (
+              <RecipesCount count={recipesCount} />
+            )}
             <InfiniteRecipeList {...list} />
           </TRPCReactProvider>
         </Suspense>

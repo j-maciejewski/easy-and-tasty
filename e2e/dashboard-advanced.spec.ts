@@ -130,6 +130,27 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     ).toBeVisible();
   });
 
+  test("diet labels are saved, shown and duplicated", async ({ page }) => {
+    const title = unique("E2E Vegan Soup");
+    await createRecipe(page, title);
+
+    await page.getByRole("checkbox", { name: "Vegan" }).click();
+    await expect(
+      page.getByRole("checkbox", { name: "Vegetarian" }),
+    ).toBeChecked();
+    await page.getByRole("button", { name: "Save changes" }).press("Enter");
+    await expect(page.getByText("Recipe was modified.")).toBeVisible();
+
+    await page.goto(`/recipe/${recipeSlug(title)}`);
+    await expect(
+      page.getByRole("list", { name: "Diet" }).getByRole("listitem"),
+    ).toHaveText(["Vegetarian", "Vegan", "Dairy-free"]);
+
+    await openRowMenu(page, "recipes", title);
+    await page.getByRole("menuitem", { name: "Duplicate Recipe" }).click();
+    await expect(page.getByRole("checkbox", { name: "Vegan" })).toBeChecked();
+  });
+
   test("closing a dialog or leaving a page with unsaved edits asks first", async ({
     page,
   }) => {

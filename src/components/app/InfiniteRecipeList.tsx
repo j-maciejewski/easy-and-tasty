@@ -5,8 +5,10 @@ import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
+import { hasRecipeFilters, parseRecipeFilters } from "@/utils/recipeFilters";
 
 import { LoadMoreError } from "./LoadMoreError";
+import { NoFilteredRecipes } from "./NoFilteredRecipes";
 import { RecipeGrid } from "./RecipeGrid";
 import { RecipeGridSkeleton } from "./RecipeGridSkeleton";
 import { useLoadMore } from "./useLoadMore";
@@ -18,7 +20,7 @@ type InfiniteRecipeListProps = (
   | { type: "all" }
   | { slug: string; type: "cuisine" | "category" }
 ) & {
-  /** Server-fetched first page of the default (newest) order; the title order loads on demand */
+  /** Server-fetched first page of the default (newest, unfiltered) list; other lists load on demand */
   initialPage?: RecipesPage;
 };
 
@@ -27,7 +29,13 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   const searchParams = useSearchParams();
   const sortBy: RecipeSortBy =
     searchParams.get("sortBy") === "title" ? "title" : "createdAt";
-  const initialPage = sortBy === "createdAt" ? props.initialPage : undefined;
+  const filters =
+    props.type === "all"
+      ? parseRecipeFilters((name) => searchParams.getAll(name))
+      : {};
+  const isFiltered = hasRecipeFilters(filters);
+  const initialPage =
+    sortBy === "createdAt" && !isFiltered ? props.initialPage : undefined;
   const queryOptions = {
     getNextPageParam: (lastPage: RecipesPage) =>
       lastPage.nextCursor ?? undefined,
@@ -49,7 +57,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   } = props.type === "all"
     ? useInfiniteQuery(
         api.public.recipe.getInfiniteAllRecipes.infiniteQueryOptions(
-          { sortBy },
+          { sortBy, ...filters },
           queryOptions,
         ),
       )
@@ -63,7 +71,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
 
   const loadMoreRef = useLoadMore(
     fetchNextPage,
-    // Placeholder pages belong to the previous sort, so their cursor is meaningless here
+    // Placeholder pages belong to the previous list, so their cursor is meaningless here
     !!hasNextPage &&
       !isFetchingNextPage &&
       !isFetchNextPageError &&
@@ -87,6 +95,10 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     return <div>No recipes found.</div>;
   }
 
+  if (isFiltered && !isPlaceholderData && !recipes.pages[0]?.recipes.length) {
+    return <NoFilteredRecipes />;
+  }
+
   return (
     <div className="relative">
       {isPlaceholderData && (
@@ -97,7 +109,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
             className="bg-card text-muted-foreground flex h-fit items-center gap-2 rounded-xl px-4 py-2 text-sm shadow-sm"
           >
             <LoaderCircle className="size-4 animate-spin" />
-            Sorting recipes…
+            Updating recipes…
           </div>
         </div>
       )}
