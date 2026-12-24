@@ -31,11 +31,13 @@ test.describe("public pages when things go wrong", { tag: "@advanced" }, () => {
       };
     });
     await page.goto("/");
-    await page
-      .getByRole("region")
-      .and(page.locator("[aria-roledescription=carousel]"))
-      .first()
-      .scrollIntoViewIfNeeded();
+    // Finds and scrolls in one step: React first streams a stand-in for the row
+    // and swaps it out, so an element found earlier may have left the page
+    await page.evaluate(() =>
+      document
+        .querySelector("[aria-roledescription=carousel]")!
+        .scrollIntoView(),
+    );
 
     await expect(
       page.getByRole("button", { name: "Go to slide 2" }).first(),
@@ -76,10 +78,48 @@ test.describe("public pages when things go wrong", { tag: "@advanced" }, () => {
   });
 });
 
-test.describe("editing a comment", { tag: "@advanced" }, () => {
+test.describe("comments", { tag: "@advanced" }, () => {
   test.use({ storageState: OWNER_STORAGE_STATE });
 
-  test("works from the keyboard", async ({ page }) => {
+  test("one posted while the list loads shows up", async ({ browser }) => {
+    // Requests made by the service worker would bypass page.route
+    const context = await browser.newContext({
+      storageState: OWNER_STORAGE_STATE,
+      serviceWorkers: "block",
+    });
+    const page = await context.newPage();
+    const text = `E2E early ${Date.now()}`;
+    const input = page.getByRole("textbox", { name: "Add a comment" });
+
+    // The list is read before the comment exists and delivered after it was posted
+    const firstLoad = new Promise<() => Promise<void>>((resolve) =>
+      page.route(
+        /getCommentsByRecipeId/,
+        async (route) => {
+          const response = await route.fetch();
+          resolve(() => route.fulfill({ response }));
+        },
+        { times: 1 },
+      ),
+    );
+    await page.goto("/recipe/mast-o-khiar#comments");
+    const deliverFirstLoad = await firstLoad;
+    await input.fill(text);
+    await page.getByRole("button", { name: "Post comment" }).click();
+    await expect(input).toHaveValue("");
+    await deliverFirstLoad();
+
+    const comment = page.locator(".rounded-2xl", { hasText: text });
+    await comment.getByRole("button", { name: "Delete comment" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(comment).toHaveCount(0);
+    await context.close();
+  });
+
+  test("editing works from the keyboard", async ({ page }) => {
     const text = `E2E edit ${Date.now()}`;
     await page.goto("/recipe/mast-o-khiar#comments");
     await page.getByRole("textbox", { name: "Add a comment" }).fill(text);
