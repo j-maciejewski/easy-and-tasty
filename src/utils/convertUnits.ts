@@ -1,6 +1,7 @@
 import {
   formatFraction,
   formatMetric,
+  isPackSize,
   METRIC_UNITS,
   NUMBER_PATTERN,
   parseNumber,
@@ -143,15 +144,6 @@ const DENSITY_MATCHERS = DENSITIES.flatMap(({ pattern, density }) =>
 
 const findDensity = (name: string) =>
   DENSITY_MATCHERS.find(([pattern]) => pattern.test(name))?.[1];
-
-const CONTAINER =
-  "(?:tins?|cans?|jars?|sachets?|packets?|packs?|packages?|cartons?|bottles?|pouch(?:es)?|tubs?|bags?|box(?:es)?)\\b";
-const CONTAINER_AFTER = new RegExp(`^\\)?\\s*${CONTAINER}`, "i");
-const CONTAINER_BEFORE = new RegExp(`\\b${CONTAINER}[^,;()]*\\([^()]*$`, "i");
-
-/** What the shop sells doesn't change with the units: "400 g tin", "1 jar (350 g)" */
-const isPackSize = (before: string, after: string) =>
-  CONTAINER_AFTER.test(after) || CONTAINER_BEFORE.test(before);
 
 /** How far a rounded amount may be off before a smaller unit is added to it */
 const TOLERANCE = 0.05;

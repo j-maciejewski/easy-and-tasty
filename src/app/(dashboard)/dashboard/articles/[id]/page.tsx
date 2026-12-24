@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { PageForm } from "@/components/dashboard";
+import { PageForm, ResetOnVisit } from "@/components/dashboard";
 import { parseId } from "@/lib/utils";
 import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
 
@@ -19,7 +19,9 @@ export default async function ({
 
   return (
     <HydrateClient>
-      <PageForm pageId={id} />
+      <ResetOnVisit>
+        <PageForm pageId={id} />
+      </ResetOnVisit>
     </HydrateClient>
   );
 }

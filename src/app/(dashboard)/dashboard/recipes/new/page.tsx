@@ -1,7 +1,11 @@
 "use client";
 
-import { RecipeForm } from "@/components/dashboard";
+import { RecipeForm, ResetOnVisit } from "@/components/dashboard";
 
 export default function () {
-  return <RecipeForm />;
+  return (
+    <ResetOnVisit>
+      <RecipeForm />
+    </ResetOnVisit>
+  );
 }

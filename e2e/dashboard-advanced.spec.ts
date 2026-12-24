@@ -247,6 +247,70 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await page.waitForURL("**/dashboard/recipes");
   });
 
+  test("an editor opened again starts from the saved version", async ({
+    page,
+  }) => {
+    const recipe = unique("E2E Reopened Soup");
+    const title = page.getByRole("textbox", { name: "Title" });
+    const cancel = page.getByRole("button", { name: "Cancel" });
+
+    await createRecipe(page, recipe, { publish: false });
+    // The toast covers the button
+    await cancel.press("Enter");
+    await page.getByRole("button", { name: "New", exact: true }).click();
+    await expect(title).toHaveValue("");
+
+    await cancel.click();
+    await openRowMenu(page, "recipes", recipe);
+    await page.getByRole("menuitem", { name: "Edit Recipe" }).click();
+    await title.fill("Discarded title");
+    await cancel.click();
+    await page.getByRole("button", { name: "Discard" }).click();
+    await page
+      .getByRole("row", { name: new RegExp(recipe) })
+      .getByRole("button", { name: "Open menu" })
+      .click();
+    await page.getByRole("menuitem", { name: "Edit Recipe" }).click();
+    await expect(title).toHaveValue(recipe);
+  });
+
+  test("nothing can be typed into a new recipe while it is being created", async ({
+    page,
+  }) => {
+    let release = () => {};
+    const isReleased = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/recipe\.addRecipe/, async (route) => {
+      await isReleased;
+      await route.continue();
+    });
+
+    const sent = page.waitForRequest(/recipe\.addRecipe/);
+    const created = createRecipe(page, unique("E2E Slow Soup"));
+    await sent;
+    const description = page.locator('textarea[name="description"]');
+    // Its own page replaces the form once it's created, so the text would be lost
+    await expect(description.locator("xpath=ancestor::*[@inert]")).toHaveCount(
+      1,
+    );
+
+    release();
+    await created;
+  });
+
+  test("leaving a half-written newsletter asks first", async ({ page }) => {
+    await page.goto("/dashboard/emails/newsletter");
+    const subject = page.getByRole("textbox", { name: "Subject" });
+    await subject.fill("Autumn soups");
+    await page.getByRole("link", { name: "Recipes", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Discard unsaved changes?" })
+      .getByRole("button", { name: "Keep editing" })
+      .click();
+    await expect(subject).toHaveValue("Autumn soups");
+  });
+
   test("a duplicate category name is rejected", async ({ page }) => {
     const name = unique("E2E Category");
 

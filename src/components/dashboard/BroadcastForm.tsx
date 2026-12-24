@@ -14,6 +14,7 @@ import { renderBroadcast } from "@/lib/newsletterEmail";
 import { useTRPC } from "@/trpc/react";
 
 import { TextField } from "./forms/shared/fields";
+import { useLeaveGuard } from "./forms/shared/useLeaveGuard";
 import { GenericConfirmModal } from "./modals/GenericConfirmModal";
 
 type Values = z.infer<typeof userEmailFormSchema>;
@@ -32,6 +33,8 @@ export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
     control: form.control,
     name: ["subject", "body"],
   });
+
+  const { leaveModal } = useLeaveGuard(form.formState.isDirty);
 
   const send = async () => {
     if (!pending) return;
@@ -85,6 +88,7 @@ export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
         handleClose={() => setPending(null)}
         handleConfirm={send}
       />
+      {leaveModal}
     </section>
   );
 };

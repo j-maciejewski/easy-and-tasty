@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { RecipeForm } from "@/components/dashboard";
+import { RecipeForm, ResetOnVisit } from "@/components/dashboard";
 import { parseId } from "@/lib/utils";
 import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
 
@@ -19,7 +19,9 @@ export default async function ({
 
   return (
     <HydrateClient>
-      <RecipeForm recipeId={id} />
+      <ResetOnVisit>
+        <RecipeForm recipeId={id} />
+      </ResetOnVisit>
     </HydrateClient>
   );
 }

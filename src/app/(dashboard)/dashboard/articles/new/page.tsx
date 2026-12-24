@@ -1,7 +1,11 @@
 "use client";
 
-import { PageForm } from "@/components/dashboard";
+import { PageForm, ResetOnVisit } from "@/components/dashboard";
 
 export default function () {
-  return <PageForm />;
+  return (
+    <ResetOnVisit>
+      <PageForm />
+    </ResetOnVisit>
+  );
 }

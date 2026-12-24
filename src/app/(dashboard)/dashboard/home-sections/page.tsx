@@ -1,5 +1,10 @@
+import { ResetOnVisit } from "@/components/dashboard";
 import { HomeSectionsEditor } from "@/components/dashboard/HomeSectionsEditor";
 
 export default function () {
-  return <HomeSectionsEditor />;
+  return (
+    <ResetOnVisit>
+      <HomeSectionsEditor />
+    </ResetOnVisit>
+  );
 }

@@ -1,5 +1,9 @@
-import { NewsletterOverview } from "@/components/dashboard";
+import { NewsletterOverview, ResetOnVisit } from "@/components/dashboard";
 
 export default function () {
-  return <NewsletterOverview />;
+  return (
+    <ResetOnVisit>
+      <NewsletterOverview />
+    </ResetOnVisit>
+  );
 }

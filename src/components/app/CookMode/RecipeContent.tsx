@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { convertIngredient, findTemperatures, parseQuantity } from "@/utils";
+import { convertIngredient, findTemperatures, scaleIngredient } from "@/utils";
 
 import { IngredientChecklist } from "./IngredientChecklist";
 import type { StepMention } from "./matchIngredients";
@@ -18,7 +18,7 @@ import { splitIngredientsSection } from "./splitIngredientsSection";
 import { UnitText } from "./UnitText";
 
 const followsServingsOrUnits = (text: string) =>
-  parseQuantity(text) !== null ||
+  scaleIngredient(text, 2) !== text ||
   convertIngredient(text, "us") !== convertIngredient(text, "metric");
 
 /**
