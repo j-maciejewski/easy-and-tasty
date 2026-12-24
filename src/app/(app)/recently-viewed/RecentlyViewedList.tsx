@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { History, WifiOff } from "lucide-react";
 
 import {
+  cardGridClassName,
   EmptyState,
   PageHeading,
   RecipeCard,
@@ -14,9 +15,6 @@ import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";
 import { useTRPC } from "@/trpc/react";
-
-const recipeGridClassName =
-  "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 
 export function RecentlyViewedList() {
   const api = useTRPC();
@@ -43,7 +41,7 @@ export function RecentlyViewedList() {
 
   const renderContent = () => {
     if (status === "loading" || isLoading) {
-      return <RecipeGridSkeleton className={recipeGridClassName} />;
+      return <RecipeGridSkeleton className={cardGridClassName} />;
     }
 
     if (!session) {
@@ -81,7 +79,7 @@ export function RecentlyViewedList() {
 
     return (
       <>
-        <div className={recipeGridClassName}>
+        <div className={cardGridClassName}>
           {recentRecipes.map((recipe) => (
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}

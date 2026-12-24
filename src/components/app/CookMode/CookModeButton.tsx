@@ -2,11 +2,12 @@
 
 import { ChefHat, LoaderCircle } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useRef, useState, useTransition } from "react";
+import { useTransition } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { LoadFailed } from "../LoadFailed";
+import { useLazyDialog } from "../useLazyDialog";
 import type { CookStep } from "./matchIngredients";
 import type { IngredientGroup } from "./splitIngredientsSection";
 
@@ -33,29 +34,17 @@ export const CookModeButton = ({
   ingredientGroups,
   className,
 }: CookModeButtonProps) => {
-  const [open, setOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
+  const { hasOpened, openDialog, triggerProps, dialogProps } =
+    useLazyDialog(loadOverlay);
   const [isPending, startTransition] = useTransition();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  const preload = () => void loadOverlay().catch(() => {});
 
   return (
     <>
       <button
-        ref={buttonRef}
+        {...triggerProps}
         type="button"
-        onPointerEnter={preload}
-        onFocus={preload}
-        onTouchStart={preload}
-        onClick={() =>
-          startTransition(() => {
-            setHasOpened(true);
-            setOpen(true);
-          })
-        }
+        onClick={() => startTransition(openDialog)}
         aria-busy={isPending}
-        aria-haspopup="dialog"
         className={cn(
           "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-[0.9375rem] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px]",
           className,
@@ -73,12 +62,10 @@ export const CookModeButton = ({
       </button>
       {hasOpened && (
         <CookModeOverlay
-          open={open}
-          onOpenChange={setOpen}
+          {...dialogProps}
           title={title}
           steps={steps}
           ingredientGroups={ingredientGroups}
-          returnFocusRef={buttonRef}
         />
       )}
     </>

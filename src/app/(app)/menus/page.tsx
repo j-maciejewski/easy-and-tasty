@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import {
   Breadcrumbs,
+  cardGridClassName,
   EmptyState,
   PageHeading,
   PRIORITY_CARDS,
@@ -18,15 +19,13 @@ export default async function () {
 
   return (
     <div className="w-full">
-      <Breadcrumbs
-        paths={[{ label: "Menus", href: Path.MENUS, active: true }]}
-      />
+      <Breadcrumbs paths={[{ label: "Menus", href: Path.MENUS }]} />
       <PageHeading
         title="Menus"
         description="Whole meals, from the first bite to the last"
       />
       {menus.length > 0 ? (
-        <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={cardGridClassName}>
           {menus.map(({ id, slug, title, description, image }, index) => (
             <li key={id}>
               <Link

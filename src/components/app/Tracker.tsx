@@ -36,11 +36,11 @@ export const Tracker = ({ entityType, entityId }: TrackerProps) => {
   }, [track, entityType, entityId]);
 
   useEffect(() => {
+    if (hasTrackedEngagedRef.current) return;
+
     let visibleSeconds = 0;
 
     const markEngaged = () => {
-      if (hasTrackedEngagedRef.current) return;
-
       hasTrackedEngagedRef.current = true;
       track({ type: "engaged", entityType, entityId });
       cleanup();
@@ -64,11 +64,6 @@ export const Tracker = ({ entityType, entityId }: TrackerProps) => {
       clearInterval(interval);
       window.removeEventListener("scroll", handleScroll);
     };
-
-    if (hasTrackedEngagedRef.current) {
-      cleanup();
-      return;
-    }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
 

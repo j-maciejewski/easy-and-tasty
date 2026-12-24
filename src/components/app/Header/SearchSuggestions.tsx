@@ -14,15 +14,14 @@ import type { SearchResultItem } from "./SearchResultItem";
 interface SearchSuggestionsProps {
   query: string;
   ResultItem: typeof SearchResultItem;
+  onNavigate: () => void;
 }
 
-// The panel stays open while focus is inside it, so a followed link has to let go
-const releaseFocus = () => {
-  if (document.activeElement instanceof HTMLElement)
-    document.activeElement.blur();
-};
-
-const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
+const Suggestions = ({
+  query,
+  ResultItem,
+  onNavigate,
+}: SearchSuggestionsProps) => {
   const [debouncedValue, setDebouncedValue] = useState("");
 
   useEffect(() => {
@@ -66,13 +65,13 @@ const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
           recipe={recipe}
           query={q}
           compact
-          onClick={releaseFocus}
+          onClick={onNavigate}
         />
       ))}
       <div className="mt-1 border-t pt-1">
         <Link
           href={getSearchPath(q)}
-          onClick={releaseFocus}
+          onClick={onNavigate}
           className="text-primary hover:bg-accent focus-visible:bg-accent block rounded-xl px-3 py-2.5 text-sm font-medium"
         >
           See all results for "{q}"

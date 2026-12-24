@@ -10,7 +10,6 @@ import {
 } from "@trpc/client";
 import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCContext } from "@trpc/tanstack-react-query";
-import { useState } from "react";
 import SuperJSON from "superjson";
 
 import { MAX_BATCH_SIZE } from "@/constants/site";
@@ -30,7 +29,15 @@ export { useTRPC };
 
 export type RouterOutputs = inferRouterOutputs<AppRouter>;
 
-const rawTrpcClient = createTRPCClient({
+const batchLink = (path: string, methodOverride?: "POST") =>
+  httpBatchStreamLink({
+    transformer: SuperJSON,
+    maxItems: MAX_BATCH_SIZE,
+    url: getBaseUrl() + path,
+    methodOverride,
+  });
+
+const trpcClient = createTRPCClient({
   router: routerType<AppRouter>(),
   links: [
     loggerLink({
@@ -41,26 +48,13 @@ const rawTrpcClient = createTRPCClient({
     splitLink({
       // Matches sendRouter in src/server/api/root.ts
       condition: (op) => op.path.startsWith("authorized.newsletter.send"),
-      true: httpBatchStreamLink({
-        transformer: SuperJSON,
-        maxItems: MAX_BATCH_SIZE,
-        url: getBaseUrl() + "/api/trpc-send",
-      }),
+      true: batchLink("/api/trpc-send"),
       false: splitLink({
         // Request logs keep URLs, and what a reader can't eat doesn't belong there
         condition: (op) =>
           !!(op.input as { avoid?: string[] } | undefined)?.avoid,
-        true: httpBatchStreamLink({
-          transformer: SuperJSON,
-          maxItems: MAX_BATCH_SIZE,
-          url: getBaseUrl() + "/api/trpc",
-          methodOverride: "POST",
-        }),
-        false: httpBatchStreamLink({
-          transformer: SuperJSON,
-          maxItems: MAX_BATCH_SIZE,
-          url: getBaseUrl() + "/api/trpc",
-        }),
+        true: batchLink("/api/trpc", "POST"),
+        false: batchLink("/api/trpc"),
       }),
     }),
   ],
@@ -68,7 +62,6 @@ const rawTrpcClient = createTRPCClient({
 
 export function TRPCReactProvider(props: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
-  const [trpcClient] = useState(() => rawTrpcClient);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -154,7 +154,6 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
           <AuthInput
-            id="email"
             name="email"
             type="email"
             placeholder="max@example.com"
@@ -172,7 +171,7 @@ export const LoginForm = ({ setView, type, notice }: AuthFormProps) => {
               setView={setView}
             />
           </div>
-          <AuthInput id="password" name="password" type="password" required />
+          <AuthInput name="password" type="password" required />
         </div>
         <Button
           type="submit"

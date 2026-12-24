@@ -17,7 +17,6 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import {
   type KeyboardEvent,
   type PointerEvent,
-  type RefObject,
   useId,
   useRef,
   useState,
@@ -29,6 +28,7 @@ import { useUnits } from "@/context";
 import { cn } from "@/lib/utils";
 import { convertIngredient, scaleIngredient } from "@/utils";
 
+import type { LazyDialogProps } from "../useLazyDialog";
 import type { CookStep } from "./matchIngredients";
 import {
   formatCountdown,
@@ -41,14 +41,10 @@ import type { IngredientGroup } from "./splitIngredientsSection";
 import { type CookTimer, useTimers } from "./useTimers";
 import { useWakeLock } from "./useWakeLock";
 
-interface CookModeOverlayProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+interface CookModeOverlayProps extends LazyDialogProps {
   title: string;
   steps: CookStep[];
   ingredientGroups: IngredientGroup[];
-  /** Radix only restores focus to its own trigger, so the caller passes it */
-  returnFocusRef: RefObject<HTMLElement | null>;
 }
 
 const SWIPE_DISTANCE = 60;
@@ -74,7 +70,7 @@ export default function CookModeOverlay({
   title,
   steps,
   ingredientGroups,
-  returnFocusRef,
+  returnFocus,
 }: CookModeOverlayProps) {
   const { servings, factor } = useServings();
   const units = useUnits();
@@ -196,7 +192,7 @@ export default function CookModeOverlay({
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            returnFocusRef.current?.focus();
+            returnFocus();
           }}
           className="bg-background text-foreground motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 fixed inset-0 z-50 flex flex-col outline-none motion-safe:duration-200"
         >

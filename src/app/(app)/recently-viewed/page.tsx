@@ -15,9 +15,7 @@ export default function RecentlyViewedPage() {
   return (
     <>
       <Breadcrumbs
-        paths={[
-          { label: "Recently viewed", href: "/recently-viewed", active: true },
-        ]}
+        paths={[{ label: "Recently viewed", href: "/recently-viewed" }]}
         structuredData={false}
       />
       <TRPCReactProvider>

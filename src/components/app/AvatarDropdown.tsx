@@ -13,8 +13,9 @@ import { startTransition, useState } from "react";
 
 import {
   LazyAvoidPicker,
-  preloadAvoidPicker,
+  loadAvoidPicker,
 } from "@/components/app/AvoidedIngredients/LazyAvoidPicker";
+import { preloadOnIntent } from "@/components/app/preloadOnIntent";
 import { toast } from "@/components/app/toast";
 import {
   Avatar,
@@ -121,8 +122,7 @@ export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
           <DropdownMenuSeparator className="mx-1 my-1.5" />
           <DropdownMenuItem
             className={itemClassName}
-            onPointerEnter={preloadAvoidPicker}
-            onFocus={preloadAvoidPicker}
+            {...preloadOnIntent(loadAvoidPicker)}
             onSelect={() => startTransition(() => setIsPickerOpen(true))}
           >
             <EyeOff />

@@ -17,9 +17,7 @@ export default async function () {
 
   return (
     <RecipeListing
-      breadcrumbs={[
-        { label: "All recipes", href: "/all-recipes", active: true },
-      ]}
+      breadcrumbs={[{ label: "All recipes", href: "/all-recipes" }]}
       title="All recipes"
       description="Every recipe on the site, newest first. Sort them however suits you."
       recipesCount={recipesCount}

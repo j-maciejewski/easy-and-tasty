@@ -16,11 +16,6 @@ import { StarBurst } from "./StarBurst";
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
-interface RateRecipeProps {
-  recipeId: number;
-  className?: string;
-}
-
 const StarIcon = ({ filled }: { filled: boolean }) => (
   <Star
     className={cn(
@@ -42,7 +37,7 @@ const StarRow = () => (
   </div>
 );
 
-export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
+export const RateRecipe = ({ recipeId }: { recipeId: number }) => {
   const api = useTRPC();
   const { status } = useSession();
   const isAuthenticated = status === "authenticated";
@@ -144,10 +139,7 @@ export const RateRecipe = ({ recipeId, className }: RateRecipeProps) => {
     }
   };
 
-  const wrapperClassName = cn(
-    "bg-muted mt-10 flex flex-col gap-2 rounded-2xl p-5",
-    className,
-  );
+  const wrapperClassName = "bg-muted mt-10 flex flex-col gap-2 rounded-2xl p-5";
   const heading = (
     <p id={headingId} className="font-display text-lg font-medium">
       Cooked it? Rate it

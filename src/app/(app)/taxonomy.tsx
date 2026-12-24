@@ -154,7 +154,7 @@ export const TaxonomyRecipesPage = async ({
     <RecipeListing
       breadcrumbs={[
         { label, href: `/${taxonomy}` },
-        { label: item.name, href: `/${taxonomy}/${item.slug}`, active: true },
+        { label: item.name, href: `/${taxonomy}/${item.slug}` },
       ]}
       title={item.name}
       description={item.description}

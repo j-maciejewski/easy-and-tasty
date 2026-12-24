@@ -16,7 +16,6 @@ export type DetectedTimer = {
   text: string;
   /** The timer counts down the lower bound of a range: check, then add more */
   seconds: number;
-  maxSeconds: number | null;
 };
 
 const NUMBER_WORDS: Record<string, number> = {
@@ -64,7 +63,7 @@ type Duration = {
   start: number;
   end: number;
   seconds: number;
-  maxSeconds: number | null;
+  isRange: boolean;
   unitSeconds: number;
 };
 
@@ -89,7 +88,7 @@ function findDurations(text: string): Duration[] {
       start: match.index,
       end: match.index + whole.length,
       seconds: Math.round(min * unitSeconds),
-      maxSeconds: max === null ? null : Math.round(max * unitSeconds),
+      isRange: max !== null,
       unitSeconds,
     });
   }
@@ -112,8 +111,8 @@ export function parseTimers(text: string): DetectedTimer[] {
     // "1 hour 30 minutes": a smaller unit right after a plain duration
     if (
       previous &&
-      previous.maxSeconds === null &&
-      duration.maxSeconds === null &&
+      !previous.isRange &&
+      !duration.isRange &&
       duration.unitSeconds < previous.unitSeconds &&
       /^\s*(?:,|and)?\s*$/i.test(text.slice(previous.end, duration.start))
     ) {
@@ -128,12 +127,11 @@ export function parseTimers(text: string): DetectedTimer[] {
 
   return merged
     .filter(({ seconds }) => seconds > 0 && seconds <= MAX_SECONDS)
-    .map(({ start, end, seconds, maxSeconds }) => ({
+    .map(({ start, end, seconds }) => ({
       start,
       end,
       text: text.slice(start, end),
       seconds,
-      maxSeconds,
     }));
 }
 

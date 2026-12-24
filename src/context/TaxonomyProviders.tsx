@@ -1,11 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { type Context, createContext, type ReactNode, use } from "react";
+import {
+  type Context,
+  createContext,
+  type ReactNode,
+  use,
+  useState,
+} from "react";
 
 import { useTRPC } from "@/trpc/react";
-
-import { useListById, useSyncedList } from "./useSyncedList";
+import { useBroadcastChannel } from "@/utils/dashboard";
 
 type ListContextValue<T> = {
   initial: Promise<T[]>;
@@ -32,7 +37,15 @@ function ListProvider<T extends { id: number }>({
   initial: Promise<T[]>;
   children: ReactNode;
 }) {
-  const { refreshed, refresh } = useSyncedList(channelName, refetch);
+  const [refreshed, setRefreshed] = useState<T[] | null>(null);
+  const broadcast = useBroadcastChannel<T>(channelName, setRefreshed);
+
+  const refresh = async () => {
+    const { data } = await refetch();
+    if (!data) return;
+    setRefreshed(data);
+    broadcast(data);
+  };
 
   return (
     <ListContext value={{ initial, refreshed, isFetching, refresh }}>
@@ -45,7 +58,8 @@ function useList<T extends { id: number }>(
   context: Context<ListContextValue<T> | null>,
 ) {
   const { initial, refreshed, isFetching } = use(context)!;
-  return { items: useListById(initial, refreshed), isFetching };
+  const list = refreshed ?? use(initial);
+  return { items: new Map(list.map((item) => [item.id, item])), isFetching };
 }
 
 export const CategoriesProvider = ({

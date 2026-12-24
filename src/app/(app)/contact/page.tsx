@@ -34,9 +34,7 @@ const reasons = [
 export default function ContactPage() {
   return (
     <div className="w-full">
-      <Breadcrumbs
-        paths={[{ label: "Contact", href: "/contact", active: true }]}
-      />
+      <Breadcrumbs paths={[{ label: "Contact", href: "/contact" }]} />
       <PageHeading
         title="Contact"
         description="We read every message and usually reply within a few working days."

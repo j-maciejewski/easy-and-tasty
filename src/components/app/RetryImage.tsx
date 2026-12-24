@@ -10,12 +10,7 @@ const RETRY_DELAYS = [3000, 8000, 15000];
 // The first request for an UploadThing file their CDN hasn't cached yet can
 // exceed the image optimizer's 7s upstream timeout. By the time we retry, the
 // CDN has usually cached it, so re-request instead of leaving a broken image.
-export const RetryImage = ({
-  onError,
-  onLoad,
-  className,
-  ...props
-}: ImageProps) => {
+export const RetryImage = ({ onLoad, className, ...props }: ImageProps) => {
   const retryTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [fade, setFade] = useState<"pending" | "run">();
@@ -58,8 +53,6 @@ export const RetryImage = ({
             image.setAttribute("src", image.getAttribute("src") ?? "");
           }, RETRY_DELAYS[attempt]);
         }
-
-        onError?.(event);
       }}
     />
   );

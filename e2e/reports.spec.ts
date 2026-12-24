@@ -55,6 +55,12 @@ test.describe("recipe reports", { tag: "@advanced" }, () => {
     await dialog.getByRole("button", { name: "Send report" }).click();
     await expect(dialog.getByRole("alert")).toHaveText("Tell us what's wrong.");
 
+    // The error belongs to that attempt, not to the next one
+    await reader.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await openForm(reader);
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+
     await box.fill(message);
     await dialog.getByRole("combobox", { name: /^Kind of mistake/ }).click();
     await reader.getByRole("option", { name: "Wrong amount" }).click();

@@ -15,7 +15,7 @@ export default function BookmarksPage() {
   return (
     <>
       <Breadcrumbs
-        paths={[{ label: "Saved recipes", href: "/bookmarks", active: true }]}
+        paths={[{ label: "Saved recipes", href: "/bookmarks" }]}
         structuredData={false}
       />
       <TRPCReactProvider>

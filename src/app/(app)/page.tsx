@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { cardGridClassName } from "@/components/app";
 import { Path } from "@/config/paths";
 import type { HomeSection } from "@/constants";
 import { getHomeSections, getSeoMetadata } from "@/lib/data";
@@ -52,7 +53,7 @@ export default async function () {
       default:
         return renderFeedSection(section, index, feeds, {
           banner: "first:-mt-4",
-          grid: "grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3",
+          grid: cardGridClassName,
         });
     }
   }

@@ -1,25 +1,17 @@
-import clsx from "clsx";
 import { ReactNode } from "react";
 
 interface PageHeadingProps {
   title: string;
   description?: string | null;
   children?: ReactNode;
-  className?: string;
 }
 
 export const PageHeading = ({
   title,
   description,
   children,
-  className,
 }: PageHeadingProps) => (
-  <div
-    className={clsx(
-      "mb-8 flex flex-wrap items-end justify-between gap-4 border-b pb-6",
-      className,
-    )}
-  >
+  <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b pb-6">
     <div className="max-w-2xl">
       <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
         {title}

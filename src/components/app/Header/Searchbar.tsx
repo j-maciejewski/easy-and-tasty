@@ -24,7 +24,7 @@ const SearchSuggestions = dynamic(loadSuggestions, {
   ),
 });
 
-// The panel stays open while focus is inside it
+// The panel stays open while focus is inside it, so a followed link has to let go too
 const releaseFocus = () => {
   if (document.activeElement instanceof HTMLElement)
     document.activeElement.blur();
@@ -66,7 +66,11 @@ export const Searchbar = () => {
             <div className="bg-popover mt-2 max-h-[28rem] overflow-auto rounded-2xl border p-1.5 shadow-lg">
               {/* Imported here, not in the lazy chunk: it keeps next/image in the layout's shared chunk,
                   otherwise every page bundles (and link prefetching downloads) its own copy */}
-              <SearchSuggestions query={query} ResultItem={SearchResultItem} />
+              <SearchSuggestions
+                query={query}
+                ResultItem={SearchResultItem}
+                onNavigate={releaseFocus}
+              />
             </div>
           </div>
         )}

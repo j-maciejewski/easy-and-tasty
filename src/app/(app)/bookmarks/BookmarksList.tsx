@@ -5,13 +5,15 @@ import { Bookmark, FolderPlus, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
+  cardGridClassName,
   EmptyState,
   LazyCollectionPicker,
+  loadCollectionPicker,
   PageHeading,
-  preloadCollectionPicker,
   RecipeCard,
   RecipeGridSkeleton,
 } from "@/components/app";
+import { preloadOnIntent } from "@/components/app/preloadOnIntent";
 import { Button, Skeleton } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";
@@ -22,9 +24,6 @@ import { CollectionsBar } from "./CollectionsBar";
 
 type CollectionItem =
   RouterOutputs["authenticated"]["collection"]["list"][number];
-
-const recipeGridClassName =
-  "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 
 export function BookmarksList() {
   const api = useTRPC();
@@ -60,7 +59,7 @@ export function BookmarksList() {
 
   const renderContent = () => {
     if (status === "loading" || isLoading) {
-      return <RecipeGridSkeleton className={recipeGridClassName} />;
+      return <RecipeGridSkeleton className={cardGridClassName} />;
     }
 
     if (!session) {
@@ -126,7 +125,7 @@ export function BookmarksList() {
           <Skeleton className="mb-8 h-10 w-60 rounded-full" />
         )}
         {recipes.length ? (
-          <div className={recipeGridClassName}>
+          <div className={cardGridClassName}>
             {recipes.map((recipe) => (
               <div key={recipe.id} className="relative">
                 <RecipeCard recipe={recipe} />
@@ -136,9 +135,7 @@ export function BookmarksList() {
                   className="bg-background/85 hover:bg-background dark:hover:bg-background absolute top-3 right-3 rounded-full shadow-sm backdrop-blur-sm"
                   aria-label={`Collections for ${recipe.title}`}
                   aria-haspopup="dialog"
-                  onPointerEnter={preloadCollectionPicker}
-                  onFocus={preloadCollectionPicker}
-                  onTouchStart={preloadCollectionPicker}
+                  {...preloadOnIntent(loadCollectionPicker)}
                   onClick={(event) => {
                     pickerOpenerRef.current = event.currentTarget;
                     setPickerRecipeId(recipe.id);

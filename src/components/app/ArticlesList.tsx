@@ -3,12 +3,10 @@ import Link from "next/link";
 
 import { getImageTransitionName } from "@/lib/utils";
 
+import { cardGridClassName, PRIORITY_CARDS } from "./cardGrid";
 import { RetryImage } from "./RetryImage";
 import { SectionHeading } from "./SectionHeading";
 import { SharedImage } from "./SharedImage";
-
-/** Roughly the first row on desktop, where the images are the LCP candidates */
-const PRIORITY_CARDS = 3;
 
 interface Article {
   id: number;
@@ -18,20 +16,20 @@ interface Article {
   createdAt: Date;
 }
 
-const PublishedDate = ({
+export const PublishedDate = ({
   date,
   className,
 }: {
   date: Date;
-  className: string;
+  className?: string;
 }) => (
-  <time dateTime={new Date(date).toISOString()} className={className}>
+  <time dateTime={date.toISOString()} className={className}>
     {new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
       timeZone: "UTC",
-    }).format(new Date(date))}
+    }).format(date)}
   </time>
 );
 
@@ -127,7 +125,7 @@ export const ArticlesList = ({
         <>
           <SectionHeading heading={heading} subheading={subheading} />
           {variant === "cards" ? (
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={cardGridClassName}>
               {articles.map((article, index) => (
                 <ArticleCard
                   key={article.id}

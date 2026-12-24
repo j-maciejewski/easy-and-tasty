@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
 
+import type { LazyDialogProps } from "../useLazyDialog";
 import { CollectionForm } from "./CollectionForm";
 
 type Collection = RouterOutputs["authenticated"]["collection"]["list"][number];
@@ -60,12 +61,8 @@ const CollectionCheckbox = ({
   );
 };
 
-interface CollectionPickerProps {
+interface CollectionPickerProps extends LazyDialogProps {
   recipeId: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Radix only restores focus to its own trigger, so the caller does it */
-  returnFocus: () => void;
 }
 
 export default function CollectionPicker({

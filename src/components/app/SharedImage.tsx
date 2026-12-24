@@ -97,7 +97,6 @@ export const SharedHeroImage = ({
   name,
   containerClassName,
   className,
-  onLoad,
   ...props
 }: ImageProps & { name: string; containerClassName?: string }) => {
   const placeholderSrc = useSyncExternalStore(
@@ -122,10 +121,7 @@ export const SharedHeroImage = ({
         <RetryImage
           {...props}
           className={cn("relative", className)}
-          onLoad={(event) => {
-            setLoaded(true);
-            onLoad?.(event);
-          }}
+          onLoad={() => setLoaded(true)}
         />
       </div>
     </ViewTransition>

@@ -7,12 +7,10 @@ import {
   PageHeading,
   RecipeCard,
   RetryImage,
-  SectionHeading,
-} from "@/components/app";
-import {
   recipeListGridClassName,
   recipeListGridSizes,
-} from "@/components/app/RecipeGridSkeleton";
+  SectionHeading,
+} from "@/components/app";
 import { Path } from "@/config/paths";
 import { COURSE_LABELS, groupByCourse } from "@/constants";
 import { getMenu } from "@/lib/data";
@@ -60,7 +58,6 @@ export default async function ({ params }: MenuPageProps) {
           {
             label: menu.title,
             href: `${Path.MENUS}/${menu.slug}`,
-            active: true,
           },
         ]}
       />

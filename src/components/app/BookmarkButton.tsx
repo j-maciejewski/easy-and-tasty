@@ -21,13 +21,7 @@ import { useTRPC } from "@/trpc/react";
 import { CollectionButton } from "./Collections/CollectionButton";
 import { StarBurst } from "./StarBurst";
 
-export const BookmarkButton = ({
-  recipeId,
-  className,
-}: {
-  recipeId: number;
-  className?: string;
-}) => {
+export const BookmarkButton = ({ recipeId }: { recipeId: number }) => {
   const api = useTRPC();
   const { data: session, status } = useSession();
   const queryClient = useQueryClient();
@@ -160,7 +154,7 @@ export const BookmarkButton = ({
             <DialogTrigger asChild>
               <Button
                 variant="ghost"
-                className={cn("size-6 disabled:opacity-100", className)}
+                className="size-10 disabled:opacity-100"
                 // Until the session is known, a signed-in reader would get the login dialog
                 disabled={status === "loading"}
                 aria-label="Sign in to bookmark recipe"
@@ -187,7 +181,7 @@ export const BookmarkButton = ({
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
-            className={cn("relative size-6", className)}
+            className="relative size-10"
             onClick={handleBookmarkToggle}
             aria-pressed={isBookmarked}
             aria-label={label}
@@ -200,7 +194,7 @@ export const BookmarkButton = ({
       </Tooltip>
       {/* The server only accepts saved recipes, so wait for the save */}
       {isBookmarked && !bookmarkRecipe.isPending && (
-        <CollectionButton recipeId={recipeId} className={className} />
+        <CollectionButton recipeId={recipeId} />
       )}
     </>
   );
