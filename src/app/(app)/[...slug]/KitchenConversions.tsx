@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import {
   convertMeasure,
@@ -7,7 +7,7 @@ import {
   formatFraction,
 } from "@/utils";
 
-import { LazyUnitConverter } from "./LazyUnitConverter";
+import { LazyTinConverter, LazyUnitConverter } from "./LazyConverters";
 
 const INGREDIENT_MEASURES = [
   ["1 cup", 1, "cup"],
@@ -145,5 +145,25 @@ export const KitchenConversions = () => (
         ])}
       />
     </div>
+    <section
+      id="tins"
+      aria-labelledby="tins-heading"
+      className="scroll-mt-24 space-y-6 print:hidden"
+    >
+      <h2
+        id="tins-heading"
+        className="font-display text-3xl font-medium tracking-tight"
+      >
+        Baking tin converter
+      </h2>
+      {/* Reads the recipe's tin from the URL, so it only renders in the browser */}
+      <Suspense
+        fallback={
+          <div className="bg-muted h-174 max-w-[68ch] rounded-3xl sm:h-108" />
+        }
+      >
+        <LazyTinConverter />
+      </Suspense>
+    </section>
   </>
 );
