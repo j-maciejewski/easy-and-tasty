@@ -571,12 +571,61 @@ export const articles = createTable(
   ],
 );
 
+export const menus = createTable("menu", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 256 }).notNull().unique(),
+  slug: varchar("slug", { length: 256 }).notNull().unique(),
+  description: varchar("description", { length: 1024 }).notNull(),
+  image: varchar("image", { length: 1024 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }),
+  publishedAt: timestamp("publishedAt", { withTimezone: true }),
+});
+
+export const courseEnum = pgEnum("course", [
+  "starter",
+  "main",
+  "side",
+  "dessert",
+  "drink",
+]);
+
+export const menu_recipes = createTable(
+  "menu_recipe",
+  {
+    menuId: integer("menu_id").notNull(),
+    recipeId: integer("recipe_id").notNull(),
+    course: courseEnum("course").notNull(),
+    position: smallint("position").notNull(),
+  },
+  (item) => [
+    primaryKey({
+      name: "menu_recipe_pk",
+      columns: [item.menuId, item.recipeId],
+    }),
+    foreignKey({
+      name: "menu_recipe_menu_id_fk",
+      columns: [item.menuId],
+      foreignColumns: [menus.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "menu_recipe_recipe_id_fk",
+      columns: [item.recipeId],
+      foreignColumns: [recipes.id],
+    }).onDelete("cascade"),
+    index("menu_recipe_recipe_idx").on(item.recipeId),
+  ],
+);
+
 export const staticPageTypeEnum = pgEnum("staticPageType", [
   "home",
   "categories",
   "cuisines",
   "recipes",
   "articles",
+  "menus",
 ]);
 
 export const seo = createTable("seo", {
