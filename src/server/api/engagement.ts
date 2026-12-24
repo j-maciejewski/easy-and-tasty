@@ -34,6 +34,12 @@ export const engagementLimits = {
     limit: 30,
     windowMs: WINDOW_MS,
   }),
+  // Sent without an account, so counted per visitor hash
+  reports: createRateLimiter({
+    name: "reportByVisitor",
+    limit: 10,
+    windowMs: 60 * 60 * 1000,
+  }),
   // Bookmarks, collections and comment likes
   toggles: createRateLimiter({
     name: "toggleByUser",
@@ -42,8 +48,8 @@ export const engagementLimits = {
   }),
 };
 
-export const limitEngagement = async (limiter: RateLimiter, userId: string) => {
-  const result = await consumeAll([[limiter, userId]]);
+export const limitEngagement = async (limiter: RateLimiter, key: string) => {
+  const result = await consumeAll([[limiter, key]]);
   if (!result.allowed) {
     throw new TRPCError({
       code: "TOO_MANY_REQUESTS",

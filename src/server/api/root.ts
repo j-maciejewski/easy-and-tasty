@@ -26,6 +26,7 @@ import {
   authorizedNewsletterRouter,
   authorizedNewsletterSendRouter,
   authorizedRecipeRouter,
+  authorizedReportRouter,
   authorizedSeoRouter,
   authorizedUserRouter,
 } from "./routers/authorized";
@@ -39,6 +40,7 @@ import {
   publicMenuRouter,
   publicNavigationRouter,
   publicRecipeRouter,
+  publicReportRouter,
   publicSeoRouter,
 } from "./routers/public";
 
@@ -54,6 +56,7 @@ const routes = {
     menu: publicMenuRouter,
     seo: publicSeoRouter,
     event: publicEventRouter,
+    report: publicReportRouter,
   },
   authenticated: {
     collection: authenticatedCollectionRouter,
@@ -70,6 +73,7 @@ const authorized = {
   cuisine: authorizedCuisineRouter,
   email: authorizedEmailRouter,
   recipe: authorizedRecipeRouter,
+  report: authorizedReportRouter,
   user: authorizedUserRouter,
   navigation: authorizedNavigationRouter,
   home: authorizedHomeRouter,

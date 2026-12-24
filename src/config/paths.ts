@@ -34,6 +34,7 @@ export enum Path {
   DASHBOARD_HOME_SECTIONS = "/dashboard/home-sections",
   DASHBOARD_SEO = "/dashboard/seo",
   DASHBOARD_COMMENTS = "/dashboard/comments",
+  DASHBOARD_REPORTS = "/dashboard/reports",
   DASHBOARD_MEDIA = "/dashboard/media",
   DASHBOARD_BROKEN_CONTENT = "/dashboard/broken-content",
   DASHBOARD_TRACKING = "/dashboard/tracking",

@@ -33,6 +33,9 @@ import {
 const ACTION_LABELS: Record<string, string> = {
   "comment.deleteCommentsByUser": "Deleted all comments by user",
   "comment.deleteComments": "Deleted comments",
+  "report.resolveReport": "Resolved report",
+  "report.reopenReport": "Reopened report",
+  "report.deleteReport": "Deleted report",
   "user.setUserRole": "Changed role",
   "user.deleteUser": "Deleted user",
   "user.sendEmail": "Sent email to user",
@@ -56,6 +59,7 @@ const ENTITY_TYPES = {
   category: "Category",
   cuisine: "Cuisine",
   comment: "Comment",
+  report: "Report",
   user: "User",
   media: "Media",
   navigation: "Navigation",

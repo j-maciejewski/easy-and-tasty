@@ -19,5 +19,6 @@ export {
   EmailsTable,
   MenusTable,
   RecipesTable,
+  ReportsTable,
   UsersTable,
 } from "./tables";

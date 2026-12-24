@@ -7,4 +7,5 @@ export { publicHomeRouter } from "./home";
 export { publicMenuRouter } from "./menu";
 export { publicNavigationRouter } from "./navigation";
 export { publicRecipeRouter } from "./recipe";
+export { publicReportRouter } from "./report";
 export { publicSeoRouter } from "./seo";

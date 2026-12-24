@@ -9,6 +9,7 @@ import {
   parseEmailStatus,
   parseEmailType,
   parseId,
+  parseReportStatus,
   parseStatus,
   parseUserView,
   type UserView,
@@ -91,6 +92,15 @@ export const useEmailFilters = () => {
     setEmailStatus,
     clearEmailStatus,
   };
+};
+
+export const useReportStatusFilter = () => {
+  const [status, setStatus, clearStatus] = useSearchParamFilter(
+    "status",
+    parseReportStatus,
+    undefined,
+  );
+  return { status, setStatus, clearStatus };
 };
 
 const parseMediaFilter = (value: string | null): MediaFilter =>

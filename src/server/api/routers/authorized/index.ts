@@ -15,5 +15,6 @@ export {
   authorizedNewsletterSendRouter,
 } from "./newsletter";
 export { authorizedRecipeRouter } from "./recipe";
+export { authorizedReportRouter } from "./report";
 export { authorizedSeoRouter } from "./seo";
 export { authorizedUserRouter } from "./user";

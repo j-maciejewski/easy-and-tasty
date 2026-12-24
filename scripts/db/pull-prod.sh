@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Copies published content (recipes, categories, cuisines, articles, menus,
 # SEO and site config) from production into the local Docker database. Users, auth
-# tables, comments, ratings, bookmarks, collections and tracking events are never
-# copied. The local tables are truncated with CASCADE first, which also deletes
-# local comments, ratings and bookmarks (they reference the replaced recipes) and
-# so empties local collections.
+# tables, comments, ratings, bookmarks, collections, reports and tracking events
+# are never copied. The local tables are truncated with CASCADE first, which also
+# deletes local comments, ratings, bookmarks and reports (they reference the
+# replaced recipes) and so empties local collections.
 # Reads production only; pg_dump and psql run inside the db container, so the
 # dump matches its Postgres 16 and no host client tools are needed.
 set -euo pipefail

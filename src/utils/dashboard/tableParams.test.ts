@@ -5,6 +5,7 @@ import {
   getCommentsTableInput,
   getEmailsTableInput,
   getRecipesTableInput,
+  getReportsTableInput,
   getUsersTableInput,
   MAX_ITEMS_PER_PAGE,
   parseCommentType,
@@ -42,6 +43,16 @@ describe("parseStatus", () => {
     expect(parseStatus("archived")).toBeUndefined();
     expect(parseStatus("Published")).toBeUndefined();
     expect(parseStatus(null)).toBeUndefined();
+  });
+});
+
+describe("getReportsTableInput", () => {
+  it("filters by report status and ignores publish statuses", () => {
+    const status = (query: string) =>
+      getReportsTableInput(parseTableState(params(query))).status;
+    expect(status("status=open")).toBe("open");
+    expect(status("status=resolved")).toBe("resolved");
+    expect(status("status=draft")).toBeUndefined();
   });
 });
 

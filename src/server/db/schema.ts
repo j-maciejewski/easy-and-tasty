@@ -323,6 +323,37 @@ export const collection_bookmarks = createTable(
   ],
 );
 
+export const reportReasonEnum = pgEnum("report_reason", [
+  "amount",
+  "step",
+  "typo",
+  "other",
+]);
+
+// Mistakes readers report on recipes. Nothing here says who sent one.
+export const recipe_reports = createTable(
+  "recipe_report",
+  {
+    id: serial("id").primaryKey(),
+    recipeId: integer("recipe_id").notNull(),
+    reason: reportReasonEnum("reason"),
+    message: varchar("message", { length: 500 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    // Open until set
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (report) => [
+    foreignKey({
+      name: "recipe_report_recipe_id_fk",
+      columns: [report.recipeId],
+      foreignColumns: [recipes.id],
+    }).onDelete("cascade"),
+    index("recipe_report_recipe_idx").on(report.recipeId),
+  ],
+);
+
 export const eventTypeEnum = pgEnum("event_type", [
   "view",
   "engaged",

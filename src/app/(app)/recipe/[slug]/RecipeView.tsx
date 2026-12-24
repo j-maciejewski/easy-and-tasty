@@ -17,6 +17,7 @@ import {
   RecipeFeedback,
   RecipeInformation,
   RecipesList,
+  ReportMistake,
   ServingsProvider,
   ServingsStepper,
   ShareDialog,
@@ -233,6 +234,7 @@ export const RecipeView = ({
               ))}
             </ul>
           )}
+          {!preview && <ReportMistake recipeId={recipe.id} />}
           {!preview && <RecipeFeedback recipeId={recipe.id} />}
           <p className="text-muted-foreground mt-8 hidden border-t pt-3 text-sm print:block">
             Find this recipe online at{" "}
