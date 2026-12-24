@@ -1,14 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { useSearchTracking } from "@/hooks";
-import { TRPCReactProvider, useTRPC } from "@/trpc/react";
-import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
+import { useRecipeSuggestions } from "@/hooks";
+import { TRPCReactProvider } from "@/trpc/react";
+import { getSearchPath } from "@/utils";
 
+import { HiddenRecipesLine } from "../AvoidedIngredients/HiddenRecipesLine";
 import type { SearchResultItem } from "./SearchResultItem";
 
 interface SearchSuggestionsProps {
@@ -23,7 +23,6 @@ const releaseFocus = () => {
 };
 
 const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
-  const api = useTRPC();
   const [debouncedValue, setDebouncedValue] = useState("");
 
   useEffect(() => {
@@ -32,13 +31,7 @@ const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
   }, [query]);
 
   const q = debouncedValue.trim();
-  const { data, error, isLoading } = useQuery(
-    api.public.recipe.getRecipesByQuery.queryOptions(q, {
-      enabled: q.length >= MIN_SEARCH_LENGTH,
-    }),
-  );
-
-  useSearchTracking(q, data?.length);
+  const { data, error, isLoading } = useRecipeSuggestions(q);
 
   if (isLoading || query !== debouncedValue) {
     return (
@@ -51,6 +44,7 @@ const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
       <div role="status" className="text-muted-foreground px-4 py-3 text-sm">
         No recipes match that. Check the spelling or try one ingredient, like
         "chicken".
+        <HiddenRecipesLine />
       </div>
     );
   }
@@ -65,6 +59,7 @@ const Suggestions = ({ query, ResultItem }: SearchSuggestionsProps) => {
 
   return (
     <>
+      <HiddenRecipesLine className="px-3" />
       {data?.map((recipe) => (
         <ResultItem
           key={recipe.id}

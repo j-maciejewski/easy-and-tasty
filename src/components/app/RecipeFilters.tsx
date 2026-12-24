@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui";
 import { DIET_LABELS, DIETS } from "@/constants/diets";
+import { useAvoidedIngredients } from "@/context/avoided";
 import {
   DIFFICULTIES,
   type RecipeFilters as Filters,
@@ -23,7 +24,15 @@ import {
   parseRecipeFilters,
 } from "@/utils/recipeFilters";
 
+import { AvoidButton } from "./AvoidedIngredients/AvoidButton";
+
 const ANY = "any";
+
+const chip =
+  "h-10 cursor-pointer rounded-full border px-3.5 text-sm font-medium transition-colors";
+const activeChip = "border-basil bg-basil text-white";
+const inactiveChip =
+  "border-basil/30 text-basil dark:border-leaf/40 dark:text-leaf hover:bg-muted";
 
 const timeLabel = (minutes: number) =>
   minutes > 60 ? `Up to ${minutes / 60} hours` : `Up to ${minutes} min`;
@@ -43,6 +52,7 @@ const FilterBar = ({
   isPending,
 }: FilterBarProps) => {
   const { diets = [], maxTime, difficulty } = filters;
+  const avoidsSome = Object.keys(useAvoidedIngredients()).length > 0;
 
   const selects = [
     {
@@ -94,12 +104,7 @@ const FilterBar = ({
                   : [...diets, diet],
               })
             }
-            className={clsx(
-              "h-10 cursor-pointer rounded-full border px-3.5 text-sm font-medium transition-colors",
-              isActive
-                ? "border-basil bg-basil text-white"
-                : "border-basil/30 text-basil dark:border-leaf/40 dark:text-leaf hover:bg-muted",
-            )}
+            className={clsx(chip, isActive ? activeChip : inactiveChip)}
           >
             {DIET_LABELS[diet]}
           </button>
@@ -128,6 +133,15 @@ const FilterBar = ({
           </SelectContent>
         </Select>
       ))}
+      <AvoidButton
+        className={clsx(
+          chip,
+          "no-underline",
+          avoidsSome ? activeChip : inactiveChip,
+        )}
+      >
+        Hide what I can't eat
+      </AvoidButton>
       {hasRecipeFilters(filters) && (
         <Button variant="ghost" className="h-10" onClick={() => onChange({})}>
           Clear filters

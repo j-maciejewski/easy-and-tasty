@@ -1,5 +1,8 @@
 export { AlsoViewedRecipes } from "./AlsoViewedRecipes";
 export { ArticlesList } from "./ArticlesList";
+export { AvoidNotice } from "./AvoidedIngredients/AvoidNotice";
+export { HiddenRecipesLine } from "./AvoidedIngredients/HiddenRecipesLine";
+export { NoVisibleRecipes } from "./AvoidedIngredients/NoVisibleRecipes";
 export { BackToTop } from "./BackToTop";
 export { Banner } from "./Banner";
 export { BookmarkButton } from "./BookmarkButton";

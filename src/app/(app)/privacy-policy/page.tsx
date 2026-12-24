@@ -28,7 +28,7 @@ ${APP_NAME} is a recipe site run by a small team of home cooks. This policy expl
 
 ## Cookies and local storage
 
-We use a session cookie to keep you signed in. Your browser's local storage remembers your colour theme, units and recent searches, and the offline cache stores recipes you've opened so they work without a connection. None of this is used for advertising or shared with third parties, and you can clear it at any time from your browser settings.
+We use a session cookie to keep you signed in. Your browser's local storage remembers your colour theme, units, recent searches and the ingredients you choose to hide, and the offline cache stores recipes you've opened so they work without a connection. None of this is used for advertising or shared with third parties, and you can clear it at any time from your browser settings. The ingredients you hide are sent to our server only to leave those recipes out of a list, and we don't store them.
 
 ## How we use your data
 

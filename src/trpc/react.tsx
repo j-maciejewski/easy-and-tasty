@@ -44,9 +44,19 @@ const rawTrpcClient = createTRPCClient({
         transformer: SuperJSON,
         url: getBaseUrl() + "/api/trpc-send",
       }),
-      false: httpBatchStreamLink({
-        transformer: SuperJSON,
-        url: getBaseUrl() + "/api/trpc",
+      false: splitLink({
+        // Request logs keep URLs, and what a reader can't eat doesn't belong there
+        condition: (op) =>
+          !!(op.input as { avoid?: string[] } | undefined)?.avoid,
+        true: httpBatchStreamLink({
+          transformer: SuperJSON,
+          url: getBaseUrl() + "/api/trpc",
+          methodOverride: "POST",
+        }),
+        false: httpBatchStreamLink({
+          transformer: SuperJSON,
+          url: getBaseUrl() + "/api/trpc",
+        }),
       }),
     }),
   ],

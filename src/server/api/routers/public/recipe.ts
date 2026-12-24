@@ -9,6 +9,7 @@ import {
   inArray,
   isNotNull,
   lte,
+  notExists,
   type SQL,
   sql,
 } from "drizzle-orm";
@@ -22,6 +23,7 @@ import {
 } from "@/constants/ingredients";
 import { RECIPE_SORTS } from "@/constants/recipeSorts";
 import { verifyPreviewToken } from "@/lib/preview";
+import { avoidInput } from "@/server/api/avoidInput";
 import {
   cursorPage,
   cursorSchema,
@@ -68,6 +70,7 @@ const infiniteRecipesInput = z.object({
   limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
   cursor: cursorSchema,
   sortBy: z.enum(RECIPE_SORTS).default("createdAt"),
+  avoid: avoidInput,
 });
 
 const recipeFiltersInput = z.object({
@@ -82,6 +85,22 @@ const matchesFilters = ({ diets, maxTime, difficulty }: RecipeFilters) =>
     maxTime ? lte(recipes.time, maxTime) : undefined,
     difficulty ? eq(recipes.difficulty, difficulty) : undefined,
   );
+
+/** Recipes without any of these ingredients, not even as a staple or inside another one */
+const containsNone = (db: typeof database, avoid: string[] = []) =>
+  avoid.length
+    ? notExists(
+        db
+          .select({ one: sql`1` })
+          .from(recipe_ingredients)
+          .where(
+            and(
+              eq(recipe_ingredients.recipeId, recipes.id),
+              inArray(recipe_ingredients.ingredient, avoid),
+            ),
+          ),
+      )
+    : undefined;
 
 // One recipe's rating summary, joined LATERAL so it is computed only for the
 // rows that make it past the filters and limit.
@@ -144,7 +163,14 @@ const getInfiniteRecipes = async (
     })
     .from(recipes)
     .leftJoin(scores, eq(scores.recipeId, recipes.id))
-    .where(and(isNotNull(recipes.publishedAt), filter, page.where))
+    .where(
+      and(
+        isNotNull(recipes.publishedAt),
+        filter,
+        containsNone(db, input.avoid),
+        page.where,
+      ),
+    )
     .orderBy(...page.orderBy)
     .limit(input.limit);
 
@@ -214,6 +240,17 @@ const hasMainIngredient = (db: typeof database, slug: string) =>
         ),
       ),
   );
+
+const inList = (
+  db: typeof database,
+  {
+    type,
+    slug,
+  }: { type: keyof typeof taxonomies | "ingredient"; slug: string },
+) =>
+  type === "ingredient"
+    ? hasMainIngredient(db, slug)
+    : inPublishedTaxonomy(db, taxonomies[type], slug);
 
 const taxonomyListInput = z.object({
   slug: z.string(),
@@ -321,6 +358,7 @@ const searchRecipesInput = recipeFiltersInput.extend({
   query: z.string().max(MAX_SEARCH_LENGTH * 2),
   limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
   cursor: searchCursorSchema.nullish(),
+  avoid: avoidInput,
 });
 
 // The parsed queries are built once in a one-row subquery and referenced by
@@ -356,6 +394,7 @@ const searchRecipes = async (
     isNotNull(recipes.publishedAt),
     match.where,
     matchesFilters(input),
+    containsNone(db, input.avoid),
   );
 
   const ratings = getRatingsLateral(db);
@@ -588,10 +627,15 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getRecipesByQuery: publicProcedure
-    .input(z.string().min(MIN_SEARCH_LENGTH).max(MAX_SEARCH_LENGTH))
+    .input(
+      z.object({
+        query: z.string().min(MIN_SEARCH_LENGTH).max(MAX_SEARCH_LENGTH),
+        avoid: avoidInput,
+      }),
+    )
     .query(async ({ ctx, input }) => {
       const { recipes } = await searchRecipes(ctx.db, {
-        query: input,
+        ...input,
         limit: SEARCH_SUGGESTIONS_LIMIT,
       });
 
@@ -609,11 +653,28 @@ export const publicRecipeRouter = createTRPCRouter({
     ),
 
   getTotalRecipesCount: publicProcedure
-    .input(recipeFiltersInput.default({}))
+    .input(
+      recipeFiltersInput
+        .extend({
+          avoid: avoidInput,
+          list: z
+            .object({
+              type: z.enum(["category", "cuisine", "ingredient"]),
+              slug: z.string(),
+            })
+            .optional(),
+        })
+        .default({}),
+    )
     .query(({ ctx, input }) =>
       ctx.db.$count(
         recipes,
-        and(isNotNull(recipes.publishedAt), matchesFilters(input)),
+        and(
+          isNotNull(recipes.publishedAt),
+          matchesFilters(input),
+          input.list && inList(ctx.db, input.list),
+          containsNone(ctx.db, input.avoid),
+        ),
       ),
     ),
 

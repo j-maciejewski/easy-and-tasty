@@ -15,7 +15,7 @@ import {
 
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { useSearchTracking } from "@/hooks";
+import { useRecipeSuggestions } from "@/hooks";
 import { TRPCReactProvider, useTRPC } from "@/trpc/react";
 import {
   getSearchPath,
@@ -23,6 +23,7 @@ import {
   SEARCH_SUGGESTIONS_LIMIT,
 } from "@/utils";
 
+import { HiddenRecipesLine } from "../AvoidedIngredients/HiddenRecipesLine";
 import { SearchResultItem } from "./SearchResultItem";
 import type { MobileOverlayProps } from "./useMobileOverlay";
 
@@ -126,7 +127,6 @@ const ResultSkeleton = () => (
 );
 
 const SearchPanel = ({ handleClose }: CloseProps) => {
-  const api = useTRPC();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -146,13 +146,7 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
     return () => clearTimeout(handler);
   }, [query]);
 
-  const { data, error, isFetching } = useQuery(
-    api.public.recipe.getRecipesByQuery.queryOptions(trimmedDebounced, {
-      enabled: trimmedDebounced.length >= MIN_SEARCH_LENGTH,
-    }),
-  );
-
-  useSearchTracking(trimmedDebounced, data?.length);
+  const { data, error, isFetching } = useRecipeSuggestions(trimmedDebounced);
 
   const isPending =
     isSearchable &&
@@ -260,6 +254,7 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
             <p className="text-muted-foreground mt-1 text-sm">
               Check the spelling, or try one ingredient, like "chicken".
             </p>
+            <HiddenRecipesLine className="mt-2" />
           </div>
           <BrowseChips handleClose={handleClose} />
         </>
@@ -278,6 +273,7 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
               ? "1 recipe"
               : `${data.length} recipes`}
         </p>
+        <HiddenRecipesLine className="px-4" />
         <ul className="px-2">
           {data.map((recipe) => (
             <li key={recipe.id}>

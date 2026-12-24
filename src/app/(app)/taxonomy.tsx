@@ -6,6 +6,7 @@ import {
   Breadcrumbs,
   EmptyState,
   FilteredRecipesCount,
+  HiddenRecipesLine,
   InfiniteRecipeList,
   PageHeading,
   RecipeFilters,
@@ -57,20 +58,24 @@ export const RecipeListing = ({
       <>
         <h2 className="sr-only">Recipes</h2>
         {list.type === "all" && <RecipeFilters />}
+        <HiddenRecipesLine offer={list.type !== "all"} />
         <Suspense
           fallback={
-            <>
+            <div className="in-data-avoided:invisible">
               <RecipesCount count={recipesCount} />
               <RecipeGrid recipes={list.initialPage.recipes} />
-            </>
+            </div>
           }
         >
           <TRPCReactProvider>
-            {list.type === "all" ? (
-              <FilteredRecipesCount total={recipesCount} />
-            ) : (
-              <RecipesCount count={recipesCount} />
-            )}
+            <FilteredRecipesCount
+              total={recipesCount}
+              list={
+                list.type === "all"
+                  ? undefined
+                  : { type: list.type, slug: list.slug }
+              }
+            />
             <InfiniteRecipeList {...list} />
           </TRPCReactProvider>
         </Suspense>
