@@ -9,12 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
+import { RECIPE_SORT_LABELS, RECIPE_SORTS } from "@/constants/recipeSorts";
+import { parseRecipeSort } from "@/utils/recipeFilters";
 
 export const SortSelect = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const sortBy = searchParams.get("sortBy") || "createdAt";
+  const sortBy = parseRecipeSort(searchParams.get("sortBy"));
 
   const handleChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -33,8 +35,11 @@ export const SortSelect = () => {
         <SelectValue placeholder="Newest" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="createdAt">Newest</SelectItem>
-        <SelectItem value="title">Alphabetical</SelectItem>
+        {RECIPE_SORTS.map((sort) => (
+          <SelectItem key={sort} value={sort}>
+            {RECIPE_SORT_LABELS[sort]}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

@@ -15,6 +15,7 @@ import {
 import { z } from "zod";
 
 import { DIETS, recipeDifficultyEnum, recipeFeedModeEnum } from "@/constants";
+import { RECIPE_SORTS } from "@/constants/recipeSorts";
 import { verifyPreviewToken } from "@/lib/preview";
 import {
   cursorPage,
@@ -24,6 +25,7 @@ import {
   joinedRatings,
   ratingsJoin,
   recipeCardColumns,
+  subqueryRatings,
 } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import type { db as database } from "@/server/db";
@@ -59,7 +61,7 @@ const MAX_SECTION_IDS = 24;
 const infiniteRecipesInput = z.object({
   limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
   cursor: cursorSchema,
-  sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
+  sortBy: z.enum(RECIPE_SORTS).default("createdAt"),
 });
 
 const recipeFiltersInput = z.object({
@@ -90,34 +92,59 @@ const getRatingsLateral = (db: typeof database) =>
     .where(eq(recipe_ratings.recipeId, recipes.id))
     .as("ratings");
 
-// Filters are EXISTS checks and ratings are aggregated per row in a LATERAL
-// subquery (rather than joins + GROUP BY) so Postgres can walk the sort index
-// and stop at the limit instead of aggregating every published recipe first.
+// Five imaginary 3.5-star ratings are mixed into every average, so a single
+// 5-star rating (3.75) can't beat many high ones. Real scores are at least 1,
+// which leaves 0 for recipes without ratings.
+const getRatingScores = (db: typeof database) =>
+  db
+    .select({
+      recipeId: recipe_ratings.recipeId,
+      score:
+        sql<number>`CAST((SUM(${recipe_ratings.score}) + 5 * 3.5) / (COUNT(*) + 5) as float)`.as(
+          "score",
+        ),
+    })
+    .from(recipe_ratings)
+    .groupBy(recipe_ratings.recipeId)
+    .as("rating_scores");
+
+// Filters are EXISTS checks and the shown ratings are subqueries, which
+// Postgres runs only for the rows left after the limit. It drops the scores
+// join from the plan unless the list is sorted by rating.
 const getInfiniteRecipes = async (
   db: typeof database,
   input: z.infer<typeof infiniteRecipesInput>,
   filter?: SQL,
 ) => {
-  const ratings = getRatingsLateral(db);
-  const page = cursorPage(recipes, input.sortBy, input.cursor);
+  const scores = getRatingScores(db);
+  const page = cursorPage(
+    {
+      id: recipes.id,
+      title: recipes.title,
+      createdAt: recipes.createdAt,
+      rating: sql`COALESCE(${scores.score}, 0)`,
+      time: recipes.time,
+    },
+    input.sortBy,
+    input.cursor,
+  );
 
   const results = await db
     .select({
       ...recipeCardColumns,
       createdAt: recipes.createdAt,
-      createdAtCursor: page.createdAtCursor,
-      avgRating: ratings.avgRating,
-      ratingsCount: ratings.ratingsCount,
+      cursorValue: page.cursorValue,
+      ...subqueryRatings,
     })
     .from(recipes)
-    .innerJoinLateral(ratings, sql`true`)
+    .leftJoin(scores, eq(scores.recipeId, recipes.id))
     .where(and(isNotNull(recipes.publishedAt), filter, page.where))
     .orderBy(...page.orderBy)
     .limit(input.limit);
 
   return {
     recipes: results,
-    nextCursor: getNextCursor(input.sortBy, results, input.limit),
+    nextCursor: getNextCursor(results, input.limit),
   };
 };
 

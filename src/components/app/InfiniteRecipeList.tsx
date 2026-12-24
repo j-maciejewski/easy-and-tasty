@@ -5,7 +5,11 @@ import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
-import { hasRecipeFilters, parseRecipeFilters } from "@/utils/recipeFilters";
+import {
+  hasRecipeFilters,
+  parseRecipeFilters,
+  parseRecipeSort,
+} from "@/utils/recipeFilters";
 
 import { LoadMoreError } from "./LoadMoreError";
 import { NoFilteredRecipes } from "./NoFilteredRecipes";
@@ -14,7 +18,6 @@ import { RecipeGridSkeleton } from "./RecipeGridSkeleton";
 import { useLoadMore } from "./useLoadMore";
 
 type RecipesPage = RouterOutputs["public"]["recipe"]["getInfiniteAllRecipes"];
-type RecipeSortBy = "createdAt" | "title";
 
 type InfiniteRecipeListProps = (
   | { type: "all" }
@@ -27,8 +30,7 @@ type InfiniteRecipeListProps = (
 export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
   const api = useTRPC();
   const searchParams = useSearchParams();
-  const sortBy: RecipeSortBy =
-    searchParams.get("sortBy") === "title" ? "title" : "createdAt";
+  const sortBy = parseRecipeSort(searchParams.get("sortBy"));
   const filters =
     props.type === "all"
       ? parseRecipeFilters((name) => searchParams.getAll(name))
@@ -99,6 +101,13 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     return <NoFilteredRecipes />;
   }
 
+  // A recipe whose rating drops while someone scrolls comes back on a later page
+  const uniqueRecipes = new Map(
+    recipes.pages.flatMap((page) =>
+      page.recipes.map((recipe) => [recipe.id, recipe]),
+    ),
+  );
+
   return (
     <div className="relative">
       {isPlaceholderData && (
@@ -120,7 +129,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
         aria-busy={isPlaceholderData}
       >
         <RecipeGrid
-          recipes={recipes.pages.flatMap((page) => page.recipes)}
+          recipes={[...uniqueRecipes.values()]}
           animateFrom={recipes.pages[0]?.recipes.length}
         />
       </div>
