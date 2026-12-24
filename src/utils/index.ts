@@ -1,6 +1,5 @@
 export {
   convertIngredient,
-  convertTemperatures,
   findTemperatures,
   leadingAmountEnd,
   type Units,
@@ -20,6 +19,7 @@ export {
   parseQuantity,
   RANGE_SEPARATOR_PATTERN,
   scaleIngredient,
+  singularize,
 } from "./scaleIngredient";
 export { searchItems } from "./searchItems";
 export {

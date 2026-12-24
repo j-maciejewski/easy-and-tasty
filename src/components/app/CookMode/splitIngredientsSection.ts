@@ -8,6 +8,8 @@ type RecipeSections = {
 };
 
 const HEADING = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+/** "**For the sauce:**" on a line of its own */
+const BOLD_HEADING = /^\s{0,3}\*\*([^*]+)\*\*:?\s*$/;
 
 /**
  * Splits recipe markdown around its ingredients section so only that part is
@@ -77,10 +79,10 @@ export function getIngredientGroups(markdown: string): IngredientGroup[] {
   };
 
   for (const [index, line] of ingredients.split(/\r?\n/).entries()) {
-    const heading = line.match(HEADING);
+    const heading = line.match(HEADING) ?? line.match(BOLD_HEADING);
     if (heading && index > 0) {
       flush();
-      title = heading[2]!.replace(/[*_`]/g, "").replace(/:$/, "").trim();
+      title = heading.at(-1)!.replace(/[*_`]/g, "").replace(/:$/, "").trim();
       chunk = [];
     } else if (!heading) {
       chunk.push(line);

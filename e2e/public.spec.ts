@@ -129,6 +129,43 @@ test("unit switch works when storage is blocked", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("steps show the amount of an ingredient, in cook mode too", async ({
+  page,
+}) => {
+  await page.goto("/recipe/baked-ziti");
+
+  const recipe = page.getByRole("article");
+  const mince = recipe.getByRole("button", { name: "mince", exact: true });
+  const amount = recipe.locator("[popover]:popover-open");
+
+  await page.getByRole("button", { name: "More servings" }).click();
+  await mince.focus();
+  await page.keyboard.press("Enter");
+  await expect(amount).toHaveText(/^(?!250 g).* g Italian sausage/);
+  await expect(mince).toHaveAccessibleDescription(/ g Italian sausage/);
+  await page.keyboard.press("Escape");
+  await expect(amount).toHaveCount(0);
+  await expect(mince).toBeFocused();
+
+  await page.getByRole("button", { name: "US", exact: true }).click();
+  await mince.click();
+  await expect(amount).toHaveText(/ (?:oz|lb) .*Italian sausage/);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Start cooking" }).click();
+  const cookMode = page.getByRole("dialog");
+  await cookMode.getByRole("button", { name: "Step 3", exact: true }).click();
+  await cookMode.getByRole("button", { name: "mince", exact: true }).click();
+  const cookAmount = cookMode.locator("[popover]:popover-open");
+  await expect(cookAmount).toHaveText(/ (?:oz|lb) .*Italian sausage/);
+  // The first Escape closes the amount, the second cook mode
+  await page.keyboard.press("Escape");
+  await expect(cookAmount).toHaveCount(0);
+  await expect(cookMode).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(cookMode).toBeHidden();
+});
+
 test("recipe page loads sharing on click and comments near the viewport", async ({
   page,
 }) => {

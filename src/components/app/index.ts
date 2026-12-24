@@ -7,6 +7,7 @@ export { Breadcrumbs } from "./Breadcrumbs";
 export { ArticleComments } from "./Comments";
 export { CookModeButton } from "./CookMode/CookModeButton";
 export { CopyIngredientsButton } from "./CookMode/CopyIngredientsButton";
+export { createStepMatcher } from "./CookMode/matchIngredients";
 export { RecipeContent } from "./CookMode/RecipeContent";
 export { ServingsProvider, ServingsStepper } from "./CookMode/Servings";
 export { getIngredientGroups } from "./CookMode/splitIngredientsSection";

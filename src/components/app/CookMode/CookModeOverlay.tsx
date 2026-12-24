@@ -27,19 +27,16 @@ import { toast } from "@/components/app/toast";
 import { Checkbox } from "@/components/ui";
 import { useUnits } from "@/context";
 import { cn } from "@/lib/utils";
-import {
-  convertIngredient,
-  convertTemperatures,
-  scaleIngredient,
-} from "@/utils";
+import { convertIngredient, scaleIngredient } from "@/utils";
 
+import type { CookStep } from "./matchIngredients";
 import {
   formatCountdown,
   formatDuration,
   type StepSegment,
   segmentStep,
 } from "./parseTimers";
-import { useServings } from "./Servings";
+import { IngredientMention, useServings } from "./Servings";
 import type { IngredientGroup } from "./splitIngredientsSection";
 import { type CookTimer, useTimers } from "./useTimers";
 import { useWakeLock } from "./useWakeLock";
@@ -48,7 +45,7 @@ interface CookModeOverlayProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  steps: string[];
+  steps: CookStep[];
   ingredientGroups: IngredientGroup[];
   /** Radix only restores focus to its own trigger, so the caller passes it */
   returnFocusRef: RefObject<HTMLElement | null>;
@@ -151,6 +148,16 @@ export default function CookModeOverlay({
 
   const renderSegment = (segment: StepSegment, index: number) => {
     if (segment.type === "text") return segment.text;
+    if (segment.type === "temperature") return segment[units];
+    if (segment.type === "ingredient") {
+      return (
+        <IngredientMention
+          key={index}
+          text={segment.text}
+          ingredients={segment.ingredients}
+        />
+      );
+    }
     const { timer } = segment;
     const label = `Step ${step + 1}: ${timer.text}`;
     return (
@@ -179,6 +186,13 @@ export default function CookModeOverlay({
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             stepRef.current?.focus();
+          }}
+          onEscapeKeyDown={(event) => {
+            const amount =
+              stepRef.current?.querySelector<HTMLElement>(":popover-open");
+            if (!amount) return;
+            event.preventDefault();
+            amount.hidePopover();
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -226,7 +240,8 @@ export default function CookModeOverlay({
           </header>
           <DialogPrimitive.Description className="sr-only">
             One step at a time. Use the left and right arrow keys, or swipe, to
-            move between steps. Durations in a step start a timer.
+            move between steps. Durations in a step start a timer, and
+            ingredients show how much is needed.
           </DialogPrimitive.Description>
 
           <nav aria-label="Steps" className="px-4 pt-5 md:px-8">
@@ -285,9 +300,10 @@ export default function CookModeOverlay({
                       : "motion-safe:slide-in-from-left-6",
                   )}
                 >
-                  {segmentStep(
-                    convertTemperatures(steps[step] ?? "", units),
-                  ).map(renderSegment)}
+                  {steps[step] &&
+                    segmentStep(steps[step].text, steps[step].mentions).map(
+                      renderSegment,
+                    )}
                 </p>
                 {step === lastStep && (
                   <p className="text-muted-foreground mt-8 flex items-center gap-2 text-lg">

@@ -8,6 +8,7 @@ import {
   Breadcrumbs,
   CookModeButton,
   CopyIngredientsButton,
+  createStepMatcher,
   getIngredientGroups,
   JsonLd,
   PreviewBanner,
@@ -52,6 +53,7 @@ export const RecipeView = ({
 
   const { instructions } = parseRecipeContent(recipe.content);
   const ingredientGroups = getIngredientGroups(recipe.content);
+  const matchIngredients = createStepMatcher(ingredientGroups, instructions);
 
   const formatDate = (date: Date) =>
     new Date(date).toLocaleDateString("en-US", {
@@ -153,7 +155,10 @@ export const RecipeView = ({
                 {instructions.length > 0 && (
                   <CookModeButton
                     title={recipe.title}
-                    steps={instructions}
+                    steps={instructions.map((text) => ({
+                      text,
+                      mentions: matchIngredients(text),
+                    }))}
                     ingredientGroups={ingredientGroups}
                     className="max-md:flex-1 max-md:px-3 md:order-3"
                   />
@@ -163,7 +168,10 @@ export const RecipeView = ({
                 <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-display prose-ol:marker:font-semibold prose-ol:marker:text-primary! print:prose-base max-w-[68ch] print:mt-6 print:max-w-none">
                   {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
                   <h2 className="sr-only">Recipe</h2>
-                  <RecipeContent slug={recipe.slug}>
+                  <RecipeContent
+                    slug={recipe.slug}
+                    matchIngredients={matchIngredients}
+                  >
                     {recipe.content}
                   </RecipeContent>
                 </article>
