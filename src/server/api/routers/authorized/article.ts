@@ -17,7 +17,10 @@ import {
   toPagination,
   withUniqueConflict,
 } from "@/server/api/helpers";
-import { contentAdminProcedures } from "@/server/api/routers/authorized/contentAdmin";
+import {
+  contentAdminProcedures,
+  previewLinkProcedure,
+} from "@/server/api/routers/authorized/contentAdmin";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   article_comment_likes,
@@ -177,7 +180,7 @@ export const authorizedArticleRouter = createTRPCRouter({
       };
     }),
 
-  getPreviewLink: content.getPreviewLink,
+  getPreviewLink: previewLinkProcedure("article", articles),
 
   getArticleById: authorizedProcedure
     .input(idInput)

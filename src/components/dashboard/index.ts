@@ -1,4 +1,4 @@
-export { NavigationItemForm, PageForm, RecipeForm } from "./forms";
+export { MenuForm, NavigationItemForm, PageForm, RecipeForm } from "./forms";
 export { Header } from "./Header";
 export { MediaLibrary } from "./media/MediaLibrary";
 export { NewsletterOverview } from "./NewsletterOverview";
@@ -17,6 +17,7 @@ export {
   CommentsTable,
   CuisinesTable,
   EmailsTable,
+  MenusTable,
   RecipesTable,
   UsersTable,
 } from "./tables";

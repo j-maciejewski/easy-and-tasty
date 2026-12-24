@@ -12,6 +12,7 @@ import {
 import { spreadDates } from "drizzle/seed/dates";
 import { DIETS_BY_SLUG } from "drizzle/seed/diets";
 import { seedImage } from "drizzle/seed/images";
+import { MENUS } from "drizzle/seed/menus";
 import { MORE_RECIPES } from "drizzle/seed/recipes";
 import { HOME_SECTIONS, NAVIGATION } from "drizzle/seed/site";
 import { getTableName, sql } from "drizzle-orm";
@@ -22,6 +23,8 @@ import {
   config,
   cuisines,
   emailLog,
+  menu_recipes,
+  menus,
   recipe_categories,
   recipe_cuisines,
   recipe_ingredients,
@@ -34,7 +37,7 @@ import { connectLocal } from "./local";
 
 const idBySlug = (rows: { id: number; slug: string }[], slug: string) => {
   const row = rows.find((candidate) => candidate.slug === slug);
-  if (!row) throw new Error(`No seeded category or cuisine "${slug}"`);
+  if (!row) throw new Error(`No seeded row with the slug "${slug}"`);
   return row.id;
 };
 
@@ -49,6 +52,8 @@ const moreRecipes = MORE_RECIPES.map(
     categoryIds: categorySlugs.map((slug) => idBySlug(CATEGORIES, slug)),
   }),
 );
+
+const allRecipes = [...RECIPES, ...moreRecipes.map(({ recipe }) => recipe)];
 
 // A believable publishing history: one or two recipes on a day, never on a day an article went out
 const recipeDates = spreadDates(
@@ -154,6 +159,29 @@ export const seed = async () => {
         .insert(articles)
         .values([...PAGES, ...ARTICLES, ...MORE_ARTICLES])
         .onConflictDoNothing();
+      const newMenus = await tx
+        .insert(menus)
+        .values(
+          MENUS.map(({ recipes: _, cover, ...menu }) => ({
+            ...menu,
+            image: allRecipes.find(({ slug }) => slug === cover)!.image,
+            publishedAt: now,
+          })),
+        )
+        .onConflictDoNothing()
+        .returning({ id: menus.id, slug: menus.slug });
+      // Only new menus get their recipes, so ones edited since stay as they are
+      const menuRecipes = newMenus.flatMap(({ id, slug }) =>
+        MENUS.find((menu) => menu.slug === slug)!.recipes.map(
+          ([recipe, course], position) => ({
+            menuId: id,
+            recipeId: idBySlug(allRecipes, recipe),
+            course,
+            position,
+          }),
+        ),
+      );
+      if (menuRecipes.length) await tx.insert(menu_recipes).values(menuRecipes);
       await tx
         .insert(config)
         .values([
@@ -209,7 +237,7 @@ export const seed = async () => {
   }
 
   console.log(
-    `Seeded ${USERS.length} users, ${RECIPES.length + MORE_RECIPES.length} recipes, ${ARTICLES.length + MORE_ARTICLES.length} articles, ${PAGES.length} pages`,
+    `Seeded ${USERS.length} users, ${RECIPES.length + MORE_RECIPES.length} recipes, ${ARTICLES.length + MORE_ARTICLES.length} articles, ${PAGES.length} pages, ${MENUS.length} menus`,
   );
   console.log(
     `Log in as ${USERS[0]?.email} / ${USERS[0]?.password} (owner) to use the dashboard`,

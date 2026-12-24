@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { Path } from "@/config/paths";
 import { env } from "@/env";
-import { getListedIngredients, getSitemapSlugs } from "@/lib/data";
+import { getListedIngredients, getMenus, getSitemapSlugs } from "@/lib/data";
 
 const lastModifiedOf = ({
   updatedAt,
@@ -18,7 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [
     { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs },
     ingredients,
-  ] = await Promise.all([getSitemapSlugs(), getListedIngredients()]);
+    menus,
+  ] = await Promise.all([
+    getSitemapSlugs(),
+    getListedIngredients(),
+    getMenus(),
+  ]);
 
   const staticRoutes = (
     [
@@ -28,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       [Path.CATEGORIES, "weekly", 0.8],
       [Path.CUISINES, "weekly", 0.8],
       [Path.INGREDIENTS, "weekly", 0.8],
+      [Path.MENUS, "weekly", 0.8],
       [Path.FAQ, "yearly", 0.3],
       [Path.CONTACT, "yearly", 0.3],
       [Path.PRIVACY_POLICY, "yearly", 0.3],
@@ -55,6 +61,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
+  const menuRoutes: MetadataRoute.Sitemap = menus.map((menu) => ({
+    url: `${baseUrl}${Path.MENUS}/${menu.slug}`,
+    lastModified: lastModifiedOf(menu),
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
+
   const articleRoutes: MetadataRoute.Sitemap = articlesSlugs.map((article) => ({
     url: `${baseUrl}/${article.slug}`,
     lastModified: lastModifiedOf(article),
@@ -66,6 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...recipeRoutes,
     ...taxonomyRoutes,
+    ...menuRoutes,
     ...articleRoutes,
   ];
 }

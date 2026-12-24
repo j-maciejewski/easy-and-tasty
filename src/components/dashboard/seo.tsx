@@ -37,6 +37,7 @@ const pages: [PageType, string][] = [
   ["cuisines", "Cuisines"],
   ["recipes", "Recipes"],
   ["articles", "All articles"],
+  ["menus", "Menus"],
 ];
 
 const SeoField = ({

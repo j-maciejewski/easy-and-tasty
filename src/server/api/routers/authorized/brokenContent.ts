@@ -7,6 +7,7 @@ import {
   articles,
   categories,
   cuisines,
+  menus,
   recipe_categories,
   recipe_cuisines,
   recipes,
@@ -15,7 +16,12 @@ import {
 import { findBrokenContent } from "./findBrokenContent";
 
 const itemColumns = (
-  table: typeof recipes | typeof articles | typeof categories | typeof cuisines,
+  table:
+    | typeof recipes
+    | typeof articles
+    | typeof categories
+    | typeof cuisines
+    | typeof menus,
 ) => ({ id: table.id, slug: table.slug, publishedAt: table.publishedAt });
 
 const contentColumns = <T extends typeof recipes | typeof articles>(
@@ -34,6 +40,7 @@ export const authorizedBrokenContentRouter = createTRPCRouter({
       articleRows,
       categoryRows,
       cuisineRows,
+      menuRows,
       categoryLinks,
       cuisineLinks,
       homeSections,
@@ -51,6 +58,7 @@ export const authorizedBrokenContentRouter = createTRPCRouter({
         .orderBy(desc(articles.createdAt)),
       db.select(itemColumns(categories)).from(categories),
       db.select(itemColumns(cuisines)).from(cuisines),
+      db.select(itemColumns(menus)).from(menus),
       db
         .select({
           recipeId: recipe_categories.recipeId,
@@ -72,6 +80,7 @@ export const authorizedBrokenContentRouter = createTRPCRouter({
       articles: articleRows,
       categories: { items: categoryRows, links: categoryLinks },
       cuisines: { items: cuisineRows, links: cuisineLinks },
+      menus: menuRows,
       homeSections,
     });
   }),

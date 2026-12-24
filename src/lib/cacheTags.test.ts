@@ -15,6 +15,7 @@ describe("CACHE_TAGS", () => {
     expect(CACHE_TAGS.article("pasta")).toBe("article:pasta");
     expect(CACHE_TAGS.category("pasta")).toBe("category:pasta");
     expect(CACHE_TAGS.cuisine("pasta")).toBe("cuisine:pasta");
+    expect(CACHE_TAGS.menu("pasta")).toBe("menu:pasta");
   });
 });
 

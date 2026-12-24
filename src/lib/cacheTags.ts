@@ -13,6 +13,7 @@ export const CACHE_TAGS = {
   articles: "articles",
   categories: "categories",
   cuisines: "cuisines",
+  menus: "menus",
   media: "media",
   comments: "comments",
   /** Recipe card sets shown on every recipe page, kept off `recipes` so a plain edit doesn't expire them all. */
@@ -23,6 +24,7 @@ export const CACHE_TAGS = {
   article: (slug: string) => `article:${slug}`,
   category: (slug: string) => `category:${slug}`,
   cuisine: (slug: string) => `cuisine:${slug}`,
+  menu: (slug: string) => `menu:${slug}`,
 } as const;
 
 /** Tags to expire when the given recipes change. Pass both old and new slugs on a rename. */
@@ -58,6 +60,12 @@ export const changesSuggestedRecipes = (
 export const articleCacheTags = (slugs: string[]) => [
   CACHE_TAGS.articles,
   ...slugs.map(CACHE_TAGS.article),
+];
+
+/** Tags to expire when the given menus change. Pass both old and new slugs on a rename. */
+export const menuCacheTags = (slugs: string[]) => [
+  CACHE_TAGS.menus,
+  ...slugs.map(CACHE_TAGS.menu),
 ];
 
 /**

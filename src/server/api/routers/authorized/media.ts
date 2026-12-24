@@ -6,7 +6,13 @@ import { env } from "@/env";
 import { CACHE_TAGS } from "@/lib/cacheTags";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { db as database } from "@/server/db";
-import { articles, config, recipes, seo as seoTable } from "@/server/db/schema";
+import {
+  articles,
+  config,
+  menus,
+  recipes,
+  seo as seoTable,
+} from "@/server/db/schema";
 import { revalidateMedia } from "@/server/revalidate";
 
 const LIST_FILES_PAGE_SIZE = 500;
@@ -14,7 +20,7 @@ const LIST_FILES_PAGE_SIZE = 500;
 const RECENT_UPLOAD_MS = 24 * 60 * 60 * 1000;
 
 type MediaUsage =
-  | { type: "recipe" | "article"; id: number; title: string }
+  | { type: "recipe" | "article" | "menu"; id: number; title: string }
   | { type: "seo" | "config"; id: string; title: string };
 
 const getAppId = () => {
@@ -53,30 +59,34 @@ const listAllFiles = async (utapi: UTApi) => {
 };
 
 const getUsageSources = async (db: typeof database) => {
-  const [recipeRows, articleRows, seoRows, configRows] = await Promise.all([
-    db
-      .select({
-        id: recipes.id,
-        title: recipes.title,
-        image: recipes.image,
-        content: recipes.content,
-      })
-      .from(recipes),
-    db
-      .select({
-        id: articles.id,
-        title: articles.title,
-        image: articles.image,
-        content: articles.content,
-      })
-      .from(articles),
-    db
-      .select({ pageType: seoTable.pageType, image: seoTable.image })
-      .from(seoTable),
-    db
-      .select({ configType: config.configType, data: config.data })
-      .from(config),
-  ]);
+  const [recipeRows, articleRows, menuRows, seoRows, configRows] =
+    await Promise.all([
+      db
+        .select({
+          id: recipes.id,
+          title: recipes.title,
+          image: recipes.image,
+          content: recipes.content,
+        })
+        .from(recipes),
+      db
+        .select({
+          id: articles.id,
+          title: articles.title,
+          image: articles.image,
+          content: articles.content,
+        })
+        .from(articles),
+      db
+        .select({ id: menus.id, title: menus.title, image: menus.image })
+        .from(menus),
+      db
+        .select({ pageType: seoTable.pageType, image: seoTable.image })
+        .from(seoTable),
+      db
+        .select({ configType: config.configType, data: config.data })
+        .from(config),
+    ]);
 
   const sources: { usage: MediaUsage; text: string }[] = [
     ...recipeRows.map(({ id, title, image, content }) => ({
@@ -86,6 +96,10 @@ const getUsageSources = async (db: typeof database) => {
     ...articleRows.map(({ id, title, image, content }) => ({
       usage: { type: "article" as const, id, title },
       text: `${image ?? ""}\n${content}`,
+    })),
+    ...menuRows.map(({ id, title, image }) => ({
+      usage: { type: "menu" as const, id, title },
+      text: image,
     })),
     ...seoRows.map(({ pageType, image }) => ({
       usage: {

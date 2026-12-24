@@ -6,6 +6,7 @@ export enum Path {
   CUISINES = "/cuisines",
   CATEGORIES = "/categories",
   INGREDIENTS = "/ingredients",
+  MENUS = "/menus",
   RECIPE = "/recipe",
   CONTACT = "/contact",
   FAQ = "/faq",
@@ -28,6 +29,7 @@ export enum Path {
   DASHBOARD_USERS = "/dashboard/users",
   DASHBOARD_EMAILS = "/dashboard/emails",
   DASHBOARD_ARTICLES = "/dashboard/articles",
+  DASHBOARD_MENUS = "/dashboard/menus",
   DASHBOARD_NAVIGATION = "/dashboard/navigation",
   DASHBOARD_HOME_SECTIONS = "/dashboard/home-sections",
   DASHBOARD_SEO = "/dashboard/seo",
@@ -45,6 +47,9 @@ export const getDashboardRecipePath = (id: number | "new") =>
 
 export const getDashboardArticlePath = (id: number | "new") =>
   `${Path.DASHBOARD_ARTICLES}/${id}`;
+
+export const getDashboardMenuPath = (id: number | "new") =>
+  `${Path.DASHBOARD_MENUS}/${id}`;
 
 export const getDashboardRecipeStatsPath = (id: number) =>
   `${getDashboardRecipePath(id)}/stats`;

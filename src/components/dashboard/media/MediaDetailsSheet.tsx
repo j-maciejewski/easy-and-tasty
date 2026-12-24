@@ -34,6 +34,7 @@ import {
 const usageTypeLabels = {
   recipe: "Recipe",
   article: "Article",
+  menu: "Menu",
   seo: "SEO",
   config: "Config",
 } as const;

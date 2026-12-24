@@ -19,6 +19,7 @@ import {
   Search,
   TriangleAlert,
   Users,
+  UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -67,6 +68,7 @@ const groups: { label: string; items: SidebarItem[] }[] = [
     items: [
       { label: "Recipes", url: Path.DASHBOARD_RECIPES, icon: Book },
       { label: "Articles", url: Path.DASHBOARD_ARTICLES, icon: FileText },
+      { label: "Menus", url: Path.DASHBOARD_MENUS, icon: UtensilsCrossed },
       { label: "Media", url: Path.DASHBOARD_MEDIA, icon: Images },
       { label: "Categories", url: Path.DASHBOARD_CATEGORIES, icon: Ham },
       { label: "Cuisines", url: Path.DASHBOARD_CUISINES, icon: Earth },

@@ -24,6 +24,7 @@ export interface SiteContent {
   articles: ContentItem[];
   categories: Taxonomy;
   cuisines: Taxonomy;
+  menus: Item[];
   homeSections: HomeSection[];
 }
 
@@ -97,6 +98,7 @@ export const findBrokenContent = ({
   articles,
   categories,
   cuisines,
+  menus,
   homeSections,
 }: SiteContent): BrokenItem[] => {
   const taxonomies = { categories, cuisines };
@@ -107,6 +109,7 @@ export const findBrokenContent = ({
     ["recipe", toStatuses(recipes)],
     ["categories", toStatuses(categories.items)],
     ["cuisines", toStatuses(cuisines.items)],
+    ["menus", toStatuses(menus)],
   ]);
   const publishedRecipes = recipes.filter(({ publishedAt }) => publishedAt);
   const publishedArticles = articles.filter(({ publishedAt }) => publishedAt);

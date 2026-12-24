@@ -15,6 +15,7 @@ import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
 import { DIETS_BY_SLUG } from "./diets";
 import { hasSeedImage } from "./images";
 import uploaded from "./images.json";
+import { MENUS } from "./menus";
 import { ALL_MORE_RECIPES, MORE_RECIPES } from "./recipes";
 import { HOME_SECTIONS, NAVIGATION } from "./site";
 
@@ -118,6 +119,38 @@ describe("seed content", () => {
       ({ budget }) => !["cheap", "medium", "pricey"].includes(budget),
     );
     expect(missing.map(({ slug }) => slug)).toEqual([]);
+  });
+
+  it("builds menus from seeded recipes, using one of their photos", () => {
+    const slugs = [...RECIPES, ...MORE_RECIPES].map(({ slug }) => slug);
+    for (const { recipes, cover } of MENUS) {
+      const menuSlugs = recipes.map(([slug]) => slug);
+      expect(slugs).toEqual(expect.arrayContaining(menuSlugs));
+      expect(menuSlugs).toContain(cover);
+    }
+  });
+
+  it("migrates the same menus it seeds", () => {
+    const name = readdirSync(new URL("../", import.meta.url)).find((file) =>
+      file.endsWith("_set_menus.sql"),
+    );
+    const sql = readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+    for (const { title, slug, description, cover, recipes } of MENUS) {
+      expect(sql).toContain(
+        `('${title}', '${slug}', '${description.replaceAll("'", "''")}', '${cover}')`,
+      );
+      expect(
+        [
+          ...sql.matchAll(
+            new RegExp(`\\('${slug}', '([\\w-]+)', '(\\w+)', (\\d+)\\)`, "g"),
+          ),
+        ].map(([, recipe, course, position]) => [
+          recipe,
+          course,
+          Number(position),
+        ]),
+      ).toEqual(recipes.map(([recipe, course], i) => [recipe, course, i]));
+    }
   });
 
   it("stores sections the site can render", () => {

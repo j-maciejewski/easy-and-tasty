@@ -1,5 +1,6 @@
 import {
   getDashboardArticlePath,
+  getDashboardMenuPath,
   getDashboardRecipePath,
   Path,
 } from "@/config/paths";
@@ -30,6 +31,8 @@ export const getUsageHref = (usage: MediaUsage) => {
       return getDashboardRecipePath(usage.id);
     case "article":
       return getDashboardArticlePath(usage.id);
+    case "menu":
+      return getDashboardMenuPath(usage.id);
     case "config":
       return usage.id === "header_navigation"
         ? Path.DASHBOARD_NAVIGATION
