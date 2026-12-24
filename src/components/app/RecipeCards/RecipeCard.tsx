@@ -9,7 +9,17 @@ import { SharedImage } from "../SharedImage";
 import { RecipeMeta } from "./RecipeMeta";
 
 export interface RecipeCardProps {
-  recipe: Omit<Recipe, "content" | "createdAt" | "updatedAt" | "publishedAt"> &
+  recipe: Omit<
+    Recipe,
+    | "content"
+    | "diets"
+    | "budget"
+    | "prepTime"
+    | "cookTime"
+    | "createdAt"
+    | "updatedAt"
+    | "publishedAt"
+  > &
     RecipeRatingOptions;
   /** Load the image eagerly at high priority, for cards likely above the fold */
   priority?: boolean;

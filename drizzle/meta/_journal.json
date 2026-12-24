@@ -281,6 +281,13 @@
       "when": 1798069556648,
       "tag": "0039_saved_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798070855069,
+      "tag": "0040_recipe_columns",
+      "breakpoints": true
     }
   ]
 }
