@@ -29,8 +29,6 @@ import {
   cursorSchema,
   getNextCursor,
   idInput,
-  joinedRatings,
-  ratingsJoin,
   recipeCardColumns,
   subqueryRatings,
 } from "@/server/api/helpers";
@@ -185,12 +183,10 @@ const getPublishedCards = (db: typeof database, where?: SQL) =>
     .select({
       ...recipeCardColumns,
       publishedAt: recipes.publishedAt,
-      ...joinedRatings,
+      ...subqueryRatings,
     })
     .from(recipes)
-    .leftJoin(recipe_ratings, ratingsJoin)
-    .where(and(isNotNull(recipes.publishedAt), where))
-    .groupBy(recipes.id);
+    .where(and(isNotNull(recipes.publishedAt), where));
 
 const taxonomies = {
   category: {
@@ -274,14 +270,12 @@ const getRecipesByTaxonomy = (
     .select({
       ...recipeCardColumns,
       createdAt: recipes.createdAt,
-      ...joinedRatings,
+      ...subqueryRatings,
     })
     .from(recipes)
-    .leftJoin(recipe_ratings, ratingsJoin)
     .innerJoin(link, eq(recipes.id, link.recipeId))
     .innerJoin(table, eq(linkColumn, table.id))
     .where(publishedInTaxonomy(table, input.slug))
-    .groupBy(recipes.id)
     .orderBy(desc(recipes.createdAt), desc(recipes.id))
     .offset(input.offset)
     .limit(input.limit);
@@ -563,26 +557,27 @@ export const publicRecipeRouter = createTRPCRouter({
     .query(({ ctx, input }) => {
       if (input.mode === "specific" && !input.recipeIds.length) return [];
 
+      // Only "most_liked" sorts by it; otherwise Postgres drops the join
       const ratings = ctx.db
         .select({
+          recipeId: recipe_ratings.recipeId,
           avg: sql<number | null>`AVG(${recipe_ratings.score})`.as(
             "rating_avg",
           ),
           count: sql<number>`CAST(COUNT(*) as int)`.as("rating_count"),
         })
         .from(recipe_ratings)
-        .where(eq(recipe_ratings.recipeId, recipes.id))
+        .groupBy(recipe_ratings.recipeId)
         .as("ratings");
 
       const baseQuery = ctx.db
         .select({
           ...recipeCardColumns,
           publishedAt: recipes.publishedAt,
-          avgRating: sql<number>`CAST(ROUND(COALESCE(${ratings.avg}, 0), 2) as float)`,
-          ratingsCount: ratings.count,
+          ...subqueryRatings,
         })
         .from(recipes)
-        .leftJoinLateral(ratings, sql`true`)
+        .leftJoin(ratings, eq(ratings.recipeId, recipes.id))
         .where(
           and(
             isNotNull(recipes.publishedAt),
@@ -607,7 +602,7 @@ export const publicRecipeRouter = createTRPCRouter({
         most_recent: [newest],
         most_liked: [
           desc(sql`COALESCE(${ratings.avg}, 0)`),
-          desc(ratings.count),
+          desc(sql`COALESCE(${ratings.count}, 0)`),
           newest,
         ],
         most_viewed: [desc(recipeViewsCount("views")), newest],

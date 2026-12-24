@@ -87,7 +87,7 @@ export const authorizedCommentRouter = createTRPCRouter({
           )
         : undefined;
 
-      const likesCount = sql<number>`CAST(COUNT(${source.likes.id}) as int)`;
+      const likesCount = sql<number>`CAST((SELECT COUNT(*) FROM ${source.likes} WHERE ${source.likeCommentId} = ${source.comments.id}) as int)`;
 
       const sortableColumns = {
         createdAt: source.comments.createdAt,
@@ -125,15 +125,7 @@ export const authorizedCommentRouter = createTRPCRouter({
           .innerJoin(users, eq(source.comments.userId, users.id))
           .leftJoin(parent, eq(parent.id, source.comments.parentId))
           .leftJoin(parentAuthor, eq(parentAuthor.id, parent.userId))
-          .leftJoin(source.likes, eq(source.likeCommentId, source.comments.id))
           .where(where)
-          .groupBy(
-            source.comments.id,
-            source.target.id,
-            users.id,
-            parent.id,
-            parentAuthor.id,
-          )
           .orderBy(
             direction(sortColumn, input.orderDir),
             desc(source.comments.id),

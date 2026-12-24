@@ -33,7 +33,8 @@ const getComments = async (
   const source = commentSources[type];
   const userId = (await ctx.getSession())?.user.id;
 
-  const likesCount = sql<number>`CAST(COUNT(DISTINCT ${source.likes.id}) as int)`;
+  // Subqueries, so only the comments left after the limit have their likes read
+  const likesCount = sql<number>`CAST((SELECT COUNT(*) FROM ${source.likes} WHERE ${source.likeCommentId} = ${source.comments.id}) as int)`;
 
   const select = async (where: SQL, limit: number, byLikes = false) => {
     const rows = await ctx.db
@@ -50,7 +51,7 @@ const getComments = async (
         },
         likesCount,
         isLikedByUser: userId
-          ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${source.likes.userId} = ${userId} THEN 1 END) as int) > 0`
+          ? sql<boolean>`EXISTS (SELECT 1 FROM ${source.likes} WHERE ${source.likeCommentId} = ${source.comments.id} AND ${source.likes.userId} = ${userId})`
           : sql<boolean>`false`,
       })
       .from(source.comments)
@@ -63,8 +64,6 @@ const getComments = async (
         ),
       )
       .leftJoin(users, eq(users.id, source.comments.userId))
-      .leftJoin(source.likes, eq(source.likeCommentId, source.comments.id))
-      .groupBy(source.comments.id, users.id)
       .orderBy(
         ...(byLikes ? [desc(likesCount)] : []),
         desc(source.comments.createdAt),

@@ -1,0 +1,1 @@
+DROP INDEX "event_visitor_idx";

@@ -9,8 +9,6 @@ import {
 import {
   type Database,
   idInput,
-  joinedRatings,
-  ratingsJoin,
   recipeCardColumns,
   subqueryRatings,
 } from "@/server/api/helpers";
@@ -97,19 +95,17 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     return await ctx.db
       .select({
         ...recipeCardColumns,
-        ...joinedRatings,
+        ...subqueryRatings,
         bookmarkedAt: recipe_bookmarks.id,
       })
       .from(recipe_bookmarks)
       .innerJoin(recipes, eq(recipe_bookmarks.recipeId, recipes.id))
-      .leftJoin(recipe_ratings, ratingsJoin)
       .where(
         and(
           eq(recipe_bookmarks.userId, ctx.user.id),
           isNotNull(recipes.publishedAt),
         ),
       )
-      .groupBy(recipes.id, recipe_bookmarks.id)
       .orderBy(sql`${recipe_bookmarks.id} DESC`);
   }),
 
