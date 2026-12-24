@@ -30,5 +30,10 @@ export type AvatarEmoji = keyof typeof AVATARS;
 
 export const AVATAR_EMOJIS = Object.keys(AVATARS) as AvatarEmoji[];
 
-/** Shown until the user picks one */
+/** For the rare account without a stored avatar */
 export const DEFAULT_AVATAR: AvatarEmoji = "🍳";
+
+/** For new accounts, until the user picks one */
+export const randomAvatar = () =>
+  AVATAR_EMOJIS[Math.floor(Math.random() * AVATAR_EMOJIS.length)] ??
+  DEFAULT_AVATAR;

@@ -19,7 +19,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import type { AvatarEmoji } from "@/constants/avatars";
+import { type AvatarEmoji, randomAvatar } from "@/constants/avatars";
 import { COURSES } from "@/constants/courses";
 import { DIETS } from "@/constants/diets";
 import { EMAIL_STATUSES, EMAIL_TYPES } from "@/constants/emails";
@@ -49,7 +49,9 @@ export const users = createTable(
     role: roleEnum("role").default("viewer").notNull(),
     preferences: varchar("preferences", { length: 512 }),
     // One of AVATAR_EMOJIS
-    avatar: varchar("avatar", { length: 16 }).$type<AvatarEmoji>(),
+    avatar: varchar("avatar", { length: 16 })
+      .$type<AvatarEmoji>()
+      .$defaultFn(randomAvatar),
   },
   (table) => [
     // Emails are compared case-insensitively, so uniqueness must be too
