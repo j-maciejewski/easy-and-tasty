@@ -12,7 +12,6 @@ export {
   LazyCollectionPicker,
   preloadCollectionPicker,
 } from "./Collections/LazyCollectionPicker";
-export { ArticleComments } from "./Comments";
 export { CookModeButton } from "./CookMode/CookModeButton";
 export { CopyIngredientsButton } from "./CookMode/CopyIngredientsButton";
 export { createStepMatcher } from "./CookMode/matchIngredients";
@@ -22,6 +21,7 @@ export { getIngredientGroups } from "./CookMode/splitIngredientsSection";
 export { UnitSwitch } from "./CookMode/UnitSwitch";
 export { EmptyState } from "./EmptyState";
 export { FeaturedIn } from "./FeaturedIn";
+export { ArticleFeedback, RecipeFeedback } from "./Feedback";
 export { Footer } from "./Footer";
 export { FullWidthWrapper } from "./FullWidthWrapper";
 export { Header } from "./Header/Header";
@@ -35,7 +35,6 @@ export { PageHeading } from "./PageHeading";
 export { PreviewBanner } from "./PreviewBanner";
 export { PrintButton } from "./PrintButton";
 export { RecipeCard, RecipeCardFull } from "./RecipeCards";
-export { RecipeFeedback } from "./RecipeFeedback";
 export { RecipeFilters } from "./RecipeFilters";
 export { PRIORITY_CARDS, RecipeGrid } from "./RecipeGrid";
 export { RecipeGridSkeleton } from "./RecipeGridSkeleton";

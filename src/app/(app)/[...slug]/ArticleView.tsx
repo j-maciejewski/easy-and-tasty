@@ -1,5 +1,5 @@
 import {
-  ArticleComments,
+  ArticleFeedback,
   ArticlesList,
   Breadcrumbs,
   JsonLd,
@@ -129,11 +129,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
               .slice(1)
               .map((section, index) => renderSection(section, index + 1))}
           </div>
-          {!preview && (
-            <div className="print:hidden">
-              <ArticleComments articleId={page.id} />
-            </div>
-          )}
+          {!preview && <ArticleFeedback articleId={page.id} />}
         </div>
         <aside className="lg:sticky lg:top-28 lg:self-start print:hidden">
           <ArticlesList heading="More to read" articles={latestArticles} />

@@ -5,14 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useOptimistic, useTransition } from "react";
 
-import {
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui";
+import { Button } from "@/components/ui";
 import { DIET_LABELS, DIETS } from "@/constants/diets";
 import { useAvoidedIngredients } from "@/context/avoided";
 import {
@@ -25,6 +18,7 @@ import {
 } from "@/utils/recipeFilters";
 
 import { AvoidButton } from "./AvoidedIngredients/AvoidButton";
+import { FilterSelect } from "./FilterSelect";
 
 const ANY = "any";
 
@@ -111,27 +105,14 @@ const FilterBar = ({
         );
       })}
       {selects.map(({ label, value, text, options, onSelect }) => (
-        <Select
+        <FilterSelect
           key={label}
+          label={label}
           value={value ?? ANY}
-          onValueChange={(next) => onSelect(next === ANY ? undefined : next)}
-        >
-          <SelectTrigger
-            aria-label={label}
-            className="bg-muted rounded-xl border-transparent px-4 data-[size=default]:h-10"
-          >
-            {/* Radix can't resolve the label during prerendering */}
-            <SelectValue>{text}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>Any</SelectItem>
-            {options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          text={text}
+          options={[{ value: ANY, label: "Any" }, ...options]}
+          onChange={(next) => onSelect(next === ANY ? undefined : next)}
+        />
       ))}
       <AvoidButton
         className={clsx(

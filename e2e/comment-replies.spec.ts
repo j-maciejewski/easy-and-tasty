@@ -32,7 +32,7 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
 
   for (const [kind, path] of [
     ["recipe", "/recipe/mast-o-khiar#comments"],
-    ["article", "/comfort-food-classics"],
+    ["article", "/comfort-food-classics#comments"],
   ] as const) {
     test(`replying to a ${kind} comment and deleting the parent`, async ({
       page,

@@ -14,7 +14,7 @@ const TARGETS = {
     commentId: "comment_id",
   },
   article: {
-    path: "/tapas-night",
+    path: "/tapas-night#comments",
     slug: "tapas-night",
     target: "easy-and-tasty_article",
     comments: "easy-and-tasty_article_comment",

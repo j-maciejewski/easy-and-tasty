@@ -51,6 +51,9 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
       ? props.initialPage
       : undefined;
   const queryOptions = {
+    // Coming back to the list would otherwise reload every page already shown,
+    // one after another. The first page is cached for as long.
+    staleTime: 5 * 60 * 1000,
     getNextPageParam: (lastPage: RecipesPage) =>
       lastPage.nextCursor ?? undefined,
     initialData: initialPage
