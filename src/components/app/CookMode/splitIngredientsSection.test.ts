@@ -75,6 +75,17 @@ describe("getIngredientGroups", () => {
     ]);
   });
 
+  it("reads a bold line as a sub-heading", () => {
+    expect(
+      getIngredientGroups(
+        "### Ingredients\n\n**For the soup:**\n\n* 1 onion\n\n**To serve**\n\n* 1 egg",
+      ),
+    ).toEqual([
+      { title: "For the soup", items: ["1 onion"] },
+      { title: "To serve", items: ["1 egg"] },
+    ]);
+  });
+
   it("drops empty groups and returns nothing without a section", () => {
     expect(
       getIngredientGroups("### Ingredients\n\n#### Sauce:\n\n* 1 egg"),

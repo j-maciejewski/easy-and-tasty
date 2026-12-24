@@ -7,6 +7,7 @@ import { useRef, useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
 
 import { LoadFailed } from "../LoadFailed";
+import type { CookStep } from "./matchIngredients";
 import type { IngredientGroup } from "./splitIngredientsSection";
 
 // Fetched on intent (hover, focus or touch) and rendered on click, so the
@@ -21,7 +22,7 @@ const CookModeOverlay = dynamic(() =>
 
 interface CookModeButtonProps {
   title: string;
-  steps: string[];
+  steps: CookStep[];
   ingredientGroups: IngredientGroup[];
   className?: string;
 }

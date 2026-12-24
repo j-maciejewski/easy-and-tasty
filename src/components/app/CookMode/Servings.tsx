@@ -3,9 +3,11 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { createContext, type ReactNode, use, useId, useState } from "react";
 
+import { useUnits } from "@/context";
 import { cn } from "@/lib/utils";
 import { convertIngredient, leadingAmountEnd, scaleIngredient } from "@/utils";
 
+import type { StepIngredient } from "./matchIngredients";
 import { UnitText } from "./UnitText";
 
 type ServingsContextValue = {
@@ -90,6 +92,61 @@ export const ScaledIngredient = ({ text }: { text: string }) => {
         />
       )}
     </span>
+  );
+};
+
+/**
+ * An ingredient named in a step, which shows its amount when pressed. The
+ * browser's own popover does the opening, light dismiss and focus.
+ */
+export const IngredientMention = ({
+  text,
+  ingredients,
+}: {
+  text: string;
+  ingredients: StepIngredient[];
+}) => {
+  const id = useId();
+  const { factor } = useServings();
+  const units = useUnits();
+
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={id}
+        aria-describedby={id}
+        className="decoration-muted-foreground/70 hover:decoration-primary focus-visible:ring-ring/50 inline cursor-pointer rounded-sm text-left underline decoration-dotted decoration-from-font underline-offset-[0.2em] outline-none focus-visible:ring-[3px] print:no-underline"
+      >
+        {text}
+      </button>
+      {/* Not announced with the step in cook mode; browsers without anchors center it */}
+      <span
+        id={id}
+        popover="auto"
+        aria-live="off"
+        className="bg-popover text-popover-foreground w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-xl border px-4 py-3 text-left font-sans text-base leading-snug font-normal tracking-normal shadow-lg [position-area:bottom] [position-try-fallbacks:flip-block] supports-[position-area:bottom]:m-2 print:hidden"
+      >
+        {ingredients.map((ingredient, index) => (
+          <span key={index} className="block not-first:mt-2">
+            {ingredient.group && (
+              <span className="text-muted-foreground block text-sm">
+                {ingredient.group}
+              </span>
+            )}
+            <BoldAmount
+              text={convertIngredient(
+                scaleIngredient(ingredient.text, factor),
+                units,
+              )}
+            />
+            {ingredient.isTotal && (
+              <span className="text-muted-foreground"> (in total)</span>
+            )}
+          </span>
+        ))}
+      </span>
+    </>
   );
 };
 

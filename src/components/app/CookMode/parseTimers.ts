@@ -1,4 +1,12 @@
-import { NUMBER_PATTERN, parseNumber, RANGE_SEPARATOR_PATTERN } from "@/utils";
+import {
+  findTemperatures,
+  NUMBER_PATTERN,
+  parseNumber,
+  RANGE_SEPARATOR_PATTERN,
+  type Units,
+} from "@/utils";
+
+import type { StepIngredient, StepMention } from "./matchIngredients";
 
 export type DetectedTimer = {
   /** Index of the duration in the step text */
@@ -130,19 +138,48 @@ export function parseTimers(text: string): DetectedTimer[] {
 }
 
 export type StepSegment =
-  { type: "text"; text: string } | { type: "timer"; timer: DetectedTimer };
+  | { type: "text"; text: string }
+  | { type: "timer"; timer: DetectedTimer }
+  | ({ type: "temperature" } & Record<Units, string>)
+  | { type: "ingredient"; text: string; ingredients: StepIngredient[] };
 
-/** Splits a step into plain text and the timers found in it */
-export function segmentStep(text: string): StepSegment[] {
+/** Splits a step into plain text and the timers, temperatures and ingredients in it */
+export function segmentStep(
+  text: string,
+  mentions: StepMention[] = [],
+): StepSegment[] {
   const segments: StepSegment[] = [];
   let cursor = 0;
 
-  for (const timer of parseTimers(text)) {
-    if (timer.start > cursor) {
-      segments.push({ type: "text", text: text.slice(cursor, timer.start) });
+  const found: Array<{ start: number; end: number; segment: StepSegment }> = [
+    ...parseTimers(text).map((timer) => ({
+      start: timer.start,
+      end: timer.end,
+      segment: { type: "timer" as const, timer },
+    })),
+    ...findTemperatures(text).map(({ start, end, metric, us }) => ({
+      start,
+      end,
+      segment: { type: "temperature" as const, metric, us },
+    })),
+    ...mentions.map(({ start, end, ingredients }) => ({
+      start,
+      end,
+      segment: {
+        type: "ingredient" as const,
+        text: text.slice(start, end),
+        ingredients,
+      },
+    })),
+  ].sort((a, b) => a.start - b.start);
+
+  for (const { start, end, segment } of found) {
+    if (start < cursor) continue;
+    if (start > cursor) {
+      segments.push({ type: "text", text: text.slice(cursor, start) });
     }
-    segments.push({ type: "timer", timer });
-    cursor = timer.end;
+    segments.push(segment);
+    cursor = end;
   }
 
   if (cursor < text.length) {

@@ -11,8 +11,9 @@ import {
 import { convertIngredient, findTemperatures, parseQuantity } from "@/utils";
 
 import { IngredientChecklist } from "./IngredientChecklist";
+import type { StepMention } from "./matchIngredients";
 import { segmentStep } from "./parseTimers";
-import { ScaledIngredient, ScaledNote } from "./Servings";
+import { IngredientMention, ScaledIngredient, ScaledNote } from "./Servings";
 import { splitIngredientsSection } from "./splitIngredientsSection";
 import { UnitText } from "./UnitText";
 
@@ -72,30 +73,88 @@ const IngredientList = (props: React.ComponentProps<"ul">) => (
   <ul {...props} className="pl-0!" />
 );
 
-/** Bolds the durations in a step so they can be found at a glance */
-const boldDurations = (children: ReactNode): ReactNode =>
-  Children.toArray(children).map((child) => {
-    if (typeof child === "string") {
-      return segmentStep(child).map((segment, index) =>
-        segment.type === "text" ? (
-          segment.text
-        ) : (
-          <strong key={index}>{segment.timer.text}</strong>
-        ),
-      );
-    }
-    if (isValidElement<{ children?: ReactNode }>(child) && child.type === "p") {
-      return cloneElement(
-        child as ReactElement<{ children?: ReactNode }>,
-        undefined,
-        boldDurations(child.props.children),
-      );
-    }
-    return child;
-  });
+type MatchStep = (step: string) => StepMention[];
 
-const StepItem = ({ children, ...props }: React.ComponentProps<"li">) => (
-  <li {...props}>{boldDurations(children)}</li>
+/** Stands in for bold text, links and images, so nothing in them is matched */
+const NESTED = "\uFFFC";
+
+/**
+ * Bolds the durations in a step so they can be found at a glance, and lets
+ * readers open the amounts of the ingredients it names.
+ */
+const annotateStep = (
+  children: ReactNode,
+  matchIngredients?: MatchStep,
+): ReactNode => {
+  const nodes = Children.toArray(children);
+  const mentions =
+    matchIngredients?.(
+      nodes.map((node) => (typeof node === "string" ? node : NESTED)).join(""),
+    ) ?? [];
+  let offset = 0;
+
+  return nodes.map((node, nodeIndex) => {
+    const start = offset;
+    offset += typeof node === "string" ? node.length : NESTED.length;
+
+    if (typeof node === "string") {
+      const own = mentions
+        .filter((mention) => mention.start >= start && mention.end <= offset)
+        .map((mention) => ({
+          ...mention,
+          start: mention.start - start,
+          end: mention.end - start,
+        }));
+      return segmentStep(node, own).map((segment, index) => {
+        const key = `${nodeIndex}-${index}`;
+        if (segment.type === "text") return segment.text;
+        if (segment.type === "timer") {
+          return <strong key={key}>{segment.timer.text}</strong>;
+        }
+        if (segment.type === "temperature") {
+          return <UnitText key={key} metric={segment.metric} us={segment.us} />;
+        }
+        return (
+          <IngredientMention
+            key={key}
+            text={segment.text}
+            ingredients={segment.ingredients}
+          />
+        );
+      });
+    }
+    if (isValidElement<{ children?: ReactNode }>(node) && node.type === "p") {
+      return cloneElement(
+        node as ReactElement<{ children?: ReactNode }>,
+        undefined,
+        annotateStep(node.props.children, matchIngredients),
+      );
+    }
+    return node;
+  });
+};
+
+const StepItem = ({
+  children,
+  matchIngredients,
+  ...props
+}: React.ComponentProps<"li"> & { matchIngredients?: MatchStep }) => (
+  <li {...props}>{annotateStep(children, matchIngredients)}</li>
+);
+
+/** Only numbered lists are steps; tips and variations suggest other amounts */
+const StepList = ({
+  children,
+  matchIngredients,
+  ...props
+}: React.ComponentProps<"ol"> & { matchIngredients: MatchStep }) => (
+  <ol {...props}>
+    {Children.map(children, (child) =>
+      isValidElement<{ matchIngredients?: MatchStep }>(child)
+        ? cloneElement(child, { matchIngredients })
+        : child,
+    )}
+  </ol>
 );
 
 const renderTemperatures = (text: string): ReactNode => {
@@ -117,10 +176,13 @@ const textOptions: MarkdownToJSX.Options = {
   renderRule: (next, node) =>
     node.type === RuleType.text ? renderTemperatures(node.text) : next(),
 };
-const stepOptions: MarkdownToJSX.Options = {
+const getStepOptions = (
+  matchIngredients: MatchStep,
+): MarkdownToJSX.Options => ({
   ...textOptions,
   overrides: {
     li: StepItem,
+    ol: { component: StepList, props: { matchIngredients } },
     img: {
       props: {
         loading: "lazy",
@@ -129,7 +191,7 @@ const stepOptions: MarkdownToJSX.Options = {
       },
     },
   },
-};
+});
 
 const hash = (text: string) =>
   [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);
@@ -141,9 +203,11 @@ const hash = (text: string) =>
  */
 export const RecipeContent = ({
   slug,
+  matchIngredients,
   children,
 }: {
   slug: string;
+  matchIngredients: MatchStep;
   children: string;
 }) => {
   const { before, ingredients, after } = splitIngredientsSection(children);
@@ -169,7 +233,9 @@ export const RecipeContent = ({
           <ScaledNote />
         </>
       )}
-      {after && <Markdown options={stepOptions}>{after}</Markdown>}
+      {after && (
+        <Markdown options={getStepOptions(matchIngredients)}>{after}</Markdown>
+      )}
     </>
   );
 };
