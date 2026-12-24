@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/env", () => ({ env: mocks.env }));
+vi.mock("@/server/db", () => ({ db: {} }));
 
 import { getReferrerHost, getVisitorHash, isBot } from "./analytics";
 

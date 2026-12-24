@@ -3,11 +3,13 @@ import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import {
+  commentLikesCount,
   commentSources,
   containsPattern,
   countAll,
   type Database,
   direction,
+  getSortColumn,
   idsInput,
   orderInput,
   pageInput,
@@ -87,7 +89,7 @@ export const authorizedCommentRouter = createTRPCRouter({
           )
         : undefined;
 
-      const likesCount = sql<number>`CAST((SELECT COUNT(*) FROM ${source.likes} WHERE ${source.likeCommentId} = ${source.comments.id}) as int)`;
+      const likesCount = commentLikesCount(source);
 
       const sortableColumns = {
         createdAt: source.comments.createdAt,
@@ -96,9 +98,6 @@ export const authorizedCommentRouter = createTRPCRouter({
         author: users.name,
         likes: likesCount,
       };
-      const sortColumn =
-        sortableColumns[input.orderBy as keyof typeof sortableColumns] ??
-        source.comments.createdAt;
 
       const [results, totalResults] = await Promise.all([
         ctx.db
@@ -127,7 +126,10 @@ export const authorizedCommentRouter = createTRPCRouter({
           .leftJoin(parentAuthor, eq(parentAuthor.id, parent.userId))
           .where(where)
           .orderBy(
-            direction(sortColumn, input.orderDir),
+            direction(
+              getSortColumn(sortableColumns, input.orderBy),
+              input.orderDir,
+            ),
             desc(source.comments.id),
           )
           .offset((input.page - 1) * input.limit)

@@ -10,18 +10,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import {
-  cookTimeSchema,
-  descriptionSchema,
-  FIELD_LIMITS,
-  fitsTotalTime,
-  imageSchema,
-  positiveIntSchema,
-  prepTimeSchema,
-  recipeContentSchema,
-  recipeDietsSchema,
-  recipeTitleSchema,
-} from "@/constants";
+import { positiveIntSchema, recipeFormSchema } from "@/constants";
 import {
   CACHE_TAGS,
   changesSuggestedRecipes,
@@ -39,6 +28,7 @@ import {
   orderInput,
   pageInput,
   recipeCardColumns,
+  recipeDetailColumns,
   statusFilter,
   statusInput,
   subqueryRatings,
@@ -53,10 +43,8 @@ import {
 import { getRecipesOrderBy } from "@/server/api/routers/authorized/recipeSort";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
-  budgetEnum,
   comment_likes,
   comments,
-  difficultyEnum,
   events,
   recipe_bookmarks,
   recipe_categories,
@@ -230,25 +218,13 @@ const linkIdsInput = z
   .min(1)
   .transform((ids) => [...new Set(ids)]);
 
-const recipeInput = z
-  .object({
-    title: recipeTitleSchema,
-    image: imageSchema,
-    description: descriptionSchema(FIELD_LIMITS.description),
-    content: recipeContentSchema,
-    categories: linkIdsInput,
-    cuisines: linkIdsInput,
-    difficulty: z.enum(difficultyEnum.enumValues),
-    diets: recipeDietsSchema,
-    // Editors opened before this field existed omit it, which leaves the column as it is.
-    budget: z.enum(budgetEnum.enumValues).nullish(),
-    time: positiveIntSchema("Time must be at least 1 minute."),
-    prepTime: prepTimeSchema,
-    cookTime: cookTimeSchema,
-    servings: positiveIntSchema("The dish should have at least 1 serving."),
-    published: z.boolean(),
-  })
-  .refine(...fitsTotalTime);
+const recipeInput = recipeFormSchema.safeExtend({
+  categories: linkIdsInput,
+  cuisines: linkIdsInput,
+  // The form coerces these from its text inputs
+  time: positiveIntSchema("Time must be at least 1 minute."),
+  servings: positiveIntSchema("The dish should have at least 1 serving."),
+});
 
 const toRecipeValues = (input: z.infer<typeof recipeInput>) => ({
   title: input.title,
@@ -382,15 +358,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const results = await ctx.db
         .select({
-          ...recipeCardColumns,
-          diets: recipes.diets,
-          prepTime: recipes.prepTime,
-          cookTime: recipes.cookTime,
-          content: recipes.content,
-          budget: recipes.budget,
-          createdAt: recipes.createdAt,
-          updatedAt: recipes.updatedAt,
-          publishedAt: recipes.publishedAt,
+          ...recipeDetailColumns,
           ...taxonomyIds,
         })
         .from(recipes)
@@ -439,7 +407,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
             ),
       );
 
-      const [results, totalResults] = await Promise.all([
+      const [results, total] = await Promise.all([
         ctx.db
           .select({
             ...recipeCardColumns,
@@ -471,13 +439,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
           .orderBy(getRecipesOrderBy(input.orderBy, input.orderDir), recipes.id)
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
-        ctx.db
-          .select({ total: sql<number>`CAST(COUNT(*) as float)` })
-          .from(recipes)
-          .where(where),
+        ctx.db.$count(recipes, where),
       ]);
-
-      const total = totalResults[0]?.total;
 
       return {
         results,

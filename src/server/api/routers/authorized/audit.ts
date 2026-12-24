@@ -1,12 +1,7 @@
 import { and, asc, desc, eq, ilike } from "drizzle-orm";
 import { z } from "zod";
 
-import {
-  containsPattern,
-  countAll,
-  pageInput,
-  toPagination,
-} from "@/server/api/helpers";
+import { containsPattern, pageInput, toPagination } from "@/server/api/helpers";
 import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { audit_log, users } from "@/server/db/schema";
 
@@ -31,7 +26,7 @@ export const authorizedAuditRouter = createTRPCRouter({
           : undefined,
       );
 
-      const [results, [total]] = await Promise.all([
+      const [results, total] = await Promise.all([
         ctx.db
           .select({
             id: audit_log.id,
@@ -48,12 +43,12 @@ export const authorizedAuditRouter = createTRPCRouter({
           .orderBy(desc(audit_log.createdAt), desc(audit_log.id))
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
-        ctx.db.select({ total: countAll }).from(audit_log).where(where),
+        ctx.db.$count(audit_log, where),
       ]);
 
       return {
         results,
-        pagination: toPagination(total?.total ?? 0, input.page, input.limit),
+        pagination: toPagination(total, input.page, input.limit),
       };
     }),
 

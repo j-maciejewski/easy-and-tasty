@@ -9,12 +9,19 @@ import { cursorPage, cursorSchema, getNextCursor } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { articles } from "@/server/db/schema";
 
+const cardColumns = {
+  id: articles.id,
+  slug: articles.slug,
+  title: articles.title,
+  image: articles.image,
+  createdAt: articles.createdAt,
+};
+
 export const publicArticleRouter = createTRPCRouter({
   getArticle: publicProcedure
     .input(z.string())
     .query(({ ctx, input: articleSlug }) => {
       return ctx.db.query.articles.findFirst({
-        orderBy: (articles, { desc }) => [desc(articles.createdAt)],
         where: and(
           eq(articles.slug, articleSlug.toLowerCase()),
           isNotNull(articles.publishedAt),
@@ -45,13 +52,7 @@ export const publicArticleRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => {
       return ctx.db
-        .select({
-          id: articles.id,
-          slug: articles.slug,
-          title: articles.title,
-          image: articles.image,
-          createdAt: articles.createdAt,
-        })
+        .select(cardColumns)
         .from(articles)
         .where(
           and(
@@ -85,41 +86,28 @@ export const publicArticleRouter = createTRPCRouter({
       }),
     )
     .query(({ ctx, input }) => {
-      const columns = {
-        id: true,
-        slug: true,
-        title: true,
-        image: true,
-        createdAt: true,
-      } as const;
-
       if (input.mode === "specific" && !input.articleIds.length) {
         return [];
       }
 
-      return ctx.db.query.articles.findMany({
-        columns,
-        where: and(
-          isNotNull(articles.publishedAt),
-          input.mode === "specific"
-            ? inArray(articles.id, input.articleIds)
-            : undefined,
-        ),
-        orderBy: [desc(articles.createdAt)],
-        limit: input.limit,
-      });
+      return ctx.db
+        .select(cardColumns)
+        .from(articles)
+        .where(
+          and(
+            isNotNull(articles.publishedAt),
+            input.mode === "specific"
+              ? inArray(articles.id, input.articleIds)
+              : undefined,
+          ),
+        )
+        .orderBy(desc(articles.createdAt))
+        .limit(input.limit);
     }),
 
   getRecipeMentions: publicProcedure.query(async ({ ctx }) => {
     const rows = await ctx.db
-      .select({
-        id: articles.id,
-        slug: articles.slug,
-        title: articles.title,
-        image: articles.image,
-        createdAt: articles.createdAt,
-        content: articles.content,
-      })
+      .select({ ...cardColumns, content: articles.content })
       .from(articles)
       .where(
         and(
@@ -155,12 +143,8 @@ export const publicArticleRouter = createTRPCRouter({
 
       const results = await ctx.db
         .select({
-          id: articles.id,
-          title: articles.title,
+          ...cardColumns,
           description: articles.description,
-          image: articles.image,
-          slug: articles.slug,
-          createdAt: articles.createdAt,
           publishedAt: articles.publishedAt,
           cursorValue: page.cursorValue,
         })

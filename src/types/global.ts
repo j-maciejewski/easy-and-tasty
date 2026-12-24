@@ -40,6 +40,5 @@ declare module "next-auth" {
 
   interface User {
     role?: string;
-    preferences?: string | null;
   }
 }

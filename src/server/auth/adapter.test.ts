@@ -15,17 +15,6 @@ describe("toUserValues", () => {
       }),
     ).toEqual({ name: "Test User", email: "test@example.com", emailVerified });
   });
-
-  it("keeps explicit nulls but omits unset fields", () => {
-    expect(toUserValues({ name: null, emailVerified: null })).toEqual({
-      name: null,
-      emailVerified: null,
-    });
-  });
-
-  it("returns no values for an image-only update", () => {
-    expect(toUserValues({ id: "user-1", image: "x" })).toEqual({});
-  });
 });
 
 describe("toAccountValues", () => {

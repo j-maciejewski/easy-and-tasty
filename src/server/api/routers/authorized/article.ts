@@ -1,24 +1,19 @@
-import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { pageFormSchema, stringifyPageSections } from "@/constants";
 import { articleCacheTags } from "@/lib/cacheTags";
 import {
-  containsPattern,
-  countAll,
   createSummaryStats,
   idInput,
   isUnchangedSince,
   keepPublishedAt,
-  orderInput,
-  statusFilter,
-  statusInput,
   type Transaction,
-  toPagination,
   withUniqueConflict,
 } from "@/server/api/helpers";
 import {
   contentAdminProcedures,
+  listProcedure,
   previewLinkProcedure,
 } from "@/server/api/routers/authorized/contentAdmin";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
@@ -30,15 +25,6 @@ import {
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
-
-const sortableColumns = {
-  title: sql`lower(${articles.title})`,
-  slug: articles.slug,
-  description: sql`lower(${articles.description})`,
-  createdAt: articles.createdAt,
-  updatedAt: articles.updatedAt,
-  publishedAt: articles.publishedAt,
-};
 
 const deleteArticlesWithRelations = async (tx: Transaction, ids: number[]) => {
   await tx
@@ -70,9 +56,7 @@ const content = contentAdminProcedures({
   deleteWithRelations: deleteArticlesWithRelations,
 });
 
-const articleInput = pageFormSchema;
-
-const toArticleValues = (input: z.infer<typeof articleInput>) => ({
+const toArticleValues = (input: z.infer<typeof pageFormSchema>) => ({
   title: input.title,
   image: input.image,
   slug: input.slug,
@@ -118,67 +102,7 @@ export const authorizedArticleRouter = createTRPCRouter({
     };
   }),
 
-  getArticles: authorizedProcedure
-    .input(
-      z.object({
-        query: z.string().optional(),
-        ...orderInput,
-        page: z.number().int().min(1).optional().default(1),
-        limit: z.number().int().min(1).max(100).optional().default(10),
-        status: statusInput,
-      }),
-    )
-    .query(async ({ ctx, input }) => {
-      const pattern = containsPattern(input.query ?? "");
-      const where = and(
-        input.query
-          ? or(
-              ilike(articles.title, pattern),
-              ilike(articles.slug, pattern),
-              ilike(articles.description, pattern),
-            )
-          : undefined,
-        statusFilter(articles.publishedAt, input.status),
-      );
-
-      const sortColumn =
-        sortableColumns[input.orderBy as keyof typeof sortableColumns] ??
-        articles.createdAt;
-
-      const [results, totalResults] = await Promise.all([
-        ctx.db
-          .select({
-            id: articles.id,
-            title: articles.title,
-            slug: articles.slug,
-            description: articles.description,
-            createdAt: articles.createdAt,
-            updatedAt: articles.updatedAt,
-            publishedAt: articles.publishedAt,
-          })
-          .from(articles)
-          .where(where)
-          .orderBy(
-            // Unset dates (e.g. drafts' publishedAt) sort last in both directions.
-            input.orderDir === "desc"
-              ? sql`${sortColumn} DESC NULLS LAST`
-              : sql`${sortColumn} ASC NULLS LAST`,
-            asc(articles.id),
-          )
-          .offset((input.page - 1) * input.limit)
-          .limit(input.limit),
-        ctx.db.select({ total: countAll }).from(articles).where(where),
-      ]);
-
-      return {
-        results,
-        pagination: toPagination(
-          totalResults[0]?.total ?? 0,
-          input.page,
-          input.limit,
-        ),
-      };
-    }),
+  getArticles: listProcedure(articles),
 
   getPreviewLink: previewLinkProcedure("article", articles),
 
@@ -191,7 +115,7 @@ export const authorizedArticleRouter = createTRPCRouter({
     }),
 
   addArticle: authorizedProcedure
-    .input(articleInput)
+    .input(pageFormSchema)
     .mutation(async ({ ctx, input }) => {
       const [inserted] = await withUniqueConflict(() =>
         ctx.db
@@ -209,7 +133,9 @@ export const authorizedArticleRouter = createTRPCRouter({
     }),
 
   editArticle: authorizedProcedure
-    .input(articleInput.extend({ id: idInput, updatedAt: z.date().nullable() }))
+    .input(
+      pageFormSchema.extend({ id: idInput, updatedAt: z.date().nullable() }),
+    )
     .mutation(async ({ ctx, input }) => {
       // Read before updating: the slug can change.
       const previousSlugs = await content.getSlugs(ctx.db, [input.id]);

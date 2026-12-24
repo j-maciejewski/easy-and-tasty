@@ -15,6 +15,7 @@ import {
   countAll,
   type Database,
   direction,
+  getSortColumn,
   idInput,
   orderInput,
   pageInput,
@@ -66,9 +67,6 @@ export const authorizedReportRouter = createTRPCRouter({
             )
           : undefined,
       );
-      const sortColumn =
-        sortableColumns[input.orderBy as keyof typeof sortableColumns] ??
-        recipe_reports.createdAt;
 
       const [results, [count]] = await Promise.all([
         ctx.db
@@ -89,7 +87,10 @@ export const authorizedReportRouter = createTRPCRouter({
           .innerJoin(recipes, eq(recipes.id, recipe_reports.recipeId))
           .where(where)
           .orderBy(
-            direction(sortColumn, input.orderDir),
+            direction(
+              getSortColumn(sortableColumns, input.orderBy),
+              input.orderDir,
+            ),
             desc(recipe_reports.id),
           )
           .offset((input.page - 1) * input.limit)

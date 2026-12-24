@@ -120,13 +120,17 @@ export async function getSuggestedRecipes() {
 export async function getRecipesByCuisine(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.cuisine(slug));
-  return api.public.recipe.getRecipesByCuisine({ slug, limit: 6 });
+  return (
+    await api.public.recipe.getInfiniteRecipesByCuisine({ slug, limit: 6 })
+  ).recipes;
 }
 
 export async function getRecipesByCategory(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.category(slug));
-  return api.public.recipe.getRecipesByCategory({ slug, limit: 6 });
+  return (
+    await api.public.recipe.getInfiniteRecipesByCategory({ slug, limit: 6 })
+  ).recipes;
 }
 
 export async function getCategory(slug: string) {
@@ -170,13 +174,17 @@ export async function getTotalRecipesCount() {
 export async function getCategoryRecipesCount(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.category(slug));
-  return api.public.recipe.getRecipesByCategoryCount(slug);
+  return api.public.recipe.getTotalRecipesCount({
+    list: { type: "category", slug },
+  });
 }
 
 export async function getCuisineRecipesCount(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.cuisine(slug));
-  return api.public.recipe.getRecipesByCuisineCount(slug);
+  return api.public.recipe.getTotalRecipesCount({
+    list: { type: "cuisine", slug },
+  });
 }
 
 export async function getCategories() {
@@ -221,7 +229,7 @@ export async function getAlsoViewedRecipes(recipeId: number, slug: string) {
 
 export async function getFirstAllRecipesPage() {
   "use cache: remote";
-  tagged(recipes, categories);
+  tagged(recipes);
   return api.public.recipe.getInfiniteAllRecipes({ sortBy: "createdAt" });
 }
 
