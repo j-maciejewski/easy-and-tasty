@@ -24,9 +24,11 @@ import {
   emailLog,
   recipe_categories,
   recipe_cuisines,
+  recipe_ingredients,
   recipes,
   users,
 } from "@/server/db/schema";
+import { matchRecipeIngredients } from "@/utils/matchRecipeIngredients";
 
 import { connectLocal } from "./local";
 
@@ -134,6 +136,18 @@ export const seed = async () => {
               ...row,
             })),
         ])
+        .onConflictDoNothing();
+      await tx
+        .insert(recipe_ingredients)
+        .values(
+          [...RECIPES, ...moreRecipes.map(({ recipe }) => recipe)].flatMap(
+            (recipe) =>
+              matchRecipeIngredients(recipe).map((ingredient) => ({
+                recipeId: recipe.id,
+                ...ingredient,
+              })),
+          ),
+        )
         .onConflictDoNothing();
       await tx
         .insert(articles)

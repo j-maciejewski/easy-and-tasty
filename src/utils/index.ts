@@ -30,6 +30,7 @@ export {
   parseNumber,
   parseQuantity,
   RANGE_SEPARATOR_PATTERN,
+  repeatSharedNoun,
   scaleIngredient,
   singularize,
 } from "./scaleIngredient";

@@ -20,6 +20,9 @@ import {
   getCuisineRecipesCount,
   getFirstCategoryRecipesPage,
   getFirstCuisineRecipesPage,
+  getFirstIngredientRecipesPage,
+  getIngredient,
+  getIngredientRecipesCount,
 } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";
@@ -96,6 +99,13 @@ const TAXONOMIES = {
     getOne: getCuisine,
     getCount: getCuisineRecipesCount,
     getFirstPage: getFirstCuisineRecipesPage,
+  },
+  ingredients: {
+    type: "ingredient",
+    label: "Ingredients",
+    getOne: getIngredient,
+    getCount: getIngredientRecipesCount,
+    getFirstPage: getFirstIngredientRecipesPage,
   },
 } as const;
 

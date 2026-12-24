@@ -263,6 +263,13 @@ export function singularize(word: string): string {
   return word;
 }
 
+const SHARED_NOUN =
+  /(?<!\bwater)(\s+(?:or|and)\s+(?:\p{L}+ )+(stock|broth|vinegar|paste|powder|juice|tortillas?)\b)/giu;
+
+/** "lamb or chicken stock" is two stocks, not lamb: "lamb stock or chicken stock" */
+export const repeatSharedNoun = (line: string) =>
+  line.replace(SHARED_NOUN, " $2$1");
+
 /** Words between the quantity and the end of the ingredient's name */
 const NOUN_PHRASE_END = /\s*(?:[,;:(\-–—]|\b(?:of|for|to|or|and)\b|$)/i;
 

@@ -10,6 +10,7 @@ const linkGroups = [
       { label: "All recipes", href: "/all-recipes" },
       { label: "Categories", href: "/categories" },
       { label: "Cuisines", href: "/cuisines" },
+      { label: "Ingredients", href: "/ingredients" },
       { label: "Articles", href: "/articles" },
     ],
   },

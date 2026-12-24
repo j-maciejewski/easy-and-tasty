@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { Path } from "@/config/paths";
 import { env } from "@/env";
-import { getSitemapSlugs } from "@/lib/data";
+import { getListedIngredients, getSitemapSlugs } from "@/lib/data";
 
 const lastModifiedOf = ({
   updatedAt,
@@ -15,8 +15,10 @@ const lastModifiedOf = ({
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = env.NEXT_PUBLIC_APP_URL;
 
-  const { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs } =
-    await getSitemapSlugs();
+  const [
+    { recipesSlugs, categoriesSlugs, cuisinesSlugs, articlesSlugs },
+    ingredients,
+  ] = await Promise.all([getSitemapSlugs(), getListedIngredients()]);
 
   const staticRoutes = (
     [
@@ -25,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       [Path.ALL_RECIPES, "daily", 0.9],
       [Path.CATEGORIES, "weekly", 0.8],
       [Path.CUISINES, "weekly", 0.8],
+      [Path.INGREDIENTS, "weekly", 0.8],
       [Path.FAQ, "yearly", 0.3],
       [Path.CONTACT, "yearly", 0.3],
       [Path.PRIVACY_POLICY, "yearly", 0.3],
@@ -45,6 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const taxonomyRoutes: MetadataRoute.Sitemap = [
     ...categoriesSlugs.map(({ slug }) => `${Path.CATEGORIES}/${slug}`),
     ...cuisinesSlugs.map(({ slug }) => `${Path.CUISINES}/${slug}`),
+    ...ingredients.map(({ slug }) => `${Path.INGREDIENTS}/${slug}`),
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     changeFrequency: "weekly",
