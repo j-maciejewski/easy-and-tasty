@@ -19,6 +19,8 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+import { DIETS } from "@/constants/diets";
+
 export const createTable = pgTableCreator((name) => `easy-and-tasty_${name}`);
 
 export const roleEnum = pgEnum("role", ["viewer", "editor", "admin", "owner"]);
@@ -52,6 +54,8 @@ export const users = createTable(
 );
 
 export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
+export const dietEnum = pgEnum("diet", DIETS);
+export const budgetEnum = pgEnum("budget", ["cheap", "medium", "pricey"]);
 
 const tsvector = customType<{ data: string }>({
   dataType: () => "tsvector",
@@ -64,11 +68,15 @@ export const recipes = createTable(
     title: varchar("title", { length: 256 }).notNull().unique(),
     description: varchar("description", { length: 1024 }).notNull(),
     difficulty: difficultyEnum("difficulty").notNull(),
+    diets: dietEnum("diets").array().default([]).notNull(),
+    budget: budgetEnum("budget"),
     image: varchar("image", { length: 1024 }).notNull(),
     content: varchar("content", { length: 8192 }).notNull(),
     servings: integer("servings").notNull(),
     slug: varchar("slug", { length: 256 }).notNull().unique(),
     time: integer("time").notNull(), // in minutes
+    prepTime: integer("prep_time"), // in minutes
+    cookTime: integer("cook_time"), // in minutes
     createdAt: timestamp("created_at", { withTimezone: true })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
