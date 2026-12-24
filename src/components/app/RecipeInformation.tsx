@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Star, Timer, Users, Wallet } from "lucide-react";
 
-import { getDifficultyIcon } from "@/utils";
+import { formatRecipeTime, getDifficultyIcon } from "@/utils";
 
 interface RecipeInformationProps {
   recipe: Pick<
@@ -11,6 +11,9 @@ interface RecipeInformationProps {
     RecipeRatingOptions;
   className?: string;
 }
+
+const unbroken = (minutes: number) =>
+  formatRecipeTime(minutes).replaceAll(" ", "\u00a0");
 
 export const RecipeInformation = ({
   className,
@@ -22,11 +25,11 @@ export const RecipeInformation = ({
     {
       label: "Time",
       icon: <Timer className="size-4" strokeWidth={1.75} aria-hidden />,
-      value: `${recipe.time} min`,
+      value: formatRecipeTime(recipe.time),
       detail:
         recipe.prepTime !== null && recipe.cookTime !== null
           ? // Non-breaking spaces, so a narrow column wraps between the two
-            `${recipe.prepTime}\u00a0min\u00a0prep, ${recipe.cookTime ? `${recipe.cookTime}\u00a0min\u00a0cooking` : "no\u00a0cooking"}`
+            `${unbroken(recipe.prepTime)}\u00a0prep, ${recipe.cookTime ? `${unbroken(recipe.cookTime)}\u00a0cooking` : "no\u00a0cooking"}`
           : null,
     },
     {

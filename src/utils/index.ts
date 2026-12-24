@@ -9,6 +9,7 @@ export {
   type Units,
 } from "./convertUnits";
 export { diffIds } from "./diffIds";
+export { formatRecipeTime } from "./formatRecipeTime";
 export { getDifficultyIcon } from "./getDifficultyIcon";
 export { getPaginationTiles } from "./getPaginationTiles";
 export { holdOrder } from "./holdOrder";

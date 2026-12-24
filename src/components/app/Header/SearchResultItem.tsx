@@ -3,6 +3,8 @@ import { ChefHat, Timer } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { formatRecipeTime } from "@/utils";
+
 import { RetryImage } from "../RetryImage";
 
 // Wraps the first case-insensitive match of the query so readers can see why
@@ -70,7 +72,7 @@ export const SearchResultItem = ({
       >
         <span className="flex items-center gap-1">
           <Timer className="size-3.5" aria-hidden />
-          {recipe.time} min
+          {formatRecipeTime(recipe.time)}
         </span>
         <span className="flex items-center gap-1 capitalize">
           <ChefHat className="size-3.5" aria-hidden />
