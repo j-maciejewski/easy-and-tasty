@@ -9,8 +9,9 @@ export const useLoadMore = (fetchNextPage: () => unknown, enabled: boolean) => {
     if (!loadMore || !enabled) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) fetchNextPage();
+      (entries) => {
+        // A busy browser delivers several changes at once, the latest one last
+        if (entries.at(-1)?.isIntersecting) fetchNextPage();
       },
       { rootMargin: "400px" },
     );
