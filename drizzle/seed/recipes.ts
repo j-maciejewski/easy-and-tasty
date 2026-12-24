@@ -6973,7 +6973,7 @@ export const MORE_RECIPES: SeedRecipe[] = [
 
 ### Ingredients:
 * 2 large aubergines (about 600 g)
-* 4 ripe tomatoes (about 500 g), or a 400 g tin of chopped tomatoes
+* 4 ripe tomatoes (about 500 g), or 400 g tinned chopped tomatoes
 * 3 tbsp (45 ml) olive oil
 * 4 garlic cloves, finely chopped
 * 1 tsp ground cumin
