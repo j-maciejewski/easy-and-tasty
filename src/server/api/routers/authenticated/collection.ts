@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { COLLECTION_NAME_MAX } from "@/consts";
-import { engagementLimits, limitEngagement } from "@/server/api/engagement";
+import { enforceRateLimit, engagementLimits } from "@/server/api/engagement";
 import {
   type Database,
   idInput,
@@ -89,7 +89,7 @@ export const authenticatedCollectionRouter = createTRPCRouter({
     .input(z.object({ name: nameInput, recipeId: idInput.optional() }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.user.id;
-      await limitEngagement(engagementLimits.toggles, userId);
+      await enforceRateLimit(engagementLimits.toggles, userId);
 
       return ctx.db.transaction(async (tx) => {
         // Serializes one reader's creates, so parallel ones can't pass the cap
@@ -131,7 +131,7 @@ export const authenticatedCollectionRouter = createTRPCRouter({
   rename: authenticatedProcedure
     .input(z.object({ id: idInput, name: nameInput }))
     .mutation(async ({ ctx, input }) => {
-      await limitEngagement(engagementLimits.toggles, ctx.user.id);
+      await enforceRateLimit(engagementLimits.toggles, ctx.user.id);
       assertFound(
         await withUniqueConflict(() =>
           ctx.db
@@ -146,7 +146,7 @@ export const authenticatedCollectionRouter = createTRPCRouter({
   delete: authenticatedProcedure
     .input(idInput)
     .mutation(async ({ ctx, input: id }) => {
-      await limitEngagement(engagementLimits.toggles, ctx.user.id);
+      await enforceRateLimit(engagementLimits.toggles, ctx.user.id);
       assertFound(
         await ctx.db
           .delete(collections)
@@ -165,7 +165,7 @@ export const authenticatedCollectionRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input: { collectionId, recipeId, included } }) => {
       const userId = ctx.user.id;
-      await limitEngagement(engagementLimits.toggles, userId);
+      await enforceRateLimit(engagementLimits.toggles, userId);
       assertFound(
         await ctx.db
           .select({ id: collections.id })

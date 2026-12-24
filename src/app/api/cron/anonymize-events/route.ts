@@ -3,6 +3,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { EVENT_RETENTION_DAYS } from "@/server/analytics";
+import { daysAgo } from "@/server/api/helpers";
 import { runInBatches } from "@/server/batches";
 import { isCronAuthorized } from "@/server/cron";
 import { db } from "@/server/db";
@@ -22,7 +23,6 @@ export const maxDuration = 60;
 const BUDGET_MS = (maxDuration - 15) * 1000;
 const BATCH_SIZE = 5000;
 const EMAIL_LOG_RETENTION_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const batchOf = (table: PgTable, where: SQL | undefined, limit: number) =>
   sql`ctid IN (SELECT ctid FROM ${table} WHERE ${where} LIMIT ${limit})`;
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     console.error("View stats refresh error:", error);
   }
 
-  const cutoff = new Date(startedAt - EVENT_RETENTION_DAYS * DAY_MS);
+  const cutoff = daysAgo(EVENT_RETENTION_DAYS, startedAt);
   const identified = and(
     lt(events.createdAt, cutoff),
     or(isNotNull(events.userId), isNotNull(events.visitorHash)),
@@ -83,10 +83,7 @@ export async function GET(request: NextRequest) {
         ),
         emailLog: deleteBatch(
           emailLog,
-          lt(
-            emailLog.createdAt,
-            new Date(startedAt - EMAIL_LOG_RETENTION_DAYS * DAY_MS),
-          ),
+          lt(emailLog.createdAt, daysAgo(EMAIL_LOG_RETENTION_DAYS, startedAt)),
         ),
         rateLimits: deleteBatch(
           rateLimits,

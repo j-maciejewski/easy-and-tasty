@@ -1,6 +1,9 @@
 import { getTableName } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/env", () => ({ env: { NODE_ENV: "test" } }));
 
 import { getRecipesOrderBy } from "@/server/api/routers/authorized/recipeSort";
 import { recipes } from "@/server/db/schema";
@@ -17,8 +20,8 @@ describe("getRecipesOrderBy", () => {
   });
 
   it("orders by an aggregate select alias", () => {
-    expect(toSql("avg_rating", "desc")).toBe('"avg_rating" DESC');
-    expect(toSql("bookmarks_count", "asc")).toBe('"bookmarks_count" ASC');
+    expect(toSql("avg_rating", "desc")).toBe('"avg_rating" desc');
+    expect(toSql("bookmarks_count", "asc")).toBe('"bookmarks_count" asc');
   });
 
   it("falls back to createdAt for unknown keys", () => {

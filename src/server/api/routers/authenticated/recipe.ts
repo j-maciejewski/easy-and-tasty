@@ -3,8 +3,8 @@ import { z } from "zod";
 
 import {
   assertPublished,
+  enforceRateLimit,
   engagementLimits,
-  limitEngagement,
 } from "@/server/api/engagement";
 import {
   type Database,
@@ -75,7 +75,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     .input(idInput)
     .mutation(async ({ ctx, input: recipeId }) => {
       await assertPublished(ctx.db, "recipe", recipeId);
-      await limitEngagement(engagementLimits.toggles, ctx.user.id);
+      await enforceRateLimit(engagementLimits.toggles, ctx.user.id);
       await ctx.db
         .insert(recipe_bookmarks)
         .values({ recipeId, userId: ctx.user.id })
@@ -85,7 +85,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   unbookmarkRecipe: authenticatedProcedure
     .input(idInput)
     .mutation(async ({ ctx, input: recipeId }) => {
-      await limitEngagement(engagementLimits.toggles, ctx.user.id);
+      await enforceRateLimit(engagementLimits.toggles, ctx.user.id);
       await ctx.db
         .delete(recipe_bookmarks)
         .where(ownedBy(recipe_bookmarks, recipeId, ctx.user.id));
@@ -142,7 +142,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       await assertPublished(ctx.db, "recipe", input.recipeId);
-      await limitEngagement(engagementLimits.ratings, ctx.user.id);
+      await enforceRateLimit(engagementLimits.ratings, ctx.user.id);
 
       const changed = await ctx.db
         .insert(recipe_ratings)
@@ -164,7 +164,7 @@ export const authenticatedRecipeRouter = createTRPCRouter({
   unrateRecipe: authenticatedProcedure
     .input(idInput)
     .mutation(async ({ ctx, input: recipeId }) => {
-      await limitEngagement(engagementLimits.ratings, ctx.user.id);
+      await enforceRateLimit(engagementLimits.ratings, ctx.user.id);
       const deleted = await ctx.db
         .delete(recipe_ratings)
         .where(ownedBy(recipe_ratings, recipeId, ctx.user.id))

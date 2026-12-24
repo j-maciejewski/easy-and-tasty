@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, createHmac } from "node:crypto";
 
 import { env } from "@/env";
+import { getClientIp } from "@/server/auth/authRateLimits";
 
 export const EVENT_DEDUPE_WINDOW_MINUTES = 30;
 export const EVENT_RETENTION_DAYS = 90;
@@ -21,10 +22,7 @@ const getDailySalt = () =>
     .digest("hex");
 
 export const getVisitorHash = (headers: Headers) => {
-  const ipAddress =
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    headers.get("x-real-ip")?.trim() ||
-    "";
+  const ipAddress = getClientIp(headers) ?? "";
 
   // IP only: the user agent is client-controlled, so rotating it would mint new visitors.
   return createHash("sha256")

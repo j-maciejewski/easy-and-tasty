@@ -16,10 +16,9 @@ import {
 import { MORE_ARTICLES, PAGES } from "./articles";
 import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
 import { DIETS_BY_SLUG } from "./diets";
-import { hasSeedImage } from "./images";
 import uploaded from "./images.json";
 import { MENUS } from "./menus";
-import { ALL_MORE_RECIPES, MORE_RECIPES } from "./recipes";
+import { MORE_RECIPES } from "./recipes";
 import { HOME_SECTIONS, NAVIGATION } from "./site";
 
 const articles = [...PAGES, ...ARTICLES, ...MORE_ARTICLES];
@@ -36,18 +35,15 @@ describe("seed content", () => {
     }
   });
 
-  it.each(ALL_MORE_RECIPES)(
-    "$slug parses into ingredients and steps",
-    (recipe) => {
-      const { ingredients, instructions } = parseRecipeContent(recipe.content);
-      expect(ingredients.length).toBeGreaterThan(2);
-      expect(instructions.length).toBeGreaterThan(3);
-      expect(recipe.content.length).toBeLessThanOrEqual(8192);
-    },
-  );
+  it.each(MORE_RECIPES)("$slug parses into ingredients and steps", (recipe) => {
+    const { ingredients, instructions } = parseRecipeContent(recipe.content);
+    expect(ingredients.length).toBeGreaterThan(2);
+    expect(instructions.length).toBeGreaterThan(3);
+    expect(recipe.content.length).toBeLessThanOrEqual(8192);
+  });
 
   it("gives every recipe a prep and cook time within its total", () => {
-    const invalid = [...RECIPES, ...ALL_MORE_RECIPES].filter(
+    const invalid = [...RECIPES, ...MORE_RECIPES].filter(
       ({ time, prepTime, cookTime }) =>
         !(prepTime > 0 && cookTime >= 0 && prepTime + cookTime <= time),
     );
@@ -118,7 +114,7 @@ describe("seed content", () => {
   });
 
   it("has a budget on every recipe", () => {
-    const missing = [...RECIPES, ...ALL_MORE_RECIPES].filter(
+    const missing = [...RECIPES, ...MORE_RECIPES].filter(
       ({ budget }) => !["cheap", "medium", "pricey"].includes(budget),
     );
     expect(missing.map(({ slug }) => slug)).toEqual([]);
@@ -174,13 +170,13 @@ describe("seed content", () => {
       slug,
       recipes:
         RECIPES.filter((recipe) => recipe[key].includes(id)).length +
-        ALL_MORE_RECIPES.filter((recipe) => recipe[key].includes(slug)).length,
+        MORE_RECIPES.filter((recipe) => recipe[key].includes(slug)).length,
     }));
     expect(counts.filter(({ recipes }) => recipes < 8)).toEqual([]);
   });
 
   it("has every image file uploaded, and a file for every upload", () => {
-    expect(seedImages.filter((path) => !hasSeedImage(path))).toEqual([]);
+    expect(seedImages.filter((path) => !(path in uploaded))).toEqual([]);
     expect(
       Object.keys(uploaded).filter((path) => !seedImages.includes(path)),
     ).toEqual([]);

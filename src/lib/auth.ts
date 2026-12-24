@@ -46,7 +46,6 @@ const logIn = async (
     email: user.email,
     name: user.name,
     role: user.role,
-    preferences: user.preferences,
   };
 };
 
@@ -99,9 +98,7 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
         token.role = user.role;
-        token.preferences = user.preferences;
         return token;
       }
 
@@ -110,11 +107,10 @@ export const authOptions: NextAuthOptions = {
       // re-login. When this runs via /api/auth/session, next-auth re-encodes
       // the session cookie, so the middleware's getToken() sees the new role.
       // One primary-key lookup per call is acceptable at this app's scale.
-      const userId = token.sub ?? (token.id as string | undefined);
-      if (userId) {
+      if (token.sub) {
         const dbUser = await db.query.users.findFirst({
           columns: { role: true, passwordChangedAt: true },
-          where: eq(users.id, userId),
+          where: eq(users.id, token.sub),
         });
         // Deleted user or password changed since login: drop the identity so
         // the re-encoded cookie is logged out (the middleware sees no role).

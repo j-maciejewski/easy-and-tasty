@@ -3,11 +3,7 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 
 import { commentSources, type Database } from "@/server/api/helpers";
 import { tooManyAttemptsMessage } from "@/server/auth/authRateLimits";
-import {
-  consumeAll,
-  createRateLimiter,
-  type RateLimiter,
-} from "@/server/auth/rateLimit";
+import { consumeAll, type RateLimiter } from "@/server/auth/rateLimit";
 
 type TargetType = keyof typeof commentSources;
 
@@ -18,37 +14,37 @@ const WINDOW_MS = 10 * 60 * 1000;
 
 export const engagementLimits = {
   // Comments go live without moderation, so cap how fast one account can post
-  comments: createRateLimiter({
+  comments: {
     name: "commentByUser",
     limit: 10,
     windowMs: WINDOW_MS,
-  }),
+  },
   // Edits and ratings expire cached pages
-  commentEdits: createRateLimiter({
+  commentEdits: {
     name: "commentEditByUser",
     limit: 30,
     windowMs: WINDOW_MS,
-  }),
-  ratings: createRateLimiter({
+  },
+  ratings: {
     name: "ratingByUser",
     limit: 30,
     windowMs: WINDOW_MS,
-  }),
+  },
   // Sent without an account, so counted per visitor hash
-  reports: createRateLimiter({
+  reports: {
     name: "reportByVisitor",
     limit: 10,
     windowMs: 60 * 60 * 1000,
-  }),
+  },
   // Bookmarks, collections and comment likes
-  toggles: createRateLimiter({
+  toggles: {
     name: "toggleByUser",
     limit: 100,
     windowMs: WINDOW_MS,
-  }),
+  },
 };
 
-export const limitEngagement = async (limiter: RateLimiter, key: string) => {
+export const enforceRateLimit = async (limiter: RateLimiter, key: string) => {
   const result = await consumeAll([[limiter, key]]);
   if (!result.allowed) {
     throw new TRPCError({

@@ -1,30 +1,29 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { enforceRateLimit } from "@/server/api/engagement";
 import {
-  countAll,
   direction,
+  getSortColumn,
   orderInput,
   pageInput,
   toPagination,
 } from "@/server/api/helpers";
 import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
-import { tooManyAttemptsMessage } from "@/server/auth/authRateLimits";
 import { getLink, sendEmail } from "@/server/auth/email";
 import {
   type EmailTemplateId,
   emailTemplates,
 } from "@/server/auth/emailTemplates";
-import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
 import { emailLog, emailStatusEnum, emailTypeEnum } from "@/server/db/schema";
 import { maskEmail, maskEmailIn } from "@/utils";
 
-const testEmailsByUser = createRateLimiter({
+const testEmailsByUser = {
   name: "testEmailByUser",
   limit: 5,
   windowMs: 15 * 60 * 1000,
-});
+};
 
 const PREVIEW_TOKEN = "preview-token";
 
@@ -52,20 +51,15 @@ export const authorizedEmailRouter = createTRPCRouter({
       }),
     )
     .query(async ({ ctx, input }) => {
-      const filters: (SQL | undefined)[] = [
+      const where = and(
         input.email
           ? eq(sql`lower(${emailLog.recipient})`, input.email.toLowerCase())
           : undefined,
         input.type ? eq(emailLog.type, input.type) : undefined,
         input.status ? eq(emailLog.status, input.status) : undefined,
-      ];
-      const where = and(...filters);
+      );
 
-      const sortColumn =
-        sortableColumns[input.orderBy as keyof typeof sortableColumns] ??
-        emailLog.createdAt;
-
-      const [results, totalResults] = await Promise.all([
+      const [results, total] = await Promise.all([
         ctx.db
           .select({
             id: emailLog.id,
@@ -75,10 +69,16 @@ export const authorizedEmailRouter = createTRPCRouter({
           })
           .from(emailLog)
           .where(where)
-          .orderBy(direction(sortColumn, input.orderDir), desc(emailLog.id))
+          .orderBy(
+            direction(
+              getSortColumn(sortableColumns, input.orderBy),
+              input.orderDir,
+            ),
+            desc(emailLog.id),
+          )
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
-        ctx.db.select({ total: countAll }).from(emailLog).where(where),
+        ctx.db.$count(emailLog, where),
       ]);
 
       return {
@@ -88,11 +88,7 @@ export const authorizedEmailRouter = createTRPCRouter({
           recipient: maskEmail(recipient),
           error: error && maskEmailIn(error, recipient),
         })),
-        pagination: toPagination(
-          totalResults[0]?.total ?? 0,
-          input.page,
-          input.limit,
-        ),
+        pagination: toPagination(total, input.page, input.limit),
       };
     }),
 
@@ -116,13 +112,7 @@ export const authorizedEmailRouter = createTRPCRouter({
         });
       }
 
-      const result = await consumeAll([[testEmailsByUser, ctx.user.id]]);
-      if (!result.allowed) {
-        throw new TRPCError({
-          code: "TOO_MANY_REQUESTS",
-          message: tooManyAttemptsMessage(result.retryAfterMs),
-        });
-      }
+      await enforceRateLimit(testEmailsByUser, ctx.user.id);
 
       const email = buildPreview(input);
       await sendEmail({

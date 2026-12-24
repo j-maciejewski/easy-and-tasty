@@ -27,13 +27,14 @@ import { avoidInput } from "@/server/api/avoidInput";
 import {
   cursorPage,
   cursorSchema,
+  type Database,
   getNextCursor,
   idInput,
   recipeCardColumns,
+  recipeDetailColumns,
   subqueryRatings,
 } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import type { db as database } from "@/server/db";
 import {
   categories,
   cuisines,
@@ -85,7 +86,7 @@ const matchesFilters = ({ diets, maxTime, difficulty }: RecipeFilters) =>
   );
 
 /** Recipes without any of these ingredients, not even as a staple or inside another one */
-const containsNone = (db: typeof database, avoid: string[] = []) =>
+const containsNone = (db: Database, avoid: string[] = []) =>
   avoid.length
     ? notExists(
         db
@@ -100,25 +101,10 @@ const containsNone = (db: typeof database, avoid: string[] = []) =>
       )
     : undefined;
 
-// One recipe's rating summary, joined LATERAL so it is computed only for the
-// rows that make it past the filters and limit.
-const getRatingsLateral = (db: typeof database) =>
-  db
-    .select({
-      avgRating:
-        sql<number>`CAST(ROUND(COALESCE(AVG(${recipe_ratings.score}), 0), 2) as float)`.as(
-          "avg_rating",
-        ),
-      ratingsCount: sql<number>`CAST(COUNT(*) as int)`.as("ratings_count"),
-    })
-    .from(recipe_ratings)
-    .where(eq(recipe_ratings.recipeId, recipes.id))
-    .as("ratings");
-
 // Five imaginary 3.5-star ratings are mixed into every average, so a single
 // 5-star rating (3.75) can't beat many high ones. Real scores are at least 1,
 // which leaves 0 for recipes without ratings.
-const getRatingScores = (db: typeof database) =>
+const getRatingScores = (db: Database) =>
   db
     .select({
       recipeId: recipe_ratings.recipeId,
@@ -135,7 +121,7 @@ const getRatingScores = (db: typeof database) =>
 // Postgres runs only for the rows left after the limit. It drops the scores
 // join from the plan unless the list is sorted by rating.
 const getInfiniteRecipes = async (
-  db: typeof database,
+  db: Database,
   input: z.infer<typeof infiniteRecipesInput>,
   filter?: SQL,
 ) => {
@@ -178,7 +164,7 @@ const getInfiniteRecipes = async (
   };
 };
 
-const getPublishedCards = (db: typeof database, where?: SQL) =>
+const getPublishedCards = (db: Database, where?: SQL) =>
   db
     .select({
       ...recipeCardColumns,
@@ -203,11 +189,11 @@ const taxonomies = {
 
 type Taxonomy = (typeof taxonomies)[keyof typeof taxonomies];
 
-// Recipe linked to a published category/cuisine, optionally a specific one.
+// Recipe linked to this category or cuisine while that one is published.
 const inPublishedTaxonomy = (
-  db: typeof database,
+  db: Database,
   { link, linkColumn, table }: Taxonomy,
-  slug?: string,
+  slug: string,
 ) =>
   exists(
     db
@@ -217,13 +203,13 @@ const inPublishedTaxonomy = (
       .where(
         and(
           eq(link.recipeId, recipes.id),
-          slug === undefined ? undefined : eq(table.slug, slug),
+          eq(table.slug, slug),
           isNotNull(table.publishedAt),
         ),
       ),
   );
 
-const hasMainIngredient = (db: typeof database, slug: string) =>
+const hasMainIngredient = (db: Database, slug: string) =>
   exists(
     db
       .select({ one: sql`1` })
@@ -237,64 +223,13 @@ const hasMainIngredient = (db: typeof database, slug: string) =>
       ),
   );
 
-const inList = (
-  db: typeof database,
-  {
-    type,
-    slug,
-  }: { type: keyof typeof taxonomies | "ingredient"; slug: string },
-) =>
+const inList = (db: Database, { type, slug }: RecipeList) =>
   type === "ingredient"
     ? hasMainIngredient(db, slug)
     : inPublishedTaxonomy(db, taxonomies[type], slug);
 
-const taxonomyListInput = z.object({
-  slug: z.string(),
-  limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
-  offset: z.number().int().min(0).default(0),
-});
-
-const publishedInTaxonomy = (table: Taxonomy["table"], slug: string) =>
-  and(
-    eq(table.slug, slug),
-    isNotNull(recipes.publishedAt),
-    isNotNull(table.publishedAt),
-  );
-
-const getRecipesByTaxonomy = (
-  db: typeof database,
-  { link, linkColumn, table }: Taxonomy,
-  input: z.infer<typeof taxonomyListInput>,
-) =>
-  db
-    .select({
-      ...recipeCardColumns,
-      createdAt: recipes.createdAt,
-      ...subqueryRatings,
-    })
-    .from(recipes)
-    .innerJoin(link, eq(recipes.id, link.recipeId))
-    .innerJoin(table, eq(linkColumn, table.id))
-    .where(publishedInTaxonomy(table, input.slug))
-    .orderBy(desc(recipes.createdAt), desc(recipes.id))
-    .offset(input.offset)
-    .limit(input.limit);
-
-const countRecipesByTaxonomy = async (
-  db: typeof database,
-  { link, linkColumn, table }: Taxonomy,
-  slug: string,
-) => {
-  const [row] = await db
-    .select({ count: count() })
-    .from(recipes)
-    .innerJoin(link, eq(recipes.id, link.recipeId))
-    .innerJoin(table, eq(linkColumn, table.id))
-    .where(publishedInTaxonomy(table, slug));
-
-  return row?.count ?? 0;
-};
-
+// The conditions are built with `eq` because drizzle drops the table name from
+// columns placed directly in a single-table select, which makes "id" ambiguous.
 const recipeTaxonomies = ({ link, linkColumn, table }: Taxonomy) =>
   sql<{ name: string; slug: string }[]>`(
     SELECT COALESCE(
@@ -302,37 +237,22 @@ const recipeTaxonomies = ({ link, linkColumn, table }: Taxonomy) =>
       '[]'::jsonb
     )
     FROM ${link}
-    INNER JOIN ${table} ON ${table.id} = ${linkColumn}
-    WHERE ${link.recipeId} = ${recipes.id} AND ${table.publishedAt} IS NOT NULL
+    INNER JOIN ${table} ON ${eq(table.id, linkColumn)}
+    WHERE ${and(eq(link.recipeId, recipes.id), isNotNull(table.publishedAt))}
   )`;
 
 // Ratings, categories and cuisines are each aggregated in their own subquery.
 // Joining all three and grouping would build ratings × categories × cuisines
 // rows per recipe and need DISTINCT to undo the duplication.
-const getRecipeDetails = async (
-  db: typeof database,
-  where: SQL | undefined,
-) => {
-  const ratings = getRatingsLateral(db);
-
+const getRecipeDetails = async (db: Database, where: SQL | undefined) => {
   const [recipe] = await db
     .select({
-      ...recipeCardColumns,
-      diets: recipes.diets,
-      prepTime: recipes.prepTime,
-      cookTime: recipes.cookTime,
-      content: recipes.content,
-      budget: recipes.budget,
-      createdAt: recipes.createdAt,
-      updatedAt: recipes.updatedAt,
-      publishedAt: recipes.publishedAt,
-      avgRating: ratings.avgRating,
-      ratingsCount: ratings.ratingsCount,
+      ...recipeDetailColumns,
+      ...subqueryRatings,
       categories: recipeTaxonomies(taxonomies.category),
       cuisines: recipeTaxonomies(taxonomies.cuisine),
     })
     .from(recipes)
-    .innerJoinLateral(ratings, sql`true`)
     .where(where)
     .limit(1);
 
@@ -374,7 +294,7 @@ const getSearchMatch = ({ text, prefix }: ParsedSearchQuery) => {
 };
 
 const searchRecipes = async (
-  db: typeof database,
+  db: Database,
   input: z.infer<typeof searchRecipesInput>,
 ) => {
   const query = parseSearchQuery(input.query);
@@ -391,8 +311,6 @@ const searchRecipes = async (
     containsNone(db, input.avoid),
   );
 
-  const ratings = getRatingsLateral(db);
-
   // `rank` is a float4; the cursor sends it back cast to the same type so the
   // comparison sees the exact value Postgres produced
   const position = sql`(${match.isExact}, ${match.rank}, ${recipes.id})`;
@@ -401,14 +319,12 @@ const searchRecipes = async (
     db
       .select({
         ...recipeCardColumns,
-        avgRating: ratings.avgRating,
-        ratingsCount: ratings.ratingsCount,
+        ...subqueryRatings,
         isExact: match.isExact,
         rank: match.rank,
       })
       .from(recipes)
       .innerJoin(match.terms, sql`true`)
-      .innerJoinLateral(ratings, sql`true`)
       .where(
         and(
           filter,
@@ -443,28 +359,21 @@ const searchRecipes = async (
   };
 };
 
-const taxonomyProcedures = (taxonomy: Taxonomy) => ({
-  list: publicProcedure
-    .input(taxonomyListInput)
-    .query(({ ctx, input }) => getRecipesByTaxonomy(ctx.db, taxonomy, input)),
+type RecipeList = {
+  type: keyof typeof taxonomies | "ingredient";
+  slug: string;
+};
 
-  infinite: publicProcedure
+const infiniteListProcedure = (type: RecipeList["type"]) =>
+  publicProcedure
     .input(infiniteRecipesInput.extend({ slug: z.string() }))
     .query(({ ctx, input }) =>
       getInfiniteRecipes(
         ctx.db,
         input,
-        inPublishedTaxonomy(ctx.db, taxonomy, input.slug),
+        inList(ctx.db, { type, slug: input.slug }),
       ),
-    ),
-
-  count: publicProcedure
-    .input(z.string())
-    .query(({ ctx, input }) => countRecipesByTaxonomy(ctx.db, taxonomy, input)),
-});
-
-const category = taxonomyProcedures(taxonomies.category);
-const cuisine = taxonomyProcedures(taxonomies.cuisine);
+    );
 
 export const publicRecipeRouter = createTRPCRouter({
   // Recipes opened by the same visitors (same day, or same account) who
@@ -570,23 +479,15 @@ export const publicRecipeRouter = createTRPCRouter({
         .groupBy(recipe_ratings.recipeId)
         .as("ratings");
 
-      const baseQuery = ctx.db
-        .select({
-          ...recipeCardColumns,
-          publishedAt: recipes.publishedAt,
-          ...subqueryRatings,
-        })
-        .from(recipes)
-        .leftJoin(ratings, eq(ratings.recipeId, recipes.id))
-        .where(
-          and(
-            isNotNull(recipes.publishedAt),
-            input.mode === "specific"
-              ? inArray(recipes.id, input.recipeIds)
-              : undefined,
-            matchesFilters(input),
-          ),
-        );
+      const baseQuery = getPublishedCards(
+        ctx.db,
+        and(
+          input.mode === "specific"
+            ? inArray(recipes.id, input.recipeIds)
+            : undefined,
+          matchesFilters(input),
+        ),
+      ).leftJoin(ratings, eq(ratings.recipeId, recipes.id));
 
       if (input.mode === "specific") {
         return baseQuery.orderBy(
@@ -700,16 +601,7 @@ export const publicRecipeRouter = createTRPCRouter({
       .sort((a, b) => a.name.localeCompare(b.name, "en"));
   }),
 
-  getInfiniteRecipesByIngredient: publicProcedure
-    .input(infiniteRecipesInput.extend({ slug: z.string() }))
-    .query(({ ctx, input }) =>
-      getInfiniteRecipes(ctx.db, input, hasMainIngredient(ctx.db, input.slug)),
-    ),
-
-  getRecipesByCategory: category.list,
-  getInfiniteRecipesByCategory: category.infinite,
-  getRecipesByCategoryCount: category.count,
-  getRecipesByCuisine: cuisine.list,
-  getInfiniteRecipesByCuisine: cuisine.infinite,
-  getRecipesByCuisineCount: cuisine.count,
+  getInfiniteRecipesByIngredient: infiniteListProcedure("ingredient"),
+  getInfiniteRecipesByCategory: infiniteListProcedure("category"),
+  getInfiniteRecipesByCuisine: infiniteListProcedure("cuisine"),
 });

@@ -1,24 +1,16 @@
 import { TRPCError } from "@trpc/server";
-import {
-  and,
-  asc,
-  eq,
-  ilike,
-  inArray,
-  isNotNull,
-  isNull,
-  or,
-} from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
 import { recipeCacheTags } from "@/lib/cacheTags";
 import { canChangeRole } from "@/lib/roles";
+import { enforceRateLimit } from "@/server/api/engagement";
 import {
   containsPattern,
-  countAll,
   type Database,
   direction,
+  getSortColumn,
   orderInput,
   pageInput,
   type Transaction,
@@ -37,7 +29,6 @@ import {
 } from "@/server/auth/authRateLimits";
 import { sendEmail, sendVerificationEmail } from "@/server/auth/email";
 import { buildCustomEmail } from "@/server/auth/emailTemplates";
-import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
 import {
   createToken,
   getIdentifier,
@@ -56,6 +47,7 @@ import {
   users,
   verificationTokens,
 } from "@/server/db/schema";
+import { isUnverified, isVerified } from "@/server/db/user-email";
 import { revalidateContent } from "@/server/revalidate";
 
 import { staleUnverifiedUsers } from "./unverifiedUsers";
@@ -69,11 +61,11 @@ const sortableColumns = {
   updatedAt: users.updatedAt,
 };
 
-const customEmailsByAdmin = createRateLimiter({
-  name: "customEmailByEditor",
+const customEmailsByAdmin = {
+  name: "customEmailByAdmin",
   limit: 20,
   windowMs: 60 * 60 * 1000,
-});
+};
 
 const getTargetUser = async (tx: Database | Transaction, id: string) => {
   const [user] = await tx
@@ -173,32 +165,30 @@ export const authorizedUserRouter = createTRPCRouter({
         input.verified === undefined
           ? undefined
           : input.verified
-            ? or(isNotNull(users.emailVerified), isNull(users.password))
-            : and(isNull(users.emailVerified), isNotNull(users.password)),
+            ? isVerified
+            : isUnverified,
       );
 
-      const sortColumn =
-        sortableColumns[input.orderBy as keyof typeof sortableColumns] ??
-        users.createdAt;
-
-      const [results, totalResults] = await Promise.all([
+      const [results, total] = await Promise.all([
         ctx.db
           .select({ id: users.id, ...sortableColumns })
           .from(users)
           .where(where)
-          .orderBy(direction(sortColumn, input.orderDir), asc(users.id))
+          .orderBy(
+            direction(
+              getSortColumn(sortableColumns, input.orderBy),
+              input.orderDir,
+            ),
+            asc(users.id),
+          )
           .offset((input.page - 1) * input.limit)
           .limit(input.limit),
-        ctx.db.select({ total: countAll }).from(users).where(where),
+        ctx.db.$count(users, where),
       ]);
 
       return {
         results,
-        pagination: toPagination(
-          totalResults[0]?.total ?? 0,
-          input.page,
-          input.limit,
-        ),
+        pagination: toPagination(total, input.page, input.limit),
       };
     }),
 
@@ -209,7 +199,6 @@ export const authorizedUserRouter = createTRPCRouter({
         email: true,
         name: true,
         role: true,
-        preferences: true,
       },
       where: (users, { eq }) => eq(users.id, ctx.user.id),
     });
@@ -258,13 +247,7 @@ export const authorizedUserRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const user = await getTargetUser(ctx.db, input.id);
 
-      const result = await consumeAll([[customEmailsByAdmin, ctx.user.id]]);
-      if (!result.allowed) {
-        throw new TRPCError({
-          code: "TOO_MANY_REQUESTS",
-          message: tooManyAttemptsMessage(result.retryAfterMs),
-        });
-      }
+      await enforceRateLimit(customEmailsByAdmin, ctx.user.id);
 
       await sendEmail({
         type: "custom",

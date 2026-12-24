@@ -2,8 +2,8 @@ import { reportFormSchema } from "@/constants/formSchemas";
 import { getVisitorHash } from "@/server/analytics";
 import {
   assertPublished,
+  enforceRateLimit,
   engagementLimits,
-  limitEngagement,
 } from "@/server/api/engagement";
 import { idInput } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
@@ -16,7 +16,7 @@ export const publicReportRouter = createTRPCRouter({
       // Looks like a success, so bots don't learn to leave the field empty
       if (website) return;
 
-      await limitEngagement(
+      await enforceRateLimit(
         engagementLimits.reports,
         getVisitorHash(ctx.headers),
       );

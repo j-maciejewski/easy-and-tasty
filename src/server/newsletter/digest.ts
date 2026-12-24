@@ -1,35 +1,23 @@
 import "server-only";
 
-import {
-  and,
-  asc,
-  eq,
-  isNotNull,
-  isNull,
-  or,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, asc, eq, type SQL, sql } from "drizzle-orm";
 
 import { Path } from "@/config/paths";
 import { APP_NAME } from "@/consts";
 import { env } from "@/env";
 import { renderBroadcast, renderSubscriberEmail } from "@/lib/newsletterEmail";
-import { ts } from "@/server/api/helpers";
+import { type ConfigType, getConfigData, ts } from "@/server/api/helpers";
 import { sendEmail } from "@/server/auth/email";
 import {
   DISPLAY,
+  type EmailContent,
   emailColors,
   escapeHtml,
   renderButton,
 } from "@/server/auth/emailTemplates";
 import { db } from "@/server/db";
-import {
-  config,
-  configTypeEnum,
-  type emailTypeEnum,
-  users,
-} from "@/server/db/schema";
+import { config, type emailTypeEnum, users } from "@/server/db/schema";
+import { isVerified } from "@/server/db/user-email";
 
 import {
   DIGEST_MIN_INTERVAL_MS,
@@ -49,10 +37,8 @@ const BROADCAST_DEDUPE_MS = 10 * 60 * 1000;
 
 const UNSUBSCRIBE_PATH = "/api/newsletter/unsubscribe";
 
-type ConfigType = (typeof configTypeEnum.enumValues)[number];
 /** `finished` is false when time ran out: the next run continues with the remaining subscribers. */
 type SendResult = { recipients: number; finished: boolean };
-type Rendered = { subject: string; text: string; html: string };
 type SendState = { recipients: number; progress?: SendProgress };
 type LastDigest = SendState & { lastSentAt: string };
 type LastBroadcast = SendState & { subject: string; sentAt: string };
@@ -67,21 +53,12 @@ export const digestPreference = (subscribed: boolean) =>
 
 export const isSubscribed: SQL = sql`(${preferences} ->> 'digest') = 'true'`;
 
-// Google sign-ups have no password and a null `emailVerified` (next-auth never sets it), but Google
-// has verified their address.
-const isRecipient = and(
-  or(isNotNull(users.emailVerified), isNull(users.password)),
-  isSubscribed,
-);
+const isRecipient = and(isVerified, isSubscribed);
 
 const countSubscribers = () => db.$count(users, isRecipient);
 
-const getConfig = async <T>(configType: ConfigType) => {
-  const row = await db.query.config.findFirst({
-    where: eq(config.configType, configType),
-  });
-  return (row?.data as T | undefined) ?? null;
-};
+const getConfig = async <T>(configType: ConfigType) =>
+  ((await getConfigData(db, configType)) as T | undefined) ?? null;
 
 /**
  * Records the send before it starts, unless `canReplace` rejects the stored row, so concurrent
@@ -109,7 +86,7 @@ const claimAndSend = async <T extends SendState>({
   previous: T | null;
   resume: boolean;
   canReplace: SQL;
-  render: (unsubscribeUrl: string) => Rendered;
+  render: (unsubscribeUrl: string) => EmailContent;
   now: number;
 }): Promise<SendResult | null> => {
   const resumed = resume ? previous : null;
@@ -234,7 +211,7 @@ const getDigestRecipes = async (now: number): Promise<DigestRecipe[]> => {
 const renderDigest = (
   recipes: DigestRecipe[],
   unsubscribeUrl: string,
-): Rendered => {
+): EmailContent => {
   const recipeUrl = (slug: string) => `${env.APP_URL}/recipe/${slug}`;
 
   const text = [

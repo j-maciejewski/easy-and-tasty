@@ -1,15 +1,26 @@
 import { TRPCError } from "@trpc/server";
-import { eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
+  createPreviewToken,
+  getPreviewPath,
+  PREVIEW_TTL_SECONDS,
+} from "@/lib/preview";
+import {
   bulkPublishWhere,
+  containsPattern,
   type Database,
-  getPreviewLink,
+  getSortColumn,
   idInput,
   idsInput,
   keepPublishedAt,
+  orderInput,
+  pageInput,
+  statusFilter,
+  statusInput,
   type Transaction,
+  toPagination,
 } from "@/server/api/helpers";
 import { authorizedProcedure } from "@/server/api/trpc";
 import type { articles, menus, recipes } from "@/server/db/schema";
@@ -22,15 +33,89 @@ export const previewLinkProcedure = (
   table: Table,
 ) =>
   authorizedProcedure
-    .input(z.object({ id: z.number().int().positive() }))
+    .input(z.object({ id: idInput }))
     .query(async ({ ctx, input }) => {
       const [item] = await ctx.db
         .select({ slug: table.slug })
         .from(table)
         .where(eq(table.id, input.id));
 
-      return getPreviewLink(type, input.id, item);
+      if (!item) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: `${type === "recipe" ? "Recipe" : "Article"} not found`,
+        });
+      }
+
+      return {
+        url: getPreviewPath(type, createPreviewToken({ type, id: input.id })),
+        expiresAt: new Date(Date.now() + PREVIEW_TTL_SECONDS * 1000),
+      };
     });
+
+/** The dashboard table of articles or menus. */
+export const listProcedure = (table: typeof articles | typeof menus) => {
+  const columns = {
+    id: table.id,
+    title: table.title,
+    slug: table.slug,
+    description: table.description,
+    createdAt: table.createdAt,
+    updatedAt: table.updatedAt,
+    publishedAt: table.publishedAt,
+  };
+  const sortableColumns = {
+    ...columns,
+    title: sql`lower(${table.title})`,
+    description: sql`lower(${table.description})`,
+  };
+
+  return authorizedProcedure
+    .input(
+      z.object({
+        query: z.string().optional(),
+        ...orderInput,
+        ...pageInput,
+        status: statusInput,
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const pattern = containsPattern(input.query ?? "");
+      const where = and(
+        input.query
+          ? or(
+              ilike(table.title, pattern),
+              ilike(table.slug, pattern),
+              ilike(table.description, pattern),
+            )
+          : undefined,
+        statusFilter(table.publishedAt, input.status),
+      );
+      const sortColumn = getSortColumn(sortableColumns, input.orderBy);
+
+      const [results, total] = await Promise.all([
+        ctx.db
+          .select(columns)
+          .from(table)
+          .where(where)
+          .orderBy(
+            // Unset dates (e.g. drafts' publishedAt) sort last in both directions.
+            input.orderDir === "desc"
+              ? sql`${sortColumn} DESC NULLS LAST`
+              : sql`${sortColumn} ASC NULLS LAST`,
+            asc(table.id),
+          )
+          .offset((input.page - 1) * input.limit)
+          .limit(input.limit),
+        ctx.db.$count(table, where),
+      ]);
+
+      return {
+        results,
+        pagination: toPagination(total, input.page, input.limit),
+      };
+    });
+};
 
 /**
  * Publishing and delete procedures that recipes, articles and menus share.

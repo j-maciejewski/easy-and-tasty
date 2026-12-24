@@ -1,6 +1,9 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
+const requiredInProduction =
+  process.env.NODE_ENV === "production" ? z.string() : z.string().optional();
+
 export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
@@ -11,36 +14,18 @@ export const env = createEnv({
       .transform((v) => v === "true"),
     APP_URL: z.url(),
     UPLOADTHING_TOKEN: z.string(),
-    NEXTAUTH_SECRET:
-      process.env.NODE_ENV === "production"
-        ? z.string()
-        : z.string().optional(),
-    SMTP_HOST:
-      process.env.NODE_ENV === "production"
-        ? z.string()
-        : z.string().optional(),
+    NEXTAUTH_SECRET: requiredInProduction,
+    SMTP_HOST: requiredInProduction,
     SMTP_PORT: z.coerce.number().default(465),
-    SMTP_USER:
-      process.env.NODE_ENV === "production"
-        ? z.string()
-        : z.string().optional(),
-    SMTP_PASSWORD:
-      process.env.NODE_ENV === "production"
-        ? z.string()
-        : z.string().optional(),
-    EMAIL_FROM:
-      process.env.NODE_ENV === "production"
-        ? z.string()
-        : z.string().optional(),
+    SMTP_USER: requiredInProduction,
+    SMTP_PASSWORD: requiredInProduction,
+    EMAIL_FROM: requiredInProduction,
     NEXTAUTH_URL: z.url().optional(),
     // Google login is enabled only when both are set (see src/lib/auth.ts)
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     // Without it every cron job is rejected (see src/server/cron.ts)
-    CRON_SECRET:
-      process.env.NODE_ENV === "production"
-        ? z.string()
-        : z.string().optional(),
+    CRON_SECRET: requiredInProduction,
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),

@@ -1,5 +1,5 @@
 import { normalizeEmail } from "@/lib/email";
-import { consumeAll, createRateLimiter } from "@/server/auth/rateLimit";
+import { consumeAll } from "@/server/auth/rateLimit";
 
 const MINUTE = 60 * 1000;
 
@@ -7,48 +7,48 @@ const MINUTE = 60 * 1000;
 // hammering a single account without locking its owner out. The per-email ones are a loose backstop
 // against attacks spread over many IPs.
 const limiters = {
-  loginByIp: createRateLimiter({
+  loginByIp: {
     name: "loginByIp",
     limit: 30,
     windowMs: 15 * MINUTE,
-  }),
-  loginByIpAndEmail: createRateLimiter({
+  },
+  loginByIpAndEmail: {
     name: "loginByIpAndEmail",
     limit: 10,
     windowMs: 15 * MINUTE,
-  }),
-  loginByEmail: createRateLimiter({
+  },
+  loginByEmail: {
     name: "loginByEmail",
     limit: 100,
     windowMs: 15 * MINUTE,
-  }),
-  registerByIp: createRateLimiter({
+  },
+  registerByIp: {
     name: "registerByIp",
     limit: 5,
     windowMs: 60 * MINUTE,
-  }),
+  },
   // Registration, password reset and verification resend all send an email
-  emailRequestByIp: createRateLimiter({
+  emailRequestByIp: {
     name: "emailRequestByIp",
     limit: 10,
     windowMs: 15 * MINUTE,
-  }),
-  emailRequestByIpAndEmail: createRateLimiter({
+  },
+  emailRequestByIpAndEmail: {
     name: "emailRequestByIpAndEmail",
     limit: 3,
     windowMs: 15 * MINUTE,
-  }),
-  emailRequestByEmail: createRateLimiter({
+  },
+  emailRequestByEmail: {
     name: "emailRequestByEmail",
     limit: 10,
     windowMs: 15 * MINUTE,
-  }),
+  },
   // Tokens are 256-bit random, so this only caps how fast one client can try them
-  tokenByIp: createRateLimiter({
+  tokenByIp: {
     name: "tokenByIp",
     limit: 20,
     windowMs: 15 * MINUTE,
-  }),
+  },
 };
 
 type HeaderSource = Headers | Record<string, unknown> | undefined;

@@ -6,8 +6,8 @@ import {
   assertCommentOnPublished,
   assertPublished,
   assertReplyParent,
+  enforceRateLimit,
   engagementLimits,
-  limitEngagement,
 } from "@/server/api/engagement";
 import { commentSources, type Database, idInput } from "@/server/api/helpers";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
@@ -34,7 +34,7 @@ const commentProcedures = (
     edit: authenticatedProcedure
       .input(z.object({ commentId: idInput, text: commentText }))
       .mutation(async ({ ctx, input }) => {
-        await limitEngagement(engagementLimits.commentEdits, ctx.user.id);
+        await enforceRateLimit(engagementLimits.commentEdits, ctx.user.id);
         const updated = await ctx.db
           .update(source.comments)
           .set({ text: input.text, updatedAt: new Date() })
@@ -76,14 +76,14 @@ const commentProcedures = (
       .input(idInput)
       .mutation(async ({ ctx, input: commentId }) => {
         await assertCommentOnPublished(ctx.db, type, commentId);
-        await limitEngagement(engagementLimits.toggles, ctx.user.id);
+        await enforceRateLimit(engagementLimits.toggles, ctx.user.id);
         await insertLike(ctx.db, commentId, ctx.user.id);
       }),
 
     unlike: authenticatedProcedure
       .input(idInput)
       .mutation(async ({ ctx, input: commentId }) => {
-        await limitEngagement(engagementLimits.toggles, ctx.user.id);
+        await enforceRateLimit(engagementLimits.toggles, ctx.user.id);
         await ctx.db
           .delete(source.likes)
           .where(
@@ -126,7 +126,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
           input.recipeId,
         );
       }
-      await limitEngagement(engagementLimits.comments, ctx.user.id);
+      await enforceRateLimit(engagementLimits.comments, ctx.user.id);
       await ctx.db.insert(comments).values({
         text: input.text,
         recipeId: input.recipeId,
@@ -158,7 +158,7 @@ export const authenticatedCommentRouter = createTRPCRouter({
           input.articleId,
         );
       }
-      await limitEngagement(engagementLimits.comments, ctx.user.id);
+      await enforceRateLimit(engagementLimits.comments, ctx.user.id);
       await ctx.db.insert(article_comments).values({
         text: input.text,
         articleId: input.articleId,

@@ -12,7 +12,12 @@ import type { Session } from "next-auth";
 import { z } from "zod";
 
 import { isStaff } from "@/lib/roles";
-import { commentSources, type Database, idInput } from "@/server/api/helpers";
+import {
+  commentLikesCount,
+  commentSources,
+  type Database,
+  idInput,
+} from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { comments, recipes, users } from "@/server/db/schema";
 
@@ -33,8 +38,7 @@ const getComments = async (
   const source = commentSources[type];
   const userId = (await ctx.getSession())?.user.id;
 
-  // Subqueries, so only the comments left after the limit have their likes read
-  const likesCount = sql<number>`CAST((SELECT COUNT(*) FROM ${source.likes} WHERE ${source.likeCommentId} = ${source.comments.id}) as int)`;
+  const likesCount = commentLikesCount(source);
 
   const select = async (where: SQL, limit: number, byLikes = false) => {
     const rows = await ctx.db

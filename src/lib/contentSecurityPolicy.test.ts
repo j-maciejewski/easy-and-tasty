@@ -37,7 +37,6 @@ describe("buildContentSecurityPolicy", () => {
       expect.arrayContaining([
         "https://utfs.io",
         "https://*.ufs.sh",
-        "https://lh3.googleusercontent.com",
         "data:",
         "blob:",
       ]),

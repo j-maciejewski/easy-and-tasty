@@ -12,7 +12,7 @@ import {
 } from "@/server/analytics";
 import { idInput } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { consumeSql, createRateLimiter } from "@/server/auth/rateLimit";
+import { consumeSql } from "@/server/auth/rateLimit";
 import {
   articles,
   type EventMeta,
@@ -23,17 +23,17 @@ import {
   users,
 } from "@/server/db/schema";
 
-const eventsByVisitor = createRateLimiter({
+const eventsByVisitor = {
   name: "eventByVisitor",
   limit: 30,
   windowMs: 60 * 1000,
-});
+};
 
-const repeatedEvents = createRateLimiter({
+const repeatedEvents = {
   name: "repeatedEvent",
   limit: 1,
   windowMs: EVENT_DEDUPE_WINDOW_MINUTES * 60 * 1000,
-});
+};
 
 const entitySchema = z.object({
   entityType: z.enum(["recipe", "article"]),

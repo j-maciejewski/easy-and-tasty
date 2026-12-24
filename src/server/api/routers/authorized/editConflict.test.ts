@@ -50,6 +50,7 @@ const recipe = {
   categories: [1],
   cuisines: [1],
   difficulty: "easy" as const,
+  budget: null,
   diets: [],
   time: 10,
   prepTime: 5,
@@ -68,19 +69,6 @@ const article = {
   published: true,
 };
 
-it("editRecipe leaves the budget alone unless it is sent", async () => {
-  const { caller, getUpdate } = setup({ exists: true, matches: true });
-  await caller.authorized.recipe.editRecipe({ ...recipe, updatedAt: null });
-  expect(getUpdate()?.sql).not.toContain('"budget"');
-
-  const cleared = setup({ exists: true, matches: true });
-  await cleared.caller.authorized.recipe.editRecipe({
-    ...recipe,
-    budget: null,
-    updatedAt: null,
-  });
-  expect(cleared.getUpdate()?.sql).toContain('"budget"');
-});
 const menu = {
   id: 1,
   title: "Soup night",

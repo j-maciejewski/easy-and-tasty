@@ -14,15 +14,14 @@ const baseDirectives = {
   "script-src": ["'self'", "'unsafe-inline'"],
   // Tailwind, Radix, recharts and CodeMirror set inline styles
   "style-src": ["'self'", "'unsafe-inline'"],
-  // utfs.io / *.ufs.sh: UploadThing files, lh3.googleusercontent.com: Google
-  // avatars, data: next/image blur placeholders, blob: upload previews
+  // utfs.io / *.ufs.sh: UploadThing files, data: next/image blur placeholders,
+  // blob: upload previews
   "img-src": [
     "'self'",
     "data:",
     "blob:",
     "https://utfs.io",
     "https://*.ufs.sh",
-    "https://lh3.googleusercontent.com",
   ],
   "font-src": ["'self'", "data:"],
   "connect-src": ["'self'"],

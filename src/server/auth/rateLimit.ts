@@ -9,8 +9,6 @@ export type RateLimitResult =
 
 export type RateLimiter = { name: string; limit: number; windowMs: number };
 
-export const createRateLimiter = (limiter: RateLimiter) => limiter;
-
 const countAttempt = {
   count: sql`CASE WHEN ${rateLimits.expiresAt} <= now() THEN 1 ELSE ${rateLimits.count} + 1 END`,
   expiresAt: sql`CASE WHEN ${rateLimits.expiresAt} <= now() THEN excluded.expires_at ELSE ${rateLimits.expiresAt} END`,

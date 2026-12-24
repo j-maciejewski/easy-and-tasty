@@ -1,13 +1,8 @@
 import type { PageSection } from "@/constants/pageSections";
 
 import { RECIPES } from "./data";
-import { hasSeedImage, seedImage } from "./images";
-import {
-  hasRecipes,
-  isPendingRecipe,
-  MORE_RECIPES,
-  unlinkPendingRecipes,
-} from "./recipes";
+import { seedImage } from "./images";
+import { MORE_RECIPES } from "./recipes";
 
 const recipeIdBySlug = new Map<string, number>([
   ...RECIPES.map(({ slug, id }) => [slug, id] as const),
@@ -16,11 +11,10 @@ const recipeIdBySlug = new Map<string, number>([
 
 /** A feed of exactly these recipes, in this order */
 export const recipesBySlug = (...slugs: string[]) => {
-  const recipeIds = slugs.flatMap((slug) => {
+  const recipeIds = slugs.map((slug) => {
     const id = recipeIdBySlug.get(slug);
-    if (id) return [id];
-    if (isPendingRecipe(slug)) return [];
-    throw new Error(`No seeded recipe with the slug "${slug}"`);
+    if (!id) throw new Error(`No seeded recipe with the slug "${slug}"`);
+    return id;
   });
   return { mode: "specific" as const, recipeIds, limit: recipeIds.length };
 };
@@ -1124,24 +1118,13 @@ A wrong quantity can ruin a dinner. If something looks off, [tell us](/contact) 
   },
 ];
 
-const toRow = ({ date, sections, ...article }: SeedArticle) => {
-  const image = `articles/${article.slug}.webp`;
-  return {
-    ...article,
-    image: hasSeedImage(image) ? seedImage(image) : null,
-    content: JSON.stringify(
-      sections
-        .filter(hasRecipes)
-        .map((section) =>
-          section.type === "markdown"
-            ? { ...section, content: unlinkPendingRecipes(section.content) }
-            : section,
-        ),
-    ),
-    createdAt: new Date(`${date}T09:00:00Z`),
-    publishedAt: new Date(`${date}T09:00:00Z`),
-  };
-};
+const toRow = ({ date, sections, ...article }: SeedArticle) => ({
+  ...article,
+  image: seedImage(`articles/${article.slug}.webp`),
+  content: JSON.stringify(sections),
+  createdAt: new Date(`${date}T09:00:00Z`),
+  publishedAt: new Date(`${date}T09:00:00Z`),
+});
 
 export const MORE_ARTICLES = articles.map(toRow);
 export const PAGES = pages.map(toRow);

@@ -17,11 +17,6 @@ import { z } from "zod";
 
 import { defaultHomeSections, homeSectionsSchema } from "@/constants";
 import { INT32_MAX } from "@/constants/formSchemas";
-import {
-  createPreviewToken,
-  getPreviewPath,
-  PREVIEW_TTL_SECONDS,
-} from "@/lib/preview";
 import type { db } from "@/server/db";
 import {
   article_comment_likes,
@@ -72,6 +67,12 @@ export const containsPattern = (query: string) =>
 
 export const direction = (column: Column | SQL, dir: "asc" | "desc") =>
   dir === "desc" ? desc(column) : asc(column);
+
+/** `orderBy` comes from the dashboard URL, so unknown keys fall back to `createdAt`. */
+export const getSortColumn = (
+  columns: Record<string, Column | SQL> & { createdAt: Column },
+  orderBy: string,
+) => (Object.hasOwn(columns, orderBy) && columns[orderBy]) || columns.createdAt;
 
 export const toPagination = (total: number, page: number, limit: number) => ({
   hitsCount: total,
@@ -128,24 +129,6 @@ export const withUniqueConflict = async <T>(write: () => Promise<T>) => {
   }
 };
 
-export const getPreviewLink = (
-  type: "recipe" | "article",
-  id: number,
-  item: { slug: string } | undefined,
-) => {
-  if (!item) {
-    throw new TRPCError({
-      code: "NOT_FOUND",
-      message: `${type === "recipe" ? "Recipe" : "Article"} not found`,
-    });
-  }
-
-  return {
-    url: getPreviewPath(type, createPreviewToken({ type, id })),
-    expiresAt: new Date(Date.now() + PREVIEW_TTL_SECONDS * 1000),
-  };
-};
-
 export const recipeCardColumns = {
   id: recipes.id,
   title: recipes.title,
@@ -155,6 +138,18 @@ export const recipeCardColumns = {
   servings: recipes.servings,
   slug: recipes.slug,
   time: recipes.time,
+};
+
+export const recipeDetailColumns = {
+  ...recipeCardColumns,
+  diets: recipes.diets,
+  prepTime: recipes.prepTime,
+  cookTime: recipes.cookTime,
+  content: recipes.content,
+  budget: recipes.budget,
+  createdAt: recipes.createdAt,
+  updatedAt: recipes.updatedAt,
+  publishedAt: recipes.publishedAt,
 };
 
 // Spelled out because drizzle drops the table name from columns in single-table
@@ -374,7 +369,15 @@ export const commentSources = {
   },
 };
 
-type ConfigType = (typeof config.configType.enumValues)[number];
+/** A subquery, so only the comments left after a limit have their likes read. */
+export const commentLikesCount = ({
+  comments,
+  likes,
+  likeCommentId,
+}: (typeof commentSources)[keyof typeof commentSources]) =>
+  sql<number>`CAST((SELECT COUNT(*) FROM ${likes} WHERE ${likeCommentId} = ${comments.id}) as int)`;
+
+export type ConfigType = (typeof config.configType.enumValues)[number];
 
 export const getConfigData = async (db: Database, configType: ConfigType) =>
   (

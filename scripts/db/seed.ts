@@ -53,11 +53,18 @@ const moreRecipes = MORE_RECIPES.map(
   }),
 );
 
-const allRecipes = [...RECIPES, ...moreRecipes.map(({ recipe }) => recipe)];
+const allRecipes = [
+  ...RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
+    ...recipe,
+    difficulty: recipe.difficulty as "easy" | "medium" | "hard",
+    budget: recipe.budget as "cheap" | "medium" | "pricey",
+  })),
+  ...moreRecipes.map(({ recipe }) => recipe),
+];
 
 // A believable publishing history: one or two recipes on a day, never on a day an article went out
 const recipeDates = spreadDates(
-  RECIPES.length + moreRecipes.length,
+  allRecipes.length,
   new Date("2024-05-01T00:00:00Z"),
   new Date("2026-12-20T23:59:59Z"),
   [...PAGES, ...ARTICLES, ...MORE_ARTICLES].map(({ publishedAt }) =>
@@ -97,14 +104,7 @@ export const seed = async () => {
       await tx
         .insert(recipes)
         .values(
-          [
-            ...RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
-              ...recipe,
-              difficulty: recipe.difficulty as "easy" | "medium" | "hard",
-              budget: recipe.budget as "cheap" | "medium" | "pricey",
-            })),
-            ...moreRecipes.map(({ recipe }) => recipe),
-          ].map((recipe, i) => ({
+          allRecipes.map((recipe, i) => ({
             ...recipe,
             diets: DIETS_BY_SLUG[recipe.slug] ?? [],
             createdAt: recipeDates[i],
@@ -146,12 +146,11 @@ export const seed = async () => {
       await tx
         .insert(recipe_ingredients)
         .values(
-          [...RECIPES, ...moreRecipes.map(({ recipe }) => recipe)].flatMap(
-            (recipe) =>
-              matchRecipeIngredients(recipe).map((ingredient) => ({
-                recipeId: recipe.id,
-                ...ingredient,
-              })),
+          allRecipes.flatMap((recipe) =>
+            matchRecipeIngredients(recipe).map((ingredient) => ({
+              recipeId: recipe.id,
+              ...ingredient,
+            })),
           ),
         )
         .onConflictDoNothing();
@@ -237,7 +236,7 @@ export const seed = async () => {
   }
 
   console.log(
-    `Seeded ${USERS.length} users, ${RECIPES.length + MORE_RECIPES.length} recipes, ${ARTICLES.length + MORE_ARTICLES.length} articles, ${PAGES.length} pages, ${MENUS.length} menus`,
+    `Seeded ${USERS.length} users, ${allRecipes.length} recipes, ${ARTICLES.length + MORE_ARTICLES.length} articles, ${PAGES.length} pages, ${MENUS.length} menus`,
   );
   console.log(
     `Log in as ${USERS[0]?.email} / ${USERS[0]?.password} (owner) to use the dashboard`,

@@ -1,15 +1,13 @@
-import { and, eq, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 
+import { daysAgo } from "@/server/api/helpers";
 import { users } from "@/server/db/schema";
+import { isUnverified } from "@/server/db/user-email";
 
-const DAY = 24 * 60 * 60 * 1000;
-
-/** Unverified password viewer accounts created more than `olderThanDays` days before `now`.
- * OAuth users have no password and a null `emailVerified` (next-auth never sets it), so they must not match. */
+/** Unverified viewer accounts created more than `olderThanDays` days before `now`. */
 export const staleUnverifiedUsers = (olderThanDays: number, now = Date.now()) =>
   and(
-    isNull(users.emailVerified),
-    isNotNull(users.password),
+    isUnverified,
     eq(users.role, "viewer"),
-    lt(users.createdAt, new Date(now - olderThanDays * DAY)),
+    lt(users.createdAt, daysAgo(olderThanDays, now)),
   );

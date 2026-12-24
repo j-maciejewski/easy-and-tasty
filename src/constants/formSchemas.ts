@@ -70,22 +70,22 @@ const titleSchema = z
   .max(FIELD_LIMITS.title, maxMessage("Title", FIELD_LIMITS.title));
 
 // Recipe slugs are derived from the title, so a title with no Latin letters or digits has no usable slug.
-export const recipeTitleSchema = titleSchema.refine(
+const recipeTitleSchema = titleSchema.refine(
   (title) => slugSchema.safeParse(slugify(title)).success,
   { error: "Title needs at least 2 letters or numbers (a-z, 0-9)." },
 );
 
-export const imageSchema = z
+const imageSchema = z
   .string()
   .max(FIELD_LIMITS.image, maxMessage("Image URL", FIELD_LIMITS.image));
 
-export const descriptionSchema = (max: number) =>
+const descriptionSchema = (max: number) =>
   z
     .string()
     .min(2, { error: "Description must be at least 2 characters." })
     .max(max, maxMessage("Description", max));
 
-export const recipeContentSchema = z
+const recipeContentSchema = z
   .string()
   .min(2, { error: "Content must be at least 2 characters." })
   .max(
@@ -96,33 +96,18 @@ export const recipeContentSchema = z
 export const positiveIntSchema = (message: string) =>
   z.number().int().min(1, { error: message }).max(INT32_MAX);
 
-export const recipeDietsSchema = z
-  .array(z.enum(DIETS))
-  .transform(normalizeDiets);
+const recipeDietsSchema = z.array(z.enum(DIETS)).transform(normalizeDiets);
 
-export const prepTimeSchema = positiveIntSchema(
+const prepTimeSchema = positiveIntSchema(
   "Prep time must be at least 1 minute.",
 ).nullable();
 
-export const cookTimeSchema = z
+const cookTimeSchema = z
   .number()
   .int()
   .min(0, { error: "Cook time can't be negative." })
   .max(INT32_MAX)
   .nullable();
-
-/** `refine` arguments shared by the recipe form and the server input */
-export const fitsTotalTime = [
-  (recipe: {
-    time: number;
-    prepTime: number | null;
-    cookTime: number | null;
-  }) => (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0) <= recipe.time,
-  {
-    path: ["time"] as PropertyKey[],
-    error: "Total time can't be shorter than prep and cook time together.",
-  },
-] as const;
 
 export const categoryFormSchema = z.object({
   name: z
@@ -159,7 +144,13 @@ export const recipeFormSchema = z
     }),
     published: z.boolean(),
   })
-  .refine(...fitsTotalTime);
+  .refine(
+    (recipe) => (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0) <= recipe.time,
+    {
+      path: ["time"],
+      error: "Total time can't be shorter than prep and cook time together.",
+    },
+  );
 
 export const pageFormSchema = z.object({
   title: titleSchema,
