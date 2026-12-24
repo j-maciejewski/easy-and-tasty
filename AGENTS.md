@@ -20,6 +20,9 @@ Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Com
 - `src/app/(app)` public, `src/app/(dashboard)/dashboard` admin, `src/app/api` routes.
 - `src/server/api/routers/{public,authenticated,authorized}` = anonymous / logged-in / staff (`authorizedProcedure` for editors and admins, `adminProcedure` for admins, `ownerProcedure` for deleting accounts and mass emails; the owner passes every check, so compare roles with `src/lib/roles.ts`; admin pages live in `dashboard/(admin)`). Shared: `helpers.ts` one level up; `authorized/contentAdmin.ts` (recipe + article admin); `{authorized,public}/taxonomy.ts` (build the category and cuisine routers).
 - `src/constants/formSchemas.ts`: zod schemas and `FIELD_LIMITS`, used by forms and server inputs. Home/page sections: `src/constants/{homeSections,pageSections}.ts`, rendered by `src/app/(app)/sections.tsx`.
+- `src/constants/site.ts`: app name, contact email and other site-wide values. Enum values live once in `src/constants/{recipeEnums,diets,courses,emails,reports}.ts`; `schema.ts` and the forms read them.
+- Ingredient catalogue: `src/constants/ingredients.ts`; saving a recipe relinks it through `src/utils/matchRecipeIngredients.ts`. After a catalogue change see `docs/local-database.md`.
+- Signed links (previews, unsubscribe): `src/lib/signedToken.ts`. A reader's choice kept on the device (units, avoided ingredients): `src/context/storedChoice.ts`.
 - Dashboard tables: `src/components/dashboard/tables/shared/`; publish/delete actions: `src/utils/dashboard/createPublishableActions.ts`; form fields: `src/components/dashboard/forms/shared/`.
 - Global types (Recipe, Category, Session…): `src/types/global.ts`.
 
@@ -30,7 +33,7 @@ Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Com
 
 ## Conventions
 - Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…). Barrels use named re-exports; `export *` is a lint error because it bloats bundles.
-- Public pages: heavy or signed-in-only UI loads on intent, as in `CookModeButton.tsx`.
+- Public pages: heavy or signed-in-only UI loads on intent: `useLazyDialog.ts` for dialogs, `preloadOnIntent.ts` for the rest, both in `src/components/app`. Lists there share `LoadMore.tsx` and `cardGrid.ts`.
 - Client data: `useTRPC()` from `@/trpc/react`, then TanStack Query with `queryOptions()` / `mutationOptions()`. Dashboard pages load it with `prefetch` + `HydrateClient` from `@/trpc/server`.
 - Server inputs reuse the form schemas; limits match column sizes. Wrap writes to unique columns in `withUniqueConflict` so clashes return `CONFLICT`.
 - Dates rendered on both server and client need an explicit `timeZone`.
