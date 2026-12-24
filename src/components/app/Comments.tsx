@@ -2,6 +2,8 @@
 
 import {
   keepPreviousData,
+  type QueryClient,
+  type QueryFilters,
   replaceEqualDeep,
   useMutation,
   useQuery,
@@ -87,11 +89,13 @@ interface CommentsProps<TTarget> {
 }
 
 const mutationOptions =
-  (invalidate: () => Promise<unknown>) =>
+  (queryClient: QueryClient, comments: QueryFilters) =>
   (errorMessage: string, successMessage?: string) => ({
-    onSuccess: () => {
+    onSuccess: async () => {
       if (successMessage) toast.success(successMessage);
-      void invalidate();
+      // Invalidating reuses a first load still in flight, which predates the change
+      await queryClient.cancelQueries(comments);
+      void queryClient.invalidateQueries(comments);
     },
     onError: (error: { message: string }) => {
       toast.error(error.message || errorMessage);
@@ -622,10 +626,9 @@ export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
   const api = useTRPC();
   const queryClient = useQueryClient();
   const [sort, setSort] = useState<Sort>("newest");
-  const options = mutationOptions(() =>
-    queryClient.invalidateQueries(
-      api.public.comment.getCommentsByRecipeId.queryFilter({ recipeId }),
-    ),
+  const options = mutationOptions(
+    queryClient,
+    api.public.comment.getCommentsByRecipeId.queryFilter({ recipeId }),
   );
   const { comment } = api.authenticated;
 
@@ -672,10 +675,9 @@ export const ArticleComments = ({ articleId }: { articleId: number }) => {
   const api = useTRPC();
   const queryClient = useQueryClient();
   const [sort, setSort] = useState<Sort>("newest");
-  const options = mutationOptions(() =>
-    queryClient.invalidateQueries(
-      api.public.comment.getCommentsByArticleId.queryFilter({ articleId }),
-    ),
+  const options = mutationOptions(
+    queryClient,
+    api.public.comment.getCommentsByArticleId.queryFilter({ articleId }),
   );
   const { comment } = api.authenticated;
 
