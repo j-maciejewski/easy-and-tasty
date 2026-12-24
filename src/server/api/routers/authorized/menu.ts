@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { and, asc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
@@ -50,12 +51,25 @@ const toMenuValues = (input: MenuInput) => ({
   description: input.description,
 });
 
-const insertRecipes = (
+const insertRecipes = async (
   tx: Transaction,
   menuId: number,
   items: MenuInput["recipes"],
-) =>
-  tx.insert(menu_recipes).values(
+) => {
+  const ids = items.map(({ id }) => id);
+  const found = await tx
+    .select({ id: recipes.id })
+    .from(recipes)
+    .where(inArray(recipes.id, ids));
+  if (found.length < ids.length) {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message:
+        "A recipe on this menu was deleted, so your edits weren't saved. Copy them, then reload the page to get the latest version.",
+    });
+  }
+
+  await tx.insert(menu_recipes).values(
     items.map(({ id, course }, position) => ({
       menuId,
       recipeId: id,
@@ -63,6 +77,7 @@ const insertRecipes = (
       position,
     })),
   );
+};
 
 export const authorizedMenuRouter = createTRPCRouter({
   getMenus: authorizedProcedure

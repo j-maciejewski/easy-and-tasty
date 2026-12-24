@@ -16,6 +16,40 @@ import { userEmailEquals } from "@/server/db/user-email";
 const DUMMY_HASH =
   "$2b$10$1fFXQ4asi3SGmwa6Ox2PBOR/UhYAR5RwOt.H0WbYx.QyeNFF.XYtG";
 
+/** Its message is surfaced to the client as `error` in the signIn() result */
+class LoginError extends Error {}
+
+const logIn = async (
+  credentials: { email: string; password: string } | undefined,
+  headers: Parameters<typeof getClientIp>[0],
+) => {
+  if (!credentials?.email || !credentials.password) return null;
+
+  // Checked before the bcrypt compare, so throttled guesses cost no hashing
+  const limit = await limitLogin(getClientIp(headers), credentials.email);
+  if (!limit.allowed) throw new LoginError("TooManyAttempts");
+
+  const user = await db.query.users.findFirst({
+    where: userEmailEquals(credentials.email),
+  });
+
+  const valid = await compare(
+    credentials.password,
+    user?.password ?? DUMMY_HASH,
+  );
+  if (!user?.password || !valid) return null;
+
+  if (!user.emailVerified) throw new LoginError("EmailNotVerified");
+
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    preferences: user.preferences,
+  };
+};
+
 export const authOptions: NextAuthOptions = {
   adapter: createAuthAdapter(db),
   providers: [
@@ -34,39 +68,14 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials, req) {
-        if (!credentials?.email || !credentials?.password) return null;
-
-        // Checked before the bcrypt compare, so throttled guesses cost no hashing
-        const limit = await limitLogin(
-          getClientIp(req?.headers),
-          credentials.email,
-        );
-        if (!limit.allowed) {
-          throw new Error("TooManyAttempts");
+        try {
+          return await logIn(credentials, req?.headers);
+        } catch (error) {
+          if (error instanceof LoginError) throw error;
+          // next-auth sends the message to the browser, and a failed query's holds its SQL and values
+          console.error("Login error:", error);
+          throw new Error("LoginFailed");
         }
-
-        const user = await db.query.users.findFirst({
-          where: userEmailEquals(credentials.email),
-        });
-
-        const valid = await compare(
-          credentials.password,
-          user?.password ?? DUMMY_HASH,
-        );
-        if (!user?.password || !valid) return null;
-
-        // Surfaced to the client as `error` in the signIn() result
-        if (!user.emailVerified) {
-          throw new Error("EmailNotVerified");
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          preferences: user.preferences,
-        };
       },
     }),
   ],
