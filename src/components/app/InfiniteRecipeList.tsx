@@ -19,9 +19,15 @@ import { useLoadMore } from "./useLoadMore";
 
 type RecipesPage = RouterOutputs["public"]["recipe"]["getInfiniteAllRecipes"];
 
+const INFINITE_QUERIES = {
+  category: "getInfiniteRecipesByCategory",
+  cuisine: "getInfiniteRecipesByCuisine",
+  ingredient: "getInfiniteRecipesByIngredient",
+} as const;
+
 type InfiniteRecipeListProps = (
   | { type: "all" }
-  | { slug: string; type: "cuisine" | "category" }
+  | { slug: string; type: "cuisine" | "category" | "ingredient" }
 ) & {
   /** Server-fetched first page of the default (newest, unfiltered) list; other lists load on demand */
   initialPage?: RecipesPage;
@@ -64,11 +70,10 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
         ),
       )
     : useInfiniteQuery(
-        api.public.recipe[
-          props.type === "category"
-            ? "getInfiniteRecipesByCategory"
-            : "getInfiniteRecipesByCuisine"
-        ].infiniteQueryOptions({ slug: props.slug, sortBy }, queryOptions),
+        api.public.recipe[INFINITE_QUERIES[props.type]].infiniteQueryOptions(
+          { slug: props.slug, sortBy },
+          queryOptions,
+        ),
       );
 
   const loadMoreRef = useLoadMore(

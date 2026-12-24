@@ -57,12 +57,14 @@ import {
   recipe_bookmarks,
   recipe_categories,
   recipe_cuisines,
+  recipe_ingredients,
   recipe_ratings,
   recipes,
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
 import { diffIds, slugify } from "@/utils";
+import { matchRecipeIngredients } from "@/utils/matchRecipeIngredients";
 
 const deleteRecipesWithRelations = async (tx: Transaction, ids: number[]) => {
   await tx.delete(recipe_ratings).where(inArray(recipe_ratings.recipeId, ids));
@@ -168,6 +170,23 @@ const syncLinks = async (
       .where(
         and(eq(link.table.recipeId, recipeId), inArray(link.column, removed)),
       );
+  }
+};
+
+const saveIngredients = async (
+  tx: Transaction,
+  recipeId: number,
+  recipe: { title: string; content: string },
+) => {
+  await tx
+    .delete(recipe_ingredients)
+    .where(eq(recipe_ingredients.recipeId, recipeId));
+
+  const matched = matchRecipeIngredients(recipe);
+  if (matched.length > 0) {
+    await tx
+      .insert(recipe_ingredients)
+      .values(matched.map((ingredient) => ({ recipeId, ...ingredient })));
   }
 };
 
@@ -479,6 +498,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
 
             await links.cuisine.insert(tx, toRows(input.cuisines));
             await links.category.insert(tx, toRows(input.categories));
+            await saveIngredients(tx, inserted.id, input);
           }
 
           return { id: inserted?.id };
@@ -525,6 +545,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
             .returning({ id: recipes.id });
 
           if (!updated) throw await content.getEditError(tx, input.id);
+
+          await saveIngredients(tx, input.id, input);
 
           const [current] = await tx
             .select({ id: recipes.id, ...taxonomyIds })

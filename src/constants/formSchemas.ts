@@ -32,6 +32,7 @@ export const RESERVED_SLUGS = [
   "cuisines",
   "dashboard",
   "faq",
+  "ingredients",
   "login",
   "offline",
   "post-login",

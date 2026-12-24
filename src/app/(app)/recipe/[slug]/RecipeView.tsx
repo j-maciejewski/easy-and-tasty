@@ -36,6 +36,7 @@ import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { TRPCReactProvider } from "@/trpc/react";
 import { findTin, formatTinParam, parseRecipeContent } from "@/utils";
+import { getLinkedIngredients } from "@/utils/matchRecipeIngredients";
 
 interface RecipeViewProps {
   recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>;
@@ -57,6 +58,15 @@ export const RecipeView = ({
   const { instructions } = parseRecipeContent(recipe.content);
   const ingredientGroups = getIngredientGroups(recipe.content);
   const matchIngredients = createStepMatcher(ingredientGroups, instructions);
+
+  const taxonomyLinks = [
+    ...recipe.categories.map((item) => ({ ...item, base: "/categories" })),
+    ...recipe.cuisines.map((item) => ({ ...item, base: "/cuisines" })),
+    ...getLinkedIngredients(recipe).map((item) => ({
+      ...item,
+      base: "/ingredients",
+    })),
+  ];
 
   const formatDate = (date: Date) =>
     new Date(date).toLocaleDateString("en-US", {
@@ -206,23 +216,21 @@ export const RecipeView = ({
               </div>
             </div>
           </ServingsProvider>
-          {(recipe.categories.length > 0 || recipe.cuisines.length > 0) && (
+          {taxonomyLinks.length > 0 && (
             <ul
-              aria-label="Categories and cuisines"
+              aria-label="Categories, cuisines and ingredients"
               className="mt-10 flex flex-wrap gap-2 text-sm print:hidden"
             >
-              {(["categories", "cuisines"] as const).flatMap((taxonomy) =>
-                recipe[taxonomy].map(({ name, slug }) => (
-                  <li key={`${taxonomy}/${slug}`}>
-                    <Link
-                      href={`/${taxonomy}/${slug}`}
-                      className="border-basil/30 text-basil dark:border-leaf/40 dark:text-leaf hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
-                    >
-                      {name}
-                    </Link>
-                  </li>
-                )),
-              )}
+              {taxonomyLinks.map(({ base, name, slug }) => (
+                <li key={`${base}/${slug}`}>
+                  <Link
+                    href={`${base}/${slug}`}
+                    className="border-basil/30 text-basil dark:border-leaf/40 dark:text-leaf hover:bg-basil block rounded-full border px-3.5 py-1.5 font-medium transition-colors hover:text-white"
+                  >
+                    {name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
           {!preview && <RecipeFeedback recipeId={recipe.id} />}

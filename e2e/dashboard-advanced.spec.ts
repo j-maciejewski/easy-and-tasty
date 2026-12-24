@@ -180,6 +180,41 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(page.getByText("10 min prep, no cooking")).toBeVisible();
   });
 
+  test.describe("without the service worker", () => {
+    // It shows a returning visitor the page they saw last time first
+    test.use({ serviceWorkers: "block" });
+
+    test("editing a recipe's ingredients updates its ingredient pages", async ({
+      page,
+    }) => {
+      const title = unique("E2E Ingredient Soup");
+      await createRecipe(page, title);
+      const recipeLink = page.locator(`a[href="/recipe/${recipeSlug(title)}"]`);
+
+      await page.goto("/ingredients/lentils");
+      await expect(recipeLink.first()).toBeVisible();
+
+      await openRowMenu(page, "recipes", title);
+      await page.getByRole("menuitem", { name: "Edit Recipe" }).click();
+      await page
+        .getByRole("tabpanel", { name: "Write" })
+        .getByRole("textbox")
+        .fill(
+          "### Ingredients:\n- 200 g okra\n- 400 ml coconut milk\n\n### Steps:\n1. Simmer for 20 minutes.",
+        );
+      await page.getByRole("button", { name: "Save changes" }).press("Enter");
+      await expect(page.getByText("Recipe was modified.")).toBeVisible();
+
+      await page.goto("/ingredients/okra");
+      await expect(recipeLink.first()).toBeVisible();
+      await page.goto("/ingredients/lentils");
+      await expect(
+        page.getByRole("heading", { name: "Lentils", level: 1 }),
+      ).toBeVisible();
+      await expect(recipeLink).toHaveCount(0);
+    });
+  });
+
   test("closing a dialog or leaving a page with unsaved edits asks first", async ({
     page,
   }) => {

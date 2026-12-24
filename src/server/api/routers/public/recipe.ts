@@ -15,6 +15,11 @@ import {
 import { z } from "zod";
 
 import { DIETS, recipeDifficultyEnum, recipeFeedModeEnum } from "@/constants";
+import {
+  getIngredientDescription,
+  getIngredientName,
+  INGREDIENTS,
+} from "@/constants/ingredients";
 import { RECIPE_SORTS } from "@/constants/recipeSorts";
 import { verifyPreviewToken } from "@/lib/preview";
 import {
@@ -35,6 +40,7 @@ import {
   recipe_bookmarks,
   recipe_categories,
   recipe_cuisines,
+  recipe_ingredients,
   recipe_ratings,
   recipeCoViews,
   recipes,
@@ -191,6 +197,20 @@ const inPublishedTaxonomy = (
           eq(link.recipeId, recipes.id),
           slug === undefined ? undefined : eq(table.slug, slug),
           isNotNull(table.publishedAt),
+        ),
+      ),
+  );
+
+const hasMainIngredient = (db: typeof database, slug: string) =>
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(recipe_ingredients)
+      .where(
+        and(
+          eq(recipe_ingredients.recipeId, recipes.id),
+          eq(recipe_ingredients.ingredient, slug),
+          recipe_ingredients.main,
         ),
       ),
   );
@@ -602,6 +622,31 @@ export const publicRecipeRouter = createTRPCRouter({
       getPublishedCards(ctx.db, gte(recipes.publishedAt, new Date(since)))
         .orderBy(desc(recipes.publishedAt))
         .limit(MAX_LIST_LIMIT),
+    ),
+
+  // Ingredients that are the main one of a published recipe, by name
+  getIngredients: publicProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db
+      .select({ slug: recipe_ingredients.ingredient, recipesCount: count() })
+      .from(recipe_ingredients)
+      .innerJoin(recipes, eq(recipes.id, recipe_ingredients.recipeId))
+      .where(and(recipe_ingredients.main, isNotNull(recipes.publishedAt)))
+      .groupBy(recipe_ingredients.ingredient);
+
+    return rows
+      .filter(({ slug }) => INGREDIENTS[slug])
+      .map((row) => ({
+        ...row,
+        name: getIngredientName(row.slug),
+        description: getIngredientDescription(row.slug),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  }),
+
+  getInfiniteRecipesByIngredient: publicProcedure
+    .input(infiniteRecipesInput.extend({ slug: z.string() }))
+    .query(({ ctx, input }) =>
+      getInfiniteRecipes(ctx.db, input, hasMainIngredient(ctx.db, input.slug)),
     ),
 
   getRecipesByCategory: category.list,

@@ -5,6 +5,10 @@ import { normalizeDiets } from "@/constants/diets";
 import { homeSectionsSchema } from "@/constants/homeSections";
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { convertIngredient, parseRecipeContent } from "@/utils";
+import {
+  matchIngredientLine,
+  matchRecipeIngredients,
+} from "@/utils/matchRecipeIngredients";
 
 import { MORE_ARTICLES, PAGES } from "./articles";
 import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
@@ -80,6 +84,35 @@ describe("seed content", () => {
     ).toEqual(Object.entries(DIETS_BY_SLUG).filter(([, d]) => d.length));
   });
 
+  it("recognises an ingredient in every line", () => {
+    const unmatched = [...RECIPES, ...MORE_RECIPES]
+      .flatMap(({ content }) => parseRecipeContent(content).ingredients)
+      .filter((line) => matchIngredientLine(line).length === 0);
+    expect(unmatched).toEqual(["100 ml pickling brine from the jar"]);
+  });
+
+  // A failure here means recipes already in production need new links too:
+  // write them with bun db:ingredient-links in a new migration
+  it("migrates the same ingredient links that saving a recipe creates", () => {
+    const sql = readFileSync(
+      new URL("../0046_ingredient_links.sql", import.meta.url),
+      "utf8",
+    );
+    const toList = (slugs: string) => slugs.split(",").filter(Boolean);
+    const migrated = [
+      ...sql.matchAll(/\('([\w-]+)', '\{(.*)\}', '\{(.*)\}'\)/g),
+    ].map(([, slug, main, other]) => [slug, toList(main!), toList(other!)]);
+    const matched = [...RECIPES, ...MORE_RECIPES].map((recipe) => {
+      const links = matchRecipeIngredients(recipe);
+      const slugs = (main: boolean) =>
+        links
+          .filter((link) => link.main === main)
+          .map(({ ingredient }) => ingredient);
+      return [recipe.slug, slugs(true), slugs(false)];
+    });
+    expect(migrated).toEqual(matched);
+  });
+
   it("stores sections the site can render", () => {
     for (const { content } of articles)
       pageSectionsSchema.parse(JSON.parse(content));
@@ -119,6 +152,7 @@ describe("seed content", () => {
       "/all-recipes",
       "/categories",
       "/cuisines",
+      "/ingredients",
       "/articles",
       ...articles.map(({ slug }) => `/${slug}`),
     ]);

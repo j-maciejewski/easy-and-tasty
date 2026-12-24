@@ -360,6 +360,11 @@ for (const { path, heading, card } of [
     card: 'a[href^="/categories/"]',
   },
   { path: "/cuisines", heading: "Cuisines", card: 'a[href^="/cuisines/"]' },
+  {
+    path: "/ingredients",
+    heading: "Ingredients",
+    card: 'a[href^="/ingredients/"]',
+  },
   // Article cards link to top-level slugs; skip the breadcrumb's "/".
   {
     path: "/articles",
@@ -390,6 +395,7 @@ for (const { path, heading, card } of [
 for (const { path, heading } of [
   { path: "/categories/pasta", heading: "Pasta" },
   { path: "/cuisines/italian", heading: "Italian" },
+  { path: "/ingredients/chickpeas", heading: "Chickpeas" },
 ]) {
   test(`${path} lists its recipes`, async ({ page }) => {
     await page.goto(path);
@@ -416,6 +422,31 @@ test("article page renders and unknown paths show the 404 page", async ({
   await expect(
     page.getByRole("heading", { name: "Page not found", level: 1 }),
   ).toBeVisible();
+});
+
+test("ingredient pages list main ingredients, and thin ones aren't indexed", async ({
+  page,
+}) => {
+  const robots = page.locator('meta[name="robots"]');
+
+  await page.goto("/recipe/chana-masala");
+  await page
+    .getByRole("list", { name: "Categories, cuisines and ingredients" })
+    .getByRole("link", { name: "Chickpeas" })
+    .click();
+  await expect(page).toHaveURL(/\/ingredients\/chickpeas$/);
+  await expect(robots).toHaveCount(0);
+
+  await page.goto("/ingredients/duck");
+  await expect(
+    page.getByRole("main").getByText("1 recipe", { exact: true }),
+  ).toBeVisible();
+  await expect(robots).toHaveAttribute("content", "noindex, follow");
+
+  for (const slug of ["salt", "no-such-ingredient"]) {
+    const response = await page.goto(`/ingredients/${slug}`);
+    expect(response?.status()).toBe(404);
+  }
 });
 
 for (const { path, heading } of [

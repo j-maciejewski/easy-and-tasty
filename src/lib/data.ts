@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 
+import { MIN_INGREDIENT_RECIPES } from "@/constants/ingredients";
 import { APP_DESCRIPTION } from "@/consts";
 import { CACHE_TAGS } from "@/lib/cacheTags";
 import { parseMetadata } from "@/lib/metadata";
@@ -156,6 +157,24 @@ export async function getCuisines() {
   return api.public.cuisine.getCuisines();
 }
 
+async function getIngredients() {
+  "use cache: remote";
+  tagged(recipes);
+  return api.public.recipe.getIngredients();
+}
+
+/** Ingredients with enough recipes to be listed */
+export const getListedIngredients = async () =>
+  (await getIngredients()).filter(
+    ({ recipesCount }) => recipesCount >= MIN_INGREDIENT_RECIPES,
+  );
+
+export const getIngredient = async (slug: string) =>
+  (await getIngredients()).find((ingredient) => ingredient.slug === slug);
+
+export const getIngredientRecipesCount = async (slug: string) =>
+  (await getIngredient(slug))?.recipesCount ?? 0;
+
 export async function getAlsoViewedRecipes(recipeId: number, slug: string) {
   "use cache: remote";
   tagged(
@@ -185,6 +204,15 @@ export async function getFirstCuisineRecipesPage(slug: string) {
   "use cache: remote";
   tagged(recipes, CACHE_TAGS.cuisine(slug));
   return api.public.recipe.getInfiniteRecipesByCuisine({
+    slug,
+    sortBy: "createdAt",
+  });
+}
+
+export async function getFirstIngredientRecipesPage(slug: string) {
+  "use cache: remote";
+  tagged(recipes);
+  return api.public.recipe.getInfiniteRecipesByIngredient({
     slug,
     sortBy: "createdAt",
   });

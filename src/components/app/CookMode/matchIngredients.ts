@@ -1,4 +1,4 @@
-import { parseQuantity, singularize } from "@/utils";
+import { parseQuantity, repeatSharedNoun, singularize } from "@/utils";
 
 import type { IngredientGroup } from "./splitIngredientsSection";
 
@@ -54,10 +54,6 @@ const COMPOUND =
 const CITRUS = words("lemon lime orange grapefruit");
 
 const SPICE_PEPPER = /(?:^| )(?:black|white|ground|crushed) pepper$/;
-
-/** "lamb or chicken stock" is two stocks, not lamb */
-const SHARED_NOUN =
-  /(?<!\bwater)(\s+(?:or|and)\s+(?:\p{L}+ )+(stock|broth|vinegar|paste|powder|juice)\b)/giu;
 
 /** Words that can stand between a sentence and an ingredient's name */
 const BEFORE = words("the your and or with plus add adding then all");
@@ -133,8 +129,7 @@ function addNames(names: Set<string>, phrase: string) {
 /** "80 ml cane vinegar or white wine vinegar, to serve" → its two names */
 function getNames(line: string): Set<string> {
   const names = new Set<string>();
-  const [first = "", ...asides] = line
-    .replace(SHARED_NOUN, " $2$1")
+  const [first = "", ...asides] = repeatSharedNoun(line)
     .replace(/\(([^)]*)\)([^(]*)/g, "$2 ( $1")
     .split("(");
   const segments = first.split(/[,;:]/);

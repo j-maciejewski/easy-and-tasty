@@ -5,6 +5,7 @@ export enum Path {
   ALL_RECIPES = "/all-recipes",
   CUISINES = "/cuisines",
   CATEGORIES = "/categories",
+  INGREDIENTS = "/ingredients",
   RECIPE = "/recipe",
   CONTACT = "/contact",
   FAQ = "/faq",

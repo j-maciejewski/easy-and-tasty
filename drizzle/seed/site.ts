@@ -13,6 +13,7 @@ export const NAVIGATION: HeaderNavigation = [
       { label: "Vegetarian", href: "/vegetarian" },
       { label: "Baking", href: "/baking" },
       { label: "Categories", href: "/categories" },
+      { label: "Ingredients", href: "/ingredients" },
     ],
   },
   {
