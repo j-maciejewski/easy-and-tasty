@@ -51,6 +51,7 @@ const getComments = async (
         user: {
           id: users.id,
           name: users.name,
+          avatar: users.avatar,
           role: users.role,
         },
         likesCount,
@@ -83,6 +84,7 @@ const getComments = async (
       user: user && {
         id: user.id === userId ? user.id : null,
         name: user.name,
+        avatar: user.avatar,
       },
     }));
   };
@@ -132,6 +134,7 @@ export const publicCommentRouter = createTRPCRouter({
           text: comments.text,
           createdAt: comments.createdAt,
           userName: users.name,
+          userAvatar: users.avatar,
           recipe: {
             title: recipes.title,
             slug: recipes.slug,

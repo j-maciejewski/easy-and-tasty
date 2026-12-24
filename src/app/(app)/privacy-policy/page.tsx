@@ -36,7 +36,7 @@ We use your data only to run the site: to sign you in, show your bookmarks, rati
 
 ## Who we share it with
 
-We use a small number of service providers to host the site, store data and send email. They process data only on our behalf. Comments you post are public and shown with your name.
+We use a small number of service providers to host the site, store data and send email. They process data only on our behalf. Comments you post are public and shown with your name and avatar.
 
 ## How long we keep it
 

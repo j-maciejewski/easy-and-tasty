@@ -6,12 +6,15 @@ import { flushSync } from "react-dom";
 
 import { AuthDialogContent } from "@/components/auth_forms";
 import {
+  Avatar,
+  AvatarFallback,
   Badge,
   Button,
   Dialog,
   DialogTrigger,
   Skeleton,
 } from "@/components/ui";
+import { type AvatarEmoji, DEFAULT_AVATAR } from "@/constants/avatars";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +49,11 @@ export interface CommentItem {
   likesCount: number;
   isLikedByUser: boolean;
   isTeam: boolean;
-  user: { id: string | null; name: string | null } | null;
+  user: {
+    id: string | null;
+    name: string | null;
+    avatar: AvatarEmoji | null;
+  } | null;
 }
 
 export interface CommentThread extends CommentItem {
@@ -161,15 +168,22 @@ export const Comments = <TTarget extends object>({
     return (
       <>
         <div className="mb-2 flex items-start justify-between">
-          <div>
-            <p className="flex items-center gap-2 font-medium">
-              {authorName(comment)}
-              {comment.isTeam && <Badge variant="secondary">Team</Badge>}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {formatDate(comment.createdAt)}
-              {comment.updatedAt && " (edited)"}
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar className="size-9" aria-hidden>
+              <AvatarFallback className="bg-primary/10 text-lg">
+                {comment.user?.avatar ?? DEFAULT_AVATAR}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-medium wrap-anywhere">
+                {authorName(comment)}
+                {comment.isTeam && <Badge variant="secondary">Team</Badge>}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {formatDate(comment.createdAt)}
+                {comment.updatedAt && " (edited)"}
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Likes
