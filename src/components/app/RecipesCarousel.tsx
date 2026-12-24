@@ -63,8 +63,9 @@ const ScrollableRow = ({
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
+      (entries) => {
+        // A busy browser delivers several changes at once, the latest one last
+        if (!entries.at(-1)?.isIntersecting) return;
         observer.disconnect();
         onNear();
       },

@@ -44,7 +44,9 @@ export const AuthFormWrapper = ({
     >
       <CardHeader>
         {type === "page" ? <Link href="/">{logoImage}</Link> : logoImage}
-        <CardTitle className="text-2xl">{title}</CardTitle>
+        <CardTitle className="text-2xl">
+          {type === "page" ? <h1>{title}</h1> : title}
+        </CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
