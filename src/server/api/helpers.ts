@@ -286,8 +286,8 @@ export const createSummaryStats = (db: Database) => {
 };
 
 // Cursor pagination needs a unique sort key, so rows sharing a createdAt or
-// title (e.g. seeded in one insert) are tie-broken by id. createdAt is passed
-// around as Postgres text to keep its microsecond precision.
+// title (e.g. seeded in one insert) are tie-broken by id. The key is passed
+// around as Postgres text to keep its exact value (microseconds, float digits).
 /** Null and undefined both mean the first page: TanStack Query sends null when refetching it */
 export const cursorSchema = z
   .object({ value: z.string(), id: z.int32() })
@@ -304,43 +304,59 @@ const isPgTimestamp = (value: string) => {
     .safeParse(`${date}T${time}${hours}${minutes}`).success;
 };
 
-type CursorSortBy = "title" | "createdAt";
+const cursorSorts = {
+  title: { descending: false, type: sql`text`, isValid: () => true },
+  createdAt: {
+    descending: true,
+    type: sql`timestamptz`,
+    isValid: isPgTimestamp,
+  },
+  rating: {
+    descending: true,
+    type: sql`float8`,
+    isValid: (value: string) => /^\d(\.\d{1,20})?$/.test(value),
+  },
+  time: {
+    descending: false,
+    type: sql`int`,
+    isValid: (value: string) =>
+      /^\d{1,10}$/.test(value) && Number(value) <= INT32_MAX,
+  },
+};
 
-export const cursorPage = (
-  table: { id: Column; title: Column; createdAt: Column },
-  sortBy: CursorSortBy,
+type CursorSortBy = keyof typeof cursorSorts;
+
+export const cursorPage = <SortBy extends CursorSortBy>(
+  columns: Record<SortBy, Column | SQL> & { id: Column },
+  sortBy: SortBy,
   cursor: z.infer<typeof cursorSchema>,
 ) => {
-  if (cursor && sortBy === "createdAt" && !isPgTimestamp(cursor.value)) {
+  const { descending, type, isValid } = cursorSorts[sortBy];
+  const column: Column | SQL = columns[sortBy];
+
+  if (cursor && !isValid(cursor.value)) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid cursor" });
   }
 
+  const direction = descending ? desc : asc;
+
   return {
-    where: !cursor
-      ? undefined
-      : sortBy === "createdAt"
-        ? sql`(${table.createdAt}, ${table.id}) < (${cursor.value}::timestamptz, ${cursor.id})`
-        : sql`(${table.title}, ${table.id}) > (${cursor.value}, ${cursor.id})`,
-    orderBy:
-      sortBy === "createdAt"
-        ? [desc(table.createdAt), desc(table.id)]
-        : [asc(table.title), asc(table.id)],
-    createdAtCursor: sql<string>`${table.createdAt}::text`,
+    where: cursor
+      ? sql`(${column}, ${columns.id}) ${descending ? sql`<` : sql`>`} (${cursor.value}::${type}, ${cursor.id})`
+      : undefined,
+    orderBy: [direction(column), direction(columns.id)],
+    cursorValue: sql<string>`${column}::text`,
   };
 };
 
 export const getNextCursor = (
-  sortBy: CursorSortBy,
-  results: { id: number; title: string; createdAtCursor: string }[],
+  results: { id: number; cursorValue: string }[],
   limit: number,
 ) => {
   const last = results[results.length - 1];
 
   return last && results.length >= limit
-    ? {
-        value: sortBy === "createdAt" ? last.createdAtCursor : last.title,
-        id: last.id,
-      }
+    ? { value: last.cursorValue, id: last.id }
     : null;
 };
 

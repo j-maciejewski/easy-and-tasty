@@ -2,6 +2,7 @@ import type { z } from "zod";
 
 import { DIETS, type Diet } from "@/constants/diets";
 import type { recipeDifficultyEnum } from "@/constants/homeSections";
+import { RECIPE_SORTS, type RecipeSort } from "@/constants/recipeSorts";
 
 type Difficulty = z.infer<typeof recipeDifficultyEnum>;
 
@@ -33,6 +34,10 @@ export const parseRecipeFilters = (
     ...(difficulty && { difficulty }),
   };
 };
+
+/** The order a `sortBy` param asks for, or the default for anything unknown */
+export const parseRecipeSort = (value: string | null): RecipeSort =>
+  RECIPE_SORTS.find((sort) => sort === value) ?? "createdAt";
 
 export const getRecipeFilterParams = ({
   diets = [],

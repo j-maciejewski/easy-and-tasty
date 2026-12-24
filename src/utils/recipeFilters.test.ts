@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getFilteredPath, parseRecipeFilters } from "@/utils/recipeFilters";
+import {
+  getFilteredPath,
+  parseRecipeFilters,
+  parseRecipeSort,
+} from "@/utils/recipeFilters";
 
 const parse = (query: string) => {
   const params = new URLSearchParams(query);
@@ -45,5 +49,13 @@ describe("getFilteredPath", () => {
     expect(
       getFilteredPath("/all-recipes", new URLSearchParams("diet=vegan"), {}),
     ).toBe("/all-recipes");
+  });
+});
+
+describe("parseRecipeSort", () => {
+  it("falls back to the newest first for unknown orders", () => {
+    expect(parseRecipeSort("rating")).toBe("rating");
+    expect(parseRecipeSort("toString")).toBe("createdAt");
+    expect(parseRecipeSort(null)).toBe("createdAt");
   });
 });

@@ -131,7 +131,7 @@ export const publicArticleRouter = createTRPCRouter({
           slug: articles.slug,
           createdAt: articles.createdAt,
           publishedAt: articles.publishedAt,
-          createdAtCursor: page.createdAtCursor,
+          cursorValue: page.cursorValue,
         })
         .from(articles)
         .where(and(isNotNull(articles.publishedAt), page.where))
@@ -140,7 +140,7 @@ export const publicArticleRouter = createTRPCRouter({
 
       return {
         articles: results,
-        nextCursor: getNextCursor(input.sortBy, results, input.limit),
+        nextCursor: getNextCursor(results, input.limit),
       };
     }),
 });
