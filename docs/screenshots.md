@@ -123,7 +123,7 @@ Comments with replies, sorted by most liked. Replies from the team have a badge:
 
 | Menu editor | Menus |
 | --- | --- |
-| ![Menu editor with recipes grouped by course](../.github/screenshots/dashboard-menu-editor.png) | ![Menus table, with the description column hidden](../.github/screenshots/dashboard-menus.png) |
+| ![Menu editor with recipes grouped by course](../.github/screenshots/dashboard-menu-editor.png) | ![Menus table with descriptions and status](../.github/screenshots/dashboard-menus.png) |
 
 ![Drag-and-drop navigation editor](../.github/screenshots/dashboard-navigation.png)
 
