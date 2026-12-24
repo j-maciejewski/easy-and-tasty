@@ -9,6 +9,7 @@ export const VIEWER = { email: "test2@mail.com", password: "Test1234." };
 
 export const OWNER_STORAGE_STATE = "e2e/.auth/owner.json";
 export const EDITOR_STORAGE_STATE = "e2e/.auth/editor.json";
+export const VIEWER_STORAGE_STATE = "e2e/.auth/viewer.json";
 
 export const logIn = async (
   scope: Page | Locator,
