@@ -35,9 +35,9 @@ These need a free account, except reporting a mistake.
 
 - 🔖 Bookmarks, sorted into private collections such as "Christmas" or "Weeknight dinners"
 - ⭐ Ratings from one to five stars
-- 💬 Comments on recipes and articles, which readers can edit, delete, like, reply to, and sort by newest or most liked. Replies from the team carry a badge
+- 💬 Comments on recipes and articles, which readers can edit, delete, like, reply to, and sort by newest or most liked. Each shows its author's avatar, and replies from the team carry a badge
 - 🚩 "Report a mistake" on every recipe: anonymous, no account needed
-- 👤 An account page (`/account`) to change your name, pick an emoji avatar, and set the weekly email and the ingredients you don't eat
+- 👤 An account page (`/account`) to change your name, pick an emoji avatar (new accounts start with a random one), and set the weekly email and the ingredients you don't eat
 - 📬 Opt-in weekly email with new recipes, and one-click unsubscribe
 
 ### Across the site
