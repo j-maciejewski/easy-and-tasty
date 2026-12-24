@@ -19,11 +19,8 @@ import {
   SelectValue,
   Textarea,
 } from "@/components/ui";
-import {
-  FIELD_LIMITS,
-  REPORT_REASONS,
-  reportFormSchema,
-} from "@/constants/formSchemas";
+import { FIELD_LIMITS, reportFormSchema } from "@/constants/formSchemas";
+import { REPORT_REASON_LABELS } from "@/constants/reports";
 import { useTRPC } from "@/trpc/react";
 
 interface ReportMistakeDialogProps {
@@ -116,7 +113,7 @@ export default function ReportMistakeDialog({
                 <SelectValue placeholder="Choose one" />
               </SelectTrigger>
               <SelectContent>
-                {Object.entries(REPORT_REASONS).map(([value, label]) => (
+                {Object.entries(REPORT_REASON_LABELS).map(([value, label]) => (
                   <SelectItem key={value} value={value}>
                     {label}
                   </SelectItem>

@@ -7,7 +7,7 @@ import { Fragment } from "react";
 
 import { Path } from "@/config/paths";
 import { cn } from "@/lib/utils";
-import { getReturnTo } from "@/utils/dashboard";
+import { capitalize, getReturnTo } from "@/utils/dashboard";
 
 const sectionLabels: Record<string, string> = {
   recipes: "Recipes",
@@ -36,7 +36,7 @@ const getSegmentLabel = (segment: string, index: number) => {
   if (sectionLabels[segment]) return sectionLabels[segment];
   if (index > 0) return "Edit";
 
-  return segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " ");
+  return capitalize(segment).replace(/-/g, " ");
 };
 
 const getCrumbs = (pathname: string, searchParams: URLSearchParams) => {

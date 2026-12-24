@@ -4,9 +4,8 @@ import {
   createRecipe,
   EDITOR_STORAGE_STATE,
   fillSearch,
-  logIn,
+  logInAsViewer,
   OWNER_STORAGE_STATE,
-  VIEWER,
 } from "./fixtures";
 
 test.describe("as the owner", () => {
@@ -366,9 +365,7 @@ test("anonymous visitors are sent to log in", async ({ page }) => {
 });
 
 test("viewers can't open the dashboard", async ({ page }) => {
-  await page.goto("/login");
-  await logIn(page, VIEWER);
-  await page.waitForURL((url) => url.pathname === "/");
+  await logInAsViewer(page);
 
   await page.goto("/dashboard/recipes");
   await expect(page).toHaveURL((url) => url.pathname === "/");

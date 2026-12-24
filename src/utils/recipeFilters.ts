@@ -1,10 +1,6 @@
-import type { z } from "zod";
-
 import { DIETS, type Diet } from "@/constants/diets";
-import type { recipeDifficultyEnum } from "@/constants/homeSections";
+import { DIFFICULTIES, type Difficulty } from "@/constants/recipeEnums";
 import { RECIPE_SORTS, type RecipeSort } from "@/constants/recipeSorts";
-
-type Difficulty = z.infer<typeof recipeDifficultyEnum>;
 
 export type RecipeFilters = {
   /** A recipe must match all of them */
@@ -14,7 +10,6 @@ export type RecipeFilters = {
   difficulty?: Difficulty;
 };
 
-export const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard"];
 export const MAX_TIMES: readonly number[] = [15, 30, 45, 60, 120];
 
 /** Reads filters from the URL, ignoring values the filter bar doesn't offer */

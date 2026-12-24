@@ -15,10 +15,8 @@ import {
 } from "@/utils/dashboard";
 
 import {
-  DateCell,
   PublishableTable,
-  statusColumn,
-  titleColumns,
+  pageColumns,
   usePublishableTable,
   useSyncTotalItems,
 } from "../shared";
@@ -71,33 +69,7 @@ export const ArticlesTable = () => {
             router.push(withReturnTo(getDashboardArticleStatsPath(id))),
         },
       ]}
-      columns={[
-        ...titleColumns,
-        {
-          label: "Description",
-          sortKey: "description",
-          render: ({ description }) => description,
-        },
-        statusColumn,
-        {
-          label: "Created at",
-          sortKey: "createdAt",
-          render: ({ createdAt }) => <DateCell date={createdAt} />,
-          defaultHidden: true,
-        },
-        {
-          label: "Updated at",
-          sortKey: "updatedAt",
-          render: ({ updatedAt }) => <DateCell date={updatedAt} />,
-          defaultHidden: true,
-        },
-        {
-          label: "Published at",
-          sortKey: "publishedAt",
-          render: ({ publishedAt }) => <DateCell date={publishedAt} />,
-          defaultHidden: true,
-        },
-      ]}
+      columns={pageColumns}
     />
   );
 };

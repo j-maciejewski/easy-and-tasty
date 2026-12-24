@@ -1,4 +1,9 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import {
+  type Browser,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 // Accounts created by scripts/db/seed.ts: the owner, an editor and
 // viewers. Specs that change a user's data use their own account so they
@@ -6,6 +11,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const OWNER = { email: "test1@mail.com", password: "Test1234." };
 export const EDITOR = { email: "test4@mail.com", password: "Test1234." };
 export const VIEWER = { email: "test2@mail.com", password: "Test1234." };
+/** Posts the comments, so other specs don't see them on their own account. */
+export const COMMENTER = { email: "test3@mail.com", password: "Test1234." };
 
 export const OWNER_STORAGE_STATE = "e2e/.auth/owner.json";
 export const EDITOR_STORAGE_STATE = "e2e/.auth/editor.json";
@@ -19,6 +26,28 @@ export const logIn = async (
   await scope.getByLabel("Password").fill(password);
   await scope.getByRole("button", { name: "Log in", exact: true }).click();
 };
+
+/** Logs a viewer in on the login page, which leads to the home page. */
+export const logInAsViewer = async (page: Page, account = VIEWER) => {
+  await page.goto("/login");
+  await logIn(page, account);
+  await page.waitForURL((url) => url.pathname === "/");
+};
+
+/** A page logged in as the commenter, in a context without the test's own login. */
+export const openCommenterPage = async (browser: Browser) => {
+  const context = await browser.newContext({ storageState: undefined });
+  const page = await context.newPage();
+  await logInAsViewer(page, COMMENTER);
+  return page;
+};
+
+export const unique = (prefix: string) =>
+  `${prefix} ${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** Answers the open confirmation dialog. */
+export const confirm = (page: Page, button: string) =>
+  page.getByRole("alertdialog").getByRole("button", { name: button }).click();
 
 /** Creates a recipe through the dashboard form and leaves the page on its edit screen. */
 export const createRecipe = async (

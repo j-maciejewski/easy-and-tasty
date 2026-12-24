@@ -20,28 +20,16 @@ export const useRecipesActions = () => {
 
   const invalidateRecipeQueries = () =>
     Promise.all([
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getRecipes.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getRecipe.pathFilter(),
-      ),
-      queryClient.invalidateQueries(api.authorized.media.getMedia.pathFilter()),
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getSummaryStats.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.public.recipe.getRecipesSlugs.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.public.recipe.getRecipeBySlug.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.public.recipe.getRandomRecipes.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.public.comment.getCommentsByRecipeId.pathFilter(),
-      ),
+      ...[
+        recipe.getRecipes,
+        recipe.getRecipe,
+        recipe.getSummaryStats,
+        api.authorized.media.getMedia,
+        api.public.recipe.getRecipesSlugs,
+        api.public.recipe.getRecipeBySlug,
+        api.public.recipe.getRandomRecipes,
+        api.public.comment.getCommentsByRecipeId,
+      ].map((query) => queryClient.invalidateQueries(query.pathFilter())),
       refreshCategories(),
       refreshCuisines(),
     ]);
@@ -86,8 +74,6 @@ export const useRecipesActions = () => {
 
   return {
     ...actions,
-    handleCreateRecipe: actions.handleCreate,
-    handleUpdateRecipe: actions.handleUpdate,
     handleBulkAddCategory: bulkAssign("Category", (ids, categoryId) =>
       bulkAddCategory.mutateAsync({ ids, categoryId }),
     ),

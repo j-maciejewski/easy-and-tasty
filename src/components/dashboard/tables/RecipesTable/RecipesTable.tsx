@@ -13,6 +13,7 @@ import { useCategories, useCuisines } from "@/context";
 import { useTRPC } from "@/trpc/react";
 import {
   getRecipesTableInput,
+  toTaxonomyOptions,
   useRecipesActions,
   useRecipeTaxonomyFilters,
   useWithReturnTo,
@@ -29,14 +30,6 @@ import {
   usePublishableTable,
   useSyncTotalItems,
 } from "../shared";
-
-const toOptions = (
-  items: Map<number, { id: number; name: string }> | undefined,
-) =>
-  [...(items?.values() ?? [])].map(({ id, name }) => ({
-    value: id,
-    label: name,
-  }));
 
 export const RecipesTable = () => {
   const api = useTRPC();
@@ -83,12 +76,12 @@ export const RecipesTable = () => {
 
   const actions = useRecipesActions();
   const toFilterOptions = (items: typeof categories) =>
-    toOptions(items).map(({ value, label }) => ({
+    toTaxonomyOptions(items).map(({ value, label }) => ({
       value: String(value),
       label,
     }));
-  const categoryName = categoryId && categories?.get(categoryId)?.name;
-  const cuisineName = cuisineId && cuisines?.get(cuisineId)?.name;
+  const categoryName = categoryId && categories.get(categoryId)?.name;
+  const cuisineName = cuisineId && cuisines.get(cuisineId)?.name;
 
   return (
     <PublishableTable
@@ -161,7 +154,7 @@ export const RecipesTable = () => {
         {
           label: "Assign category",
           icon: Tag,
-          options: toOptions(categories),
+          options: toTaxonomyOptions(categories),
           onSelect: (categoryId) =>
             actions.handleBulkAddCategory(
               selectedKeys,
@@ -172,7 +165,7 @@ export const RecipesTable = () => {
         {
           label: "Assign cuisine",
           icon: Globe,
-          options: toOptions(cuisines),
+          options: toTaxonomyOptions(cuisines),
           onSelect: (cuisineId) =>
             actions.handleBulkAddCuisine(
               selectedKeys,
@@ -206,7 +199,7 @@ export const RecipesTable = () => {
             <BadgeList
               items={categoryIds.map((id) => ({
                 id,
-                label: categories?.get(id)?.name,
+                label: categories.get(id)?.name,
               }))}
             />
           ),
@@ -217,7 +210,7 @@ export const RecipesTable = () => {
             <BadgeList
               items={cuisineIds.map((id) => ({
                 id,
-                label: cuisines?.get(id)?.name,
+                label: cuisines.get(id)?.name,
               }))}
             />
           ),

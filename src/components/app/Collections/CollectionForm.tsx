@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 
 import { Button, Input, Label } from "@/components/ui";
-import { COLLECTION_NAME_MAX } from "@/consts";
+import { COLLECTION_NAME_MAX } from "@/constants/site";
 import { useTRPC } from "@/trpc/react";
 
 interface CollectionFormProps {

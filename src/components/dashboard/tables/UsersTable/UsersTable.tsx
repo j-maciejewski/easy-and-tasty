@@ -21,6 +21,7 @@ import { canChangeRole } from "@/lib/roles";
 import { useTRPC } from "@/trpc/react";
 import {
   getUsersTableInput,
+  USER_ROLES,
   type UserRole,
   type UserView,
   useDebouncedSearchQuery,
@@ -52,8 +53,6 @@ const USER_VIEWS: { value: UserView; label: string }[] = [
   { value: "verified", label: "Verified" },
   { value: "unverified", label: "Unverified" },
 ];
-
-const USER_ROLES: UserRole[] = ["viewer", "editor", "admin"];
 
 const ROLE_INFO = {
   viewer: {

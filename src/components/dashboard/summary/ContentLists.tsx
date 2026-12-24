@@ -10,7 +10,7 @@ type TopContentItem = {
   id: number;
   title: string;
   href: string;
-  statsHref?: string;
+  statsHref: string;
   views: number;
 };
 
@@ -29,7 +29,7 @@ export const TopContentList = ({
   items,
 }: {
   title: string;
-  description?: string;
+  description: string;
   items: TopContentItem[];
 }) => {
   const maxViews = Math.max(1, ...items.map((item) => item.views));
@@ -58,15 +58,13 @@ export const TopContentList = ({
               <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {formatNumber(item.views)}
               </span>
-              {item.statsHref && (
-                <Link
-                  href={item.statsHref}
-                  aria-label={`Stats for ${item.title}`}
-                  className="text-muted-foreground hover:text-foreground shrink-0 self-center"
-                >
-                  <ChartNoAxesColumn className="size-3.5" />
-                </Link>
-              )}
+              <Link
+                href={item.statsHref}
+                aria-label={`Stats for ${item.title}`}
+                className="text-muted-foreground hover:text-foreground shrink-0 self-center"
+              >
+                <ChartNoAxesColumn className="size-3.5" />
+              </Link>
             </div>
             <Meter share={item.views / maxViews} className="ml-6" />
           </li>
@@ -83,7 +81,7 @@ export const ActivityList = ({
   items,
 }: {
   title: string;
-  description?: string;
+  description: string;
   emptyText: string;
   items: ActivityItem[];
 }) => (

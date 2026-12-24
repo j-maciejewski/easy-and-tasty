@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 import { Breadcrumbs, MarkdownContent, PageHeading } from "@/components/app";
 import { Path } from "@/config/paths";
-import { APP_NAME, CONTACT_EMAIL } from "@/consts";
+import { APP_NAME, CONTACT_EMAIL } from "@/constants/site";
 import { parseMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = parseMetadata(

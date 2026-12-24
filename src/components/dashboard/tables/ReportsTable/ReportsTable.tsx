@@ -7,14 +7,13 @@ import { use } from "react";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { getDashboardRecipePath, Path } from "@/config/paths";
-import { REPORT_REASONS } from "@/constants/formSchemas";
+import { REPORT_REASON_LABELS, REPORT_STATUSES } from "@/constants/reports";
 import { PaginationContext } from "@/context";
 import { cn } from "@/lib/utils";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
 import {
   capitalize,
   getReportsTableInput,
-  REPORT_STATUSES,
   useDebouncedSearchQuery,
   useModalAction,
   useReplaceSearchParams,
@@ -106,7 +105,7 @@ export const ReportsTable = () => {
       sortKey: "reason",
       render: ({ reason }) =>
         reason ? (
-          REPORT_REASONS[reason]
+          REPORT_REASON_LABELS[reason]
         ) : (
           <span className="text-muted-foreground">-</span>
         ),

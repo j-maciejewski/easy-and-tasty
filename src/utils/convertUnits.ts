@@ -2,6 +2,7 @@ import {
   formatFraction,
   formatMetric,
   isPackSize,
+  joinRange,
   METRIC_UNITS,
   NUMBER_PATTERN,
   parseNumber,
@@ -161,8 +162,6 @@ const nearest = (value: number, fractions: number[]) => {
 
 const isClose = (rounded: number, value: number, tolerance = TOLERANCE) =>
   Math.abs(rounded - value) <= value * tolerance;
-
-const joinRange = (texts: string[]) => [...new Set(texts)].join("–");
 
 const pluralUnit = (unit: string, amount: number) =>
   amount > 1 ? `${unit}s` : unit;
@@ -394,7 +393,7 @@ const toOvenSetting = (value: number, from: Units) =>
 
 const DIFFERENCE_BEFORE = /\bby\s+(?:about\s+|around\s+|another\s+)?$/i;
 
-export type FoundTemperature = {
+type FoundTemperature = {
   start: number;
   end: number;
 } & Record<Units, string>;

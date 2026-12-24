@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
 import {
+  confirm,
   EDITOR_STORAGE_STATE,
   logIn,
   VIEWER,
@@ -226,10 +227,7 @@ test.describe("bookmark collections", { tag: "@advanced" }, () => {
     await expect(getCard(page, `${name} dinner`)).toBeVisible();
 
     await page.getByRole("button", { name: "Delete" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
+    await confirm(page, "Delete");
     await expect(page.getByText("Collection deleted")).toBeVisible();
     await expect(getFilter(page, name)).toBeHidden();
     await expect(getCard(page, "Borscht")).toBeVisible();

@@ -4,11 +4,7 @@ import { MenuForm, ResetOnVisit } from "@/components/dashboard";
 import { parseId } from "@/lib/utils";
 import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
 
-export default async function ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ({ params }: PageProps<"/dashboard/menus/[id]">) {
   const id = parseId((await params).id);
   if (!id) notFound();
 

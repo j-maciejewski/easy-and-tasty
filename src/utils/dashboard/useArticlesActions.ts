@@ -12,7 +12,7 @@ export const useArticlesActions = () => {
   const { article } = api.authorized;
 
   type FormValues = z.infer<typeof pageFormSchema>;
-  const actions = createPublishableActions<
+  return createPublishableActions<
     FormValues,
     FormValues & { updatedAt: Date | null },
     { updatedAt: Date }
@@ -32,31 +32,15 @@ export const useArticlesActions = () => {
       bulkDelete: useMutation(article.bulkDelete.mutationOptions()).mutateAsync,
     },
     refresh: () =>
-      Promise.all([
-        queryClient.invalidateQueries(
-          api.authorized.article.getArticles.pathFilter(),
-        ),
-        queryClient.invalidateQueries(
-          api.authorized.article.getArticleById.pathFilter(),
-        ),
-        queryClient.invalidateQueries(
-          api.authorized.media.getMedia.pathFilter(),
-        ),
-        queryClient.invalidateQueries(
-          api.authorized.article.getSummaryStats.pathFilter(),
-        ),
-        queryClient.invalidateQueries(
-          api.public.article.getArticle.pathFilter(),
-        ),
-        queryClient.invalidateQueries(
-          api.public.article.getArticlesSlugs.pathFilter(),
-        ),
-      ]),
+      Promise.all(
+        [
+          article.getArticles,
+          article.getArticleById,
+          article.getSummaryStats,
+          api.authorized.media.getMedia,
+          api.public.article.getArticle,
+          api.public.article.getArticlesSlugs,
+        ].map((query) => queryClient.invalidateQueries(query.pathFilter())),
+      ),
   });
-
-  return {
-    ...actions,
-    handleCreateArticle: actions.handleCreate,
-    handleUpdateArticle: actions.handleUpdate,
-  };
 };

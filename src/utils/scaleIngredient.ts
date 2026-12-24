@@ -74,7 +74,7 @@ export const METRIC_UNITS = {
   l: { family: "volume", base: 1000, aliases: "l|lit(?:re|er)s?" },
 } as const;
 
-export type MetricUnit = keyof typeof METRIC_UNITS;
+type MetricUnit = keyof typeof METRIC_UNITS;
 
 const METRIC_UNIT_ALIASES = Object.entries(METRIC_UNITS).map(
   ([unit, { aliases }]) =>
@@ -318,7 +318,7 @@ function findCountedNoun(rest: string): { start: number; word: string } | null {
   return { start: candidate.index, word: candidate[0] };
 }
 
-const RANGE_DASH = "–";
+export const joinRange = (texts: string[]) => [...new Set(texts)].join("–");
 
 /** Scaled text of a parsed quantity */
 function formatQuantity(quantity: ParsedQuantity, factor: number): string {
@@ -333,10 +333,10 @@ function formatQuantity(quantity: ParsedQuantity, factor: number): string {
       family,
       quantity.unit,
     );
-    return `${[...new Set(numbers)].join(RANGE_DASH)} ${unit}`;
+    return `${joinRange(numbers)} ${unit}`;
   }
 
-  return [...new Set(values.map(formatFraction))].join(RANGE_DASH);
+  return joinRange(values.map(formatFraction));
 }
 
 const CONTAINER =

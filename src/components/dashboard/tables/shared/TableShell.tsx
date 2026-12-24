@@ -43,7 +43,7 @@ export const TableShell = <T, K extends React.Key>({
   );
 
   return (
-    <ErrorCatcher errors={[(error ?? null) as Error | null]}>
+    <ErrorCatcher error={error}>
       <div>
         <TableToolbar
           search={

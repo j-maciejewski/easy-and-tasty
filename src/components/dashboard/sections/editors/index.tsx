@@ -22,11 +22,12 @@ import {
 import type {
   articleFeedModeEnum,
   calloutVariantEnum,
-  recipeDifficultyEnum,
   recipeFeedModeEnum,
   taxonomyEnum,
 } from "@/constants";
+import { DIFFICULTIES, type Difficulty } from "@/constants/recipeEnums";
 import { useCategories, useCuisines } from "@/context";
+import { capitalize } from "@/utils/dashboard";
 
 // Fields the shared section editors read and write. Both the page form and the
 // home sections editor drafts are supersets of this shape.
@@ -44,7 +45,7 @@ export type SharedSectionDraft = {
     recipeIds: number[];
     limit: number;
     maxTime?: number;
-    difficulty?: (typeof recipeDifficultyEnum.options)[number];
+    difficulty?: Difficulty;
   };
   articleFeed?: {
     mode: (typeof articleFeedModeEnum.options)[number];
@@ -343,12 +344,9 @@ const FeedFields = <T extends SharedSectionDraft>({
   );
 };
 
-const difficultyOptions = [
-  ["any", "Any"],
-  ["easy", "Easy"],
-  ["medium", "Medium"],
-  ["hard", "Hard"],
-] as const;
+const difficultyOptions = ["any", ...DIFFICULTIES].map(
+  (value) => [value, capitalize(value)] as const,
+);
 
 const RecipeFilterFields = ({
   feed,
@@ -376,10 +374,7 @@ const RecipeFilterFields = ({
       options={difficultyOptions}
       onChange={(value) =>
         onChange({
-          difficulty:
-            value === "any"
-              ? undefined
-              : (value as NonNullable<typeof feed>["difficulty"]),
+          difficulty: DIFFICULTIES.find((option) => option === value),
         })
       }
     />

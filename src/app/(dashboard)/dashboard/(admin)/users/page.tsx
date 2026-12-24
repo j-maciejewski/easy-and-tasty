@@ -8,9 +8,7 @@ import {
 
 export default async function ({
   searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: PageProps<"/dashboard/users">) {
   const state = parseTableState(toURLSearchParams(await searchParams));
   await prefetch(
     trpc.authorized.user.getUsers.queryOptions(getUsersTableInput(state)),

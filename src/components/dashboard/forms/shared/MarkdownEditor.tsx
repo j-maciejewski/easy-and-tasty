@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { MediaPickerDialog } from "../../media/MediaPickerDialog";
 import { type UploadedImage, useUploadImage } from "./uploadImage";
 
-export type MarkdownEditorMode = "write" | "preview" | "split";
+type MarkdownEditorMode = "write" | "preview" | "split";
 
 interface MarkdownEditorProps
   extends Pick<

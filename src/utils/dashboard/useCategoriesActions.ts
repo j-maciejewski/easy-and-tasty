@@ -13,7 +13,7 @@ export const useCategoriesActions = () => {
   const queryClient = useQueryClient();
   const { category } = api.authorized;
 
-  const actions = createPublishableActions<z.infer<typeof categoryFormSchema>>({
+  return createPublishableActions<z.infer<typeof categoryFormSchema>>({
     noun: "category",
     plural: "categories",
     mutations: {
@@ -39,14 +39,6 @@ export const useCategoriesActions = () => {
         ),
       ]),
     invalidateItem: (id) =>
-      queryClient.invalidateQueries(
-        api.authorized.category.getCategory.queryFilter(id),
-      ),
+      queryClient.invalidateQueries(category.getCategory.queryFilter(id)),
   });
-
-  return {
-    ...actions,
-    handleCreateCategory: actions.handleCreate,
-    handleUpdateCategory: actions.handleUpdate,
-  };
 };

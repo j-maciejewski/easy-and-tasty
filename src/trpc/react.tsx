@@ -13,7 +13,7 @@ import { createTRPCContext } from "@trpc/tanstack-react-query";
 import { useState } from "react";
 import SuperJSON from "superjson";
 
-import { MAX_BATCH_SIZE } from "@/consts";
+import { MAX_BATCH_SIZE } from "@/constants/site";
 import type { AppRouter } from "@/server/api/root";
 
 import { createQueryClient } from "./query-client";

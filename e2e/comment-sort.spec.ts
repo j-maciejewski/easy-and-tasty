@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
-import { logIn } from "./fixtures";
+import { COMMENTER, confirm, logInAsViewer } from "./fixtures";
 
 const TARGETS = {
   recipe: {
@@ -60,9 +60,7 @@ test.describe("comment sorting", { tag: "@advanced" }, () => {
 
       await clear();
       await seed("Only one", 1, 0);
-      await page.goto("/login");
-      await logIn(page, { email: "test3@mail.com", password: "Test1234." });
-      await page.waitForURL((url) => url.pathname === "/");
+      await logInAsViewer(page, COMMENTER);
 
       const sort = page.getByRole("group", { name: "Sort comments" });
       await page.goto(table.path);
@@ -132,10 +130,7 @@ test.describe("comment sorting", { tag: "@advanced" }, () => {
       await card("Edited")
         .getByRole("button", { name: "Delete comment" })
         .click();
-      await page
-        .getByRole("alertdialog")
-        .getByRole("button", { name: "Delete" })
-        .click();
+      await confirm(page, "Delete");
       await expect(card("Edited")).toHaveCount(0);
 
       // Choosing the order again ranks by the new likes

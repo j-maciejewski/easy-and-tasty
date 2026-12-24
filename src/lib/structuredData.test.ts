@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/env", () => ({ env: { APP_URL: "https://example.test" } }));
 
-import { APP_NAME } from "@/consts";
+import { APP_NAME } from "@/constants/site";
 
 import {
   absoluteUrl,

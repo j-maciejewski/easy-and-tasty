@@ -4,7 +4,8 @@ import { useTRPC } from "@/trpc/react";
 
 import { runAction } from "./runAction";
 
-export type UserRole = "viewer" | "editor" | "admin";
+export const USER_ROLES = ["viewer", "editor", "admin"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
 type ActionUser = { id: string; name: string | null };
 
 const getDisplayName = (name: string | null | undefined) => name || "User";
@@ -27,30 +28,20 @@ export const useUsersActions = () => {
   );
 
   const invalidateAfterDelete = () =>
-    Promise.all([
-      queryClient.invalidateQueries(api.authorized.user.getUsers.pathFilter()),
-      queryClient.invalidateQueries(
-        api.authorized.comment.getComments.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getSummaryStats.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getRecipes.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.article.getSummaryStats.pathFilter(),
-      ),
-    ]);
+    Promise.all(
+      [
+        api.authorized.user.getUsers,
+        api.authorized.comment.getComments,
+        api.authorized.recipe.getSummaryStats,
+        api.authorized.recipe.getRecipes,
+        api.authorized.article.getSummaryStats,
+      ].map((query) => queryClient.invalidateQueries(query.pathFilter())),
+    );
   const sendEmail = useMutation(
     api.authorized.user.sendEmail.mutationOptions(),
   );
 
-  const handleSetUserRole = (
-    user: ActionUser,
-    role: UserRole,
-    onSuccess?: () => void,
-  ) =>
+  const handleSetUserRole = (user: ActionUser, role: UserRole) =>
     runAction(
       async () => {
         await setUserRole.mutateAsync({ id: user.id, role });
@@ -60,10 +51,9 @@ export const useUsersActions = () => {
       },
       `${getDisplayName(user.name)} is now ${role === "viewer" ? "a viewer" : `an ${role}`}.`,
       "There was an error while changing the user's role.",
-      onSuccess,
     );
 
-  const handleDeleteUser = (user: ActionUser, onSuccess?: () => void) =>
+  const handleDeleteUser = (user: ActionUser) =>
     runAction(
       async () => {
         await deleteUser.mutateAsync(user.id);
@@ -71,7 +61,6 @@ export const useUsersActions = () => {
       },
       `${getDisplayName(user.name)} was deleted.`,
       "There was an error while deleting the user.",
-      onSuccess,
     );
 
   const handleSendEmail = (

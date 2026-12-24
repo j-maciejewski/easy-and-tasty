@@ -2,11 +2,12 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
 import {
+  confirm,
   EDITOR_STORAGE_STATE,
   fillSearch,
-  logIn,
+  logInAsViewer,
   OWNER_STORAGE_STATE,
-  VIEWER,
+  unique,
 } from "./fixtures";
 
 const RECIPE = "kuku-sabzi";
@@ -18,9 +19,6 @@ test.describe("recipe reports", { tag: "@advanced" }, () => {
     sql = connectDb();
   });
   test.afterAll(() => sql.end());
-
-  const unique = (prefix: string) =>
-    `${prefix} ${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
   // Reports are limited per IP, so each test sends its own
   const visitorIp = () =>
@@ -107,10 +105,7 @@ test.describe("recipe reports", { tag: "@advanced" }, () => {
     );
     await row.getByRole("button", { name: "Open menu" }).click();
     await editor.getByRole("menuitem", { name: "Delete report" }).click();
-    await editor
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
+    await confirm(editor, "Delete");
     await expect(editor.getByText("Report was deleted.")).toBeVisible();
     await expect(row).toHaveCount(0);
     await editor.context().close();
@@ -175,9 +170,7 @@ test.describe("recipe reports", { tag: "@advanced" }, () => {
       ).status();
 
     expect(await read()).toBe(401);
-    await page.goto("/login");
-    await logIn(page, VIEWER);
-    await page.waitForURL((url) => url.pathname === "/");
+    await logInAsViewer(page);
     expect(await read()).toBe(403);
 
     await page.goto("/dashboard/reports");

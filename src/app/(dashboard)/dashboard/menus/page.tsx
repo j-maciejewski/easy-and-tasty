@@ -8,9 +8,7 @@ import {
 
 export default async function ({
   searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: PageProps<"/dashboard/menus">) {
   const state = parseTableState(toURLSearchParams(await searchParams));
   await prefetch(
     trpc.authorized.menu.getMenus.queryOptions(getArticlesTableInput(state)),

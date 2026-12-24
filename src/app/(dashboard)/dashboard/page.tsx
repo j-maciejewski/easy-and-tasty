@@ -2,11 +2,7 @@ import { PageHeader, SummaryStats } from "@/components/dashboard";
 import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 import { toURLSearchParams } from "@/utils/dashboard";
 
-export default async function ({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function ({ searchParams }: PageProps<"/dashboard">) {
   const tab = toURLSearchParams(await searchParams).get("tab");
 
   if (tab === "articles")

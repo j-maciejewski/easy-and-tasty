@@ -26,12 +26,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui";
-import type { seo, staticPageTypeEnum } from "@/server/db/schema";
 import { useTRPC } from "@/trpc/react";
 
-type PageType = (typeof staticPageTypeEnum.enumValues)[number];
-
-const pages: [PageType, string][] = [
+const pages: [Seo["pageType"], string][] = [
   ["home", "Home"],
   ["categories", "Categories"],
   ["cuisines", "Cuisines"],
@@ -63,8 +60,8 @@ const SeoSection = ({
   data,
 }: {
   label: string;
-  type: PageType;
-  data?: Omit<typeof seo.$inferSelect, "pageType">;
+  type: Seo["pageType"];
+  data?: Omit<Seo, "pageType">;
 }) => {
   const [open, setOpen] = useState(false);
 

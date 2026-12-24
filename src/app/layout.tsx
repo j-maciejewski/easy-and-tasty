@@ -4,7 +4,7 @@ import {
   APP_NAME,
   APP_THEME_COLOR,
   APP_THEME_COLOR_DARK,
-} from "@/consts";
+} from "@/constants/site";
 import { ThemeProvider, ThemeScript } from "@/context";
 import { env } from "@/env";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";

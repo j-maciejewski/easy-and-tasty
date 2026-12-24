@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
-import { OWNER, OWNER_STORAGE_STATE } from "./fixtures";
+import { confirm, OWNER, OWNER_STORAGE_STATE } from "./fixtures";
 
 const USERS = '"easy-and-tasty_user"';
 const EMAIL_LOG = '"easy-and-tasty_email_log"';
@@ -112,10 +112,7 @@ test.describe("dashboard users and emails", { tag: "@advanced" }, () => {
       await expect(deleteButton).toBeVisible({ timeout: 1000 });
     }).toPass();
     await deleteButton.click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
+    await confirm(page, "Delete");
     await expect(
       page.getByText(/unverified users? (was|were) deleted\./),
     ).toBeVisible();

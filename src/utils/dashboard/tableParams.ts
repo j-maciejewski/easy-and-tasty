@@ -1,34 +1,23 @@
+import { EMAIL_STATUSES, EMAIL_TYPES } from "@/constants/emails";
+import { REPORT_STATUSES } from "@/constants/reports";
+
 export type PublishStatus = "published" | "draft";
 export type CommentType = "recipe" | "article";
-export type SortOrder = "asc" | "desc";
+type SortOrder = "asc" | "desc";
 export type UserView = "all" | "verified" | "unverified";
 
-// Mirror emailTypeEnum / emailStatusEnum in the db schema (kept out of client bundles).
-export const EMAIL_TYPES = [
-  "verification",
-  "account-exists",
-  "password-reset",
-  "test",
-  "custom",
-  "newsletter",
-  "broadcast",
-] as const;
-export const EMAIL_STATUSES = ["sent", "failed", "skipped"] as const;
-export const REPORT_STATUSES = ["open", "resolved"] as const;
 type EmailType = (typeof EMAIL_TYPES)[number];
 type EmailStatus = (typeof EMAIL_STATUSES)[number];
 type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
-export const parseStatus = (value: string | null): PublishStatus | undefined =>
-  value === "published" || value === "draft" ? value : undefined;
-
 const parseOneOf =
   <T extends string>(values: readonly T[]) =>
   (value: string | null): T | undefined =>
     values.find((item) => item === value);
 
+export const parseStatus = parseOneOf<PublishStatus>(["published", "draft"]);
 export const parseEmailType = parseOneOf(EMAIL_TYPES);
 export const parseEmailStatus = parseOneOf(EMAIL_STATUSES);
 export const parseReportStatus = parseOneOf(REPORT_STATUSES);
@@ -41,12 +30,6 @@ export const MAX_ITEMS_PER_PAGE = 100;
 
 // Hand-edited URLs like `?page=abc` would otherwise reach the tRPC input as
 // NaN and fail its validation, breaking the whole table.
-const parsePositiveInt = (value: string | null, fallback: number) => {
-  const number = Number(value);
-  return value && Number.isInteger(number) && number > 0 ? number : fallback;
-};
-
-// Taxonomy ids from the URL; anything but a positive integer means "no filter".
 export const parseId = (value: string | null | undefined) => {
   const id = Number(value);
   return value && Number.isInteger(id) && id > 0 ? id : undefined;
@@ -57,10 +40,10 @@ const parseSortOrder = (value: string | null): SortOrder =>
 
 export const parseTableParams = (searchParams: SearchParamsLike) => ({
   itemsPerPage: Math.min(
-    parsePositiveInt(searchParams.get("limit"), 10),
+    parseId(searchParams.get("limit")) ?? 10,
     MAX_ITEMS_PER_PAGE,
   ),
-  currentPage: parsePositiveInt(searchParams.get("page"), 1),
+  currentPage: parseId(searchParams.get("page")) ?? 1,
   sortKey: searchParams.get("sortKey") ?? null,
   sortOrder: parseSortOrder(searchParams.get("sortOrder")),
   query: searchParams.get("q") ?? "",

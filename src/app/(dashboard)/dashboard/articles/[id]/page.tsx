@@ -6,9 +6,7 @@ import { getQueryClient, HydrateClient, trpc } from "@/trpc/server";
 
 export default async function ({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<"/dashboard/articles/[id]">) {
   const id = parseId((await params).id);
   if (!id) notFound();
 
