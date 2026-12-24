@@ -271,7 +271,15 @@ export const repeatSharedNoun = (line: string) =>
   line.replace(SHARED_NOUN, " $2$1");
 
 /** Words between the quantity and the end of the ingredient's name */
-const NOUN_PHRASE_END = /\s*(?:[,;:(\-–—]|\b(?:of|for|to|or|and)\b|$)/i;
+const NOUN_PHRASE_END =
+  /\s*(?:[,;:()–—]|\s-|\b(?:of|for|to|or|and|plus|with|in|beaten|mixed)\b|$)/i;
+
+/** "1 green or yellow pepper" counts peppers */
+const SHARED_NOUN_COLOURS =
+  /^\s*(?:(?:small|medium|large)\s+)?(?:green|red|yellow|orange|white|black|brown)\s+or\s+/i;
+
+/** "about 2 medium", "plus 1 extra" */
+const NOT_A_NOUN = /^(?:small|medium|large|extra|more)$/;
 
 /**
  * Finds the noun whose number follows the quantity: a countable measure right
@@ -279,11 +287,16 @@ const NOUN_PHRASE_END = /\s*(?:[,;:(\-–—]|\b(?:of|for|to|or|and)\b|$)/i;
  * word of a short name ("1 large onion, diced", "1 garlic clove").
  */
 function findCountedNoun(rest: string): { start: number; word: string } | null {
-  const phraseEnd = rest.search(NOUN_PHRASE_END);
-  const phrase = rest.slice(0, phraseEnd === -1 ? undefined : phraseEnd);
-  const words = [...phrase.matchAll(/\S+/g)];
+  const shared = rest.match(SHARED_NOUN_COLOURS)?.[0].length ?? 0;
+  const phraseEnd = rest.slice(shared).search(NOUN_PHRASE_END);
+  const phrase = rest.slice(0, shared + phraseEnd);
+  const words = [...phrase.matchAll(/\S+/g)].filter(
+    ({ index }) => index >= shared,
+  );
   // "1 small bunch parsley": the measure comes after a size
-  const sized = /^(?:small|medium|large)$/i.test(words[0]?.[0] ?? "");
+  const sized = /^(?:small|medium|large|thick|thin|heaped)$/i.test(
+    words[0]?.[0] ?? "",
+  );
   const first = words[sized ? 1 : 0];
   if (!first) return null;
 
@@ -294,19 +307,15 @@ function findCountedNoun(rest: string): { start: number; word: string } | null {
     : words.length <= 3
       ? words.at(-1)!
       : null;
-  if (!candidate || !/^[a-z]+$/.test(candidate[0])) return null;
+  if (
+    !candidate ||
+    !/^[a-z]+$/.test(candidate[0]) ||
+    NOT_A_NOUN.test(candidate[0])
+  ) {
+    return null;
+  }
 
   return { start: candidate.index, word: candidate[0] };
-}
-
-function inflect(rest: string, plural: boolean): string {
-  const noun = findCountedNoun(rest);
-  if (!noun) return rest;
-
-  const word = plural ? pluralize(noun.word) : singularize(noun.word);
-  return (
-    rest.slice(0, noun.start) + word + rest.slice(noun.start + noun.word.length)
-  );
 }
 
 const RANGE_DASH = "–";
@@ -330,70 +339,100 @@ function formatQuantity(quantity: ParsedQuantity, factor: number): string {
   return [...new Set(values.map(formatFraction))].join(RANGE_DASH);
 }
 
-/** Units whose amount follows the recipe's servings, unlike "1 can (400 g)" */
-const MEASURE_WORD =
-  /^(?:cups?|tbsp|tsp|tbs|tablespoons?|teaspoons?|oz|ounces?|lbs?|pounds?)$/i;
+const CONTAINER =
+  "(?:tins?|cans?|jars?|sachets?|packets?|packs?|packages?|cartons?|bottles?|pouch(?:es)?|tubs?|bags?|box(?:es)?)\\b";
+const CONTAINER_AFTER = new RegExp(`^\\)?\\s*${CONTAINER}`, "i");
+const CONTAINER_BEFORE = new RegExp(`\\b${CONTAINER}[^,;()]*\\([^()]*$`, "i");
 
-/**
- * Scales the equivalent amount after the leading unit: "(240 ml)" in
- * "1 cup (240 ml) milk" or "/ 9 oz" in "250 g / 9 oz flour". Left alone when
- * the leading unit isn't a measure, as the amount may then be per item.
- *
- * shortcut: the secondary's unit word isn't inflected ("(1 cups)"), when that shows up
- */
-function scaleSecondary(rest: string, hasMetricUnit: boolean, factor: number) {
-  const opener = rest.match(/^(\s*\p{L}*)(\s*[(/]\s*)/u);
-  if (!opener) return rest;
+/** One tin holds the same whatever the servings or units: "400 g tin", "1 jar (350 g)" */
+export const isPackSize = (before: string, after: string) =>
+  CONTAINER_AFTER.test(after) || CONTAINER_BEFORE.test(before);
 
-  const word = opener[1]!.trim();
-  if (word ? !MEASURE_WORD.test(word) : !hasMetricUnit) return rest;
+const MEASURE =
+  /^\s*(?:cups?|tbsps?|tbs|tsps?|tablespoons?|teaspoons?|(?:fl\.?\s?)?oz|(?:fluid\s+)?ounces?|lbs?|pounds?|pints?|quarts?)(?!\p{L})/iu;
 
-  const tail = rest.slice(opener[0].length);
-  const secondary = parseQuantity(tail);
-  if (!secondary) return rest;
+/** "about 250 g each", "4 x 150 g", "2 (6 oz) fillets" */
+const PER_ITEM_AFTER = /^[^(),;]*\b(?:each|per|apiece)\b/i;
+const PER_ITEM_BEFORE = /[x×]\s*$|^\s*[\d\s./⁄½⅓⅔¼¾]+\($/i;
 
-  return (
-    opener[0] + formatQuantity(secondary, factor) + tail.slice(secondary.end)
-  );
+/** Where a bare number counts something the recipe needs: "or 4 limes", "(from about 6 limes)" */
+const COUNT_BEFORE =
+  /(?:\(|\b(?:or|and|plus|with|from)\s+|(?:^|[(,]\s*|\bfrom\s+)about\s+|\b(?:juice|zest|peel|rind)\b[^,;()]*\bof\s+)$/i;
+/** "2 cm thick", "15 minutes", and "1 halved and 1 finely chopped", which divide the count before them */
+const NOT_A_COUNT =
+  /^\s*(?:[x×]\s*\d+\s*(?:cm|mm|in)|(?:cm|mm|inch(?:es)?|minutes?|mins?|hours?|days?|times|portions?|servings?|people)\b|°|(?:\p{L}+ly\s+)?\p{L}+ed\s*(?:$|[,;()]|(?:and|into|for)\b))/iu;
+
+const AMOUNT_START = new RegExp(
+  `(?<![\\p{L}\\d.,/⁄–-])(?:${NUMBER_PATTERN})`,
+  "gu",
+);
+
+/** Whether the amount between `before` and `after`, further on in a line, follows the servings */
+function followsServings(
+  before: string,
+  { unit }: ParsedQuantity,
+  after: string,
+) {
+  if (PER_ITEM_AFTER.test(after) || PER_ITEM_BEFORE.test(before)) return false;
+  if (unit || MEASURE.test(after)) return !isPackSize(before, after);
+  // "1 bouquet garni (2 thyme sprigs and 1 bay leaf)" says what is in one
+  if (/^\s*1\s+[^()]*\((?:\d[^()]*)?$/.test(before)) return false;
+  return COUNT_BEFORE.test(before) && !NOT_A_COUNT.test(after);
 }
 
 /**
- * Scales the quantity at the start of an ingredient line, and the equivalent
- * amount after its unit when there is one.
+ * Scales every amount in an ingredient line that follows the servings: the one
+ * it starts with, its equivalents and the alternatives.
  *
  * Metric weights and volumes are rounded to kitchen precision and normalised
  * (g ↔ kg, ml ↔ l, cl and dl to ml); counts and spoon or cup measures use
- * fractions, and the noun they count follows the new number. Lines without a
- * leading quantity, and any factor of 1, come back unchanged.
+ * fractions, and the noun they count follows the new number. Pack sizes,
+ * amounts per item, lengths and times stay, and a factor of 1 changes nothing.
  *
  * - ("200 g spaghetti", 2.5) → "500 g spaghetti"
  * - ("600 g flour", 2) → "1.2 kg flour"
  * - ("1 1/2 tbsp oil", 2) → "3 tbsp oil"
- * - ("1 onion, diced", 2) → "2 onions, diced"
  * - ("2-3 cloves garlic", 2) → "4–6 cloves garlic"
- * - ("1 cup (240 ml) milk", 2) → "2 cups (480 ml) milk"
+ * - ("1 onion (about 150 g), diced", 2) → "2 onions (about 300 g), diced"
+ * - ("30 g lard or 2 tbsp oil", 2) → "60 g lard or 4 tbsp oil"
+ * - ("Juice of 1 lemon", 2) → "Juice of 2 lemons"
+ * - ("2 steaks (about 250 g each)", 2) → "4 steaks (about 250 g each)"
  */
 export function scaleIngredient(line: string, factor: number): string {
   if (factor === 1 || !Number.isFinite(factor) || factor <= 0) return line;
 
-  const quantity = parseQuantity(line);
-  if (!quantity) return line;
+  let result = "";
+  let cursor = 0;
 
-  const leading = line.match(/^\s*/)![0];
-  const text = formatQuantity(quantity, factor);
-  let rest = scaleSecondary(
-    line.slice(quantity.end),
-    quantity.unit !== null,
-    factor,
-  );
+  for (const { index } of line.matchAll(AMOUNT_START)) {
+    if (index < cursor) continue;
+    const quantity = parseQuantity(line.slice(index));
+    if (!quantity) continue;
 
-  if (!quantity.unit) {
-    // From the rounded text, so 1.1 onions reads "1 onion"
-    const shown = parseQuantity(text)!;
-    const wasPlural = (quantity.max ?? quantity.min) > 1;
-    const isPlural = (shown.max ?? shown.min) > 1;
-    if (wasPlural !== isPlural) rest = inflect(rest, isPlural);
+    const before = line.slice(0, index);
+    const end = index + quantity.end;
+    if (before.trim() && !followsServings(before, quantity, line.slice(end))) {
+      continue;
+    }
+
+    const text = formatQuantity(quantity, factor);
+    result += line.slice(cursor, index) + text;
+    cursor = end;
+
+    if (!quantity.unit) {
+      // From the rounded text, so 1.1 onions reads "1 onion"
+      const shown = parseQuantity(text)!;
+      const wasPlural = (quantity.max ?? quantity.min) > 1;
+      const isPlural = (shown.max ?? shown.min) > 1;
+      const noun = wasPlural !== isPlural && findCountedNoun(line.slice(end));
+      if (noun) {
+        result +=
+          line.slice(end, end + noun.start) +
+          (isPlural ? pluralize(noun.word) : singularize(noun.word));
+        cursor = end + noun.start + noun.word.length;
+      }
+    }
   }
 
-  return `${leading}${text}${rest}`;
+  return result + line.slice(cursor);
 }

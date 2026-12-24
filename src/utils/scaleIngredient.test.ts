@@ -247,6 +247,90 @@ describe("scaleIngredient", () => {
     expect(scaleIngredient("2-3 cups flour", 2)).toBe("4–6 cups flour");
   });
 
+  it.each([
+    ["1 onion (about 150 g), diced", "2 onions (about 300 g), diced"],
+    ["3 tbsp (about 40 g) sugar", "6 tbsp (about 80 g) sugar"],
+    [
+      "150 ml lime juice (from about 6 limes)",
+      "300 ml lime juice (from about 12 limes)",
+    ],
+    [
+      "2 tbsp (30 ml) lemon juice (from 1 lemon)",
+      "4 tbsp (60 ml) lemon juice (from 2 lemons)",
+    ],
+    ["1 tbsp (15 ml) oil or 15 g lard", "2 tbsp (30 ml) oil or 30 g lard"],
+    [
+      "60 g butter, plus 15 g for the pan",
+      "120 g butter, plus 30 g for the pan",
+    ],
+    ["2 large eggs, plus 1 egg yolk", "4 large eggs, plus 2 egg yolks"],
+    ["3 sprigs thyme and 2 bay leaves", "6 sprigs thyme and 4 bay leaves"],
+    ["1 whole chicken, about 1.6 kg", "2 whole chickens, about 3.2 kg"],
+    [
+      "6 lemons, plus 1 extra for slicing",
+      "12 lemons, plus 2 extra for slicing",
+    ],
+  ])("scales every amount in %s", (line, scaled) => {
+    expect(scaleIngredient(line, 2)).toBe(scaled);
+  });
+
+  it.each([
+    ["Juice of 1 lime (about 30 ml)", "Juice of 2 limes (about 60 ml)"],
+    ["Finely grated zest of 1/2 lemon", "Finely grated zest of 1 lemon"],
+    ["About 300 ml pasta water", "About 600 ml pasta water"],
+    ["A handful (about 20 g) basil", "A handful (about 40 g) basil"],
+  ])("scales an amount that isn't first: %s", (line, scaled) => {
+    expect(scaleIngredient(line, 2)).toBe(scaled);
+  });
+
+  it.each([
+    [
+      "2 steaks (about 250 g each, 2 cm thick)",
+      "4 steaks (about 250 g each, 2 cm thick)",
+    ],
+    [
+      "2 tins (400 g each) chickpeas, drained (about 480 g drained)",
+      "4 tins (400 g each) chickpeas, drained (about 960 g drained)",
+    ],
+    ["2 (6 oz) fillets", "4 (6 oz) fillets"],
+    ["2 x 400 g tins tomatoes", "4 x 400 g tins tomatoes"],
+    ["500 g ice (about 250 g per glass)", "1 kg ice (about 250 g per glass)"],
+    [
+      "2 onions, 1 halved and 1 finely chopped",
+      "4 onions, 1 halved and 1 finely chopped",
+    ],
+    ["400 g cabbage, cut into 4 wedges", "800 g cabbage, cut into 4 wedges"],
+    [
+      "270 g filo (about 8 sheets, 30 x 40 cm)",
+      "540 g filo (about 16 sheets, 30 x 40 cm)",
+    ],
+    [
+      "1 bouquet garni (2 thyme sprigs, 2 bay leaves)",
+      "2 bouquet garnis (2 thyme sprigs, 2 bay leaves)",
+    ],
+    ["6 chillies, soaked for 15 minutes", "12 chillies, soaked for 15 minutes"],
+  ])(
+    "leaves sizes, times and shares of the count alone: %s",
+    (line, scaled) => {
+      expect(scaleIngredient(line, 2)).toBe(scaled);
+    },
+  );
+
+  it("inflects the noun that is counted, not a word before it", () => {
+    expect(scaleIngredient("1 green or yellow pepper", 2)).toBe(
+      "2 green or yellow peppers",
+    );
+    expect(scaleIngredient("1 thick slice sourdough bread", 2)).toBe(
+      "2 thick slices sourdough bread",
+    );
+    expect(scaleIngredient("1 large egg plus 1 egg yolk", 2)).toBe(
+      "2 large eggs plus 2 egg yolks",
+    );
+    expect(scaleIngredient("500 g tomatoes (about 1 medium)", 2)).toBe(
+      "1 kg tomatoes (about 2 medium)",
+    );
+  });
+
   it("keeps leading whitespace", () => {
     expect(scaleIngredient("  2 eggs", 2)).toBe("  4 eggs");
   });
