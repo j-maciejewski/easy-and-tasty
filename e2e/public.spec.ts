@@ -166,6 +166,55 @@ test("steps show the amount of an ingredient, in cook mode too", async ({
   await expect(cookMode).toBeHidden();
 });
 
+test("kitchen conversions page converts and lists the tables", async ({
+  page,
+}) => {
+  await page.goto("/recipe/baked-ziti");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Conversions" })
+    .click();
+  await expect(page).toHaveURL("/kitchen-conversions");
+
+  const converter = page.getByRole("region", { name: "Unit converter" });
+  const result = converter.getByRole("status");
+  const pick = async (label: string, option: string) => {
+    await converter.getByRole("combobox", { name: label }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await expect(result).toHaveText("125 g");
+  await converter.getByRole("textbox", { name: "Amount" }).fill("1 1/2");
+  await pick("Ingredient", "Honey");
+  await expect(result).toHaveText("510 g");
+  await pick("From", "Gas mark");
+  await converter.getByRole("textbox", { name: "Amount" }).fill("4");
+  await expect(result).toHaveText("180°C");
+  await expect(
+    converter.getByRole("combobox", { name: "Ingredient" }),
+  ).toBeHidden();
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("kitchen conversions tables are readable", async ({ page }) => {
+    await page.goto("/kitchen-conversions");
+
+    await expect(
+      page.getByRole("row", { name: "Plain flour 125 g" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row", { name: "180 160 350 4" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Cups to grams" }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole("heading", { name: "Changing the tin" }),
+    ).toBeVisible();
+  });
+});
+
 test("recipe page loads sharing on click and comments near the viewport", async ({
   page,
 }) => {

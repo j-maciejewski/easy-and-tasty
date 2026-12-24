@@ -1,7 +1,11 @@
 export {
   convertIngredient,
+  convertMeasure,
+  convertOven,
+  DENSITIES,
   findTemperatures,
   leadingAmountEnd,
+  type OvenScale,
   type Units,
 } from "./convertUnits";
 export { diffIds } from "./diffIds";
@@ -21,6 +25,7 @@ export {
   type RecipeFilters,
 } from "./recipeFilters";
 export {
+  formatFraction,
   NUMBER_PATTERN,
   parseNumber,
   parseQuantity,

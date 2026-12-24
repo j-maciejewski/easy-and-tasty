@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   convertIngredient,
+  convertMeasure,
+  convertOven,
   convertTemperatures,
+  DENSITIES,
   findTemperatures,
   leadingAmountEnd,
 } from "./convertUnits";
@@ -226,5 +229,59 @@ describe("convertTemperatures", () => {
     expect(findTemperatures("Oven at 180°C.")).toMatchObject([
       { start: 8, end: 13, metric: "180°C", us: "350°F" },
     ]);
+  });
+});
+
+describe("convertMeasure", () => {
+  it.each([
+    [1, "cup", "g", 0.52, "125 g"],
+    [1, "tbsp", "g", 1.42, "21 g"],
+    [125, "g", "cup", 0.52, "1 cup"],
+    [100, "g", "cup", 0.52, "0.8 cup"],
+    [500, "g", "cup", 0.52, "4 cups"],
+    [1.5, "tbsp", "tsp", 1, "4½ tsp"],
+    [1, "tsp", "tbsp", 1, "⅓ tbsp"],
+    [1, "cup", "ml", 1, "240 ml"],
+    [1, "l", "cup", 1, "4¼ cups"],
+    [250, "ml", "fl oz", 1, "8⅓ fl oz"],
+    [1, "oz", "g", 1, "28 g"],
+    [1, "lb", "g", 1, "454 g"],
+    [1, "lb", "kg", 1, "0.454 kg"],
+    [100, "g", "oz", 1, "3.5 oz"],
+    [2, "lb", "oz", 1, "32 oz"],
+  ] as const)(
+    "%s %s in %s at %s → %s",
+    (amount, from, to, density, expected) => {
+      expect(convertMeasure(amount, from, to, density)).toBe(expected);
+    },
+  );
+
+  it("agrees with the recipe unit switch", () => {
+    for (const { name, density, pattern } of DENSITIES) {
+      if (!pattern) continue;
+      const line = name.replace(/^(.+) or caster/, "$1").toLowerCase();
+      expect(convertIngredient(`1 cup ${line}`, "metric")).toBe(
+        `${convertMeasure(1, "cup", "g", density)} ${line}`,
+      );
+    }
+  });
+});
+
+describe("convertOven", () => {
+  it.each([
+    [180, "°C", "°F", 350],
+    [160, "°C fan", "°F", 350],
+    [180, "°C", "°C fan", 160],
+    [180, "°C", "gas mark", 4],
+    [120, "°C", "gas mark", 0.5],
+    [425, "°F", "°C", 220],
+    [425, "°F", "°C fan", 200],
+    [475, "°F", "gas mark", 9],
+    [6, "gas mark", "°C", 200],
+    [6, "gas mark", "°F", 400],
+    [12, "gas mark", "°C", null],
+    [300, "°C", "gas mark", null],
+  ] as const)("%s %s in %s → %s", (value, from, to, expected) => {
+    expect(convertOven(value, from, to)).toBe(expected);
   });
 });

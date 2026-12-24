@@ -1047,49 +1047,7 @@ A thermometer, a stick blender and a cast-iron pan are good second purchases.`,
       {
         id: "tables",
         type: "markdown",
-        content: `## Cups to grams
-
-A US cup is 240 ml. What it weighs depends on what is in it.
-
-| Ingredient | 1 cup | 1/2 cup | 1 tbsp |
-| --- | --- | --- | --- |
-| Plain flour | 125 g | 63 g | 8 g |
-| Granulated or caster sugar | 200 g | 100 g | 12 g |
-| Brown sugar, packed | 215 g | 107 g | 13 g |
-| Icing sugar | 120 g | 60 g | 7 g |
-| Butter | 227 g | 113 g | 14 g |
-| Rolled oats | 90 g | 45 g | 6 g |
-| Rice, uncooked | 190 g | 95 g | 12 g |
-| Cocoa powder | 85 g | 43 g | 5 g |
-| Honey or syrup | 340 g | 170 g | 21 g |
-| Milk or water | 240 g | 120 g | 15 g |
-
-## Oven temperatures
-
-| °C | °C fan | °F | Gas mark | Often used for |
-| --- | --- | --- | --- | --- |
-| 140 | 120 | 275 | 1 | Meringues |
-| 150 | 130 | 300 | 2 | Slow braises, custard |
-| 160 | 140 | 325 | 3 | Shortbread, fruit cake |
-| 180 | 160 | 350 | 4 | Cakes, cookies |
-| 190 | 170 | 375 | 5 | Pies, lasagne |
-| 200 | 180 | 400 | 6 | Roast vegetables |
-| 220 | 200 | 425 | 7 | Roast potatoes, bread |
-| 230 | 210 | 450 | 8 | Flatbreads |
-
-## Spoons and small measures
-
-| Measure | Metric |
-| --- | --- |
-| 1 teaspoon | 5 ml |
-| 1 tablespoon | 15 ml |
-| 1 Australian tablespoon | 20 ml |
-| 1 US fluid ounce | 30 ml |
-| 1 ounce | 28 g |
-| 1 pound | 454 g |
-| 1 stick of butter | 113 g |
-
-## Changing the tin
+        content: `## Changing the tin
 
 Tins scale by area, not width. To go from one round tin to another, multiply the ingredients by this number.
 

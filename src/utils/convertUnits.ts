@@ -6,6 +6,7 @@ import {
   parseNumber,
   parseQuantity,
   RANGE_SEPARATOR_PATTERN,
+  roundMetricBase,
   roundTo,
   trimNumber,
 } from "./scaleIngredient";
@@ -57,34 +58,91 @@ const AMOUNT = new RegExp(
 );
 
 /** Grams per millilitre of ingredients cooks measure both ways */
-const DENSITIES: Array<[RegExp, number]> = (
-  [
-    [
+export const DENSITIES: Array<{
+  name: string;
+  density: number;
+  pattern?: string;
+}> = [
+  {
+    name: "Plain flour",
+    density: 0.52,
+    pattern:
       "(?:(?:plain|all-purpose|self-raising|self-rising|strong|white|bread|wholemeal|whole-wheat|cake) )*flour",
-      0.52,
-    ],
-    ["(?:(?:caster|granulated|white|golden|superfine) )*sugar", 0.83],
-    ["(?:(?:soft|light|dark|packed) )*(?:brown|muscovado) sugar", 0.89],
-    ["(?:icing|powdered|confectioners[’']) sugar", 0.5],
-    ["(?:(?:cold|soft|softened|melted|salted|unsalted) )*butter", 0.95],
-    ["(?:unsweetened )?cocoa(?: powder)?", 0.35],
-    ["(?:cornflour|cornstarch)", 0.52],
-    ["(?:(?:fine|sea|table) )*salt", 1.2],
-    ["(?:(?:fast-action|instant|active|dried|dry) )+yeast", 0.62],
-    ["(?:(?:white|long-grain|short-grain|basmati|jasmine|sushi) )*rice", 0.77],
-    ["(?:(?:rolled|porridge) )*oats", 0.38],
-  ] satisfies Array<[string, number]>
-).map(([name, density]) => [
-  // The name must end there: not "butter beans" or "rice vinegar"
-  new RegExp(
-    `^\\s*(?:of )?${name}(?=\\s*(?:[,;()/]|$|(?:for|to|plus|or|and|at|mixed)\\b))`,
-    "i",
-  ),
-  density,
-]);
+  },
+  {
+    name: "Granulated or caster sugar",
+    density: 0.83,
+    pattern: "(?:(?:caster|granulated|white|golden|superfine) )*sugar",
+  },
+  {
+    name: "Brown sugar, packed",
+    density: 0.89,
+    pattern: "(?:(?:soft|light|dark|packed) )*(?:brown|muscovado) sugar",
+  },
+  {
+    name: "Icing sugar",
+    density: 0.5,
+    pattern: "(?:icing|powdered|confectioners[’']) sugar",
+  },
+  {
+    name: "Butter",
+    density: 0.95,
+    pattern: "(?:(?:cold|soft|softened|melted|salted|unsalted) )*butter",
+  },
+  {
+    name: "Cocoa powder",
+    density: 0.35,
+    pattern: "(?:unsweetened )?cocoa(?: powder)?",
+  },
+  {
+    name: "Cornflour (cornstarch)",
+    density: 0.52,
+    pattern: "(?:cornflour|cornstarch)",
+  },
+  {
+    name: "Rolled oats",
+    density: 0.38,
+    pattern: "(?:(?:rolled|porridge) )*oats",
+  },
+  {
+    name: "Rice, uncooked",
+    density: 0.77,
+    pattern: "(?:(?:white|long-grain|short-grain|basmati|jasmine|sushi) )*rice",
+  },
+  {
+    name: "Fine salt",
+    density: 1.2,
+    pattern: "(?:(?:fine|sea|table) )*salt",
+  },
+  {
+    name: "Dried yeast",
+    density: 0.62,
+    pattern: "(?:(?:fast-action|instant|active|dried|dry) )+yeast",
+  },
+  // Without a pattern: recipes keep liquids as volumes
+  { name: "Honey", density: 1.42 },
+  { name: "Milk", density: 1.03 },
+  { name: "Vegetable oil", density: 0.92 },
+  { name: "Water", density: 1 },
+];
+
+const DENSITY_MATCHERS = DENSITIES.flatMap(({ pattern, density }) =>
+  pattern
+    ? [
+        [
+          // The name must end there: not "butter beans" or "rice vinegar"
+          new RegExp(
+            `^\\s*(?:of )?${pattern}(?=\\s*(?:[,;()/]|$|(?:for|to|plus|or|and|at|mixed)\\b))`,
+            "i",
+          ),
+          density,
+        ] as const,
+      ]
+    : [],
+);
 
 const findDensity = (name: string) =>
-  DENSITIES.find(([pattern]) => pattern.test(name))?.[1];
+  DENSITY_MATCHERS.find(([pattern]) => pattern.test(name))?.[1];
 
 const CONTAINER =
   "(?:tins?|cans?|jars?|sachets?|packets?|packs?|packages?|cartons?|bottles?|pouch(?:es)?|tubs?|bags?|box(?:es)?)\\b";
@@ -335,6 +393,13 @@ const TEMPERATURE = new RegExp(
 const OVEN_BEFORE =
   /\b(?:oven|grill|broiler|bak(?:e|ed|ing)|roast(?:ed|ing)?|(?:pre|re)heat(?:ed|ing)?|air-fry)\b[^.]*$/i;
 const OVEN_AFTER = /^\s*(?:\(\s*\d+\s?°?\s?[CF]\s+fan\b|fan\b|oven\b)/i;
+
+/** What an oven dial shows: 180°C is 350°F, not 356°F */
+const toOvenSetting = (value: number, from: Units) =>
+  from === "metric"
+    ? roundTo(value * 1.8 + 32, 25)
+    : roundTo((value - 32) / 1.8, 10);
+
 const DIFFERENCE_BEFORE = /\bby\s+(?:about\s+|around\s+|another\s+)?$/i;
 
 export type FoundTemperature = {
@@ -378,7 +443,7 @@ export function findTemperatures(text: string): FoundTemperature[] {
         return Math.round(converted);
       }
       if (OVEN_AFTER.test(text.slice(end)) || OVEN_BEFORE.test(before)) {
-        return roundTo(converted, from === "metric" ? 25 : 10);
+        return toOvenSetting(value, from);
       }
       return celsius === 100 ? converted : roundTo(converted, 5);
     };
@@ -419,4 +484,81 @@ export function convertTemperatures(text: string, units: Units): string {
     cursor = temperature.end;
   }
   return result + text.slice(cursor);
+}
+
+/**
+ * One amount in another kitchen unit, for the conversions page: (1, "cup", "g",
+ * 0.52) → "125 g". The density is only used between volumes and weights.
+ */
+export function convertMeasure(
+  amount: number,
+  from: string,
+  to: string,
+  density: number,
+): string {
+  const [source, target] = [from, to].map(
+    (name) => UNIT_MATCHERS.find(([pattern]) => pattern.test(name))![1],
+  ) as [Unit, Unit];
+  const isEstimate = source.family !== target.family;
+  const base =
+    amount *
+    source.base *
+    (isEstimate ? (source.family === "volume" ? density : 1 / density) : 1);
+
+  if (target.system === "metric") {
+    // Exact factors keep their grams (1 lb is 454 g); densities aren't that precise
+    const rounded =
+      isEstimate || base < 100 ? roundMetricBase(base) : Math.round(base);
+    return `${trimNumber(rounded / target.base, 4)} ${to}`;
+  }
+
+  const value = base / target.base;
+  const fraction = nearest(value, CUP_FRACTIONS);
+  const isFraction =
+    target.family === "volume" && value < 10 && isClose(fraction, value);
+  const text = isFraction
+    ? formatFraction(fraction)
+    : trimNumber(value, value < 1 ? 2 : 1);
+  return `${text} ${to === "cup" ? pluralUnit(to, isFraction ? fraction : value) : to}`;
+}
+
+const GAS_MARKS: Array<[mark: number, fahrenheit: number]> = [
+  [1 / 4, 225],
+  [1 / 2, 250],
+  [1, 275],
+  [2, 300],
+  [3, 325],
+  [4, 350],
+  [5, 375],
+  [6, 400],
+  [7, 425],
+  [8, 450],
+  [9, 475],
+];
+
+export type OvenScale = "°C" | "°C fan" | "°F" | "gas mark";
+
+/** An oven setting on another dial, or null when there is no such gas mark */
+export function convertOven(
+  value: number,
+  from: OvenScale,
+  to: OvenScale,
+): number | null {
+  const isCelsius = from === "°C" || from === "°C fan";
+  const conventional = from === "°C fan" ? value + 20 : value;
+  const fahrenheit = isCelsius
+    ? toOvenSetting(conventional, "metric")
+    : from === "°F"
+      ? value
+      : GAS_MARKS.find(([mark]) => mark === value)?.[1];
+  if (fahrenheit === undefined) return null;
+
+  if (to === "°F") return fahrenheit;
+  if (to === "gas mark") {
+    return (
+      GAS_MARKS.find(([, f]) => f === roundTo(fahrenheit, 25))?.[0] ?? null
+    );
+  }
+  const celsius = isCelsius ? conventional : toOvenSetting(fahrenheit, "us");
+  return to === "°C fan" ? celsius - 20 : celsius;
 }

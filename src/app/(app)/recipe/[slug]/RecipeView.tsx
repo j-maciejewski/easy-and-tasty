@@ -24,6 +24,7 @@ import {
   Tracker,
   UnitSwitch,
 } from "@/components/app";
+import { Path } from "@/config/paths";
 import { DIET_LABELS } from "@/constants";
 import { env } from "@/env";
 import {
@@ -157,9 +158,14 @@ export const RecipeView = ({
                   className="md:order-2 print:hidden"
                 />
               )}
-              {/* Its own row until the one above has space for it next to "Reset to" */}
-              <div className="md:order-4 md:max-xl:basis-full xl:order-2 print:hidden">
+              <div className="flex items-center gap-4 md:order-4 md:basis-full print:hidden">
                 <UnitSwitch className="w-fit" />
+                <Link
+                  href={Path.KITCHEN_CONVERSIONS}
+                  className="text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center text-sm underline underline-offset-4"
+                >
+                  Conversions
+                </Link>
               </div>
               {/* Phones: stays in thumb reach for as long as the recipe is on
                 screen. Wider screens: part of the row above the recipe. */}

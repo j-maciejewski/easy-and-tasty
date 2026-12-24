@@ -139,7 +139,7 @@ export const trimNumber = (value: number, decimals: number) =>
   String(Number(value.toFixed(decimals)));
 
 /** Rounds grams or millilitres to a precision that makes sense in a kitchen */
-function roundMetricBase(value: number) {
+export function roundMetricBase(value: number) {
   if (value < 1) return Math.max(roundTo(value, 0.1), 0.1);
   if (value < 10) return roundTo(value, 0.5);
   if (value < 100) return Math.round(value);

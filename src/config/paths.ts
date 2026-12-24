@@ -9,6 +9,8 @@ export enum Path {
   CONTACT = "/contact",
   FAQ = "/faq",
   PRIVACY_POLICY = "/privacy-policy",
+  // An article, so its text stays editable in the dashboard
+  KITCHEN_CONVERSIONS = "/kitchen-conversions",
 
   // Auth
   LOGIN = "/login",

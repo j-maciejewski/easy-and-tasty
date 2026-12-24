@@ -16,6 +16,7 @@ const linkGroups = [
   {
     heading: "Help",
     links: [
+      { label: "Kitchen conversions", href: Path.KITCHEN_CONVERSIONS },
       { label: "Contact", href: Path.CONTACT },
       { label: "FAQ", href: Path.FAQ },
       { label: "Privacy policy", href: Path.PRIVACY_POLICY },
