@@ -32,6 +32,8 @@ const recipe = {
     "2. Toss with the eggs.",
   ].join("\n"),
   time: 25,
+  prepTime: null,
+  cookTime: null,
   servings: 2,
   createdAt: new Date("2026-01-01T10:00:00Z"),
   updatedAt: new Date("2026-02-01T10:00:00Z"),
@@ -103,6 +105,15 @@ describe("getRecipeStructuredData", () => {
       author: organization,
       publisher: organization,
     });
+  });
+
+  it("adds prep and cook time when both are known", () => {
+    expect(
+      getRecipeStructuredData({ ...recipe, prepTime: 15, cookTime: 0 }),
+    ).toMatchObject({ prepTime: "PT15M", cookTime: "PT0M" });
+    expect(
+      getRecipeStructuredData({ ...recipe, prepTime: 15 }),
+    ).not.toHaveProperty("prepTime");
   });
 
   it("expresses time over an hour as an ISO 8601 duration in minutes", () => {

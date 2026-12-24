@@ -500,6 +500,8 @@ export const RECIPES = [
     servings: 2,
     slug: "spaghetti-carbonara",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [21], // Pasta
   },
@@ -515,6 +517,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-tikka-masala",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [4], // Indian
     categories: [18], // Chicken
   },
@@ -529,6 +533,8 @@ export const RECIPES = [
     servings: 2,
     slug: "pad-thai",
     time: 30,
+    prepTime: 20,
+    cookTime: 10,
     cuisines: [6], // Thai
     categories: [3, 27], // Dinner, Noodles
   },
@@ -544,6 +550,8 @@ export const RECIPES = [
     servings: 3,
     slug: "french-onion-soup",
     time: 60,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [7], // French
     categories: [8], // Soups
   },
@@ -559,6 +567,8 @@ export const RECIPES = [
     servings: 4,
     slug: "beef-tacos",
     time: 20,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [3], // Mexican
     categories: [24], // Beef
   },
@@ -574,6 +584,8 @@ export const RECIPES = [
     servings: 6,
     slug: "peking-duck",
     time: 120,
+    prepTime: 25,
+    cookTime: 75,
     cuisines: [2], // Chinese
     categories: [3], // Dinner
   },
@@ -589,6 +601,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pho",
     time: 90,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [11], // Vietnamese
     categories: [8, 27], // Soups, Noodles
   },
@@ -604,6 +618,8 @@ export const RECIPES = [
     servings: 2,
     slug: "greek-salad",
     time: 15,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [9], // Greek
     categories: [9, 31, 2], // Salads, Vegetarian, Lunch
   },
@@ -619,6 +635,8 @@ export const RECIPES = [
     servings: 4,
     slug: "korean-bbq",
     time: 60,
+    prepTime: 20,
+    cookTime: 15,
     cuisines: [10], // Korean
     categories: [22, 33], // Pork, Grill and Barbecue
   },
@@ -634,6 +652,8 @@ export const RECIPES = [
     servings: 12,
     slug: "baklava",
     time: 90,
+    prepTime: 30,
+    cookTime: 45,
     cuisines: [13], // Turkish
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -649,6 +669,8 @@ export const RECIPES = [
     servings: 4,
     slug: "margherita-pizza",
     time: 30,
+    prepTime: 15,
+    cookTime: 10,
     cuisines: [1], // Italian
     categories: [13, 25, 31], // Pizza, Bread, Vegetarian
   },
@@ -663,6 +685,8 @@ export const RECIPES = [
     servings: 2,
     slug: "fish-and-chips",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [20], // British
     categories: [19, 3], // Seafood, Dinner
   },
@@ -678,6 +702,8 @@ export const RECIPES = [
     servings: 6,
     slug: "baked-ziti",
     time: 45,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [1], // Italian
     categories: [3, 21], // Dinner, Pasta
   },
@@ -693,6 +719,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bbq-pulled-pork-sandwich",
     time: 240,
+    prepTime: 15,
+    cookTime: 205,
     cuisines: [14], // American
     categories: [6, 22, 2], // Sandwiches, Wraps and Rolls, Pork, Lunch
   },
@@ -708,6 +736,8 @@ export const RECIPES = [
     servings: 2,
     slug: "eggs-benedict",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [14], // American
     categories: [1], // Breakfast
   },
@@ -722,6 +752,8 @@ export const RECIPES = [
     servings: 2,
     slug: "vegetable-stir-fry",
     time: 15,
+    prepTime: 10,
+    cookTime: 5,
     cuisines: [2], // Chinese
     categories: [3, 10, 31], // Dinner, Sides, Vegetarian
   },
@@ -737,6 +769,8 @@ export const RECIPES = [
     servings: 1,
     slug: "cheeseburger",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [14], // American
     categories: [12, 24], // Burgers, Beef
   },
@@ -752,6 +786,8 @@ export const RECIPES = [
     servings: 4,
     slug: "lamb-curry",
     time: 120,
+    prepTime: 20,
+    cookTime: 100,
     cuisines: [4], // Indian
     categories: [17, 3], // Lamb, Dinner
   },
@@ -767,6 +803,8 @@ export const RECIPES = [
     servings: 4,
     slug: "shrimp-scampi",
     time: 30,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [19, 21], // Seafood, Pasta
   },
@@ -782,6 +820,8 @@ export const RECIPES = [
     servings: 8,
     slug: "pancakes",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [14], // American
     categories: [1, 5, 31], // Breakfast, Pancakes, Vegetarian
   },
@@ -796,6 +836,8 @@ export const RECIPES = [
     servings: 2,
     slug: "steak-frites",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [7], // French
     categories: [24, 3], // Beef, Dinner
   },
@@ -811,6 +853,8 @@ export const RECIPES = [
     servings: 2,
     slug: "caprese-salad",
     time: 10,
+    prepTime: 10,
+    cookTime: 0,
     cuisines: [1], // Italian
     categories: [9, 2], // Salads, Lunch
   },
@@ -822,10 +866,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/tiramisu.webp"),
     content:
-      "Tiramisu is the Italian no-bake classic of espresso-soaked sponge fingers layered with a light mascarpone and egg cream and dusted with cocoa. A brief dip in the coffee is key, as the biscuits soften as they chill and turn soggy if soaked too long. It must chill for at least 2 hours, ideally overnight, to set and develop its flavour.\n\n**Prep:** 30 min · **Rest:** 2 h 30 min\n\n### Equipment:\n* 20 x 20 cm dish or 1.5 litre serving dish\n* Electric hand whisk\n* 2 large bowls and a heatproof bowl\n* Small saucepan\n* Fine sieve\n\n### Ingredients:\n**For the cream:**\n* 4 large egg yolks (very fresh)\n* 80 g caster sugar\n* 2 tbsp (30 ml) Marsala wine\n* 500 g mascarpone, at room temperature\n* 200 ml double cream, well chilled\n\n**For the layers:**\n* 250 ml strong espresso or very strong coffee, cooled\n* 3 tbsp (45 ml) Marsala, rum or coffee liqueur\n* 200 g savoiardi (sponge finger biscuits)\n* 3 tbsp (about 20 g) unsweetened cocoa powder\n* 30 g dark chocolate, finely grated\n\n### Instructions:\n1. Combine the cooled coffee and 3 tbsp Marsala in a shallow dish.\n2. Set the yolks, sugar and 2 tbsp Marsala in a heatproof bowl over a pan of barely simmering water, with the bowl not touching the water. Whisk constantly for 5–7 minutes until pale, thick and doubled in volume; it should reach about 70°C. Cool for 5 minutes.\n3. Beat the mascarpone in a separate bowl until smooth and loose, then fold in the cooled egg mixture until no streaks remain.\n4. In another bowl, whip the cold double cream to soft peaks. Gently fold it into the mascarpone mixture until smooth and airy. Do not overmix.\n5. Dip each biscuit into the coffee for 1–2 seconds per side. They should be moistened but still firm. Arrange half in a single layer in the dish.\n6. Spread half the cream over the biscuits and smooth it out. Repeat with another layer of dipped biscuits and the remaining cream.\n7. Level the top, cover loosely with cling film and chill for at least 2 hours until the cream is firm and the layers have merged. Overnight is better.\n8. Just before serving, dust generously with cocoa through a sieve and scatter over the grated chocolate.\n9. Cut into squares with a hot, wiped knife and serve cold.\n\n### Tips:\n* Use fresh eggs, as the yolks are only lightly cooked.\n* Cool the coffee fully; warm coffee will dissolve the biscuits.\n* Do not dip longer than 2 seconds, or the base turns mushy.\n* Chill the cream bowl and whisk for 10 minutes before whipping the cream so it stiffens quickly.\n* Ladyfingers vary in dryness; if yours are very soft, dip them for only 1 second.\n\n### Make ahead and storage:\n* Tiramisu is best made the day before. It keeps in the fridge, covered, for 3 days.\n* Dust with cocoa just before serving, as it absorbs moisture.\n* It can be frozen for 1 month before the cocoa is added.\n\n### Variations:\n* For an alcohol-free version, omit the Marsala and flavour the coffee with 1 tsp vanilla extract.\n\n### To serve:\n* Serve in small squares, as it is very rich, with a short espresso on the side.\n* For individual portions, assemble in small glasses and chill for 2 hours.",
+      "Tiramisu is the Italian no-bake classic of espresso-soaked sponge fingers layered with a light mascarpone and egg cream and dusted with cocoa. A brief dip in the coffee is key, as the biscuits soften as they chill and turn soggy if soaked too long. It must chill for at least 2 hours, ideally overnight, to set and develop its flavour.\n\n**Prep:** 20 min · **Cook:** 10 min · **Rest:** 2 h 30 min\n\n### Equipment:\n* 20 x 20 cm dish or 1.5 litre serving dish\n* Electric hand whisk\n* 2 large bowls and a heatproof bowl\n* Small saucepan\n* Fine sieve\n\n### Ingredients:\n**For the cream:**\n* 4 large egg yolks (very fresh)\n* 80 g caster sugar\n* 2 tbsp (30 ml) Marsala wine\n* 500 g mascarpone, at room temperature\n* 200 ml double cream, well chilled\n\n**For the layers:**\n* 250 ml strong espresso or very strong coffee, cooled\n* 3 tbsp (45 ml) Marsala, rum or coffee liqueur\n* 200 g savoiardi (sponge finger biscuits)\n* 3 tbsp (about 20 g) unsweetened cocoa powder\n* 30 g dark chocolate, finely grated\n\n### Instructions:\n1. Combine the cooled coffee and 3 tbsp Marsala in a shallow dish.\n2. Set the yolks, sugar and 2 tbsp Marsala in a heatproof bowl over a pan of barely simmering water, with the bowl not touching the water. Whisk constantly for 5–7 minutes until pale, thick and doubled in volume; it should reach about 70°C. Cool for 5 minutes.\n3. Beat the mascarpone in a separate bowl until smooth and loose, then fold in the cooled egg mixture until no streaks remain.\n4. In another bowl, whip the cold double cream to soft peaks. Gently fold it into the mascarpone mixture until smooth and airy. Do not overmix.\n5. Dip each biscuit into the coffee for 1–2 seconds per side. They should be moistened but still firm. Arrange half in a single layer in the dish.\n6. Spread half the cream over the biscuits and smooth it out. Repeat with another layer of dipped biscuits and the remaining cream.\n7. Level the top, cover loosely with cling film and chill for at least 2 hours until the cream is firm and the layers have merged. Overnight is better.\n8. Just before serving, dust generously with cocoa through a sieve and scatter over the grated chocolate.\n9. Cut into squares with a hot, wiped knife and serve cold.\n\n### Tips:\n* Use fresh eggs, as the yolks are only lightly cooked.\n* Cool the coffee fully; warm coffee will dissolve the biscuits.\n* Do not dip longer than 2 seconds, or the base turns mushy.\n* Chill the cream bowl and whisk for 10 minutes before whipping the cream so it stiffens quickly.\n* Ladyfingers vary in dryness; if yours are very soft, dip them for only 1 second.\n\n### Make ahead and storage:\n* Tiramisu is best made the day before. It keeps in the fridge, covered, for 3 days.\n* Dust with cocoa just before serving, as it absorbs moisture.\n* It can be frozen for 1 month before the cocoa is added.\n\n### Variations:\n* For an alcohol-free version, omit the Marsala and flavour the coffee with 1 tsp vanilla extract.\n\n### To serve:\n* Serve in small squares, as it is very rich, with a short espresso on the side.\n* For individual portions, assemble in small glasses and chill for 2 hours.",
     servings: 6,
     slug: "tiramisu",
     time: 180,
+    prepTime: 20,
+    cookTime: 10,
     cuisines: [1], // Italian
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -840,6 +886,8 @@ export const RECIPES = [
     servings: 4,
     slug: "roast-chicken",
     time: 90,
+    prepTime: 10,
+    cookTime: 65,
     cuisines: [14], // American
     categories: [18], // Chicken
   },
@@ -854,6 +902,8 @@ export const RECIPES = [
     servings: 4,
     slug: "goulash",
     time: 120,
+    prepTime: 20,
+    cookTime: 100,
     cuisines: [21], // Hungarian
     categories: [24, 3, 26], // Beef, Dinner, Stews
   },
@@ -869,6 +919,8 @@ export const RECIPES = [
     servings: 2,
     slug: "ramen",
     time: 90,
+    prepTime: 25,
+    cookTime: 55,
     cuisines: [5], // Japanese
     categories: [8, 27], // Soups, Noodles
   },
@@ -884,6 +936,8 @@ export const RECIPES = [
     servings: 4,
     slug: "falafel",
     time: 40,
+    prepTime: 25,
+    cookTime: 15,
     cuisines: [12], // Middle Eastern
     categories: [6, 7, 31, 34, 2], // Sandwiches, Wraps and Rolls, Appetisers, Vegetarian, Beans and Lentils, Lunch
   },
@@ -898,6 +952,8 @@ export const RECIPES = [
     servings: 4,
     slug: "clam-chowder",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [14], // American
     categories: [19, 8], // Seafood, Soups
   },
@@ -913,6 +969,8 @@ export const RECIPES = [
     servings: 4,
     slug: "beef-stroganoff",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [16], // Russian
     categories: [24, 3], // Beef, Dinner
   },
@@ -928,6 +986,8 @@ export const RECIPES = [
     servings: 1,
     slug: "avocado-toast",
     time: 10,
+    prepTime: 5,
+    cookTime: 5,
     cuisines: [14], // American
     categories: [1, 11, 31, 2], // Breakfast, Snacks, Vegetarian, Lunch
   },
@@ -943,6 +1003,8 @@ export const RECIPES = [
     servings: 4,
     slug: "paneer-tikka",
     time: 30,
+    prepTime: 15,
+    cookTime: 12,
     cuisines: [4], // Indian
     categories: [7, 31, 33], // Appetisers, Vegetarian, Grill and Barbecue
   },
@@ -958,6 +1020,8 @@ export const RECIPES = [
     servings: 2,
     slug: "chicken-alfredo",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [3, 21], // Dinner, Pasta
   },
@@ -973,6 +1037,8 @@ export const RECIPES = [
     servings: 4,
     slug: "baba-ganoush",
     time: 25,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [12], // Lebanese
     categories: [7, 29, 31], // Appetisers, Dips and Sauces, Vegetarian
   },
@@ -987,6 +1053,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chili-con-carne",
     time: 60,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [3], // Mexican
     categories: [3, 34], // Dinner, Beans and Lentils
   },
@@ -1002,6 +1070,8 @@ export const RECIPES = [
     servings: 2,
     slug: "sushi-rolls",
     time: 45,
+    prepTime: 20,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1013,10 +1083,12 @@ export const RECIPES = [
     difficulty: "easy",
     image: seedImage("recipes/caprese-skewers.webp"),
     content:
-      "Caprese skewers turn the classic Italian salad into a bite-sized party snack: cherry tomatoes, mini mozzarella and basil threaded onto cocktail sticks, drizzled with a balsamic glaze. They look elegant, need no cooking and take minutes. Make sure the tomatoes and mozzarella are dry so the skewers stay neat and do not weep onto the platter.\n\n**Prep:** 15 min\n\n### Equipment:\n* 18 cocktail sticks or small wooden skewers\n* Small saucepan (for the glaze)\n* Serving platter\n\n### Ingredients:\n**For the skewers:**\n* 18 cherry tomatoes (about 250 g)\n* 18 mini mozzarella balls (bocconcini, about 200 g), drained\n* 18 small fresh basil leaves (about 10 g)\n\n**For the glaze:**\n* 120 ml balsamic vinegar\n* 1 tsp (5 g) honey\n\n**To finish:**\n* 2 tbsp (30 ml) extra-virgin olive oil\n* 1/4 tsp flaky sea salt\n* Freshly ground black pepper\n\n### Instructions:\n1. For the glaze, simmer the balsamic vinegar and honey in a small pan over medium heat for 8–10 minutes until reduced by half and syrupy enough to coat the back of a spoon. It thickens more as it cools. Leave to cool for 5 minutes.\n2. While the glaze reduces, wash the tomatoes and pat dry. Drain the mozzarella balls and pat them dry with kitchen paper.\n3. Rinse the basil leaves gently and dry them thoroughly. Choose small, whole leaves.\n4. Thread one tomato, then a folded basil leaf, then a mozzarella ball onto each cocktail stick.\n5. Arrange the skewers on the platter in a single layer, spaced slightly apart.\n6. Drizzle the skewers with the olive oil, then season with salt and pepper.\n7. Drizzle over the cooled glaze just before serving. Serve at room temperature.\n\n### Tips:\n* Take the tomatoes out of the fridge 30 minutes ahead, if stored there, for best flavour.\n* Use a shop-bought balsamic glaze to save time.\n* Cut large mozzarella balls into 2 cm pieces if you cannot find bocconcini.\n* Cut a thin slice off the base of each tomato if you want the skewers to stand upright on the platter.\n* Use the freshest possible mozzarella, packed in brine, for the best milky flavour.\n* Chilling the mozzarella briefly makes it firmer and easier to thread.\n* The skewers can be arranged in rows on a tray for easy transport to a party.\n* Be careful when threading: hold the tomato steady so that it does not split and squirt.\n\n### Make ahead and storage:\n* Assemble up to 3 hours ahead and keep covered in the fridge, but add the oil and glaze at the last minute so the basil does not blacken.\n* The glaze keeps for 2 weeks in a jar in the fridge.\n\n### Variations:\n* Replace the basil with a small spoonful of pesto between the tomato and cheese.\n* Add a folded slice of prosciutto or a pitted olive.\n\n### To serve:\n* Serve on a platter lined with extra basil leaves, with chilled prosecco or sparkling water.\n* Offer a small bowl of the glaze for dipping.\n* Place a bowl beside the platter for used cocktail sticks.\n* For a quick party platter, double the quantities; each skewer is one bite.\n* Baby plum tomatoes in mixed colours make the platter look more vibrant.",
+      "Caprese skewers turn the classic Italian salad into a bite-sized party snack: cherry tomatoes, mini mozzarella and basil threaded onto cocktail sticks, drizzled with a balsamic glaze. They look elegant, need no cooking and take minutes. Make sure the tomatoes and mozzarella are dry so the skewers stay neat and do not weep onto the platter.\n\n**Prep:** 5 min · **Cook:** 10 min\n\n### Equipment:\n* 18 cocktail sticks or small wooden skewers\n* Small saucepan (for the glaze)\n* Serving platter\n\n### Ingredients:\n**For the skewers:**\n* 18 cherry tomatoes (about 250 g)\n* 18 mini mozzarella balls (bocconcini, about 200 g), drained\n* 18 small fresh basil leaves (about 10 g)\n\n**For the glaze:**\n* 120 ml balsamic vinegar\n* 1 tsp (5 g) honey\n\n**To finish:**\n* 2 tbsp (30 ml) extra-virgin olive oil\n* 1/4 tsp flaky sea salt\n* Freshly ground black pepper\n\n### Instructions:\n1. For the glaze, simmer the balsamic vinegar and honey in a small pan over medium heat for 8–10 minutes until reduced by half and syrupy enough to coat the back of a spoon. It thickens more as it cools. Leave to cool for 5 minutes.\n2. While the glaze reduces, wash the tomatoes and pat dry. Drain the mozzarella balls and pat them dry with kitchen paper.\n3. Rinse the basil leaves gently and dry them thoroughly. Choose small, whole leaves.\n4. Thread one tomato, then a folded basil leaf, then a mozzarella ball onto each cocktail stick.\n5. Arrange the skewers on the platter in a single layer, spaced slightly apart.\n6. Drizzle the skewers with the olive oil, then season with salt and pepper.\n7. Drizzle over the cooled glaze just before serving. Serve at room temperature.\n\n### Tips:\n* Take the tomatoes out of the fridge 30 minutes ahead, if stored there, for best flavour.\n* Use a shop-bought balsamic glaze to save time.\n* Cut large mozzarella balls into 2 cm pieces if you cannot find bocconcini.\n* Cut a thin slice off the base of each tomato if you want the skewers to stand upright on the platter.\n* Use the freshest possible mozzarella, packed in brine, for the best milky flavour.\n* Chilling the mozzarella briefly makes it firmer and easier to thread.\n* The skewers can be arranged in rows on a tray for easy transport to a party.\n* Be careful when threading: hold the tomato steady so that it does not split and squirt.\n\n### Make ahead and storage:\n* Assemble up to 3 hours ahead and keep covered in the fridge, but add the oil and glaze at the last minute so the basil does not blacken.\n* The glaze keeps for 2 weeks in a jar in the fridge.\n\n### Variations:\n* Replace the basil with a small spoonful of pesto between the tomato and cheese.\n* Add a folded slice of prosciutto or a pitted olive.\n\n### To serve:\n* Serve on a platter lined with extra basil leaves, with chilled prosecco or sparkling water.\n* Offer a small bowl of the glaze for dipping.\n* Place a bowl beside the platter for used cocktail sticks.\n* For a quick party platter, double the quantities; each skewer is one bite.\n* Baby plum tomatoes in mixed colours make the platter look more vibrant.",
     servings: 6,
     slug: "caprese-skewers",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [1], // Italian
     categories: [7, 31], // Appetisers, Vegetarian
   },
@@ -1032,6 +1104,8 @@ export const RECIPES = [
     servings: 2,
     slug: "menemen",
     time: 20,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [13], // Turkish
     categories: [1, 31], // Breakfast, Vegetarian
   },
@@ -1047,6 +1121,8 @@ export const RECIPES = [
     servings: 4,
     slug: "shrimp-fried-rice",
     time: 20,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [2], // Chinese
     categories: [3, 20, 19], // Dinner, Rice, Seafood
   },
@@ -1061,6 +1137,8 @@ export const RECIPES = [
     servings: 6,
     slug: "quiche-lorraine",
     time: 60,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [7], // French
     categories: [1, 3, 2], // Breakfast, Dinner, Lunch
   },
@@ -1072,10 +1150,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/chocolate-mousse.webp"),
     content:
-      "Classic French chocolate mousse is airy, rich and deeply chocolatey, made from only melted dark chocolate, eggs and a little sugar. Whisked egg whites give it lift, so it is folded gently to keep the air. It must chill for at least an hour to set. This version uses raw eggs, so choose very fresh, good-quality ones.\n\n**Prep:** 20 min · **Rest:** 1 h 10 min\n\n### Equipment:\n* Heatproof bowl and saucepan\n* Electric hand whisk\n* Large spatula\n* 4 glasses or ramekins\n* 2 clean, dry mixing bowls\n\n### Ingredients:\n**For the mousse:**\n* 200 g dark chocolate (70% cocoa), finely chopped\n* 30 g unsalted butter\n* 4 large eggs, separated, at room temperature\n* 2 tbsp (30 g) caster sugar\n* Pinch of salt\n* 1 tsp vanilla extract\n* 150 ml double cream, cold\n\n**To serve:**\n* 1 tbsp (about 10 g) dark chocolate shavings\n* 4 fresh raspberries (optional)\n\n### Instructions:\n1. Melt the chocolate and butter in a heatproof bowl over a pan of barely simmering water, with the base of the bowl not touching the water. Stir until smooth, then set aside to cool for 5 minutes. It should be warm, not hot.\n2. Whisk the egg yolks into the chocolate one at a time until glossy, then stir in the vanilla. The mixture will thicken and stiffen.\n3. In a clean bowl, whip the cream to soft peaks, so it holds a loose shape, and set aside.\n4. In another spotlessly clean bowl, whisk the egg whites with the pinch of salt until foamy, then gradually add the sugar. Continue until the whites hold stiff, glossy peaks, about 3–4 minutes.\n5. Fold a large spoonful of whites into the chocolate to loosen it, using a figure-of-eight motion. Add the whipped cream and fold gently.\n6. Add the remaining whites in two batches, folding just until no white streaks remain. Do not overmix; keeping the air is the point.\n7. Divide the mousse between the glasses and smooth the tops with the back of a spoon.\n8. Chill, covered, for at least 1 hour, ideally 4 hours, until set and the texture is light and fluffy.\n9. Top with chocolate shavings and a raspberry just before serving.\n\n### Tips:\n* No grease or yolk in the whites: even a trace stops them whipping.\n* Let the chocolate cool before adding the yolks, or they will scramble.\n* A good chocolate is the whole flavour, so choose one you would enjoy eating.\n* Pregnant people, older adults and anyone with a weakened immune system should avoid raw eggs.\n* Use room-temperature eggs, which whip to a greater volume than cold ones.\n* Serve the mousse straight from the fridge, as warmth makes it lose its shape.\n\n### Make ahead and storage:\n* Keeps in the fridge, covered, for 2 days; it is best on day one.\n* Not suitable for freezing.\n\n### Variations:\n* Add 1 tbsp (15 ml) of brandy, orange liqueur or strong coffee with the vanilla.\n* Use milk chocolate (200 g) with 1 less tbsp sugar for a sweeter, softer set.\n\n### To serve:\n* Serve with a spoonful of lightly whipped cream, fresh berries or a crisp biscuit.\n* For a deeper flavour, add a pinch of sea salt or a teaspoon of instant coffee to the chocolate.",
+      "Classic French chocolate mousse is airy, rich and deeply chocolatey, made from only melted dark chocolate, eggs and a little sugar. Whisked egg whites give it lift, so it is folded gently to keep the air. It must chill for at least an hour to set. This version uses raw eggs, so choose very fresh, good-quality ones.\n\n**Prep:** 15 min · **Cook:** 5 min · **Rest:** 1 h 10 min\n\n### Equipment:\n* Heatproof bowl and saucepan\n* Electric hand whisk\n* Large spatula\n* 4 glasses or ramekins\n* 2 clean, dry mixing bowls\n\n### Ingredients:\n**For the mousse:**\n* 200 g dark chocolate (70% cocoa), finely chopped\n* 30 g unsalted butter\n* 4 large eggs, separated, at room temperature\n* 2 tbsp (30 g) caster sugar\n* Pinch of salt\n* 1 tsp vanilla extract\n* 150 ml double cream, cold\n\n**To serve:**\n* 1 tbsp (about 10 g) dark chocolate shavings\n* 4 fresh raspberries (optional)\n\n### Instructions:\n1. Melt the chocolate and butter in a heatproof bowl over a pan of barely simmering water, with the base of the bowl not touching the water. Stir until smooth, then set aside to cool for 5 minutes. It should be warm, not hot.\n2. Whisk the egg yolks into the chocolate one at a time until glossy, then stir in the vanilla. The mixture will thicken and stiffen.\n3. In a clean bowl, whip the cream to soft peaks, so it holds a loose shape, and set aside.\n4. In another spotlessly clean bowl, whisk the egg whites with the pinch of salt until foamy, then gradually add the sugar. Continue until the whites hold stiff, glossy peaks, about 3–4 minutes.\n5. Fold a large spoonful of whites into the chocolate to loosen it, using a figure-of-eight motion. Add the whipped cream and fold gently.\n6. Add the remaining whites in two batches, folding just until no white streaks remain. Do not overmix; keeping the air is the point.\n7. Divide the mousse between the glasses and smooth the tops with the back of a spoon.\n8. Chill, covered, for at least 1 hour, ideally 4 hours, until set and the texture is light and fluffy.\n9. Top with chocolate shavings and a raspberry just before serving.\n\n### Tips:\n* No grease or yolk in the whites: even a trace stops them whipping.\n* Let the chocolate cool before adding the yolks, or they will scramble.\n* A good chocolate is the whole flavour, so choose one you would enjoy eating.\n* Pregnant people, older adults and anyone with a weakened immune system should avoid raw eggs.\n* Use room-temperature eggs, which whip to a greater volume than cold ones.\n* Serve the mousse straight from the fridge, as warmth makes it lose its shape.\n\n### Make ahead and storage:\n* Keeps in the fridge, covered, for 2 days; it is best on day one.\n* Not suitable for freezing.\n\n### Variations:\n* Add 1 tbsp (15 ml) of brandy, orange liqueur or strong coffee with the vanilla.\n* Use milk chocolate (200 g) with 1 less tbsp sugar for a sweeter, softer set.\n\n### To serve:\n* Serve with a spoonful of lightly whipped cream, fresh berries or a crisp biscuit.\n* For a deeper flavour, add a pinch of sea salt or a teaspoon of instant coffee to the chocolate.",
     servings: 4,
     slug: "chocolate-mousse",
     time: 90,
+    prepTime: 15,
+    cookTime: 5,
     cuisines: [7], // French
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1091,6 +1171,8 @@ export const RECIPES = [
     servings: 4,
     slug: "crepes",
     time: 25,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [7], // French
     categories: [5], // Pancakes
   },
@@ -1106,6 +1188,8 @@ export const RECIPES = [
     servings: 2,
     slug: "dragon-roll",
     time: 40,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1120,6 +1204,8 @@ export const RECIPES = [
     servings: 8,
     slug: "banana-bread",
     time: 60,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [14], // American
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1134,6 +1220,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tacos-al-pastor",
     time: 45,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [3], // Mexican
     categories: [6, 22], // Sandwiches, Wraps and Rolls, Pork
   },
@@ -1149,6 +1237,8 @@ export const RECIPES = [
     servings: 6,
     slug: "moussaka",
     time: 100,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [9], // Greek
     categories: [3, 17], // Dinner, Lamb
   },
@@ -1164,6 +1254,8 @@ export const RECIPES = [
     servings: 4,
     slug: "fettuccine-alfredo",
     time: 25,
+    prepTime: 5,
+    cookTime: 20,
     cuisines: [1], // Italian
     categories: [21], // Pasta
   },
@@ -1179,6 +1271,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tom-yum-soup",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [6], // Thai
     categories: [8], // Soups
   },
@@ -1194,6 +1288,8 @@ export const RECIPES = [
     servings: 4,
     slug: "aguachile",
     time: 25,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [3], // Mexican
     categories: [7], // Appetisers
   },
@@ -1208,6 +1304,8 @@ export const RECIPES = [
     servings: 2,
     slug: "kimchi-fried-rice",
     time: 20,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [10], // Korean
     categories: [3, 20], // Dinner, Rice
   },
@@ -1223,6 +1321,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chiles-rellenos",
     time: 45,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [3], // Mexican
     categories: [3], // Dinner
   },
@@ -1238,6 +1338,8 @@ export const RECIPES = [
     servings: 4,
     slug: "gyoza",
     time: 30,
+    prepTime: 20,
+    cookTime: 10,
     cuisines: [5], // Japanese
     categories: [7, 32], // Appetisers, Dumplings
   },
@@ -1252,6 +1354,8 @@ export const RECIPES = [
     servings: 4,
     slug: "lentil-soup",
     time: 40,
+    prepTime: 5,
+    cookTime: 35,
     cuisines: [14], // American
     categories: [8, 31, 34], // Soups, Vegetarian, Beans and Lentils
   },
@@ -1267,6 +1371,8 @@ export const RECIPES = [
     servings: 4,
     slug: "risotto",
     time: 35,
+    prepTime: 5,
+    cookTime: 30,
     cuisines: [1], // Italian
     categories: [3], // Dinner
   },
@@ -1278,10 +1384,12 @@ export const RECIPES = [
     difficulty: "easy",
     image: seedImage("recipes/fattoush.webp"),
     content:
-      "Fattoush is a Levantine bread salad, born as a way to use up stale pita. Crisp cucumbers, tomatoes, radishes and herbs are tossed with toasted pita pieces and a tangy dressing made sharp with lemon and sumac. Dress it just before eating so the bread stays crunchy.\n\n**Prep:** 15 min\n\n### Equipment:\n\n* Large salad bowl\n* Baking tray\n* Jar with a lid, for the dressing\n\n### Ingredients:\n\n**For the pita chips:**\n\n* 2 large pita breads (about 120 g total)\n* 2 tbsp (30 ml) olive oil\n* 1/2 tsp ground sumac\n* Pinch of fine salt\n\n**For the salad:**\n\n* 1 small cos or romaine lettuce (about 250 g), chopped into 3 cm pieces\n* 3 ripe tomatoes (about 300 g), diced\n* 1 large cucumber (about 300 g), halved lengthways, deseeded and sliced\n* 6 radishes (about 80 g), thinly sliced\n* 4 spring onions, thinly sliced\n* 1 small bunch flat-leaf parsley (about 30 g), leaves roughly chopped\n* 1 small bunch mint (about 20 g), leaves roughly chopped\n* 1 green pepper (about 150 g), diced (optional)\n\n**For the dressing:**\n\n* 4 tbsp (60 ml) extra virgin olive oil\n* 3 tbsp (45 ml) lemon juice (from about 1 1/2 lemons)\n* 1 garlic clove, crushed\n* 2 tsp ground sumac, plus extra to serve\n* 1 tsp pomegranate molasses\n* 1/2 tsp fine salt\n* Freshly ground black pepper\n\n### Instructions:\n\n1. Heat the oven to 200°C (180°C fan). Tear or cut the pita into 3 cm pieces. Toss on a baking tray with the oil, sumac and salt.\n2. Bake for 7–8 minutes, turning once, until golden and crisp. They will crisp up more as they cool. Leave on the tray.\n3. While the pita bakes, make the dressing. Put the oil, lemon juice, garlic, sumac, pomegranate molasses, salt and pepper in a jar, close the lid and shake well for 20 seconds. Taste. It should be quite tart.\n4. Combine the lettuce, tomatoes, cucumber, radishes, spring onions, pepper, parsley and mint in a large bowl.\n5. Just before serving, pour over the dressing and toss gently with your hands for 30 seconds so everything is lightly coated.\n6. Add the cooled pita chips and toss once. Leave for 1 minute so the chips absorb some dressing but stay crisp at the centre.\n7. Serve right away, with an extra sprinkling of sumac on top.\n\n### Tips:\n\n* Salt the tomatoes only when dressing, as they release water.\n* Dry the leaves thoroughly after washing so the dressing clings.\n* Fry the pita in 1 cm of hot oil for 1 minute per side for a more traditional, shatteringly crisp texture.\n\n### Make ahead and storage:\n\n* Prepare the dressing up to 3 days ahead and keep it in the fridge; shake before using.\n* Chop the vegetables up to 4 hours ahead and store covered in the fridge. Keep the pita chips in an airtight container for 3 days.\n* The dressed salad does not keep, as the bread turns soggy.\n\n### Variations:\n\n* Add 1 tsp dried mint to the dressing and a handful of purslane if you can find it.\n* Top with grilled halloumi or shredded roast chicken for a main course.",
+      "Fattoush is a Levantine bread salad, born as a way to use up stale pita. Crisp cucumbers, tomatoes, radishes and herbs are tossed with toasted pita pieces and a tangy dressing made sharp with lemon and sumac. Dress it just before eating so the bread stays crunchy.\n\n**Prep:** 7 min · **Cook:** 8 min\n\n### Equipment:\n\n* Large salad bowl\n* Baking tray\n* Jar with a lid, for the dressing\n\n### Ingredients:\n\n**For the pita chips:**\n\n* 2 large pita breads (about 120 g total)\n* 2 tbsp (30 ml) olive oil\n* 1/2 tsp ground sumac\n* Pinch of fine salt\n\n**For the salad:**\n\n* 1 small cos or romaine lettuce (about 250 g), chopped into 3 cm pieces\n* 3 ripe tomatoes (about 300 g), diced\n* 1 large cucumber (about 300 g), halved lengthways, deseeded and sliced\n* 6 radishes (about 80 g), thinly sliced\n* 4 spring onions, thinly sliced\n* 1 small bunch flat-leaf parsley (about 30 g), leaves roughly chopped\n* 1 small bunch mint (about 20 g), leaves roughly chopped\n* 1 green pepper (about 150 g), diced (optional)\n\n**For the dressing:**\n\n* 4 tbsp (60 ml) extra virgin olive oil\n* 3 tbsp (45 ml) lemon juice (from about 1 1/2 lemons)\n* 1 garlic clove, crushed\n* 2 tsp ground sumac, plus extra to serve\n* 1 tsp pomegranate molasses\n* 1/2 tsp fine salt\n* Freshly ground black pepper\n\n### Instructions:\n\n1. Heat the oven to 200°C (180°C fan). Tear or cut the pita into 3 cm pieces. Toss on a baking tray with the oil, sumac and salt.\n2. Bake for 7–8 minutes, turning once, until golden and crisp. They will crisp up more as they cool. Leave on the tray.\n3. While the pita bakes, make the dressing. Put the oil, lemon juice, garlic, sumac, pomegranate molasses, salt and pepper in a jar, close the lid and shake well for 20 seconds. Taste. It should be quite tart.\n4. Combine the lettuce, tomatoes, cucumber, radishes, spring onions, pepper, parsley and mint in a large bowl.\n5. Just before serving, pour over the dressing and toss gently with your hands for 30 seconds so everything is lightly coated.\n6. Add the cooled pita chips and toss once. Leave for 1 minute so the chips absorb some dressing but stay crisp at the centre.\n7. Serve right away, with an extra sprinkling of sumac on top.\n\n### Tips:\n\n* Salt the tomatoes only when dressing, as they release water.\n* Dry the leaves thoroughly after washing so the dressing clings.\n* Fry the pita in 1 cm of hot oil for 1 minute per side for a more traditional, shatteringly crisp texture.\n\n### Make ahead and storage:\n\n* Prepare the dressing up to 3 days ahead and keep it in the fridge; shake before using.\n* Chop the vegetables up to 4 hours ahead and store covered in the fridge. Keep the pita chips in an airtight container for 3 days.\n* The dressed salad does not keep, as the bread turns soggy.\n\n### Variations:\n\n* Add 1 tsp dried mint to the dressing and a handful of purslane if you can find it.\n* Top with grilled halloumi or shredded roast chicken for a main course.",
     servings: 4,
     slug: "fattoush",
     time: 15,
+    prepTime: 7,
+    cookTime: 8,
     cuisines: [12], // Lebanese
     categories: [9, 31, 2], // Salads, Vegetarian, Lunch
   },
@@ -1297,6 +1405,8 @@ export const RECIPES = [
     servings: 6,
     slug: "boeuf-bourguignon",
     time: 180,
+    prepTime: 30,
+    cookTime: 150,
     cuisines: [7], // French
     categories: [3, 26], // Dinner, Stews
   },
@@ -1312,6 +1422,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-curry",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [4], // Indian
     categories: [3, 18], // Dinner, Chicken
   },
@@ -1326,6 +1438,8 @@ export const RECIPES = [
     servings: 4,
     slug: "fruit-salad",
     time: 15,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [14], // American
     categories: [9, 31], // Salads, Vegetarian
   },
@@ -1341,6 +1455,8 @@ export const RECIPES = [
     servings: 4,
     slug: "crab-cakes",
     time: 30,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [14], // American
     categories: [7, 3], // Appetisers, Dinner
   },
@@ -1356,6 +1472,8 @@ export const RECIPES = [
     servings: 4,
     slug: "mango-sticky-rice",
     time: 30,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [6], // Thai
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1370,6 +1488,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bbq-ribs",
     time: 180,
+    prepTime: 15,
+    cookTime: 150,
     cuisines: [14], // American
     categories: [3, 22, 33], // Dinner, Pork, Grill and Barbecue
   },
@@ -1384,6 +1504,8 @@ export const RECIPES = [
     servings: 4,
     slug: "gnocchi",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [1], // Italian
     categories: [21, 32], // Pasta, Dumplings
   },
@@ -1399,6 +1521,8 @@ export const RECIPES = [
     servings: 2,
     slug: "miso-soup",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [5], // Japanese
     categories: [8], // Soups
   },
@@ -1413,6 +1537,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pasta-primavera",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [3, 21], // Dinner, Pasta
   },
@@ -1427,6 +1553,8 @@ export const RECIPES = [
     servings: 6,
     slug: "shepherds-pie",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [20], // British
     categories: [3, 14, 17], // Dinner, Pies, Lamb
   },
@@ -1442,6 +1570,8 @@ export const RECIPES = [
     servings: 2,
     slug: "shakshuka",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [12], // Lebanese
     categories: [1, 31], // Breakfast, Vegetarian
   },
@@ -1456,6 +1586,8 @@ export const RECIPES = [
     servings: 4,
     slug: "churros",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [3], // Mexican
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1470,6 +1602,8 @@ export const RECIPES = [
     servings: 2,
     slug: "spicy-tuna-roll",
     time: 45,
+    prepTime: 20,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1485,6 +1619,8 @@ export const RECIPES = [
     servings: 4,
     slug: "stuffed-zucchini",
     time: 45,
+    prepTime: 20,
+    cookTime: 25,
     cuisines: [12], // Lebanese
     categories: [3, 10], // Dinner, Sides
   },
@@ -1500,6 +1636,8 @@ export const RECIPES = [
     servings: 4,
     slug: "ceviche",
     time: 20,
+    prepTime: 10,
+    cookTime: 0,
     cuisines: [24], // Peruvian
     categories: [7, 19], // Appetisers, Seafood
   },
@@ -1514,6 +1652,8 @@ export const RECIPES = [
     servings: 4,
     slug: "borscht",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [16], // Russian
     categories: [8], // Soups
   },
@@ -1528,6 +1668,8 @@ export const RECIPES = [
     servings: 6,
     slug: "samosas",
     time: 70,
+    prepTime: 30,
+    cookTime: 25,
     cuisines: [4], // Indian
     categories: [7, 31, 32], // Appetisers, Vegetarian, Dumplings
   },
@@ -1542,6 +1684,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tandoori-chicken",
     time: 55,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 18, 33], // Dinner, Chicken, Grill and Barbecue
   },
@@ -1556,6 +1700,8 @@ export const RECIPES = [
     servings: 6,
     slug: "paella",
     time: 60,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [8], // Spanish
     categories: [3, 20, 19], // Dinner, Rice, Seafood
   },
@@ -1571,6 +1717,8 @@ export const RECIPES = [
     servings: 4,
     slug: "eggplant-parmesan",
     time: 70,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [1], // Italian
     categories: [3], // Dinner
   },
@@ -1586,6 +1734,8 @@ export const RECIPES = [
     servings: 6,
     slug: "spanakopita",
     time: 65,
+    prepTime: 20,
+    cookTime: 35,
     cuisines: [9], // Greek
     categories: [10, 14, 31], // Sides, Pies, Vegetarian
   },
@@ -1601,6 +1751,8 @@ export const RECIPES = [
     servings: 4,
     slug: "okonomiyaki",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1615,6 +1767,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pork-schnitzel",
     time: 30,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [22], // German
     categories: [3, 22], // Dinner, Pork
   },
@@ -1630,6 +1784,8 @@ export const RECIPES = [
     servings: 6,
     slug: "cottage-pie",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [20], // British
     categories: [3, 14, 24], // Dinner, Pies, Beef
   },
@@ -1645,6 +1801,8 @@ export const RECIPES = [
     servings: 4,
     slug: "stuffed-bell-peppers",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [14], // American
     categories: [3], // Dinner
   },
@@ -1659,6 +1817,8 @@ export const RECIPES = [
     servings: 6,
     slug: "pao-de-queijo",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [15], // Brazilian
     categories: [10], // Sides
   },
@@ -1674,6 +1834,8 @@ export const RECIPES = [
     servings: 4,
     slug: "dum-aloo",
     time: 40,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 31], // Dinner, Vegetarian
   },
@@ -1689,6 +1851,8 @@ export const RECIPES = [
     servings: 6,
     slug: "pierogi",
     time: 60,
+    prepTime: 25,
+    cookTime: 20,
     cuisines: [23], // Polish
     categories: [10, 32], // Sides, Dumplings
   },
@@ -1703,6 +1867,8 @@ export const RECIPES = [
     servings: 2,
     slug: "cacio-e-pepe",
     time: 20,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [21], // Pasta
   },
@@ -1718,6 +1884,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bulgogi",
     time: 35,
+    prepTime: 12,
+    cookTime: 8,
     cuisines: [10], // Korean
     categories: [3, 24], // Dinner, Beef
   },
@@ -1732,6 +1900,8 @@ export const RECIPES = [
     servings: 6,
     slug: "jambalaya",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [14], // American
     categories: [3], // Dinner
   },
@@ -1747,6 +1917,8 @@ export const RECIPES = [
     servings: 4,
     slug: "shawarma",
     time: 45,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [12], // Lebanese
     categories: [6, 18, 2], // Sandwiches, Wraps and Rolls, Chicken, Lunch
   },
@@ -1761,6 +1933,8 @@ export const RECIPES = [
     servings: 4,
     slug: "gado-gado",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [19], // Indonesian
     categories: [9, 2], // Salads, Lunch
   },
@@ -1775,6 +1949,8 @@ export const RECIPES = [
     servings: 8,
     slug: "tres-leches-cake",
     time: 180,
+    prepTime: 25,
+    cookTime: 30,
     cuisines: [3], // Mexican
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -1789,6 +1965,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bibimbap",
     time: 45,
+    prepTime: 25,
+    cookTime: 20,
     cuisines: [10], // Korean
     categories: [3, 20], // Dinner, Rice
   },
@@ -1803,6 +1981,8 @@ export const RECIPES = [
     servings: 4,
     slug: "kimchi-jjigae",
     time: 40,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [10], // Korean
     categories: [8, 26], // Soups, Stews
   },
@@ -1817,6 +1997,8 @@ export const RECIPES = [
     servings: 4,
     slug: "arepas",
     time: 30,
+    prepTime: 12,
+    cookTime: 18,
     cuisines: [17], // Venezuelan
     categories: [10, 31], // Sides, Vegetarian
   },
@@ -1832,6 +2014,8 @@ export const RECIPES = [
     servings: 6,
     slug: "ratatouille",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [7], // French
     categories: [10, 31], // Sides, Vegetarian
   },
@@ -1846,6 +2030,8 @@ export const RECIPES = [
     servings: 6,
     slug: "jollof-rice",
     time: 45,
+    prepTime: 10,
+    cookTime: 35,
     cuisines: [18], // West African
     categories: [10], // Sides
   },
@@ -1861,6 +2047,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pav-bhaji",
     time: 40,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 31], // Dinner, Vegetarian
   },
@@ -1875,6 +2063,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tteokbokki",
     time: 30,
+    prepTime: 5,
+    cookTime: 25,
     cuisines: [10], // Korean
     categories: [11], // Snacks
   },
@@ -1889,6 +2079,8 @@ export const RECIPES = [
     servings: 6,
     slug: "empanadas",
     time: 45,
+    prepTime: 8,
+    cookTime: 27,
     cuisines: [25], // Argentine
     categories: [7, 32], // Appetisers, Dumplings
   },
@@ -1903,6 +2095,8 @@ export const RECIPES = [
     servings: 6,
     slug: "hummus",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [12], // Lebanese
     categories: [10, 29, 31, 34], // Sides, Dips and Sauces, Vegetarian, Beans and Lentils
   },
@@ -1918,6 +2112,8 @@ export const RECIPES = [
     servings: 4,
     slug: "coconut-curry",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [6], // Thai
     categories: [3], // Dinner
   },
@@ -1932,6 +2128,8 @@ export const RECIPES = [
     servings: 4,
     slug: "japchae",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [10], // Korean
     categories: [3, 27], // Dinner, Noodles
   },
@@ -1947,6 +2145,8 @@ export const RECIPES = [
     servings: 4,
     slug: "jjajangmyeon",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [10], // Korean
     categories: [3, 27], // Dinner, Noodles
   },
@@ -1962,6 +2162,8 @@ export const RECIPES = [
     servings: 2,
     slug: "rice-waffles-with-ketchup",
     time: 5,
+    prepTime: 5,
+    cookTime: 0,
     cuisines: [23], // Polish
     categories: [11], // Snacks
   },
@@ -1977,6 +2179,8 @@ export const RECIPES = [
     servings: 2,
     slug: "full-english-breakfast",
     time: 35,
+    prepTime: 5,
+    cookTime: 30,
     cuisines: [20], // British
     categories: [1, 23], // Breakfast, Sausages
   },
@@ -1992,6 +2196,8 @@ export const RECIPES = [
     servings: 6,
     slug: "beef-wellington",
     time: 160,
+    prepTime: 45,
+    cookTime: 65,
     cuisines: [20], // British
     categories: [3, 24], // Dinner, Beef
   },
@@ -2007,6 +2213,8 @@ export const RECIPES = [
     servings: 8,
     slug: "sticky-toffee-pudding",
     time: 70,
+    prepTime: 20,
+    cookTime: 40,
     cuisines: [20], // British
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -2022,6 +2230,8 @@ export const RECIPES = [
     servings: 8,
     slug: "scones",
     time: 35,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [20], // British
     categories: [11, 25, 31], // Snacks, Bread, Vegetarian
   },
@@ -2037,6 +2247,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-paprikash",
     time: 75,
+    prepTime: 15,
+    cookTime: 60,
     cuisines: [21], // Hungarian
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2052,6 +2264,8 @@ export const RECIPES = [
     servings: 6,
     slug: "langos",
     time: 120,
+    prepTime: 20,
+    cookTime: 30,
     cuisines: [21], // Hungarian
     categories: [25, 11, 31], // Bread, Snacks, Vegetarian
   },
@@ -2067,6 +2281,8 @@ export const RECIPES = [
     servings: 4,
     slug: "kasespatzle",
     time: 60,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [22], // German
     categories: [3, 21], // Dinner, Pasta
   },
@@ -2082,6 +2298,8 @@ export const RECIPES = [
     servings: 12,
     slug: "black-forest-cake",
     time: 270,
+    prepTime: 40,
+    cookTime: 35,
     cuisines: [22], // German
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2097,6 +2315,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bratwurst-with-sauerkraut",
     time: 60,
+    prepTime: 10,
+    cookTime: 50,
     cuisines: [22], // German
     categories: [3, 23, 22], // Dinner, Sausages, Pork
   },
@@ -2112,6 +2332,8 @@ export const RECIPES = [
     servings: 8,
     slug: "bigos",
     time: 210,
+    prepTime: 30,
+    cookTime: 180,
     cuisines: [23], // Polish
     categories: [26, 22], // Stews, Pork
   },
@@ -2127,6 +2349,8 @@ export const RECIPES = [
     servings: 6,
     slug: "zurek",
     time: 75,
+    prepTime: 15,
+    cookTime: 60,
     cuisines: [23], // Polish
     categories: [8, 23], // Soups, Sausages
   },
@@ -2142,6 +2366,8 @@ export const RECIPES = [
     servings: 4,
     slug: "lomo-saltado",
     time: 45,
+    prepTime: 20,
+    cookTime: 25,
     cuisines: [24], // Peruvian
     categories: [3, 24], // Dinner, Beef
   },
@@ -2157,6 +2383,8 @@ export const RECIPES = [
     servings: 6,
     slug: "aji-de-gallina",
     time: 75,
+    prepTime: 20,
+    cookTime: 55,
     cuisines: [24], // Peruvian
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2172,6 +2400,8 @@ export const RECIPES = [
     servings: 4,
     slug: "steak-with-chimichurri",
     time: 60,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [25], // Argentine
     categories: [3, 24, 29, 33], // Dinner, Beef, Dips and Sauces, Grill and Barbecue
   },
@@ -2187,6 +2417,8 @@ export const RECIPES = [
     servings: 20,
     slug: "alfajores",
     time: 90,
+    prepTime: 20,
+    cookTime: 20,
     cuisines: [25], // Argentine
     categories: [4, 15, 31], // Biscuits and Cookies, Desserts, Vegetarian
   },
@@ -2202,6 +2434,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-tagine-with-preserved-lemons",
     time: 100,
+    prepTime: 15,
+    cookTime: 85,
     cuisines: [26], // Moroccan
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2217,6 +2451,8 @@ export const RECIPES = [
     servings: 8,
     slug: "harira",
     time: 120,
+    prepTime: 20,
+    cookTime: 100,
     cuisines: [26], // Moroccan
     categories: [8, 34], // Soups, Beans and Lentils
   },
@@ -2232,6 +2468,8 @@ export const RECIPES = [
     servings: 6,
     slug: "vegetable-couscous",
     time: 100,
+    prepTime: 25,
+    cookTime: 75,
     cuisines: [26], // Moroccan
     categories: [3, 10, 31], // Dinner, Sides, Vegetarian
   },
@@ -2247,6 +2485,8 @@ export const RECIPES = [
     servings: 6,
     slug: "doro-wat",
     time: 150,
+    prepTime: 20,
+    cookTime: 130,
     cuisines: [27], // Ethiopian
     categories: [18, 26], // Chicken, Stews
   },
@@ -2262,6 +2502,8 @@ export const RECIPES = [
     servings: 6,
     slug: "misir-wot",
     time: 50,
+    prepTime: 10,
+    cookTime: 40,
     cuisines: [27], // Ethiopian
     categories: [3, 26, 31, 34], // Dinner, Stews, Vegetarian, Beans and Lentils
   },
@@ -2277,6 +2519,8 @@ export const RECIPES = [
     servings: 4,
     slug: "jerk-chicken",
     time: 310,
+    prepTime: 20,
+    cookTime: 50,
     cuisines: [28], // Jamaican
     categories: [3, 18, 33], // Dinner, Chicken, Grill and Barbecue
   },
@@ -2292,6 +2536,8 @@ export const RECIPES = [
     servings: 6,
     slug: "rice-and-peas",
     time: 100,
+    prepTime: 10,
+    cookTime: 90,
     cuisines: [28], // Jamaican
     categories: [10, 20, 31, 34], // Sides, Rice, Vegetarian, Beans and Lentils
   },
@@ -2307,6 +2553,8 @@ export const RECIPES = [
     servings: 6,
     slug: "curry-goat",
     time: 300,
+    prepTime: 20,
+    cookTime: 240,
     cuisines: [28], // Jamaican
     categories: [3, 26], // Dinner, Stews
   },
@@ -2322,6 +2570,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-adobo",
     time: 75,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [29], // Filipino
     categories: [3, 18], // Dinner, Chicken
   },
@@ -2337,6 +2587,8 @@ export const RECIPES = [
     servings: 6,
     slug: "pancit-canton",
     time: 45,
+    prepTime: 20,
+    cookTime: 25,
     cuisines: [29], // Filipino
     categories: [3, 27], // Dinner, Noodles
   },
@@ -2352,6 +2604,8 @@ export const RECIPES = [
     servings: 6,
     slug: "lumpia-shanghai",
     time: 75,
+    prepTime: 40,
+    cookTime: 20,
     cuisines: [29], // Filipino
     categories: [7, 6, 22], // Appetisers, Sandwiches, Wraps and Rolls, Pork
   },
@@ -2367,6 +2621,8 @@ export const RECIPES = [
     servings: 4,
     slug: "masala-chai",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [4], // Indian
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2382,6 +2638,8 @@ export const RECIPES = [
     servings: 4,
     slug: "mango-lassi",
     time: 10,
+    prepTime: 10,
+    cookTime: 0,
     cuisines: [4], // Indian
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2397,6 +2655,8 @@ export const RECIPES = [
     servings: 6,
     slug: "horchata",
     time: 80,
+    prepTime: 20,
+    cookTime: 0,
     cuisines: [3], // Mexican
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2412,6 +2672,8 @@ export const RECIPES = [
     servings: 4,
     slug: "thai-iced-tea",
     time: 135,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [6], // Thai
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2427,6 +2689,8 @@ export const RECIPES = [
     servings: 6,
     slug: "guacamole",
     time: 15,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [3], // Mexican
     categories: [29, 7, 31], // Dips and Sauces, Appetisers, Vegetarian
   },
@@ -2442,6 +2706,8 @@ export const RECIPES = [
     servings: 6,
     slug: "tzatziki",
     time: 45,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [9], // Greek
     categories: [29, 31], // Dips and Sauces, Vegetarian
   },
@@ -2453,10 +2719,12 @@ export const RECIPES = [
     difficulty: "easy",
     image: seedImage("recipes/pesto-alla-genovese.webp"),
     content:
-      "Pesto alla Genovese is the raw basil sauce of Liguria, traditionally pounded in a marble mortar, from which it takes its name (pestare, to pound). Small-leaved Genoese basil, pine nuts, garlic, Parmigiano, Pecorino and mild olive oil are its only ingredients. A blender or food processor is quicker, but heat from the blades darkens basil, so the trick is to keep everything cold and pulse in short bursts.\n\n**Prep:** 20 min\n\n### Equipment:\n\n* Marble mortar and wooden pestle, or a small food processor\n* Sharp knife\n* Small frying pan, for toasting the nuts\n\n### Ingredients:\n\n* 60 g fresh basil leaves (about 2 large bunches), stalks removed\n* 40 g pine nuts, lightly toasted and cooled\n* 1 small garlic clove (about 4 g), peeled\n* 50 g Parmigiano Reggiano, finely grated\n* 25 g Pecorino Sardo or Pecorino Romano, finely grated\n* 1/2 tsp (3 g) coarse sea salt\n* 100 ml mild extra virgin olive oil (Ligurian, if you can), chilled for 10 minutes\n* 320 g trofie or linguine, to serve (optional, for 4 portions)\n\n### Instructions:\n\n1. Toast the pine nuts in a dry frying pan over medium heat for 2–3 minutes, shaking constantly, until pale golden and fragrant. Tip onto a plate and cool completely.\n2. Wash the basil only if needed, then dry it thoroughly in a salad spinner and on a tea towel. Wet basil makes a watery pesto.\n3. If using a mortar, pound the garlic with the salt to a smooth paste. Add the pine nuts and crush. Add the basil in handfuls, grinding in a circular motion for about 5 minutes, until a bright green, creamy paste forms.\n4. If using a food processor, chill the bowl and blade for 10 minutes first. Pulse the garlic, salt and pine nuts for 10 seconds. Add the basil and pulse 5–6 times in short bursts, stopping to scrape down once.\n5. Stir in both cheeses by hand with a spoon.\n6. Pour in the olive oil in a thin stream, stirring until it is the consistency of a loose paste that falls off the spoon.\n7. Taste and adjust the salt. The pesto should be vibrant green and taste sweet, nutty and herby.\n8. To serve with pasta, cook 320 g trofie in well-salted boiling water according to the packet, until al dente. Reserve 100 ml of the cooking water, drain the pasta, and toss it off the heat with the pesto, loosening with 2–3 tbsp of the water until the sauce coats each piece.\n\n### Tips:\n\n* Never heat pesto. Stir it into hot pasta off the heat, or it will turn dark and bitter.\n* Use mild oil. A peppery oil will overpower the basil.\n* Real Genoese basil has small, tender leaves; if yours are large, use 70 g.\n* Blanching the basil for 5 seconds in boiling water, then plunging into iced water and drying, keeps the colour brighter in a processor.\n\n### Make ahead and storage:\n\n* Cover the surface with a thin layer of olive oil and refrigerate in a jar for up to 5 days.\n* Freeze in ice cube trays without the cheese for up to 3 months; stir the cheese in after thawing.\n\n### Variations:\n\n* Replace the pine nuts with blanched almonds or walnuts.\n* Add a handful of green beans and sliced potato to the pasta water for the Genoese classic.",
+      "Pesto alla Genovese is the raw basil sauce of Liguria, traditionally pounded in a marble mortar, from which it takes its name (pestare, to pound). Small-leaved Genoese basil, pine nuts, garlic, Parmigiano, Pecorino and mild olive oil are its only ingredients. A blender or food processor is quicker, but heat from the blades darkens basil, so the trick is to keep everything cold and pulse in short bursts.\n\n**Prep:** 17 min · **Cook:** 3 min\n\n### Equipment:\n\n* Marble mortar and wooden pestle, or a small food processor\n* Sharp knife\n* Small frying pan, for toasting the nuts\n\n### Ingredients:\n\n* 60 g fresh basil leaves (about 2 large bunches), stalks removed\n* 40 g pine nuts, lightly toasted and cooled\n* 1 small garlic clove (about 4 g), peeled\n* 50 g Parmigiano Reggiano, finely grated\n* 25 g Pecorino Sardo or Pecorino Romano, finely grated\n* 1/2 tsp (3 g) coarse sea salt\n* 100 ml mild extra virgin olive oil (Ligurian, if you can), chilled for 10 minutes\n* 320 g trofie or linguine, to serve (optional, for 4 portions)\n\n### Instructions:\n\n1. Toast the pine nuts in a dry frying pan over medium heat for 2–3 minutes, shaking constantly, until pale golden and fragrant. Tip onto a plate and cool completely.\n2. Wash the basil only if needed, then dry it thoroughly in a salad spinner and on a tea towel. Wet basil makes a watery pesto.\n3. If using a mortar, pound the garlic with the salt to a smooth paste. Add the pine nuts and crush. Add the basil in handfuls, grinding in a circular motion for about 5 minutes, until a bright green, creamy paste forms.\n4. If using a food processor, chill the bowl and blade for 10 minutes first. Pulse the garlic, salt and pine nuts for 10 seconds. Add the basil and pulse 5–6 times in short bursts, stopping to scrape down once.\n5. Stir in both cheeses by hand with a spoon.\n6. Pour in the olive oil in a thin stream, stirring until it is the consistency of a loose paste that falls off the spoon.\n7. Taste and adjust the salt. The pesto should be vibrant green and taste sweet, nutty and herby.\n8. To serve with pasta, cook 320 g trofie in well-salted boiling water according to the packet, until al dente. Reserve 100 ml of the cooking water, drain the pasta, and toss it off the heat with the pesto, loosening with 2–3 tbsp of the water until the sauce coats each piece.\n\n### Tips:\n\n* Never heat pesto. Stir it into hot pasta off the heat, or it will turn dark and bitter.\n* Use mild oil. A peppery oil will overpower the basil.\n* Real Genoese basil has small, tender leaves; if yours are large, use 70 g.\n* Blanching the basil for 5 seconds in boiling water, then plunging into iced water and drying, keeps the colour brighter in a processor.\n\n### Make ahead and storage:\n\n* Cover the surface with a thin layer of olive oil and refrigerate in a jar for up to 5 days.\n* Freeze in ice cube trays without the cheese for up to 3 months; stir the cheese in after thawing.\n\n### Variations:\n\n* Replace the pine nuts with blanched almonds or walnuts.\n* Add a handful of green beans and sliced potato to the pasta water for the Genoese classic.",
     servings: 4,
     slug: "pesto-alla-genovese",
     time: 20,
+    prepTime: 17,
+    cookTime: 3,
     cuisines: [1], // Italian
     categories: [29], // Dips and Sauces
   },
@@ -2472,6 +2740,8 @@ export const RECIPES = [
     servings: 6,
     slug: "muhammara",
     time: 60,
+    prepTime: 10,
+    cookTime: 40,
     cuisines: [12], // Lebanese
     categories: [29, 7, 31], // Dips and Sauces, Appetisers, Vegetarian
   },
@@ -2487,6 +2757,8 @@ export const RECIPES = [
     servings: 4,
     slug: "dan-dan-noodles",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [2], // Chinese
     categories: [27, 22], // Noodles, Pork
   },
@@ -2502,6 +2774,8 @@ export const RECIPES = [
     servings: 4,
     slug: "yakisoba",
     time: 30,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3, 27], // Dinner, Noodles
   },
@@ -2517,6 +2791,8 @@ export const RECIPES = [
     servings: 4,
     slug: "khao-soi",
     time: 90,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [6], // Thai
     categories: [27, 8, 18], // Noodles, Soups, Chicken
   },
@@ -2532,6 +2808,8 @@ export const RECIPES = [
     servings: 12,
     slug: "carrot-cake",
     time: 180,
+    prepTime: 30,
+    cookTime: 40,
     cuisines: [14], // American
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2547,6 +2825,8 @@ export const RECIPES = [
     servings: 10,
     slug: "basque-cheesecake",
     time: 240,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [8], // Spanish
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2562,6 +2842,8 @@ export const RECIPES = [
     servings: 8,
     slug: "victoria-sponge",
     time: 80,
+    prepTime: 25,
+    cookTime: 25,
     cuisines: [20], // British
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2577,6 +2859,8 @@ export const RECIPES = [
     servings: 8,
     slug: "feijoada",
     time: 240,
+    prepTime: 30,
+    cookTime: 210,
     cuisines: [15], // Brazilian
     categories: [26, 22, 34], // Stews, Pork, Beans and Lentils
   },
@@ -2592,6 +2876,8 @@ export const RECIPES = [
     servings: 6,
     slug: "egusi-soup",
     time: 90,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [18], // West African
     categories: [8, 26], // Soups, Stews
   },
@@ -2607,6 +2893,8 @@ export const RECIPES = [
     servings: 6,
     slug: "coq-au-vin",
     time: 180,
+    prepTime: 30,
+    cookTime: 150,
     cuisines: [7], // French
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2622,6 +2910,8 @@ export const RECIPES = [
     servings: 4,
     slug: "mapo-tofu",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [2], // Chinese
     categories: [3, 16], // Dinner, Mince
   },
@@ -2637,6 +2927,8 @@ export const RECIPES = [
     servings: 4,
     slug: "katsu-curry",
     time: 75,
+    prepTime: 30,
+    cookTime: 45,
     cuisines: [5], // Japanese
     categories: [3, 22, 20], // Dinner, Pork, Rice
   },
@@ -2652,6 +2944,8 @@ export const RECIPES = [
     servings: 4,
     slug: "palak-paneer",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 31], // Dinner, Vegetarian
   },
@@ -2667,6 +2961,8 @@ export const RECIPES = [
     servings: 6,
     slug: "beef-rendang",
     time: 240,
+    prepTime: 20,
+    cookTime: 220,
     cuisines: [19], // Indonesian
     categories: [26, 24], // Stews, Beef
   },
@@ -2682,6 +2978,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bun-cha",
     time: 120,
+    prepTime: 30,
+    cookTime: 30,
     cuisines: [11], // Vietnamese
     categories: [27, 22], // Noodles, Pork
   },
@@ -2697,6 +2995,8 @@ export const RECIPES = [
     servings: 4,
     slug: "cachapas",
     time: 40,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [17], // Venezuelan
     categories: [1, 31], // Breakfast, Vegetarian
   },
@@ -2712,6 +3012,8 @@ export const RECIPES = [
     servings: 6,
     slug: "golabki",
     time: 150,
+    prepTime: 45,
+    cookTime: 105,
     cuisines: [23], // Polish
     categories: [3, 16], // Dinner, Mince
   },
@@ -2727,6 +3029,8 @@ export const RECIPES = [
     servings: 4,
     slug: "kotlet-schabowy",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [23], // Polish
     categories: [3, 22], // Dinner, Pork
   },
@@ -2742,6 +3046,8 @@ export const RECIPES = [
     servings: 6,
     slug: "rosol",
     time: 225,
+    prepTime: 15,
+    cookTime: 210,
     cuisines: [23], // Polish
     categories: [8, 18], // Soups, Chicken
   },
@@ -2757,6 +3063,8 @@ export const RECIPES = [
     servings: 4,
     slug: "placki-ziemniaczane",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [23], // Polish
     categories: [10, 11, 31], // Sides, Snacks, Vegetarian
   },
@@ -2772,6 +3080,8 @@ export const RECIPES = [
     servings: 12,
     slug: "sernik",
     time: 270,
+    prepTime: 40,
+    cookTime: 80,
     cuisines: [23], // Polish
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },

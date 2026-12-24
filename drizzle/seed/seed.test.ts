@@ -38,6 +38,14 @@ describe("seed content", () => {
     },
   );
 
+  it("gives every recipe a prep and cook time within its total", () => {
+    const invalid = [...RECIPES, ...ALL_MORE_RECIPES].filter(
+      ({ time, prepTime, cookTime }) =>
+        !(prepTime > 0 && cookTime >= 0 && prepTime + cookTime <= time),
+    );
+    expect(invalid.map(({ slug }) => slug)).toEqual([]);
+  });
+
   it("writes ingredients in metric units that convert to US ones", () => {
     const metric = /\d\s?(?:g|kg|ml|litres?)\b/;
     const packSize =

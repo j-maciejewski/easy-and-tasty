@@ -11,6 +11,8 @@ const valid = {
   difficulty: "easy",
   diets: [],
   time: 30,
+  prepTime: null,
+  cookTime: null,
   servings: 2,
   cuisines: [1],
   categories: [1],
@@ -42,5 +44,13 @@ describe("recipeFormSchema", () => {
         .diets,
     ).toEqual(["vegetarian", "vegan", "gluten-free", "dairy-free"]);
     expect(fails({ diets: ["keto"] })).toBe(true);
+  });
+
+  it("keeps prep and cook time within the total", () => {
+    expect(fails({ prepTime: 10, cookTime: 20 })).toBe(false);
+    expect(fails({ prepTime: 10, cookTime: 0 })).toBe(false);
+    expect(fails({ prepTime: 11, cookTime: 20 })).toBe(true);
+    expect(fails({ cookTime: 31 })).toBe(true);
+    expect(fails({ prepTime: 0 })).toBe(true);
   });
 });

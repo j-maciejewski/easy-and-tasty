@@ -52,6 +52,8 @@ const recipe = {
   difficulty: "easy" as const,
   diets: [],
   time: 10,
+  prepTime: 5,
+  cookTime: 5,
   servings: 2,
   published: true,
 };
@@ -120,6 +122,19 @@ describe.each([
       code: "NOT_FOUND",
     });
   });
+});
+
+it("editRecipe rejects prep and cook times longer than the total", async () => {
+  const { caller, getUpdate } = setup({ exists: true, matches: true });
+
+  await expect(
+    caller.authorized.recipe.editRecipe({
+      ...recipe,
+      cookTime: 6,
+      updatedAt: loadedAt,
+    }),
+  ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  expect(getUpdate()).toBeUndefined();
 });
 
 it.each(["publishRecipe", "unpublishRecipe"] as const)(
