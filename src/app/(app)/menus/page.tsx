@@ -11,8 +11,10 @@ import {
 import { Path } from "@/config/paths";
 import { getMenus, getSeoMetadata } from "@/lib/data";
 
+const description = "Whole meals, from the first bite to the last";
+
 export const generateMetadata = () =>
-  getSeoMetadata("menus", "Menus", Path.MENUS);
+  getSeoMetadata("menus", "Menus", Path.MENUS, description);
 
 export default async function () {
   const menus = await getMenus();
@@ -20,10 +22,7 @@ export default async function () {
   return (
     <div className="w-full">
       <Breadcrumbs paths={[{ label: "Menus", href: Path.MENUS }]} />
-      <PageHeading
-        title="Menus"
-        description="Whole meals, from the first bite to the last"
-      />
+      <PageHeading title="Menus" description={description} />
       {menus.length > 0 ? (
         <ul className={cardGridClassName}>
           {menus.map(({ id, slug, title, description, image }, index) => (

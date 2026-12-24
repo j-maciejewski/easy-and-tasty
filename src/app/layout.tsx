@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   title: APP_NAME,
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
+  // Lets Google show full-size photos in results and Discover
+  robots: { "max-image-preview": "large" },
   icons: {
     icon:
       env.NODE_ENV === "development" ? "/favicon-local.png" : "/favicon.png",

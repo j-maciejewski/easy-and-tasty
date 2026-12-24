@@ -124,6 +124,25 @@ export function getArticleStructuredData(article: ArticleForStructuredData) {
   };
 }
 
+/** Site name and logo for search results; belongs on the home page only */
+export const getWebSiteStructuredData = () => ({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: APP_NAME,
+  url: absoluteUrl("/"),
+  publisher: { ...organization(), logo: absoluteUrl("/icons/icon-512.png") },
+});
+
+export const getRecipeListStructuredData = (recipes: { slug: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  itemListElement: recipes.map(({ slug }, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: absoluteUrl(`/recipe/${slug}`),
+  })),
+});
+
 export function getBreadcrumbStructuredData(
   items: Array<{ label: string; href: string }>,
 ) {
