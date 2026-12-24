@@ -18,6 +18,7 @@ import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/react";
 
+import { CollectionButton } from "./Collections/CollectionButton";
 import { StarBurst } from "./StarBurst";
 
 export const BookmarkButton = ({
@@ -100,6 +101,9 @@ export const BookmarkButton = ({
         queryClient.invalidateQueries(
           api.authenticated.recipe.getBookmarkedRecipes.pathFilter(),
         ),
+        queryClient.invalidateQueries(
+          api.authenticated.collection.list.queryFilter(),
+        ),
       ]);
     },
   });
@@ -178,20 +182,26 @@ export const BookmarkButton = ({
   const label = isBookmarked ? "Remove recipe bookmark" : "Bookmark recipe";
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          className={cn("relative size-6", className)}
-          onClick={handleBookmarkToggle}
-          aria-pressed={isBookmarked}
-          aria-label={label}
-        >
-          {icon}
-          {isBookmarked && burstCount > 0 && <StarBurst key={burstCount} />}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
+    <>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            className={cn("relative size-6", className)}
+            onClick={handleBookmarkToggle}
+            aria-pressed={isBookmarked}
+            aria-label={label}
+          >
+            {icon}
+            {isBookmarked && burstCount > 0 && <StarBurst key={burstCount} />}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+      {/* The server only accepts saved recipes, so wait for the save */}
+      {isBookmarked && !bookmarkRecipe.isPending && (
+        <CollectionButton recipeId={recipeId} className={className} />
+      )}
+    </>
   );
 };

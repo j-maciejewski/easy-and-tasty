@@ -270,6 +270,50 @@ export const recipe_bookmarks = createTable(
   ],
 );
 
+export const collections = createTable(
+  "collection",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 64 }).notNull(),
+  },
+  (collection) => [
+    uniqueIndex("collection_user_name_lower_idx").on(
+      collection.userId,
+      sql`lower(${collection.name})`,
+    ),
+  ],
+);
+
+// Points at the bookmark, not the recipe, so un-saving a recipe or deleting it
+// or its reader empties collections in the database, whichever code does it
+export const collection_bookmarks = createTable(
+  "collection_bookmark",
+  {
+    collectionId: integer("collection_id").notNull(),
+    bookmarkId: integer("bookmark_id").notNull(),
+  },
+  (item) => [
+    primaryKey({
+      name: "collection_bookmark_pk",
+      columns: [item.collectionId, item.bookmarkId],
+    }),
+    foreignKey({
+      name: "collection_bookmark_collection_id_fk",
+      columns: [item.collectionId],
+      foreignColumns: [collections.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "collection_bookmark_bookmark_id_fk",
+      columns: [item.bookmarkId],
+      foreignColumns: [recipe_bookmarks.id],
+    }).onDelete("cascade"),
+    index("collection_bookmark_bookmark_idx").on(item.bookmarkId),
+  ],
+);
+
 export const eventTypeEnum = pgEnum("event_type", [
   "view",
   "engaged",

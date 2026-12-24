@@ -34,7 +34,7 @@ export const engagementLimits = {
     limit: 30,
     windowMs: WINDOW_MS,
   }),
-  // Bookmarks and comment likes
+  // Bookmarks, collections and comment likes
   toggles: createRateLimiter({
     name: "toggleByUser",
     limit: 100,

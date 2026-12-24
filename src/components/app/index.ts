@@ -4,6 +4,11 @@ export { BackToTop } from "./BackToTop";
 export { Banner } from "./Banner";
 export { BookmarkButton } from "./BookmarkButton";
 export { Breadcrumbs } from "./Breadcrumbs";
+export { CollectionForm } from "./Collections/CollectionForm";
+export {
+  LazyCollectionPicker,
+  preloadCollectionPicker,
+} from "./Collections/LazyCollectionPicker";
 export { ArticleComments } from "./Comments";
 export { CookModeButton } from "./CookMode/CookModeButton";
 export { CopyIngredientsButton } from "./CookMode/CopyIngredientsButton";

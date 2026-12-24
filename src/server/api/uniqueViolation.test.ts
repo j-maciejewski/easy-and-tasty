@@ -14,6 +14,13 @@ describe("uniqueViolationField", () => {
     expect(uniqueViolationField(error)).toBe("slug");
   });
 
+  it("reads the last column of a composite key with an expression", () => {
+    const detail =
+      "Key (user_id, lower(name::text))=(u1, a (slug)=b) already exists.";
+
+    expect(uniqueViolationField({ code: "23505", detail })).toBe("name");
+  });
+
   it("falls back when the detail is missing", () => {
     expect(uniqueViolationField({ code: "23505" })).toBe("value");
   });

@@ -5,6 +5,7 @@ import {
 } from "@/server/api/trpc";
 
 import {
+  authenticatedCollectionRouter,
   authenticatedCommentRouter,
   authenticatedRecipeRouter,
   authenticatedUserRouter,
@@ -52,6 +53,7 @@ const routes = {
     event: publicEventRouter,
   },
   authenticated: {
+    collection: authenticatedCollectionRouter,
     comment: authenticatedCommentRouter,
     recipe: authenticatedRecipeRouter,
     user: authenticatedUserRouter,
