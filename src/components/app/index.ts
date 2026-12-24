@@ -18,6 +18,7 @@ export { ServingsProvider, ServingsStepper } from "./CookMode/Servings";
 export { getIngredientGroups } from "./CookMode/splitIngredientsSection";
 export { UnitSwitch } from "./CookMode/UnitSwitch";
 export { EmptyState } from "./EmptyState";
+export { FeaturedIn } from "./FeaturedIn";
 export { Footer } from "./Footer";
 export { FullWidthWrapper } from "./FullWidthWrapper";
 export { Header } from "./Header/Header";

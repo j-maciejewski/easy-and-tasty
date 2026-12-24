@@ -44,6 +44,7 @@ export {
   taxonomyEnum,
 } from "./homeSections";
 export {
+  LANDING_PAGE_SLUGS,
   type PageSection,
   pageSectionSchema,
   pageSectionTypeEnum,

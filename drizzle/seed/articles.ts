@@ -208,10 +208,10 @@ Lentil, bean and blended vegetable soups freeze for 3 months. Leave out cream, p
 
 | Make | Use it for | Keeps in the fridge |
 | --- | --- | --- |
-| A tortilla | Wedges with salad, or a sandwich filling | 3 days |
-| Tabbouleh without the dressing | Side dish, wrap filling | 2 days |
-| Chana masala | Hot lunch in a flask | 3 days |
-| Hummus | Dip, or spread under roast vegetables | 4 days |`,
+| A [tortilla](/recipe/tortilla-espanola) | Wedges with salad, or a sandwich filling | 3 days |
+| [Tabbouleh](/recipe/tabbouleh) without the dressing | Side dish, wrap filling | 2 days |
+| [Chana masala](/recipe/chana-masala) | Hot lunch in a flask | 3 days |
+| [Hummus](/recipe/hummus) | Dip, or spread under roast vegetables | 4 days |`,
       },
       {
         id: "safety",

@@ -86,6 +86,27 @@ export async function getLatestArticles(limit: number, excludeSlug?: string) {
   return api.public.article.getLatestArticles({ limit, excludeSlug });
 }
 
+// One entry for all recipe pages: an article edit can add or drop a mention of any recipe,
+// so each of them depends on every article anyway.
+async function getRecipeMentions() {
+  "use cache: remote";
+  tagged(articles);
+  return api.public.article.getRecipeMentions();
+}
+
+/** The newest articles that link to a recipe or picked it by hand */
+export async function getArticlesFeaturing(recipe: {
+  id: number;
+  slug: string;
+}) {
+  return (await getRecipeMentions())
+    .filter(
+      ({ recipeIds, recipeSlugs }) =>
+        recipeIds.includes(recipe.id) || recipeSlugs.includes(recipe.slug),
+    )
+    .slice(0, 4);
+}
+
 export const SUGGESTED_RECIPES_COUNT = 6;
 
 // The cached random set is shared by every recipe page, so it carries one spare

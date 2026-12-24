@@ -9,6 +9,7 @@ import {
   CookModeButton,
   CopyIngredientsButton,
   createStepMatcher,
+  FeaturedIn,
   getIngredientGroups,
   JsonLd,
   PreviewBanner,
@@ -234,8 +235,15 @@ export const RecipeView = ({
               ))}
             </ul>
           )}
-          {!preview && <ReportMistake recipeId={recipe.id} />}
-          {!preview && <RecipeFeedback recipeId={recipe.id} />}
+          {!preview && (
+            <>
+              <ReportMistake recipeId={recipe.id} />
+              <Suspense>
+                <FeaturedIn recipe={recipe} className="mt-12 print:hidden" />
+              </Suspense>
+              <RecipeFeedback recipeId={recipe.id} />
+            </>
+          )}
           <p className="text-muted-foreground mt-8 hidden border-t pt-3 text-sm print:block">
             Find this recipe online at{" "}
             {`${env.NEXT_PUBLIC_APP_URL}/recipe/${recipe.slug}`.replace(

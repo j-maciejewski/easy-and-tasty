@@ -1,11 +1,14 @@
-import { parser, RuleType } from "markdown-to-jsx";
-
 import {
   type HomeSection,
   type PageSection,
   parsePageSections,
 } from "@/constants";
 import { RESERVED_SLUGS } from "@/constants/formSchemas";
+import {
+  getMarkdownLinks,
+  getSectionLinks,
+  getSitePath,
+} from "@/server/api/contentLinks";
 
 type Item = { id: number; slug: string; publishedAt: Date | null };
 
@@ -35,28 +38,6 @@ export interface BrokenItem {
   isPublished: boolean;
   issues: string[];
 }
-
-/** Every link the rendered markdown has, including reference and HTML links. */
-const collectLinks = (node: unknown): string[] => {
-  if (Array.isArray(node)) return node.flatMap(collectLinks);
-  if (!node || typeof node !== "object") return [];
-
-  const { type, tag, target, attrs } = node as {
-    type?: string | number;
-    tag?: string;
-    target?: unknown;
-    attrs?: { href?: unknown };
-  };
-  const href =
-    type === RuleType.link ? target : tag === "a" ? attrs?.href : undefined;
-
-  return [
-    ...(typeof href === "string" ? [href] : []),
-    ...Object.values(node).flatMap(collectLinks),
-  ];
-};
-
-const getMarkdownLinks = (markdown: string) => collectLinks(parser(markdown));
 
 const getSectionLabel = (section: HomeSection | PageSection) => {
   const title =
@@ -115,14 +96,13 @@ export const findBrokenContent = ({
   const publishedArticles = articles.filter(({ publishedAt }) => publishedAt);
 
   const getLinkIssue = (href: string, pagePath: string) => {
-    let path: string;
+    let path: string | undefined;
     try {
-      const url = new URL(href, new URL(pagePath, siteUrl));
-      if (url.origin !== new URL(siteUrl).origin) return;
-      path = decodeURIComponent(url.pathname).replace(/(?<=.)\/+$/, "");
+      path = getSitePath(href, pagePath, siteUrl);
     } catch {
       return `Link "${href}" isn't a valid address`;
     }
+    if (path === undefined) return;
 
     // "#anchor" links resolve to the page itself; dots mean files such as /logo.png
     if (path === pagePath || path.includes(".")) return;
@@ -216,12 +196,7 @@ export const findBrokenContent = ({
       ...getSectionProblems(section, articleId).map(
         (problem) => `${getSectionLabel(section)}: ${problem}`,
       ),
-      ...(section.type === "markdown"
-        ? getMarkdownLinks(section.content)
-        : section.type === "banner"
-          ? [section.href]
-          : []
-      ).map((href) => getLinkIssue(href, pagePath)),
+      ...getSectionLinks(section).map((href) => getLinkIssue(href, pagePath)),
     ]);
 
   const categorized = new Set(categories.links.map((l) => l.recipeId));

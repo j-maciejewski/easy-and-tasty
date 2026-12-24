@@ -3854,7 +3854,7 @@ export const ARTICLES = [
     content: occasionSections({
       intro:
         "Long evenings, a hot grill and a table full of friends: that's summer cooking at its best. A great barbecue balances smoky, charred meat with bright salads and something cold to drink.\n\nHere's everything you need for your next cookout.",
-      tips: "## Grill like a pro\n\n* **Set up two zones.** Keep one side of the grill hot for searing and the other cooler for finishing.\n* **Marinate overnight.** Jerk chicken and bulgogi need at least 4 hours, ideally 12.\n* **Keep salads cold.** Dress them just before serving so they stay crisp in the heat.",
+      tips: "## Grill like a pro\n\n* **Set up two zones.** Keep one side of the grill hot for searing and the other cooler for finishing.\n* **Marinate overnight.** [Jerk chicken](/recipe/jerk-chicken) and [bulgogi](/recipe/bulgogi) need at least 4 hours, ideally 12.\n* **Keep salads cold.** Dress them just before serving so they stay crisp in the heat.",
       recipeIds: [122, 60, 115, 9, 22, 8, 57, 129],
     }),
     createdAt: new Date("2026-10-20T09:00:00Z"),

@@ -409,6 +409,25 @@ for (const { path, heading } of [
   });
 }
 
+test("a recipe page lists the articles that mention it", async ({ page }) => {
+  await page.goto("/recipe/bulgogi");
+  await expect(
+    page.getByRole("heading", { name: "Featured in" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Summer Barbecue" }),
+  ).toHaveAttribute("href", "/summer-barbecue");
+
+  // Picked only on landing pages, which aren't articles
+  await page.goto("/recipe/moqueca");
+  await expect(
+    page.getByRole("heading", { name: "Moqueca", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Featured in" })).toHaveCount(
+    0,
+  );
+});
+
 test("article page renders and unknown paths show the 404 page", async ({
   page,
 }) => {
