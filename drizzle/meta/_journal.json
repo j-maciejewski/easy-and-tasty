@@ -351,6 +351,13 @@
       "when": 1798075169658,
       "tag": "0049_recipe_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798075566903,
+      "tag": "0050_link_recipes_in_articles",
+      "breakpoints": true
     }
   ]
 }

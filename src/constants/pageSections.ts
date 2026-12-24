@@ -2,6 +2,17 @@ import { z } from "zod";
 
 import { sharedSectionSchemas } from "@/constants/homeSections";
 
+/** Pages stored as articles that readers reach from the header menu, not as something to read. */
+export const LANDING_PAGE_SLUGS = [
+  "quick-and-easy",
+  "vegetarian",
+  "baking",
+  "around-the-world",
+  "start-here",
+  "kitchen-conversions",
+  "about",
+];
+
 export const pageSectionTypeEnum = z.enum([
   "markdown",
   "banner",

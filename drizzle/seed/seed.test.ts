@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { normalizeDiets } from "@/constants/diets";
 import { homeSectionsSchema } from "@/constants/homeSections";
-import { pageSectionsSchema } from "@/constants/pageSections";
+import {
+  LANDING_PAGE_SLUGS,
+  pageSectionsSchema,
+} from "@/constants/pageSections";
 import { convertIngredient, parseRecipeContent } from "@/utils";
 import {
   matchIngredientLine,
@@ -151,6 +154,10 @@ describe("seed content", () => {
         ]),
       ).toEqual(recipes.map(([recipe, course], i) => [recipe, course, i]));
     }
+  });
+
+  it("keeps the landing pages out of the articles", () => {
+    expect(PAGES.map(({ slug }) => slug)).toEqual(LANDING_PAGE_SLUGS);
   });
 
   it("stores sections the site can render", () => {

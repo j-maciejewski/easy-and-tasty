@@ -1,7 +1,10 @@
-import { and, desc, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, ne, notInArray } from "drizzle-orm";
 import { z } from "zod";
 
+import { LANDING_PAGE_SLUGS } from "@/constants";
+import { env } from "@/env";
 import { verifyPreviewToken } from "@/lib/preview";
+import { getMentionedRecipes } from "@/server/api/contentLinks";
 import { cursorPage, cursorSchema, getNextCursor } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { articles } from "@/server/db/schema";
@@ -106,6 +109,34 @@ export const publicArticleRouter = createTRPCRouter({
         limit: input.limit,
       });
     }),
+
+  getRecipeMentions: publicProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db
+      .select({
+        id: articles.id,
+        slug: articles.slug,
+        title: articles.title,
+        image: articles.image,
+        createdAt: articles.createdAt,
+        content: articles.content,
+      })
+      .from(articles)
+      .where(
+        and(
+          isNotNull(articles.publishedAt),
+          notInArray(articles.slug, LANDING_PAGE_SLUGS),
+        ),
+      )
+      .orderBy(desc(articles.createdAt));
+
+    return rows.map(({ content, ...article }) => ({
+      ...article,
+      ...getMentionedRecipes(
+        { slug: article.slug, content },
+        env.NEXT_PUBLIC_APP_URL,
+      ),
+    }));
+  }),
 
   getTotalArticlesCount: publicProcedure.query(({ ctx }) =>
     ctx.db.$count(articles, isNotNull(articles.publishedAt)),
