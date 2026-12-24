@@ -16,6 +16,8 @@
 | `bun db:setup` | Create the local schema and seed it |
 | `bun db:reset` | Recreate the local database from scratch |
 | `bun db:seed` | Seed the local database |
+| `bun db:upload-seed-images` | Upload new seed images to UploadThing and record their URLs |
+| `bun db:ingredient-links` | Print the SQL that links the seed recipes to their ingredients, for a data migration |
 | `bun db:pull-prod` | Copy production content into the local database |
 | `bun db:generate` | Generate database migrations |
 | `bun db:push` | Push database changes (local database only) |

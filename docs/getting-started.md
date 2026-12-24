@@ -25,7 +25,7 @@ bun dev
 
 The app runs at `http://localhost:3000`. `bun db:setup` creates four test users with the password `Test1234.`; `test1@mail.com` is the `owner`, `test4@mail.com` an `editor` and the others are viewers. See [Local database](local-database.md) for what it does.
 
-New accounts get the `viewer` role. The dashboard at `/dashboard` needs the `editor` role (content only) `admin` or `owner`. Admins switch people between viewer and editor on the Users page; only the owner adds or removes admins. The app never grants `owner`: set it in the `users` table (for example with `bun db:studio`).
+New accounts get the `viewer` role. The dashboard at `/dashboard` needs the `editor` (content only), `admin` or `owner` role. Admins switch people between viewer and editor on the Users page; only the owner adds or removes admins. The app never grants `owner`: set it in the `users` table (for example with `bun db:studio`).
 
 ## Environment variables
 
@@ -46,12 +46,16 @@ All variables are validated at startup and build time by `src/env.js`. On Vercel
 
 ## Production build
 
+With the variables marked "required in production" set:
+
 ```bash
 bun run build
 bun start
 ```
 
-Pull requests that can affect the public pages run Lighthouse on `/`, `/all-recipes`, `/articles` and a seeded recipe, and fails if a page misses the budgets in `lighthouserc.json` and `budget.json`. To run the same audit locally against a seeded database and a fresh build:
+To try a build on your own machine without SMTP, set only `NEXTAUTH_SECRET` in `.env` and put `SKIP_ENV_VALIDATION=1` before both commands.
+
+Pull requests that can affect the public pages run Lighthouse on `/`, `/all-recipes`, `/articles` and a seeded recipe, and fail if a page misses the budgets in `lighthouserc.json` and `budget.json`. To run the same audit locally against a seeded database and a fresh build:
 
 ```bash
 bunx @lhci/cli@0.17.0 autorun

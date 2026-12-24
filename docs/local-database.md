@@ -12,7 +12,7 @@ sudo usermod -aG docker $USER
 
 ## Setup and seed
 
-`bun db:setup` creates the schema, marks the existing migrations as applied so `bun db:migrate` behaves like it does in production, and seeds the content in `drizzle/seed/`: recipes, categories, cuisines, articles and pages, plus the header navigation and home page. Its images live in `drizzle/seed/mock/` and are served from UploadThing, with their URLs in `drizzle/seed/images.json`. After adding one, run `bun db:upload-seed-images` (needs `UPLOADTHING_TOKEN`) to upload it and record its URL. It also creates four test users with the password `Test1234.`; `test1@mail.com` is the `owner`, `test4@mail.com` an `editor` and the others are viewers. It is safe to run again.
+`bun db:setup` creates the schema, marks the existing migrations as applied so `bun db:migrate` behaves like it does in production, and seeds the content in `drizzle/seed/`: recipes, categories, cuisines, articles, pages and set menus, plus the header navigation and home page. It also links each recipe to its ingredients. Its images live in `drizzle/seed/mock/` and are served from UploadThing, with their URLs in `drizzle/seed/images.json`. After adding one, run `bun db:upload-seed-images` (needs `UPLOADTHING_TOKEN`) to upload it and record its URL. It also creates four test users with the password `Test1234.`; `test1@mail.com` is the `owner`, `test4@mail.com` an `editor` and the others are viewers. It is safe to run again.
 
 The seed and setup scripts refuse to run unless `DATABASE_URL` points at `localhost`.
 
@@ -22,7 +22,7 @@ The seed and setup scripts refuse to run unless `DATABASE_URL` points at `localh
 
 ## Pulling production content
 
-`bun db:pull-prod` replaces the local recipes, categories, cuisines, articles, SEO and site config with production's. It only reads from production and never copies users, auth tables, comments, ratings, bookmarks or tracking events. Local comments, ratings and bookmarks are deleted, since they reference the replaced recipes. Pass the URL inline so it stays out of `.env`:
+`bun db:pull-prod` replaces the local recipes (with their ingredient links), categories, cuisines, articles, menus, SEO and site config with production's. It only reads from production and never copies users, auth tables, comments, ratings, bookmarks, collections, reports or tracking events. Local comments, ratings, bookmarks and reports are deleted, since they reference the replaced recipes, and local collections end up empty. Pass the URL inline so it stays out of `.env`:
 
 ```bash
 PROD_DATABASE_URL='postgres://…' bun db:pull-prod
@@ -33,6 +33,8 @@ Use the direct Neon connection string, not the pooled `-pooler` host. `pg_dump` 
 ## Schema changes and migrations
 
 Edit `src/server/db/schema.ts`, run `bun db:generate` to write a migration, and apply it locally with `bun db:migrate`.
+
+Recipes are linked to their ingredients when they are saved, using the catalogue in `src/constants/ingredients.ts`. After changing that catalogue or a seed recipe's ingredients, run `bun db:generate --custom --name <name>` and redirect `bun db:ingredient-links` into the new file, so existing recipes get the new links. It adds and updates links but never removes old ones.
 
 Production applies them on deploy: merge the PR and the production build runs them.
 
