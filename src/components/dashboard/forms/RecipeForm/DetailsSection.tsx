@@ -21,8 +21,10 @@ import { FormSection } from "../shared";
 import type { RecipeFormValues } from "./types";
 
 const numberFields = [
-  { name: "time", label: "Time (min)" },
-  { name: "servings", label: "Servings" },
+  { name: "servings", label: "Servings", min: 1, optional: false },
+  { name: "time", label: "Total time (min)", min: 1, optional: false },
+  { name: "prepTime", label: "Prep time (min)", min: 1, optional: true },
+  { name: "cookTime", label: "Cook time (min)", min: 0, optional: true },
 ] as const;
 
 export const DetailsSection = () => {
@@ -60,11 +62,13 @@ export const DetailsSection = () => {
         )}
       />
       <div className="grid grid-cols-2 gap-4">
-        {numberFields.map(({ name, label }) => (
+        {numberFields.map(({ name, label, min, optional }) => (
           <FormField
             key={name}
             control={form.control}
             name={name}
+            // The total carries the "shorter than prep and cook" error
+            rules={{ deps: ["time"] }}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>{label}</FormLabel>
@@ -72,10 +76,16 @@ export const DetailsSection = () => {
                   <Input
                     {...field}
                     type="number"
-                    min={1}
+                    min={min}
                     step={1}
-                    value={field.value}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
+                    value={field.value ?? ""}
+                    onChange={({ target }) =>
+                      field.onChange(
+                        target.value === "" && optional
+                          ? null
+                          : Number(target.value),
+                      )
+                    }
                   />
                 </FormControl>
                 <FormMessage />

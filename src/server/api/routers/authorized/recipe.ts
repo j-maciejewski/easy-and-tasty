@@ -11,10 +11,13 @@ import {
 import { z } from "zod";
 
 import {
+  cookTimeSchema,
   descriptionSchema,
   FIELD_LIMITS,
+  fitsTotalTime,
   imageSchema,
   positiveIntSchema,
+  prepTimeSchema,
   recipeContentSchema,
   recipeDietsSchema,
   recipeTitleSchema,
@@ -204,19 +207,23 @@ const linkIdsInput = z
   .min(1)
   .transform((ids) => [...new Set(ids)]);
 
-const recipeInput = z.object({
-  title: recipeTitleSchema,
-  image: imageSchema,
-  description: descriptionSchema(FIELD_LIMITS.description),
-  content: recipeContentSchema,
-  categories: linkIdsInput,
-  cuisines: linkIdsInput,
-  difficulty: z.enum(difficultyEnum.enumValues),
-  diets: recipeDietsSchema,
-  time: positiveIntSchema("Time must be at least 1 minute."),
-  servings: positiveIntSchema("The dish should have at least 1 serving."),
-  published: z.boolean(),
-});
+const recipeInput = z
+  .object({
+    title: recipeTitleSchema,
+    image: imageSchema,
+    description: descriptionSchema(FIELD_LIMITS.description),
+    content: recipeContentSchema,
+    categories: linkIdsInput,
+    cuisines: linkIdsInput,
+    difficulty: z.enum(difficultyEnum.enumValues),
+    diets: recipeDietsSchema,
+    time: positiveIntSchema("Time must be at least 1 minute."),
+    prepTime: prepTimeSchema,
+    cookTime: cookTimeSchema,
+    servings: positiveIntSchema("The dish should have at least 1 serving."),
+    published: z.boolean(),
+  })
+  .refine(...fitsTotalTime);
 
 const toRecipeValues = (input: z.infer<typeof recipeInput>) => ({
   title: input.title,
@@ -227,6 +234,8 @@ const toRecipeValues = (input: z.infer<typeof recipeInput>) => ({
   diets: input.diets,
   servings: input.servings,
   time: input.time,
+  prepTime: input.prepTime,
+  cookTime: input.cookTime,
 });
 
 export const authorizedRecipeRouter = createTRPCRouter({
@@ -349,6 +358,8 @@ export const authorizedRecipeRouter = createTRPCRouter({
         .select({
           ...recipeCardColumns,
           diets: recipes.diets,
+          prepTime: recipes.prepTime,
+          cookTime: recipes.cookTime,
           content: recipes.content,
           createdAt: recipes.createdAt,
           updatedAt: recipes.updatedAt,

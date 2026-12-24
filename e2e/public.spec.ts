@@ -53,6 +53,8 @@ test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
     page.getByRole("heading", { name: "Recipe", level: 2, exact: true }),
   ).toBeVisible();
 
+  await expect(page.getByText("20 min prep, 10 min cooking")).toBeVisible();
+
   const blocks = await page
     .locator('script[type="application/ld+json"]')
     .allTextContents();
@@ -63,7 +65,9 @@ test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
   expect(recipe).toMatchObject({
     "@context": "https://schema.org",
     name: "Pad Thai",
-    totalTime: expect.stringMatching(/^PT\d+M$/),
+    totalTime: "PT30M",
+    prepTime: "PT20M",
+    cookTime: "PT10M",
   });
   expect(recipe?.recipeIngredient).toEqual(
     expect.arrayContaining([expect.any(String)]),

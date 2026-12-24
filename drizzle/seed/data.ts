@@ -500,6 +500,8 @@ export const RECIPES = [
     servings: 2,
     slug: "spaghetti-carbonara",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [21], // Pasta
   },
@@ -515,6 +517,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-tikka-masala",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [4], // Indian
     categories: [18], // Chicken
   },
@@ -529,6 +533,8 @@ export const RECIPES = [
     servings: 2,
     slug: "pad-thai",
     time: 30,
+    prepTime: 20,
+    cookTime: 10,
     cuisines: [6], // Thai
     categories: [3, 27], // Dinner, Noodles
   },
@@ -540,10 +546,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/french-onion-soup.webp"),
     content:
-      "French onion soup is the bistro classic of deeply caramelised onions in a rich beef broth, topped with a toasted baguette slice and a blanket of bubbling Gruyère. The flavour is all in the onions: slow, patient cooking turns them sweet, dark and jammy. A splash of white wine and a little sherry vinegar balance the sweetness at the end.\n\n**Prep:** 15 min · **Cook:** 45 min\n\n### Equipment:\n* Heavy-based pot or Dutch oven (about 3 litre)\n* 3 ovenproof soup bowls\n* Baking tray\n* Wooden spoon\n\n### Ingredients:\n**For the soup:**\n* 50 g unsalted butter\n* 1 tbsp (15 ml) olive oil\n* 1 kg yellow onions (about 5 medium), halved and thinly sliced\n* 1 tsp salt\n* 1 tsp sugar\n* 3 cloves garlic, finely chopped\n* 1 tbsp (10 g) plain flour\n* 125 ml dry white wine\n* 900 ml good beef stock\n* 4 sprigs fresh thyme\n* 2 bay leaves\n* 1 tsp sherry vinegar\n* Black pepper\n\n**For the croûtes:**\n* 6 slices baguette, 1.5 cm thick\n* 150 g Gruyère, coarsely grated\n\n### Instructions:\n1. Melt the butter with the oil in the pot over medium heat. Add the onions, salt and sugar and stir to coat. Cover and cook for 8 minutes so they release their moisture and soften.\n2. Remove the lid, turn the heat to medium-low and cook for 25–30 minutes, stirring every few minutes and scraping the base of the pot. The onions should shrink and turn from pale gold to deep mahogany. If they catch, add a splash of water.\n3. Stir in the garlic and cook for 1 minute. Sprinkle over the flour and stir for 1 minute so it coats the onions and loses its raw smell.\n4. Pour in the wine, scrape up the browned bits from the bottom and let it bubble for 2 minutes until almost fully reduced.\n5. Add the stock, thyme and bay leaves. Bring to a simmer, partly cover and cook gently for 10 minutes. Meanwhile, heat the oven to 220°C (200°C fan).\n6. Toast the baguette slices on a baking tray for 4–5 minutes until dry and lightly golden, then turn the grill to high or keep the oven hot.\n7. Remove the thyme stems and bay leaves. Stir in the sherry vinegar, then taste and season with pepper and more salt if needed.\n8. Set the bowls on the tray and ladle in the soup. Float two croûtes on each and pile on the Gruyère so it spills slightly over the rim.\n9. Grill or bake for 4–5 minutes until the cheese is melted, bubbling and flecked with brown. Cool for 2 minutes before eating, as the bowls are very hot.\n\n### Tips:\n* Slice the onions evenly and thinly so they cook at the same rate.\n* Do not rush the browning. Turning up the heat gives bitter, burnt onions rather than sweet ones.\n* A good stock matters: use homemade or a quality fresh one, and watch the salt if it is already seasoned.\n\n### Make ahead and storage:\n* The soup base keeps in the fridge for 4 days and in the freezer for 3 months. Reheat until steaming, then top and grill.\n* Do not freeze with the cheese croûtes on.\n\n### Variations:\n* Replace the wine with 100 ml of brandy or dry cider.\n* Use vegetable stock and a splash of soy sauce for a vegetarian version.\n\n### To serve:\n* Serve straight from the oven with a crisp green salad dressed with a sharp vinaigrette.",
+      "French onion soup is the bistro classic of deeply caramelised onions in a rich beef broth, topped with a toasted baguette slice and a blanket of bubbling Gruyère. The flavour is all in the onions: slow, patient cooking turns them sweet, dark and jammy. A splash of white wine and a little sherry vinegar balance the sweetness at the end.\n\n**Prep:** 15 min · **Cook:** 55 min\n\n### Equipment:\n* Heavy-based pot or Dutch oven (about 3 litre)\n* 3 ovenproof soup bowls\n* Baking tray\n* Wooden spoon\n\n### Ingredients:\n**For the soup:**\n* 50 g unsalted butter\n* 1 tbsp (15 ml) olive oil\n* 1 kg yellow onions (about 5 medium), halved and thinly sliced\n* 1 tsp salt\n* 1 tsp sugar\n* 3 cloves garlic, finely chopped\n* 1 tbsp (10 g) plain flour\n* 125 ml dry white wine\n* 900 ml good beef stock\n* 4 sprigs fresh thyme\n* 2 bay leaves\n* 1 tsp sherry vinegar\n* Black pepper\n\n**For the croûtes:**\n* 6 slices baguette, 1.5 cm thick\n* 150 g Gruyère, coarsely grated\n\n### Instructions:\n1. Melt the butter with the oil in the pot over medium heat. Add the onions, salt and sugar and stir to coat. Cover and cook for 8 minutes so they release their moisture and soften.\n2. Remove the lid, turn the heat to medium-low and cook for 25–30 minutes, stirring every few minutes and scraping the base of the pot. The onions should shrink and turn from pale gold to deep mahogany. If they catch, add a splash of water.\n3. Stir in the garlic and cook for 1 minute. Sprinkle over the flour and stir for 1 minute so it coats the onions and loses its raw smell.\n4. Pour in the wine, scrape up the browned bits from the bottom and let it bubble for 2 minutes until almost fully reduced.\n5. Add the stock, thyme and bay leaves. Bring to a simmer, partly cover and cook gently for 10 minutes. Meanwhile, heat the oven to 220°C (200°C fan).\n6. Toast the baguette slices on a baking tray for 4–5 minutes until dry and lightly golden, then turn the grill to high or keep the oven hot.\n7. Remove the thyme stems and bay leaves. Stir in the sherry vinegar, then taste and season with pepper and more salt if needed.\n8. Set the bowls on the tray and ladle in the soup. Float two croûtes on each and pile on the Gruyère so it spills slightly over the rim.\n9. Grill or bake for 4–5 minutes until the cheese is melted, bubbling and flecked with brown. Cool for 2 minutes before eating, as the bowls are very hot.\n\n### Tips:\n* Slice the onions evenly and thinly so they cook at the same rate.\n* Do not rush the browning. Turning up the heat gives bitter, burnt onions rather than sweet ones.\n* A good stock matters: use homemade or a quality fresh one, and watch the salt if it is already seasoned.\n\n### Make ahead and storage:\n* The soup base keeps in the fridge for 4 days and in the freezer for 3 months. Reheat until steaming, then top and grill.\n* Do not freeze with the cheese croûtes on.\n\n### Variations:\n* Replace the wine with 100 ml of brandy or dry cider.\n* Use vegetable stock and a splash of soy sauce for a vegetarian version.\n\n### To serve:\n* Serve straight from the oven with a crisp green salad dressed with a sharp vinaigrette.",
     servings: 3,
     slug: "french-onion-soup",
-    time: 60,
+    time: 70,
+    prepTime: 15,
+    cookTime: 55,
     cuisines: [7], // French
     categories: [8], // Soups
   },
@@ -559,6 +567,8 @@ export const RECIPES = [
     servings: 4,
     slug: "beef-tacos",
     time: 20,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [3], // Mexican
     categories: [24], // Beef
   },
@@ -570,10 +580,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/peking-duck.webp"),
     content:
-      "Peking duck is Beijing's imperial dish: lacquer-crisp, mahogany skin and juicy meat, carved and rolled into thin pancakes with hoisin, cucumber and spring onion. Restaurants dry the duck for days; this version scalds the skin, then air-dries and roasts it in two stages to render the fat and crisp the skin within two hours. The result is not quite a restaurant duck, but it is remarkably close.\n\n**Prep:** 25 min · **Cook:** 75 min · **Rest:** 20 min\n\n### Equipment:\n* Roasting tin with a wire rack\n* Large pot for scalding\n* Fan or hairdryer (cool setting)\n* Meat thermometer\n* Steamer or large pan with lid, for warming pancakes\n\n### Ingredients:\n**For the duck:**\n* 1 whole duck (about 2.2 kg), at room temperature\n* 2 tbsp (30 ml) honey\n* 2 tbsp (30 ml) Chinese black vinegar or rice vinegar\n* 1 tbsp (15 ml) light soy sauce\n* 2 tbsp (30 ml) boiling water\n* 1 tbsp salt\n* 1 tsp Chinese five-spice\n* 3 spring onions, whole\n* 4 slices fresh ginger (about 10 g)\n* 2 star anise\n\n**To serve:**\n* 18 Chinese-style thin pancakes (shop-bought, mandarin type)\n* 4 tbsp (60 ml) hoisin sauce\n* 1 cucumber (about 250 g), cut into 6 cm batons\n* 6 spring onions (about 80 g), cut into 6 cm lengths and shredded lengthways\n\n### Instructions:\n1. Remove any giblets from the duck and pat it dry. Trim excess fat from the cavity opening. Stir the honey, vinegar, soy sauce and boiling water into a glaze.\n2. Bring a large pot of water to the boil. Holding the duck by the neck with the breast facing up, ladle or pour boiling water over the whole skin for about 1 minute until it tightens and turns slightly paler.\n3. Pat the duck completely dry and brush all over with the glaze. Place it on a rack set in the roasting tin.\n4. Air-dry the duck for 20 minutes under a fan or with a hairdryer on cool, turning the duck once, until the skin feels dry and papery. Meanwhile, heat the oven to 180°C (160°C fan).\n5. Rub the cavity with the salt and five-spice, then stuff with the whole spring onions, ginger and star anise. Prick the skin all over, especially the fatty parts under the breast, without piercing the meat.\n6. Roast the duck breast-side up on the rack for 1 hour, pouring off the rendered fat into a heatproof jug every 20 minutes. The skin should be golden and drying out.\n7. Increase the oven to 220°C (200°C fan). Brush the duck once more with glaze and roast for 15 minutes until the skin is a deep mahogany colour and crisp. The thickest part of the thigh should read 75°C.\n8. Rest the duck on a board for 20 minutes, loosely uncovered so the skin stays crisp. During this time, warm the pancakes in a steamer for 5 minutes until soft and pliable.\n9. Carve off the whole crisp skin in thin slices, then slice the meat. Serve skin and meat on a warm platter.\n10. To eat, brush a pancake with hoisin, add duck, cucumber and spring onion, then roll up.\n\n### Tips:\n* Dry skin is everything. The more moisture you remove before roasting, the crisper the result.\n* Keep the rendered duck fat for roasting potatoes; it keeps in the fridge for 1 month.\n* Check the oven after 45 minutes, and if the skin colours too fast, cover the breast with foil.\n\n### Make ahead and storage:\n* Leftover meat keeps in the fridge for 3 days. Shred it for stir-fries or fried rice.\n* Reheat skin on a tray at 200°C (180°C fan) for 5 minutes to re-crisp.\n\n### Variations:\n* Serve the bones and carcass as a base for a duck broth with noodles.",
+      "Peking duck is Beijing's imperial dish: lacquer-crisp, mahogany skin and juicy meat, carved and rolled into thin pancakes with hoisin, cucumber and spring onion. Restaurants dry the duck for days; this version scalds the skin, then air-dries and roasts it in two stages to render the fat and crisp the skin within two hours. The result is not quite a restaurant duck, but it is remarkably close.\n\n**Prep:** 25 min · **Cook:** 75 min · **Rest:** 40 min\n\n### Equipment:\n* Roasting tin with a wire rack\n* Large pot for scalding\n* Fan or hairdryer (cool setting)\n* Meat thermometer\n* Steamer or large pan with lid, for warming pancakes\n\n### Ingredients:\n**For the duck:**\n* 1 whole duck (about 2.2 kg), at room temperature\n* 2 tbsp (30 ml) honey\n* 2 tbsp (30 ml) Chinese black vinegar or rice vinegar\n* 1 tbsp (15 ml) light soy sauce\n* 2 tbsp (30 ml) boiling water\n* 1 tbsp salt\n* 1 tsp Chinese five-spice\n* 3 spring onions, whole\n* 4 slices fresh ginger (about 10 g)\n* 2 star anise\n\n**To serve:**\n* 18 Chinese-style thin pancakes (shop-bought, mandarin type)\n* 4 tbsp (60 ml) hoisin sauce\n* 1 cucumber (about 250 g), cut into 6 cm batons\n* 6 spring onions (about 80 g), cut into 6 cm lengths and shredded lengthways\n\n### Instructions:\n1. Remove any giblets from the duck and pat it dry. Trim excess fat from the cavity opening. Stir the honey, vinegar, soy sauce and boiling water into a glaze.\n2. Bring a large pot of water to the boil. Holding the duck by the neck with the breast facing up, ladle or pour boiling water over the whole skin for about 1 minute until it tightens and turns slightly paler.\n3. Pat the duck completely dry and brush all over with the glaze. Place it on a rack set in the roasting tin.\n4. Air-dry the duck for 20 minutes under a fan or with a hairdryer on cool, turning the duck once, until the skin feels dry and papery. Meanwhile, heat the oven to 180°C (160°C fan).\n5. Rub the cavity with the salt and five-spice, then stuff with the whole spring onions, ginger and star anise. Prick the skin all over, especially the fatty parts under the breast, without piercing the meat.\n6. Roast the duck breast-side up on the rack for 1 hour, pouring off the rendered fat into a heatproof jug every 20 minutes. The skin should be golden and drying out.\n7. Increase the oven to 220°C (200°C fan). Brush the duck once more with glaze and roast for 15 minutes until the skin is a deep mahogany colour and crisp. The thickest part of the thigh should read 75°C.\n8. Rest the duck on a board for 20 minutes, loosely uncovered so the skin stays crisp. During this time, warm the pancakes in a steamer for 5 minutes until soft and pliable.\n9. Carve off the whole crisp skin in thin slices, then slice the meat. Serve skin and meat on a warm platter.\n10. To eat, brush a pancake with hoisin, add duck, cucumber and spring onion, then roll up.\n\n### Tips:\n* Dry skin is everything. The more moisture you remove before roasting, the crisper the result.\n* Keep the rendered duck fat for roasting potatoes; it keeps in the fridge for 1 month.\n* Check the oven after 45 minutes, and if the skin colours too fast, cover the breast with foil.\n\n### Make ahead and storage:\n* Leftover meat keeps in the fridge for 3 days. Shred it for stir-fries or fried rice.\n* Reheat skin on a tray at 200°C (180°C fan) for 5 minutes to re-crisp.\n\n### Variations:\n* Serve the bones and carcass as a base for a duck broth with noodles.",
     servings: 6,
     slug: "peking-duck",
-    time: 120,
+    time: 140,
+    prepTime: 25,
+    cookTime: 75,
     cuisines: [2], // Chinese
     categories: [3], // Dinner
   },
@@ -589,6 +601,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pho",
     time: 90,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [11], // Vietnamese
     categories: [8, 27], // Soups, Noodles
   },
@@ -604,6 +618,8 @@ export const RECIPES = [
     servings: 2,
     slug: "greek-salad",
     time: 15,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [9], // Greek
     categories: [9, 31, 2], // Salads, Vegetarian, Lunch
   },
@@ -619,6 +635,8 @@ export const RECIPES = [
     servings: 4,
     slug: "korean-bbq",
     time: 60,
+    prepTime: 20,
+    cookTime: 15,
     cuisines: [10], // Korean
     categories: [22, 33], // Pork, Grill and Barbecue
   },
@@ -634,6 +652,8 @@ export const RECIPES = [
     servings: 12,
     slug: "baklava",
     time: 90,
+    prepTime: 30,
+    cookTime: 45,
     cuisines: [13], // Turkish
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -649,6 +669,8 @@ export const RECIPES = [
     servings: 4,
     slug: "margherita-pizza",
     time: 30,
+    prepTime: 15,
+    cookTime: 10,
     cuisines: [1], // Italian
     categories: [13, 25, 31], // Pizza, Bread, Vegetarian
   },
@@ -663,6 +685,8 @@ export const RECIPES = [
     servings: 2,
     slug: "fish-and-chips",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [20], // British
     categories: [19, 3], // Seafood, Dinner
   },
@@ -678,6 +702,8 @@ export const RECIPES = [
     servings: 6,
     slug: "baked-ziti",
     time: 45,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [1], // Italian
     categories: [3, 21], // Dinner, Pasta
   },
@@ -693,6 +719,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bbq-pulled-pork-sandwich",
     time: 240,
+    prepTime: 15,
+    cookTime: 205,
     cuisines: [14], // American
     categories: [6, 22, 2], // Sandwiches, Wraps and Rolls, Pork, Lunch
   },
@@ -708,6 +736,8 @@ export const RECIPES = [
     servings: 2,
     slug: "eggs-benedict",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [14], // American
     categories: [1], // Breakfast
   },
@@ -722,6 +752,8 @@ export const RECIPES = [
     servings: 2,
     slug: "vegetable-stir-fry",
     time: 15,
+    prepTime: 10,
+    cookTime: 5,
     cuisines: [2], // Chinese
     categories: [3, 10, 31], // Dinner, Sides, Vegetarian
   },
@@ -737,6 +769,8 @@ export const RECIPES = [
     servings: 1,
     slug: "cheeseburger",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [14], // American
     categories: [12, 24], // Burgers, Beef
   },
@@ -752,6 +786,8 @@ export const RECIPES = [
     servings: 4,
     slug: "lamb-curry",
     time: 120,
+    prepTime: 20,
+    cookTime: 100,
     cuisines: [4], // Indian
     categories: [17, 3], // Lamb, Dinner
   },
@@ -767,6 +803,8 @@ export const RECIPES = [
     servings: 4,
     slug: "shrimp-scampi",
     time: 30,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [19, 21], // Seafood, Pasta
   },
@@ -782,6 +820,8 @@ export const RECIPES = [
     servings: 8,
     slug: "pancakes",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [14], // American
     categories: [1, 5, 31], // Breakfast, Pancakes, Vegetarian
   },
@@ -796,6 +836,8 @@ export const RECIPES = [
     servings: 2,
     slug: "steak-frites",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [7], // French
     categories: [24, 3], // Beef, Dinner
   },
@@ -811,6 +853,8 @@ export const RECIPES = [
     servings: 2,
     slug: "caprese-salad",
     time: 10,
+    prepTime: 10,
+    cookTime: 0,
     cuisines: [1], // Italian
     categories: [9, 2], // Salads, Lunch
   },
@@ -822,10 +866,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/tiramisu.webp"),
     content:
-      "Tiramisu is the Italian no-bake classic of espresso-soaked sponge fingers layered with a light mascarpone and egg cream and dusted with cocoa. A brief dip in the coffee is key, as the biscuits soften as they chill and turn soggy if soaked too long. It must chill for at least 2 hours, ideally overnight, to set and develop its flavour.\n\n**Prep:** 30 min · **Rest:** 2 h 30 min\n\n### Equipment:\n* 20 x 20 cm dish or 1.5 litre serving dish\n* Electric hand whisk\n* 2 large bowls and a heatproof bowl\n* Small saucepan\n* Fine sieve\n\n### Ingredients:\n**For the cream:**\n* 4 large egg yolks (very fresh)\n* 80 g caster sugar\n* 2 tbsp (30 ml) Marsala wine\n* 500 g mascarpone, at room temperature\n* 200 ml double cream, well chilled\n\n**For the layers:**\n* 250 ml strong espresso or very strong coffee, cooled\n* 3 tbsp (45 ml) Marsala, rum or coffee liqueur\n* 200 g savoiardi (sponge finger biscuits)\n* 3 tbsp (about 20 g) unsweetened cocoa powder\n* 30 g dark chocolate, finely grated\n\n### Instructions:\n1. Combine the cooled coffee and 3 tbsp Marsala in a shallow dish.\n2. Set the yolks, sugar and 2 tbsp Marsala in a heatproof bowl over a pan of barely simmering water, with the bowl not touching the water. Whisk constantly for 5–7 minutes until pale, thick and doubled in volume; it should reach about 70°C. Cool for 5 minutes.\n3. Beat the mascarpone in a separate bowl until smooth and loose, then fold in the cooled egg mixture until no streaks remain.\n4. In another bowl, whip the cold double cream to soft peaks. Gently fold it into the mascarpone mixture until smooth and airy. Do not overmix.\n5. Dip each biscuit into the coffee for 1–2 seconds per side. They should be moistened but still firm. Arrange half in a single layer in the dish.\n6. Spread half the cream over the biscuits and smooth it out. Repeat with another layer of dipped biscuits and the remaining cream.\n7. Level the top, cover loosely with cling film and chill for at least 2 hours until the cream is firm and the layers have merged. Overnight is better.\n8. Just before serving, dust generously with cocoa through a sieve and scatter over the grated chocolate.\n9. Cut into squares with a hot, wiped knife and serve cold.\n\n### Tips:\n* Use fresh eggs, as the yolks are only lightly cooked.\n* Cool the coffee fully; warm coffee will dissolve the biscuits.\n* Do not dip longer than 2 seconds, or the base turns mushy.\n* Chill the cream bowl and whisk for 10 minutes before whipping the cream so it stiffens quickly.\n* Ladyfingers vary in dryness; if yours are very soft, dip them for only 1 second.\n\n### Make ahead and storage:\n* Tiramisu is best made the day before. It keeps in the fridge, covered, for 3 days.\n* Dust with cocoa just before serving, as it absorbs moisture.\n* It can be frozen for 1 month before the cocoa is added.\n\n### Variations:\n* For an alcohol-free version, omit the Marsala and flavour the coffee with 1 tsp vanilla extract.\n\n### To serve:\n* Serve in small squares, as it is very rich, with a short espresso on the side.\n* For individual portions, assemble in small glasses and chill for 2 hours.",
+      "Tiramisu is the Italian no-bake classic of espresso-soaked sponge fingers layered with a light mascarpone and egg cream and dusted with cocoa. A brief dip in the coffee is key, as the biscuits soften as they chill and turn soggy if soaked too long. It must chill for at least 2 hours, ideally overnight, to set and develop its flavour.\n\n**Prep:** 20 min · **Cook:** 10 min · **Rest:** 2 h 30 min\n\n### Equipment:\n* 20 x 20 cm dish or 1.5 litre serving dish\n* Electric hand whisk\n* 2 large bowls and a heatproof bowl\n* Small saucepan\n* Fine sieve\n\n### Ingredients:\n**For the cream:**\n* 4 large egg yolks (very fresh)\n* 80 g caster sugar\n* 2 tbsp (30 ml) Marsala wine\n* 500 g mascarpone, at room temperature\n* 200 ml double cream, well chilled\n\n**For the layers:**\n* 250 ml strong espresso or very strong coffee, cooled\n* 3 tbsp (45 ml) Marsala, rum or coffee liqueur\n* 200 g savoiardi (sponge finger biscuits)\n* 3 tbsp (about 20 g) unsweetened cocoa powder\n* 30 g dark chocolate, finely grated\n\n### Instructions:\n1. Combine the cooled coffee and 3 tbsp Marsala in a shallow dish.\n2. Set the yolks, sugar and 2 tbsp Marsala in a heatproof bowl over a pan of barely simmering water, with the bowl not touching the water. Whisk constantly for 5–7 minutes until pale, thick and doubled in volume; it should reach about 70°C. Cool for 5 minutes.\n3. Beat the mascarpone in a separate bowl until smooth and loose, then fold in the cooled egg mixture until no streaks remain.\n4. In another bowl, whip the cold double cream to soft peaks. Gently fold it into the mascarpone mixture until smooth and airy. Do not overmix.\n5. Dip each biscuit into the coffee for 1–2 seconds per side. They should be moistened but still firm. Arrange half in a single layer in the dish.\n6. Spread half the cream over the biscuits and smooth it out. Repeat with another layer of dipped biscuits and the remaining cream.\n7. Level the top, cover loosely with cling film and chill for at least 2 hours until the cream is firm and the layers have merged. Overnight is better.\n8. Just before serving, dust generously with cocoa through a sieve and scatter over the grated chocolate.\n9. Cut into squares with a hot, wiped knife and serve cold.\n\n### Tips:\n* Use fresh eggs, as the yolks are only lightly cooked.\n* Cool the coffee fully; warm coffee will dissolve the biscuits.\n* Do not dip longer than 2 seconds, or the base turns mushy.\n* Chill the cream bowl and whisk for 10 minutes before whipping the cream so it stiffens quickly.\n* Ladyfingers vary in dryness; if yours are very soft, dip them for only 1 second.\n\n### Make ahead and storage:\n* Tiramisu is best made the day before. It keeps in the fridge, covered, for 3 days.\n* Dust with cocoa just before serving, as it absorbs moisture.\n* It can be frozen for 1 month before the cocoa is added.\n\n### Variations:\n* For an alcohol-free version, omit the Marsala and flavour the coffee with 1 tsp vanilla extract.\n\n### To serve:\n* Serve in small squares, as it is very rich, with a short espresso on the side.\n* For individual portions, assemble in small glasses and chill for 2 hours.",
     servings: 6,
     slug: "tiramisu",
     time: 180,
+    prepTime: 20,
+    cookTime: 10,
     cuisines: [1], // Italian
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -840,6 +886,8 @@ export const RECIPES = [
     servings: 4,
     slug: "roast-chicken",
     time: 90,
+    prepTime: 10,
+    cookTime: 65,
     cuisines: [14], // American
     categories: [18], // Chicken
   },
@@ -854,6 +902,8 @@ export const RECIPES = [
     servings: 4,
     slug: "goulash",
     time: 120,
+    prepTime: 20,
+    cookTime: 100,
     cuisines: [21], // Hungarian
     categories: [24, 3, 26], // Beef, Dinner, Stews
   },
@@ -869,6 +919,8 @@ export const RECIPES = [
     servings: 2,
     slug: "ramen",
     time: 90,
+    prepTime: 25,
+    cookTime: 55,
     cuisines: [5], // Japanese
     categories: [8, 27], // Soups, Noodles
   },
@@ -884,6 +936,8 @@ export const RECIPES = [
     servings: 4,
     slug: "falafel",
     time: 40,
+    prepTime: 25,
+    cookTime: 15,
     cuisines: [12], // Middle Eastern
     categories: [6, 7, 31, 34, 2], // Sandwiches, Wraps and Rolls, Appetisers, Vegetarian, Beans and Lentils, Lunch
   },
@@ -898,6 +952,8 @@ export const RECIPES = [
     servings: 4,
     slug: "clam-chowder",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [14], // American
     categories: [19, 8], // Seafood, Soups
   },
@@ -913,6 +969,8 @@ export const RECIPES = [
     servings: 4,
     slug: "beef-stroganoff",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [16], // Russian
     categories: [24, 3], // Beef, Dinner
   },
@@ -928,6 +986,8 @@ export const RECIPES = [
     servings: 1,
     slug: "avocado-toast",
     time: 10,
+    prepTime: 5,
+    cookTime: 5,
     cuisines: [14], // American
     categories: [1, 11, 31, 2], // Breakfast, Snacks, Vegetarian, Lunch
   },
@@ -939,10 +999,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/paneer-tikka.webp"),
     content:
-      "Paneer tikka is a North Indian starter of firm cheese marinated in spiced yoghurt, threaded onto skewers with peppers and onions, and cooked until charred at the edges. A thick, well-drained yoghurt marinade clings to the paneer and bakes into a flavourful crust. Cook it under a very hot grill or in a hot oven to get the characteristic smoky edge.\n\n**Prep:** 15 min · **Cook:** 12 min · **Rest:** 3 min\n\n### Equipment:\n* 8 metal skewers (or wooden ones soaked in water for 30 minutes)\n* Baking tray with a wire rack\n* Mixing bowl\n\n### Ingredients:\n**For the marinade:**\n* 150 g thick Greek yoghurt\n* 1 tbsp (15 ml) vegetable oil\n* 1 tbsp (about 10 g) fresh ginger, grated\n* 3 cloves garlic, grated\n* 1 tbsp (8 g) gram flour (besan)\n* 2 tsp Kashmiri chilli powder\n* 1 tsp ground cumin\n* 1 tsp garam masala\n* 1/2 tsp ground turmeric\n* 1 tsp dried fenugreek leaves (kasuri methi)\n* 1 tbsp (15 ml) lemon juice\n* 1 tsp salt\n\n**For the skewers:**\n* 400 g paneer, cut into 3 cm cubes\n* 1 green pepper (about 150 g), cut into 3 cm squares\n* 1 red onion (about 150 g), cut into 3 cm chunks, layers separated\n* 1 tbsp (15 ml) vegetable oil, for brushing\n\n**To serve:**\n* 1 lemon, cut into wedges\n* Mint chutney\n* Sliced red onion and fresh coriander\n\n### Instructions:\n1. In a mixing bowl, stir the marinade ingredients together until smooth. The marinade should be very thick; if it is runny, the paneer will not hold it.\n2. Add the paneer, pepper and onion and gently fold to coat everything. Marinate for 15 minutes at room temperature, or longer in the fridge.\n3. Heat the grill to its highest setting, with the rack positioned 10 cm from the element, or heat the oven to 240°C (220°C fan). Line the tray with foil and set a rack on top.\n4. Thread the paneer, pepper and onion alternately onto skewers, leaving small gaps so the heat circulates. Brush lightly with oil.\n5. Grill for 6 minutes, then turn the skewers and cook for another 4–6 minutes until the edges of the paneer are charred and golden and the vegetables are tender with dark spots.\n6. If the marinade begins to burn before the paneer is browned, lower the tray a shelf.\n7. Rest for 3 minutes, then squeeze with lemon and serve hot with chutney and onion rings.\n\n### Tips:\n* Do not marinate with the lemon juice for more than a few hours, as the acid makes paneer crumbly.\n* Pat paneer dry before marinating, so the coating sticks.\n* Cook on a hot barbecue for the best smoky flavour.\n* Soak wooden skewers for at least 30 minutes so they do not burn under the grill.\n* Turn the skewers carefully, as charred paneer is fragile.\n\n### Make ahead and storage:\n* The marinated, skewered paneer can be refrigerated for up to 12 hours before cooking.\n* Leftovers keep for 2 days in the fridge; reheat in a hot oven for 5 minutes.\n\n### Variations:\n* Replace the paneer with chicken thigh, cooked until it reaches 75°C.\n* Add pineapple chunks to the skewers for a sweet contrast.\n\n### To serve:\n* Sprinkle with chaat masala just before serving for a tangy finish.\n* To cook on a barbecue, oil the grill and cook over medium-high heat for 8–10 minutes, turning often.",
+      "Paneer tikka is a North Indian starter of firm cheese marinated in spiced yoghurt, threaded onto skewers with peppers and onions, and cooked until charred at the edges. A thick, well-drained yoghurt marinade clings to the paneer and bakes into a flavourful crust. Cook it under a very hot grill or in a hot oven to get the characteristic smoky edge.\n\n**Prep:** 15 min · **Cook:** 12 min · **Rest:** 18 min\n\n### Equipment:\n* 8 metal skewers (or wooden ones soaked in water for 30 minutes)\n* Baking tray with a wire rack\n* Mixing bowl\n\n### Ingredients:\n**For the marinade:**\n* 150 g thick Greek yoghurt\n* 1 tbsp (15 ml) vegetable oil\n* 1 tbsp (about 10 g) fresh ginger, grated\n* 3 cloves garlic, grated\n* 1 tbsp (8 g) gram flour (besan)\n* 2 tsp Kashmiri chilli powder\n* 1 tsp ground cumin\n* 1 tsp garam masala\n* 1/2 tsp ground turmeric\n* 1 tsp dried fenugreek leaves (kasuri methi)\n* 1 tbsp (15 ml) lemon juice\n* 1 tsp salt\n\n**For the skewers:**\n* 400 g paneer, cut into 3 cm cubes\n* 1 green pepper (about 150 g), cut into 3 cm squares\n* 1 red onion (about 150 g), cut into 3 cm chunks, layers separated\n* 1 tbsp (15 ml) vegetable oil, for brushing\n\n**To serve:**\n* 1 lemon, cut into wedges\n* Mint chutney\n* Sliced red onion and fresh coriander\n\n### Instructions:\n1. In a mixing bowl, stir the marinade ingredients together until smooth. The marinade should be very thick; if it is runny, the paneer will not hold it.\n2. Add the paneer, pepper and onion and gently fold to coat everything. Marinate for 15 minutes at room temperature, or longer in the fridge.\n3. Heat the grill to its highest setting, with the rack positioned 10 cm from the element, or heat the oven to 240°C (220°C fan). Line the tray with foil and set a rack on top.\n4. Thread the paneer, pepper and onion alternately onto skewers, leaving small gaps so the heat circulates. Brush lightly with oil.\n5. Grill for 6 minutes, then turn the skewers and cook for another 4–6 minutes until the edges of the paneer are charred and golden and the vegetables are tender with dark spots.\n6. If the marinade begins to burn before the paneer is browned, lower the tray a shelf.\n7. Rest for 3 minutes, then squeeze with lemon and serve hot with chutney and onion rings.\n\n### Tips:\n* Do not marinate with the lemon juice for more than a few hours, as the acid makes paneer crumbly.\n* Pat paneer dry before marinating, so the coating sticks.\n* Cook on a hot barbecue for the best smoky flavour.\n* Soak wooden skewers for at least 30 minutes so they do not burn under the grill.\n* Turn the skewers carefully, as charred paneer is fragile.\n\n### Make ahead and storage:\n* The marinated, skewered paneer can be refrigerated for up to 12 hours before cooking.\n* Leftovers keep for 2 days in the fridge; reheat in a hot oven for 5 minutes.\n\n### Variations:\n* Replace the paneer with chicken thigh, cooked until it reaches 75°C.\n* Add pineapple chunks to the skewers for a sweet contrast.\n\n### To serve:\n* Sprinkle with chaat masala just before serving for a tangy finish.\n* To cook on a barbecue, oil the grill and cook over medium-high heat for 8–10 minutes, turning often.",
     servings: 4,
     slug: "paneer-tikka",
-    time: 30,
+    time: 45,
+    prepTime: 15,
+    cookTime: 12,
     cuisines: [4], // Indian
     categories: [7, 31, 33], // Appetisers, Vegetarian, Grill and Barbecue
   },
@@ -958,6 +1020,8 @@ export const RECIPES = [
     servings: 2,
     slug: "chicken-alfredo",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [3, 21], // Dinner, Pasta
   },
@@ -973,6 +1037,8 @@ export const RECIPES = [
     servings: 4,
     slug: "baba-ganoush",
     time: 25,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [12], // Lebanese
     categories: [7, 29, 31], // Appetisers, Dips and Sauces, Vegetarian
   },
@@ -987,6 +1053,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chili-con-carne",
     time: 60,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [3], // Mexican
     categories: [3, 34], // Dinner, Beans and Lentils
   },
@@ -1002,6 +1070,8 @@ export const RECIPES = [
     servings: 2,
     slug: "sushi-rolls",
     time: 45,
+    prepTime: 20,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1013,10 +1083,12 @@ export const RECIPES = [
     difficulty: "easy",
     image: seedImage("recipes/caprese-skewers.webp"),
     content:
-      "Caprese skewers turn the classic Italian salad into a bite-sized party snack: cherry tomatoes, mini mozzarella and basil threaded onto cocktail sticks, drizzled with a balsamic glaze. They look elegant, need no cooking and take minutes. Make sure the tomatoes and mozzarella are dry so the skewers stay neat and do not weep onto the platter.\n\n**Prep:** 15 min\n\n### Equipment:\n* 18 cocktail sticks or small wooden skewers\n* Small saucepan (for the glaze)\n* Serving platter\n\n### Ingredients:\n**For the skewers:**\n* 18 cherry tomatoes (about 250 g)\n* 18 mini mozzarella balls (bocconcini, about 200 g), drained\n* 18 small fresh basil leaves (about 10 g)\n\n**For the glaze:**\n* 120 ml balsamic vinegar\n* 1 tsp (5 g) honey\n\n**To finish:**\n* 2 tbsp (30 ml) extra-virgin olive oil\n* 1/4 tsp flaky sea salt\n* Freshly ground black pepper\n\n### Instructions:\n1. For the glaze, simmer the balsamic vinegar and honey in a small pan over medium heat for 8–10 minutes until reduced by half and syrupy enough to coat the back of a spoon. It thickens more as it cools. Leave to cool for 5 minutes.\n2. While the glaze reduces, wash the tomatoes and pat dry. Drain the mozzarella balls and pat them dry with kitchen paper.\n3. Rinse the basil leaves gently and dry them thoroughly. Choose small, whole leaves.\n4. Thread one tomato, then a folded basil leaf, then a mozzarella ball onto each cocktail stick.\n5. Arrange the skewers on the platter in a single layer, spaced slightly apart.\n6. Drizzle the skewers with the olive oil, then season with salt and pepper.\n7. Drizzle over the cooled glaze just before serving. Serve at room temperature.\n\n### Tips:\n* Take the tomatoes out of the fridge 30 minutes ahead, if stored there, for best flavour.\n* Use a shop-bought balsamic glaze to save time.\n* Cut large mozzarella balls into 2 cm pieces if you cannot find bocconcini.\n* Cut a thin slice off the base of each tomato if you want the skewers to stand upright on the platter.\n* Use the freshest possible mozzarella, packed in brine, for the best milky flavour.\n* Chilling the mozzarella briefly makes it firmer and easier to thread.\n* The skewers can be arranged in rows on a tray for easy transport to a party.\n* Be careful when threading: hold the tomato steady so that it does not split and squirt.\n\n### Make ahead and storage:\n* Assemble up to 3 hours ahead and keep covered in the fridge, but add the oil and glaze at the last minute so the basil does not blacken.\n* The glaze keeps for 2 weeks in a jar in the fridge.\n\n### Variations:\n* Replace the basil with a small spoonful of pesto between the tomato and cheese.\n* Add a folded slice of prosciutto or a pitted olive.\n\n### To serve:\n* Serve on a platter lined with extra basil leaves, with chilled prosecco or sparkling water.\n* Offer a small bowl of the glaze for dipping.\n* Place a bowl beside the platter for used cocktail sticks.\n* For a quick party platter, double the quantities; each skewer is one bite.\n* Baby plum tomatoes in mixed colours make the platter look more vibrant.",
+      "Caprese skewers turn the classic Italian salad into a bite-sized party snack: cherry tomatoes, mini mozzarella and basil threaded onto cocktail sticks, drizzled with a balsamic glaze. They look elegant, need no cooking and take minutes. Make sure the tomatoes and mozzarella are dry so the skewers stay neat and do not weep onto the platter.\n\n**Prep:** 5 min · **Cook:** 10 min\n\n### Equipment:\n* 18 cocktail sticks or small wooden skewers\n* Small saucepan (for the glaze)\n* Serving platter\n\n### Ingredients:\n**For the skewers:**\n* 18 cherry tomatoes (about 250 g)\n* 18 mini mozzarella balls (bocconcini, about 200 g), drained\n* 18 small fresh basil leaves (about 10 g)\n\n**For the glaze:**\n* 120 ml balsamic vinegar\n* 1 tsp (5 g) honey\n\n**To finish:**\n* 2 tbsp (30 ml) extra-virgin olive oil\n* 1/4 tsp flaky sea salt\n* Freshly ground black pepper\n\n### Instructions:\n1. For the glaze, simmer the balsamic vinegar and honey in a small pan over medium heat for 8–10 minutes until reduced by half and syrupy enough to coat the back of a spoon. It thickens more as it cools. Leave to cool for 5 minutes.\n2. While the glaze reduces, wash the tomatoes and pat dry. Drain the mozzarella balls and pat them dry with kitchen paper.\n3. Rinse the basil leaves gently and dry them thoroughly. Choose small, whole leaves.\n4. Thread one tomato, then a folded basil leaf, then a mozzarella ball onto each cocktail stick.\n5. Arrange the skewers on the platter in a single layer, spaced slightly apart.\n6. Drizzle the skewers with the olive oil, then season with salt and pepper.\n7. Drizzle over the cooled glaze just before serving. Serve at room temperature.\n\n### Tips:\n* Take the tomatoes out of the fridge 30 minutes ahead, if stored there, for best flavour.\n* Use a shop-bought balsamic glaze to save time.\n* Cut large mozzarella balls into 2 cm pieces if you cannot find bocconcini.\n* Cut a thin slice off the base of each tomato if you want the skewers to stand upright on the platter.\n* Use the freshest possible mozzarella, packed in brine, for the best milky flavour.\n* Chilling the mozzarella briefly makes it firmer and easier to thread.\n* The skewers can be arranged in rows on a tray for easy transport to a party.\n* Be careful when threading: hold the tomato steady so that it does not split and squirt.\n\n### Make ahead and storage:\n* Assemble up to 3 hours ahead and keep covered in the fridge, but add the oil and glaze at the last minute so the basil does not blacken.\n* The glaze keeps for 2 weeks in a jar in the fridge.\n\n### Variations:\n* Replace the basil with a small spoonful of pesto between the tomato and cheese.\n* Add a folded slice of prosciutto or a pitted olive.\n\n### To serve:\n* Serve on a platter lined with extra basil leaves, with chilled prosecco or sparkling water.\n* Offer a small bowl of the glaze for dipping.\n* Place a bowl beside the platter for used cocktail sticks.\n* For a quick party platter, double the quantities; each skewer is one bite.\n* Baby plum tomatoes in mixed colours make the platter look more vibrant.",
     servings: 6,
     slug: "caprese-skewers",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [1], // Italian
     categories: [7, 31], // Appetisers, Vegetarian
   },
@@ -1032,6 +1104,8 @@ export const RECIPES = [
     servings: 2,
     slug: "menemen",
     time: 20,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [13], // Turkish
     categories: [1, 31], // Breakfast, Vegetarian
   },
@@ -1047,6 +1121,8 @@ export const RECIPES = [
     servings: 4,
     slug: "shrimp-fried-rice",
     time: 20,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [2], // Chinese
     categories: [3, 20, 19], // Dinner, Rice, Seafood
   },
@@ -1061,6 +1137,8 @@ export const RECIPES = [
     servings: 6,
     slug: "quiche-lorraine",
     time: 60,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [7], // French
     categories: [1, 3, 2], // Breakfast, Dinner, Lunch
   },
@@ -1072,10 +1150,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/chocolate-mousse.webp"),
     content:
-      "Classic French chocolate mousse is airy, rich and deeply chocolatey, made from only melted dark chocolate, eggs and a little sugar. Whisked egg whites give it lift, so it is folded gently to keep the air. It must chill for at least an hour to set. This version uses raw eggs, so choose very fresh, good-quality ones.\n\n**Prep:** 20 min · **Rest:** 1 h 10 min\n\n### Equipment:\n* Heatproof bowl and saucepan\n* Electric hand whisk\n* Large spatula\n* 4 glasses or ramekins\n* 2 clean, dry mixing bowls\n\n### Ingredients:\n**For the mousse:**\n* 200 g dark chocolate (70% cocoa), finely chopped\n* 30 g unsalted butter\n* 4 large eggs, separated, at room temperature\n* 2 tbsp (30 g) caster sugar\n* Pinch of salt\n* 1 tsp vanilla extract\n* 150 ml double cream, cold\n\n**To serve:**\n* 1 tbsp (about 10 g) dark chocolate shavings\n* 4 fresh raspberries (optional)\n\n### Instructions:\n1. Melt the chocolate and butter in a heatproof bowl over a pan of barely simmering water, with the base of the bowl not touching the water. Stir until smooth, then set aside to cool for 5 minutes. It should be warm, not hot.\n2. Whisk the egg yolks into the chocolate one at a time until glossy, then stir in the vanilla. The mixture will thicken and stiffen.\n3. In a clean bowl, whip the cream to soft peaks, so it holds a loose shape, and set aside.\n4. In another spotlessly clean bowl, whisk the egg whites with the pinch of salt until foamy, then gradually add the sugar. Continue until the whites hold stiff, glossy peaks, about 3–4 minutes.\n5. Fold a large spoonful of whites into the chocolate to loosen it, using a figure-of-eight motion. Add the whipped cream and fold gently.\n6. Add the remaining whites in two batches, folding just until no white streaks remain. Do not overmix; keeping the air is the point.\n7. Divide the mousse between the glasses and smooth the tops with the back of a spoon.\n8. Chill, covered, for at least 1 hour, ideally 4 hours, until set and the texture is light and fluffy.\n9. Top with chocolate shavings and a raspberry just before serving.\n\n### Tips:\n* No grease or yolk in the whites: even a trace stops them whipping.\n* Let the chocolate cool before adding the yolks, or they will scramble.\n* A good chocolate is the whole flavour, so choose one you would enjoy eating.\n* Pregnant people, older adults and anyone with a weakened immune system should avoid raw eggs.\n* Use room-temperature eggs, which whip to a greater volume than cold ones.\n* Serve the mousse straight from the fridge, as warmth makes it lose its shape.\n\n### Make ahead and storage:\n* Keeps in the fridge, covered, for 2 days; it is best on day one.\n* Not suitable for freezing.\n\n### Variations:\n* Add 1 tbsp (15 ml) of brandy, orange liqueur or strong coffee with the vanilla.\n* Use milk chocolate (200 g) with 1 less tbsp sugar for a sweeter, softer set.\n\n### To serve:\n* Serve with a spoonful of lightly whipped cream, fresh berries or a crisp biscuit.\n* For a deeper flavour, add a pinch of sea salt or a teaspoon of instant coffee to the chocolate.",
+      "Classic French chocolate mousse is airy, rich and deeply chocolatey, made from only melted dark chocolate, eggs and a little sugar. Whisked egg whites give it lift, so it is folded gently to keep the air. It must chill for at least an hour to set. This version uses raw eggs, so choose very fresh, good-quality ones.\n\n**Prep:** 15 min · **Cook:** 5 min · **Rest:** 1 h 10 min\n\n### Equipment:\n* Heatproof bowl and saucepan\n* Electric hand whisk\n* Large spatula\n* 4 glasses or ramekins\n* 2 clean, dry mixing bowls\n\n### Ingredients:\n**For the mousse:**\n* 200 g dark chocolate (70% cocoa), finely chopped\n* 30 g unsalted butter\n* 4 large eggs, separated, at room temperature\n* 2 tbsp (30 g) caster sugar\n* Pinch of salt\n* 1 tsp vanilla extract\n* 150 ml double cream, cold\n\n**To serve:**\n* 1 tbsp (about 10 g) dark chocolate shavings\n* 4 fresh raspberries (optional)\n\n### Instructions:\n1. Melt the chocolate and butter in a heatproof bowl over a pan of barely simmering water, with the base of the bowl not touching the water. Stir until smooth, then set aside to cool for 5 minutes. It should be warm, not hot.\n2. Whisk the egg yolks into the chocolate one at a time until glossy, then stir in the vanilla. The mixture will thicken and stiffen.\n3. In a clean bowl, whip the cream to soft peaks, so it holds a loose shape, and set aside.\n4. In another spotlessly clean bowl, whisk the egg whites with the pinch of salt until foamy, then gradually add the sugar. Continue until the whites hold stiff, glossy peaks, about 3–4 minutes.\n5. Fold a large spoonful of whites into the chocolate to loosen it, using a figure-of-eight motion. Add the whipped cream and fold gently.\n6. Add the remaining whites in two batches, folding just until no white streaks remain. Do not overmix; keeping the air is the point.\n7. Divide the mousse between the glasses and smooth the tops with the back of a spoon.\n8. Chill, covered, for at least 1 hour, ideally 4 hours, until set and the texture is light and fluffy.\n9. Top with chocolate shavings and a raspberry just before serving.\n\n### Tips:\n* No grease or yolk in the whites: even a trace stops them whipping.\n* Let the chocolate cool before adding the yolks, or they will scramble.\n* A good chocolate is the whole flavour, so choose one you would enjoy eating.\n* Pregnant people, older adults and anyone with a weakened immune system should avoid raw eggs.\n* Use room-temperature eggs, which whip to a greater volume than cold ones.\n* Serve the mousse straight from the fridge, as warmth makes it lose its shape.\n\n### Make ahead and storage:\n* Keeps in the fridge, covered, for 2 days; it is best on day one.\n* Not suitable for freezing.\n\n### Variations:\n* Add 1 tbsp (15 ml) of brandy, orange liqueur or strong coffee with the vanilla.\n* Use milk chocolate (200 g) with 1 less tbsp sugar for a sweeter, softer set.\n\n### To serve:\n* Serve with a spoonful of lightly whipped cream, fresh berries or a crisp biscuit.\n* For a deeper flavour, add a pinch of sea salt or a teaspoon of instant coffee to the chocolate.",
     servings: 4,
     slug: "chocolate-mousse",
     time: 90,
+    prepTime: 15,
+    cookTime: 5,
     cuisines: [7], // French
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1091,6 +1171,8 @@ export const RECIPES = [
     servings: 4,
     slug: "crepes",
     time: 25,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [7], // French
     categories: [5], // Pancakes
   },
@@ -1106,6 +1188,8 @@ export const RECIPES = [
     servings: 2,
     slug: "dragon-roll",
     time: 40,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1120,6 +1204,8 @@ export const RECIPES = [
     servings: 8,
     slug: "banana-bread",
     time: 60,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [14], // American
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1134,6 +1220,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tacos-al-pastor",
     time: 45,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [3], // Mexican
     categories: [6, 22], // Sandwiches, Wraps and Rolls, Pork
   },
@@ -1145,10 +1233,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/moussaka.webp"),
     content:
-      "Moussaka is the great layered bake of Greece: roasted aubergine, a cinnamon-scented lamb ragù and a thick, nutmeg-spiked béchamel enriched with cheese and egg. This version roasts the aubergine rather than frying it, which keeps it light and avoids a greasy dish. The final rest matters, as it lets the layers set so the portions cut cleanly.\n\n**Prep:** 20 min · **Cook:** 70 min · **Rest:** 10 min\n\n### Equipment:\n\n* Large heavy pan or sauté pan with a lid\n* 2 large baking trays\n* Medium saucepan and whisk, for the béchamel\n* Baking dish about 30 x 20 cm and 6 cm deep\n* Sharp knife\n\n### Ingredients:\n\n**For the aubergines:**\n\n* 3 large aubergines (about 1 kg total), sliced into 1 cm rounds\n* 5 tbsp (75 ml) olive oil\n* 1 tsp fine salt\n\n**For the meat sauce:**\n\n* 2 tbsp (30 ml) olive oil\n* 1 large onion (about 200 g), finely chopped\n* 3 garlic cloves, crushed\n* 500 g minced lamb (or beef)\n* 2 tbsp (30 ml) tomato purée\n* 100 ml red wine\n* 400 g tin chopped tomatoes\n* 1 cinnamon stick\n* 1 tsp dried oregano\n* 1/2 tsp ground allspice\n* 1 tsp fine salt and plenty of black pepper\n* 1 small handful flat-leaf parsley (about 10 g), chopped\n\n**For the béchamel:**\n\n* 70 g unsalted butter\n* 70 g plain flour\n* 700 ml whole milk, warmed\n* 1/4 tsp freshly grated nutmeg\n* 2 egg yolks\n* 60 g kefalotyri or Parmesan, finely grated\n* 1/2 tsp fine salt\n\n### Instructions:\n\n1. Heat the oven to 220°C (200°C fan). Slice the aubergines, toss with the oil and salt on two baking trays in a single layer, and roast for 25 minutes, turning once, until golden and soft. Leave the oven on.\n2. While the aubergines roast, make the sauce. Heat the oil in a large pan over medium heat and cook the onion for 6–8 minutes until soft and golden. Add the garlic and cook for 1 minute.\n3. Turn the heat to high, add the lamb and cook for 6–8 minutes, breaking it up, until all the liquid has evaporated and the meat is browned. Stir in the tomato purée and cook for 1 minute.\n4. Pour in the wine and let it bubble for 2 minutes. Add the tomatoes, cinnamon, oregano, allspice, salt and pepper. Simmer, partly covered, for 25 minutes over low heat, stirring now and then, until thick and glossy. Remove the cinnamon stick and stir in the parsley.\n5. Make the béchamel: melt the butter in a medium pan over medium heat, stir in the flour and cook for 2 minutes without colouring. Add the warm milk a ladleful at a time, whisking, then simmer for 5 minutes, stirring, until thick enough to coat a spoon. Remove from the heat and stir in the nutmeg, salt and most of the cheese. Let it cool for 2 minutes, then beat in the egg yolks.\n6. Reduce the oven to 200°C (180°C fan). Spread half the aubergine in the dish, cover with all the meat sauce, then top with the remaining aubergine.\n7. Pour over the béchamel, smoothing it to the edges. Sprinkle with the remaining cheese.\n8. Bake on the middle shelf for 40 minutes, until the top is deeply golden with brown patches and the edges bubble.\n9. Rest for 10 minutes before cutting, so the layers set. Serve in thick squares.\n\n### Tips:\n\n* Warm milk and gradual additions prevent lumps in the béchamel. If lumps appear, whisk hard or push it through a sieve.\n* Cooking the meat sauce until it is thick prevents a watery moussaka. It should hold a trail when you drag a spoon through.\n* Do not skip the cooling before adding egg yolks, or they will scramble.\n\n### Make ahead and storage:\n\n* Assemble up to 1 day ahead, cover and chill; add 10 minutes to the baking time.\n* Leftovers keep for 3 days in the fridge. Reheat portions at 180°C (160°C fan) for 20 minutes, covered with foil.\n* Freeze baked and cooled portions for up to 2 months.\n\n### Variations:\n\n* For a vegetarian version, replace the lamb with 250 g green lentils (cooked) and 200 g chopped mushrooms.\n* Add a layer of 300 g sliced potatoes, par-boiled for 5 minutes, beneath the aubergine.",
+      "Moussaka is the great layered bake of Greece: roasted aubergine, a cinnamon-scented lamb ragù and a thick, nutmeg-spiked béchamel enriched with cheese and egg. This version roasts the aubergine rather than frying it, which keeps it light and avoids a greasy dish. The final rest matters, as it lets the layers set so the portions cut cleanly.\n\n**Prep:** 20 min · **Cook:** 90 min · **Rest:** 10 min\n\n### Equipment:\n\n* Large heavy pan or sauté pan with a lid\n* 2 large baking trays\n* Medium saucepan and whisk, for the béchamel\n* Baking dish about 30 x 20 cm and 6 cm deep\n* Sharp knife\n\n### Ingredients:\n\n**For the aubergines:**\n\n* 3 large aubergines (about 1 kg total), sliced into 1 cm rounds\n* 5 tbsp (75 ml) olive oil\n* 1 tsp fine salt\n\n**For the meat sauce:**\n\n* 2 tbsp (30 ml) olive oil\n* 1 large onion (about 200 g), finely chopped\n* 3 garlic cloves, crushed\n* 500 g minced lamb (or beef)\n* 2 tbsp (30 ml) tomato purée\n* 100 ml red wine\n* 400 g tin chopped tomatoes\n* 1 cinnamon stick\n* 1 tsp dried oregano\n* 1/2 tsp ground allspice\n* 1 tsp fine salt and plenty of black pepper\n* 1 small handful flat-leaf parsley (about 10 g), chopped\n\n**For the béchamel:**\n\n* 70 g unsalted butter\n* 70 g plain flour\n* 700 ml whole milk, warmed\n* 1/4 tsp freshly grated nutmeg\n* 2 egg yolks\n* 60 g kefalotyri or Parmesan, finely grated\n* 1/2 tsp fine salt\n\n### Instructions:\n\n1. Heat the oven to 220°C (200°C fan). Slice the aubergines, toss with the oil and salt on two baking trays in a single layer, and roast for 25 minutes, turning once, until golden and soft. Leave the oven on.\n2. While the aubergines roast, make the sauce. Heat the oil in a large pan over medium heat and cook the onion for 6–8 minutes until soft and golden. Add the garlic and cook for 1 minute.\n3. Turn the heat to high, add the lamb and cook for 6–8 minutes, breaking it up, until all the liquid has evaporated and the meat is browned. Stir in the tomato purée and cook for 1 minute.\n4. Pour in the wine and let it bubble for 2 minutes. Add the tomatoes, cinnamon, oregano, allspice, salt and pepper. Simmer, partly covered, for 25 minutes over low heat, stirring now and then, until thick and glossy. Remove the cinnamon stick and stir in the parsley.\n5. Make the béchamel: melt the butter in a medium pan over medium heat, stir in the flour and cook for 2 minutes without colouring. Add the warm milk a ladleful at a time, whisking, then simmer for 5 minutes, stirring, until thick enough to coat a spoon. Remove from the heat and stir in the nutmeg, salt and most of the cheese. Let it cool for 2 minutes, then beat in the egg yolks.\n6. Reduce the oven to 200°C (180°C fan). Spread half the aubergine in the dish, cover with all the meat sauce, then top with the remaining aubergine.\n7. Pour over the béchamel, smoothing it to the edges. Sprinkle with the remaining cheese.\n8. Bake on the middle shelf for 40 minutes, until the top is deeply golden with brown patches and the edges bubble.\n9. Rest for 10 minutes before cutting, so the layers set. Serve in thick squares.\n\n### Tips:\n\n* Warm milk and gradual additions prevent lumps in the béchamel. If lumps appear, whisk hard or push it through a sieve.\n* Cooking the meat sauce until it is thick prevents a watery moussaka. It should hold a trail when you drag a spoon through.\n* Do not skip the cooling before adding egg yolks, or they will scramble.\n\n### Make ahead and storage:\n\n* Assemble up to 1 day ahead, cover and chill; add 10 minutes to the baking time.\n* Leftovers keep for 3 days in the fridge. Reheat portions at 180°C (160°C fan) for 20 minutes, covered with foil.\n* Freeze baked and cooled portions for up to 2 months.\n\n### Variations:\n\n* For a vegetarian version, replace the lamb with 250 g green lentils (cooked) and 200 g chopped mushrooms.\n* Add a layer of 300 g sliced potatoes, par-boiled for 5 minutes, beneath the aubergine.",
     servings: 6,
     slug: "moussaka",
-    time: 100,
+    time: 120,
+    prepTime: 20,
+    cookTime: 90,
     cuisines: [9], // Greek
     categories: [3, 17], // Dinner, Lamb
   },
@@ -1164,6 +1254,8 @@ export const RECIPES = [
     servings: 4,
     slug: "fettuccine-alfredo",
     time: 25,
+    prepTime: 5,
+    cookTime: 20,
     cuisines: [1], // Italian
     categories: [21], // Pasta
   },
@@ -1179,6 +1271,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tom-yum-soup",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [6], // Thai
     categories: [8], // Soups
   },
@@ -1194,6 +1288,8 @@ export const RECIPES = [
     servings: 4,
     slug: "aguachile",
     time: 25,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [3], // Mexican
     categories: [7], // Appetisers
   },
@@ -1208,6 +1304,8 @@ export const RECIPES = [
     servings: 2,
     slug: "kimchi-fried-rice",
     time: 20,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [10], // Korean
     categories: [3, 20], // Dinner, Rice
   },
@@ -1223,6 +1321,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chiles-rellenos",
     time: 45,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [3], // Mexican
     categories: [3], // Dinner
   },
@@ -1238,6 +1338,8 @@ export const RECIPES = [
     servings: 4,
     slug: "gyoza",
     time: 30,
+    prepTime: 20,
+    cookTime: 10,
     cuisines: [5], // Japanese
     categories: [7, 32], // Appetisers, Dumplings
   },
@@ -1252,6 +1354,8 @@ export const RECIPES = [
     servings: 4,
     slug: "lentil-soup",
     time: 40,
+    prepTime: 5,
+    cookTime: 35,
     cuisines: [14], // American
     categories: [8, 31, 34], // Soups, Vegetarian, Beans and Lentils
   },
@@ -1267,6 +1371,8 @@ export const RECIPES = [
     servings: 4,
     slug: "risotto",
     time: 35,
+    prepTime: 5,
+    cookTime: 30,
     cuisines: [1], // Italian
     categories: [3], // Dinner
   },
@@ -1278,10 +1384,12 @@ export const RECIPES = [
     difficulty: "easy",
     image: seedImage("recipes/fattoush.webp"),
     content:
-      "Fattoush is a Levantine bread salad, born as a way to use up stale pita. Crisp cucumbers, tomatoes, radishes and herbs are tossed with toasted pita pieces and a tangy dressing made sharp with lemon and sumac. Dress it just before eating so the bread stays crunchy.\n\n**Prep:** 15 min\n\n### Equipment:\n\n* Large salad bowl\n* Baking tray\n* Jar with a lid, for the dressing\n\n### Ingredients:\n\n**For the pita chips:**\n\n* 2 large pita breads (about 120 g total)\n* 2 tbsp (30 ml) olive oil\n* 1/2 tsp ground sumac\n* Pinch of fine salt\n\n**For the salad:**\n\n* 1 small cos or romaine lettuce (about 250 g), chopped into 3 cm pieces\n* 3 ripe tomatoes (about 300 g), diced\n* 1 large cucumber (about 300 g), halved lengthways, deseeded and sliced\n* 6 radishes (about 80 g), thinly sliced\n* 4 spring onions, thinly sliced\n* 1 small bunch flat-leaf parsley (about 30 g), leaves roughly chopped\n* 1 small bunch mint (about 20 g), leaves roughly chopped\n* 1 green pepper (about 150 g), diced (optional)\n\n**For the dressing:**\n\n* 4 tbsp (60 ml) extra virgin olive oil\n* 3 tbsp (45 ml) lemon juice (from about 1 1/2 lemons)\n* 1 garlic clove, crushed\n* 2 tsp ground sumac, plus extra to serve\n* 1 tsp pomegranate molasses\n* 1/2 tsp fine salt\n* Freshly ground black pepper\n\n### Instructions:\n\n1. Heat the oven to 200°C (180°C fan). Tear or cut the pita into 3 cm pieces. Toss on a baking tray with the oil, sumac and salt.\n2. Bake for 7–8 minutes, turning once, until golden and crisp. They will crisp up more as they cool. Leave on the tray.\n3. While the pita bakes, make the dressing. Put the oil, lemon juice, garlic, sumac, pomegranate molasses, salt and pepper in a jar, close the lid and shake well for 20 seconds. Taste. It should be quite tart.\n4. Combine the lettuce, tomatoes, cucumber, radishes, spring onions, pepper, parsley and mint in a large bowl.\n5. Just before serving, pour over the dressing and toss gently with your hands for 30 seconds so everything is lightly coated.\n6. Add the cooled pita chips and toss once. Leave for 1 minute so the chips absorb some dressing but stay crisp at the centre.\n7. Serve right away, with an extra sprinkling of sumac on top.\n\n### Tips:\n\n* Salt the tomatoes only when dressing, as they release water.\n* Dry the leaves thoroughly after washing so the dressing clings.\n* Fry the pita in 1 cm of hot oil for 1 minute per side for a more traditional, shatteringly crisp texture.\n\n### Make ahead and storage:\n\n* Prepare the dressing up to 3 days ahead and keep it in the fridge; shake before using.\n* Chop the vegetables up to 4 hours ahead and store covered in the fridge. Keep the pita chips in an airtight container for 3 days.\n* The dressed salad does not keep, as the bread turns soggy.\n\n### Variations:\n\n* Add 1 tsp dried mint to the dressing and a handful of purslane if you can find it.\n* Top with grilled halloumi or shredded roast chicken for a main course.",
+      "Fattoush is a Levantine bread salad, born as a way to use up stale pita. Crisp cucumbers, tomatoes, radishes and herbs are tossed with toasted pita pieces and a tangy dressing made sharp with lemon and sumac. Dress it just before eating so the bread stays crunchy.\n\n**Prep:** 7 min · **Cook:** 8 min\n\n### Equipment:\n\n* Large salad bowl\n* Baking tray\n* Jar with a lid, for the dressing\n\n### Ingredients:\n\n**For the pita chips:**\n\n* 2 large pita breads (about 120 g total)\n* 2 tbsp (30 ml) olive oil\n* 1/2 tsp ground sumac\n* Pinch of fine salt\n\n**For the salad:**\n\n* 1 small cos or romaine lettuce (about 250 g), chopped into 3 cm pieces\n* 3 ripe tomatoes (about 300 g), diced\n* 1 large cucumber (about 300 g), halved lengthways, deseeded and sliced\n* 6 radishes (about 80 g), thinly sliced\n* 4 spring onions, thinly sliced\n* 1 small bunch flat-leaf parsley (about 30 g), leaves roughly chopped\n* 1 small bunch mint (about 20 g), leaves roughly chopped\n* 1 green pepper (about 150 g), diced (optional)\n\n**For the dressing:**\n\n* 4 tbsp (60 ml) extra virgin olive oil\n* 3 tbsp (45 ml) lemon juice (from about 1 1/2 lemons)\n* 1 garlic clove, crushed\n* 2 tsp ground sumac, plus extra to serve\n* 1 tsp pomegranate molasses\n* 1/2 tsp fine salt\n* Freshly ground black pepper\n\n### Instructions:\n\n1. Heat the oven to 200°C (180°C fan). Tear or cut the pita into 3 cm pieces. Toss on a baking tray with the oil, sumac and salt.\n2. Bake for 7–8 minutes, turning once, until golden and crisp. They will crisp up more as they cool. Leave on the tray.\n3. While the pita bakes, make the dressing. Put the oil, lemon juice, garlic, sumac, pomegranate molasses, salt and pepper in a jar, close the lid and shake well for 20 seconds. Taste. It should be quite tart.\n4. Combine the lettuce, tomatoes, cucumber, radishes, spring onions, pepper, parsley and mint in a large bowl.\n5. Just before serving, pour over the dressing and toss gently with your hands for 30 seconds so everything is lightly coated.\n6. Add the cooled pita chips and toss once. Leave for 1 minute so the chips absorb some dressing but stay crisp at the centre.\n7. Serve right away, with an extra sprinkling of sumac on top.\n\n### Tips:\n\n* Salt the tomatoes only when dressing, as they release water.\n* Dry the leaves thoroughly after washing so the dressing clings.\n* Fry the pita in 1 cm of hot oil for 1 minute per side for a more traditional, shatteringly crisp texture.\n\n### Make ahead and storage:\n\n* Prepare the dressing up to 3 days ahead and keep it in the fridge; shake before using.\n* Chop the vegetables up to 4 hours ahead and store covered in the fridge. Keep the pita chips in an airtight container for 3 days.\n* The dressed salad does not keep, as the bread turns soggy.\n\n### Variations:\n\n* Add 1 tsp dried mint to the dressing and a handful of purslane if you can find it.\n* Top with grilled halloumi or shredded roast chicken for a main course.",
     servings: 4,
     slug: "fattoush",
     time: 15,
+    prepTime: 7,
+    cookTime: 8,
     cuisines: [12], // Lebanese
     categories: [9, 31, 2], // Salads, Vegetarian, Lunch
   },
@@ -1297,6 +1405,8 @@ export const RECIPES = [
     servings: 6,
     slug: "boeuf-bourguignon",
     time: 180,
+    prepTime: 30,
+    cookTime: 150,
     cuisines: [7], // French
     categories: [3, 26], // Dinner, Stews
   },
@@ -1312,6 +1422,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-curry",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [4], // Indian
     categories: [3, 18], // Dinner, Chicken
   },
@@ -1326,6 +1438,8 @@ export const RECIPES = [
     servings: 4,
     slug: "fruit-salad",
     time: 15,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [14], // American
     categories: [9, 31], // Salads, Vegetarian
   },
@@ -1341,6 +1455,8 @@ export const RECIPES = [
     servings: 4,
     slug: "crab-cakes",
     time: 30,
+    prepTime: 10,
+    cookTime: 10,
     cuisines: [14], // American
     categories: [7, 3], // Appetisers, Dinner
   },
@@ -1352,10 +1468,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/mango-sticky-rice.webp"),
     content:
-      "Khao niao mamuang is Thailand's best-loved dessert: warm, chewy glutinous rice soaked in sweet coconut cream, served with ripe mango and a salty-sweet coconut sauce. Traditionally the rice is soaked for hours. This version uses a hot-water soak so that it steams to tender in 30 minutes. Always use glutinous (sticky) rice, which is not interchangeable with sushi or jasmine rice.\n\n**Prep:** 5 min · **Rest:** 10 min · **Cook:** 15 min\n\n### Equipment:\n\n* Steamer basket (bamboo or metal) with a lid\n* Muslin or baking paper, to line the steamer\n* Small saucepan\n* Heatproof bowl\n\n### Ingredients:\n\n**For the rice:**\n\n* 250 g glutinous (sweet) rice\n* 400 ml boiling water, for soaking\n\n**For the coconut cream:**\n\n* 400 ml tin full-fat coconut milk\n* 70 g caster sugar\n* 3/4 tsp fine salt\n* 1 pandan leaf, tied in a knot (optional)\n\n**For the topping sauce:**\n\n* 100 ml of the sweetened coconut cream (set aside from above)\n* 1 tsp cornflour\n* 1 tbsp (15 ml) cold water\n* Pinch of salt\n\n**To serve:**\n\n* 3 ripe mangoes (about 900 g), peeled and sliced\n* 1 tbsp toasted sesame seeds or crispy mung beans\n\n### Instructions:\n\n1. Rinse the rice in a bowl under cold water 3–4 times, swirling, until the water turns clear. Drain, put in a heatproof bowl and cover with the boiling water. Leave to soak for 10 minutes, then drain well.\n2. Meanwhile, prepare the coconut cream. Heat the coconut milk, sugar, salt and pandan leaf in a saucepan over medium heat for 3–4 minutes, stirring, until the sugar dissolves and the milk just starts to steam. Do not let it boil. Remove from the heat.\n3. Bring 3 cm of water to the boil in a pot that will fit the steamer. Line the steamer basket with damp muslin or baking paper with a few holes, and spread the drained rice evenly on top.\n4. Steam, covered, over a medium boil for 15 minutes, until the rice is tender, translucent and sticky. Taste a grain to check. If still firm, steam 3–5 minutes longer.\n5. Tip the hot rice into a bowl. Pour over about 200 ml of the warm coconut cream (reserve 100 ml for topping) and fold gently with a spatula until combined. Cover and leave for 10 minutes, as the rice absorbs the cream and becomes glossy.\n6. Make the sauce: whisk the cornflour with the cold water. Warm the reserved 100 ml cream in a small pan, whisk in the cornflour mixture with the pinch of salt and simmer for 1–2 minutes, stirring, until it thickens slightly.\n7. Slice the mangoes. Divide the rice among four plates, shaping it into mounds, and arrange the mango alongside.\n8. Spoon over the coconut sauce and sprinkle with sesame seeds. Serve warm or at room temperature.\n\n### Tips:\n\n* Pick mangoes that give slightly when pressed and smell fragrant, such as Ataulfo or Alphonso.\n* Never refrigerate the rice before serving, as it hardens. If it does, steam it for 5 minutes to revive.\n* Salt in the cream makes the dessert taste less one-note.\n\n### Make ahead and storage:\n\n* Best eaten the day it is made. Keep leftover rice covered at room temperature for up to 4 hours, or in the fridge overnight and re-steam or microwave with a splash of coconut milk.\n\n### Variations:\n\n* Colour the rice with a few drops of butterfly pea flower infusion for the blue version.\n* Replace mango with ripe peaches or sliced banana.",
+      "Khao niao mamuang is Thailand's best-loved dessert: warm, chewy glutinous rice soaked in sweet coconut cream, served with ripe mango and a salty-sweet coconut sauce. Traditionally the rice is soaked for hours. This version uses a hot-water soak so that it steams to tender in 30 minutes. Always use glutinous (sticky) rice, which is not interchangeable with sushi or jasmine rice.\n\n**Prep:** 5 min · **Rest:** 20 min · **Cook:** 15 min\n\n### Equipment:\n\n* Steamer basket (bamboo or metal) with a lid\n* Muslin or baking paper, to line the steamer\n* Small saucepan\n* Heatproof bowl\n\n### Ingredients:\n\n**For the rice:**\n\n* 250 g glutinous (sweet) rice\n* 400 ml boiling water, for soaking\n\n**For the coconut cream:**\n\n* 400 ml tin full-fat coconut milk\n* 70 g caster sugar\n* 3/4 tsp fine salt\n* 1 pandan leaf, tied in a knot (optional)\n\n**For the topping sauce:**\n\n* 100 ml of the sweetened coconut cream (set aside from above)\n* 1 tsp cornflour\n* 1 tbsp (15 ml) cold water\n* Pinch of salt\n\n**To serve:**\n\n* 3 ripe mangoes (about 900 g), peeled and sliced\n* 1 tbsp toasted sesame seeds or crispy mung beans\n\n### Instructions:\n\n1. Rinse the rice in a bowl under cold water 3–4 times, swirling, until the water turns clear. Drain, put in a heatproof bowl and cover with the boiling water. Leave to soak for 10 minutes, then drain well.\n2. Meanwhile, prepare the coconut cream. Heat the coconut milk, sugar, salt and pandan leaf in a saucepan over medium heat for 3–4 minutes, stirring, until the sugar dissolves and the milk just starts to steam. Do not let it boil. Remove from the heat.\n3. Bring 3 cm of water to the boil in a pot that will fit the steamer. Line the steamer basket with damp muslin or baking paper with a few holes, and spread the drained rice evenly on top.\n4. Steam, covered, over a medium boil for 15 minutes, until the rice is tender, translucent and sticky. Taste a grain to check. If still firm, steam 3–5 minutes longer.\n5. Tip the hot rice into a bowl. Pour over about 200 ml of the warm coconut cream (reserve 100 ml for topping) and fold gently with a spatula until combined. Cover and leave for 10 minutes, as the rice absorbs the cream and becomes glossy.\n6. Make the sauce: whisk the cornflour with the cold water. Warm the reserved 100 ml cream in a small pan, whisk in the cornflour mixture with the pinch of salt and simmer for 1–2 minutes, stirring, until it thickens slightly.\n7. Slice the mangoes. Divide the rice among four plates, shaping it into mounds, and arrange the mango alongside.\n8. Spoon over the coconut sauce and sprinkle with sesame seeds. Serve warm or at room temperature.\n\n### Tips:\n\n* Pick mangoes that give slightly when pressed and smell fragrant, such as Ataulfo or Alphonso.\n* Never refrigerate the rice before serving, as it hardens. If it does, steam it for 5 minutes to revive.\n* Salt in the cream makes the dessert taste less one-note.\n\n### Make ahead and storage:\n\n* Best eaten the day it is made. Keep leftover rice covered at room temperature for up to 4 hours, or in the fridge overnight and re-steam or microwave with a splash of coconut milk.\n\n### Variations:\n\n* Colour the rice with a few drops of butterfly pea flower infusion for the blue version.\n* Replace mango with ripe peaches or sliced banana.",
     servings: 4,
     slug: "mango-sticky-rice",
-    time: 30,
+    time: 40,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [6], // Thai
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1370,6 +1488,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bbq-ribs",
     time: 180,
+    prepTime: 15,
+    cookTime: 150,
     cuisines: [14], // American
     categories: [3, 22, 33], // Dinner, Pork, Grill and Barbecue
   },
@@ -1384,6 +1504,8 @@ export const RECIPES = [
     servings: 4,
     slug: "gnocchi",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [1], // Italian
     categories: [21, 32], // Pasta, Dumplings
   },
@@ -1399,6 +1521,8 @@ export const RECIPES = [
     servings: 2,
     slug: "miso-soup",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [5], // Japanese
     categories: [8], // Soups
   },
@@ -1413,6 +1537,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pasta-primavera",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [3, 21], // Dinner, Pasta
   },
@@ -1423,10 +1549,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/shepherds-pie.webp"),
     content:
-      "Shepherd's pie is the British classic of minced lamb in a rich gravy under a blanket of mashed potato (made with beef, it is cottage pie). A good one has a deeply savoury filling, thickened just enough to hold, and a mash that is buttery and fluffy, with a fork-ridged top that crisps and browns in the oven. Both parts can be made ahead.\n\n**Prep:** 15 min · **Cook:** 35 min\n\n### Equipment:\n\n* Large deep frying pan or sauté pan\n* Large pan for potatoes\n* Potato ricer or masher\n* Ovenproof dish, about 28 x 20 cm and 6 cm deep\n* Fork\n\n### Ingredients:\n\n**For the topping:**\n\n* 1.2 kg floury potatoes (Maris Piper or King Edward), peeled and cut into 4 cm chunks\n* 60 g unsalted butter\n* 100 ml whole milk, warmed\n* 1 egg yolk\n* 1 tsp fine salt, plus extra for the water\n* Freshly ground black pepper\n* Pinch of freshly grated nutmeg\n\n**For the filling:**\n\n* 1 tbsp (15 ml) olive oil\n* 750 g minced lamb\n* 1 large onion (about 200 g), finely diced\n* 2 medium carrots (about 200 g), finely diced\n* 2 celery sticks (about 100 g), finely diced\n* 3 garlic cloves, crushed\n* 2 tbsp (30 ml) tomato purée\n* 2 tbsp (16 g) plain flour\n* 300 ml lamb or beef stock\n* 2 tbsp (30 ml) Worcestershire sauce\n* 2 thyme sprigs, leaves picked\n* 1 bay leaf\n* 100 g frozen peas\n\n### Instructions:\n\n1. Heat the oven to 220°C (200°C fan). Put the potatoes in a large pan, cover with cold water, add a generous pinch of salt and bring to the boil. Simmer for 15 minutes, until a knife slides in easily.\n2. While the potatoes cook, heat the oil in a large pan over high heat. Brown the lamb in two batches for 4–5 minutes each, breaking it up, until deeply coloured. Drain off most of the fat, keeping about 1 tbsp (15 ml).\n3. Reduce the heat to medium. Add the onion, carrots and celery to the lamb and cook for 5 minutes, until softened. Add the garlic and tomato purée and cook for 1 minute.\n4. Sprinkle in the flour and stir for 1 minute. Add the stock, Worcestershire sauce, thyme and bay leaf. Bring to the boil, then simmer over medium-low heat for 12–15 minutes, stirring occasionally, until the sauce is thick and glossy and clings to the meat. Stir in the peas for the last 2 minutes. Remove the bay leaf and season well.\n5. Drain the potatoes and let them steam dry in the pan for 2 minutes. Mash or rice them until smooth, then beat in the butter, warm milk, egg yolk, salt, pepper and nutmeg until fluffy.\n6. Spoon the filling into the dish. Spread the potato over the top, starting at the edges to seal in the filling, then rough up the surface with a fork in lines.\n7. Bake on the top shelf for 15–20 minutes, until the top is golden brown with crisp ridges and the filling is bubbling at the edges. Rest for 5 minutes, then serve.\n\n### Tips:\n\n* Dry potatoes make fluffy mash, so drain well and let the steam escape.\n* A thick filling prevents the potato sinking. It should not be runny when you assemble.\n* Brown the lamb hard in batches. Crowding steams it and gives a grey result.\n\n### Make ahead and storage:\n\n* Assemble up to 1 day ahead, cool, cover and chill. Add 10–15 minutes to the baking time.\n* Freeze unbaked or baked for up to 3 months. Defrost overnight and bake at 200°C (180°C fan) until bubbling and hot throughout (75°C).\n\n### Variations:\n\n* For cottage pie, use beef mince instead of lamb.\n* Mix grated cheddar into the mash, or sprinkle over the top before baking.\n* Replace half the potato with parsnip or celeriac.",
+      "Shepherd's pie is the British classic of minced lamb in a rich gravy under a blanket of mashed potato (made with beef, it is cottage pie). A good one has a deeply savoury filling, thickened just enough to hold, and a mash that is buttery and fluffy, with a fork-ridged top that crisps and browns in the oven. Both parts can be made ahead.\n\n**Prep:** 15 min · **Cook:** 45 min · **Rest:** 5 min\n\n### Equipment:\n\n* Large deep frying pan or sauté pan\n* Large pan for potatoes\n* Potato ricer or masher\n* Ovenproof dish, about 28 x 20 cm and 6 cm deep\n* Fork\n\n### Ingredients:\n\n**For the topping:**\n\n* 1.2 kg floury potatoes (Maris Piper or King Edward), peeled and cut into 4 cm chunks\n* 60 g unsalted butter\n* 100 ml whole milk, warmed\n* 1 egg yolk\n* 1 tsp fine salt, plus extra for the water\n* Freshly ground black pepper\n* Pinch of freshly grated nutmeg\n\n**For the filling:**\n\n* 1 tbsp (15 ml) olive oil\n* 750 g minced lamb\n* 1 large onion (about 200 g), finely diced\n* 2 medium carrots (about 200 g), finely diced\n* 2 celery sticks (about 100 g), finely diced\n* 3 garlic cloves, crushed\n* 2 tbsp (30 ml) tomato purée\n* 2 tbsp (16 g) plain flour\n* 300 ml lamb or beef stock\n* 2 tbsp (30 ml) Worcestershire sauce\n* 2 thyme sprigs, leaves picked\n* 1 bay leaf\n* 100 g frozen peas\n\n### Instructions:\n\n1. Heat the oven to 220°C (200°C fan). Put the potatoes in a large pan, cover with cold water, add a generous pinch of salt and bring to the boil. Simmer for 15 minutes, until a knife slides in easily.\n2. While the potatoes cook, heat the oil in a large pan over high heat. Brown the lamb in two batches for 4–5 minutes each, breaking it up, until deeply coloured. Drain off most of the fat, keeping about 1 tbsp (15 ml).\n3. Reduce the heat to medium. Add the onion, carrots and celery to the lamb and cook for 5 minutes, until softened. Add the garlic and tomato purée and cook for 1 minute.\n4. Sprinkle in the flour and stir for 1 minute. Add the stock, Worcestershire sauce, thyme and bay leaf. Bring to the boil, then simmer over medium-low heat for 12–15 minutes, stirring occasionally, until the sauce is thick and glossy and clings to the meat. Stir in the peas for the last 2 minutes. Remove the bay leaf and season well.\n5. Drain the potatoes and let them steam dry in the pan for 2 minutes. Mash or rice them until smooth, then beat in the butter, warm milk, egg yolk, salt, pepper and nutmeg until fluffy.\n6. Spoon the filling into the dish. Spread the potato over the top, starting at the edges to seal in the filling, then rough up the surface with a fork in lines.\n7. Bake on the top shelf for 15–20 minutes, until the top is golden brown with crisp ridges and the filling is bubbling at the edges. Rest for 5 minutes, then serve.\n\n### Tips:\n\n* Dry potatoes make fluffy mash, so drain well and let the steam escape.\n* A thick filling prevents the potato sinking. It should not be runny when you assemble.\n* Brown the lamb hard in batches. Crowding steams it and gives a grey result.\n\n### Make ahead and storage:\n\n* Assemble up to 1 day ahead, cool, cover and chill. Add 10–15 minutes to the baking time.\n* Freeze unbaked or baked for up to 3 months. Defrost overnight and bake at 200°C (180°C fan) until bubbling and hot throughout (75°C).\n\n### Variations:\n\n* For cottage pie, use beef mince instead of lamb.\n* Mix grated cheddar into the mash, or sprinkle over the top before baking.\n* Replace half the potato with parsnip or celeriac.",
     servings: 6,
     slug: "shepherds-pie",
-    time: 50,
+    time: 65,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [20], // British
     categories: [3, 14, 17], // Dinner, Pies, Lamb
   },
@@ -1442,6 +1570,8 @@ export const RECIPES = [
     servings: 2,
     slug: "shakshuka",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [12], // Lebanese
     categories: [1, 31], // Breakfast, Vegetarian
   },
@@ -1456,6 +1586,8 @@ export const RECIPES = [
     servings: 4,
     slug: "churros",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [3], // Mexican
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -1470,6 +1602,8 @@ export const RECIPES = [
     servings: 2,
     slug: "spicy-tuna-roll",
     time: 45,
+    prepTime: 20,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1485,6 +1619,8 @@ export const RECIPES = [
     servings: 4,
     slug: "stuffed-zucchini",
     time: 45,
+    prepTime: 20,
+    cookTime: 25,
     cuisines: [12], // Lebanese
     categories: [3, 10], // Dinner, Sides
   },
@@ -1500,6 +1636,8 @@ export const RECIPES = [
     servings: 4,
     slug: "ceviche",
     time: 20,
+    prepTime: 10,
+    cookTime: 0,
     cuisines: [24], // Peruvian
     categories: [7, 19], // Appetisers, Seafood
   },
@@ -1510,10 +1648,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/borscht.webp"),
     content:
-      "Borscht is the vivid beetroot soup of Ukraine and Russia, sweet, sour and earthy at once. This is a beef-stock version with cabbage, potato and carrot, finished with vinegar to fix its ruby colour and a spoonful of soured cream. Grating the beetroot makes it cook in minutes rather than the usual hour, which keeps the soup fresh and bright.\n\n**Prep:** 15 min · **Cook:** 25 min\n\n### Equipment:\n\n* Large heavy pot with a lid\n* Box grater (wear gloves to avoid stained hands)\n* Ladle\n\n### Ingredients:\n\n* 2 tbsp (30 ml) sunflower or olive oil\n* 1 large onion (about 200 g), finely chopped\n* 2 medium carrots (about 200 g), coarsely grated\n* 500 g raw beetroot (about 4 medium), peeled and coarsely grated\n* 2 tbsp (30 ml) tomato purée\n* 1.2 litres beef or vegetable stock, hot\n* 2 medium potatoes (about 300 g), peeled and diced into 1.5 cm cubes\n* 250 g white cabbage, finely shredded\n* 3 garlic cloves, crushed\n* 2 bay leaves\n* 2 tbsp (30 ml) red wine vinegar or lemon juice\n* 1 tsp sugar\n* 1 tsp fine salt\n* Freshly ground black pepper\n\n**To serve:**\n\n* 120 g soured cream or Greek yoghurt\n* 1 small bunch dill (about 15 g), chopped\n* Rye bread\n\n### Instructions:\n\n1. Heat the oil in a large pot over medium heat. Add the onion and cook for 4 minutes, stirring, until soft and translucent.\n2. Add the carrots and cook for 3 minutes. Stir in the grated beetroot and tomato purée and cook for 5 minutes, stirring often, until the beetroot begins to soften and the colour deepens.\n3. Pour in the hot stock, add the bay leaves and bring to the boil. Reduce the heat and add the potatoes. Simmer for 8 minutes, until the potatoes are starting to soften.\n4. Add the cabbage and simmer for 6–8 minutes, until both the potato and cabbage are tender. The soup should be a rich, bright crimson.\n5. Stir in the garlic, vinegar, sugar and salt, and take the pot off the heat. The acid keeps the beets red. Without it the colour fades to brown.\n6. Remove the bay leaves, then taste and adjust. It should be well balanced between sweet, sour and salty, so add a little more vinegar or sugar as needed. Season with pepper.\n7. Cover and leave to stand for 5 minutes, so the flavours settle.\n8. Ladle into bowls, add a spoonful of soured cream to each and sprinkle with dill. Serve with rye bread.\n\n### Tips:\n\n* Wear gloves when peeling and grating beetroot, since it stains skin and worktops. Rub lemon juice on stained hands.\n* Add the vinegar off the heat and in small amounts, to taste.\n* For a smoother soup, blend half and stir it back in.\n\n### Make ahead and storage:\n\n* The soup improves after a night in the fridge. Keep for up to 4 days.\n* Freeze (without the soured cream) for up to 3 months. Reheat gently until piping hot.\n\n### Variations:\n\n* Add 300 g cooked beef brisket or smoked sausage, cut into pieces, in step 4.\n* Add a 400 g tin of drained kidney beans for a vegetarian main course.\n* Serve cold in summer, thinned with kefir.",
+      "Borscht is the vivid beetroot soup of Ukraine and Russia, sweet, sour and earthy at once. This is a beef-stock version with cabbage, potato and carrot, finished with vinegar to fix its ruby colour and a spoonful of soured cream. Grating the beetroot makes it cook in minutes rather than the usual hour, which keeps the soup fresh and bright.\n\n**Prep:** 15 min · **Cook:** 30 min · **Rest:** 5 min\n\n### Equipment:\n\n* Large heavy pot with a lid\n* Box grater (wear gloves to avoid stained hands)\n* Ladle\n\n### Ingredients:\n\n* 2 tbsp (30 ml) sunflower or olive oil\n* 1 large onion (about 200 g), finely chopped\n* 2 medium carrots (about 200 g), coarsely grated\n* 500 g raw beetroot (about 4 medium), peeled and coarsely grated\n* 2 tbsp (30 ml) tomato purée\n* 1.2 litres beef or vegetable stock, hot\n* 2 medium potatoes (about 300 g), peeled and diced into 1.5 cm cubes\n* 250 g white cabbage, finely shredded\n* 3 garlic cloves, crushed\n* 2 bay leaves\n* 2 tbsp (30 ml) red wine vinegar or lemon juice\n* 1 tsp sugar\n* 1 tsp fine salt\n* Freshly ground black pepper\n\n**To serve:**\n\n* 120 g soured cream or Greek yoghurt\n* 1 small bunch dill (about 15 g), chopped\n* Rye bread\n\n### Instructions:\n\n1. Heat the oil in a large pot over medium heat. Add the onion and cook for 4 minutes, stirring, until soft and translucent.\n2. Add the carrots and cook for 3 minutes. Stir in the grated beetroot and tomato purée and cook for 5 minutes, stirring often, until the beetroot begins to soften and the colour deepens.\n3. Pour in the hot stock, add the bay leaves and bring to the boil. Reduce the heat and add the potatoes. Simmer for 8 minutes, until the potatoes are starting to soften.\n4. Add the cabbage and simmer for 6–8 minutes, until both the potato and cabbage are tender. The soup should be a rich, bright crimson.\n5. Stir in the garlic, vinegar, sugar and salt, and take the pot off the heat. The acid keeps the beets red. Without it the colour fades to brown.\n6. Remove the bay leaves, then taste and adjust. It should be well balanced between sweet, sour and salty, so add a little more vinegar or sugar as needed. Season with pepper.\n7. Cover and leave to stand for 5 minutes, so the flavours settle.\n8. Ladle into bowls, add a spoonful of soured cream to each and sprinkle with dill. Serve with rye bread.\n\n### Tips:\n\n* Wear gloves when peeling and grating beetroot, since it stains skin and worktops. Rub lemon juice on stained hands.\n* Add the vinegar off the heat and in small amounts, to taste.\n* For a smoother soup, blend half and stir it back in.\n\n### Make ahead and storage:\n\n* The soup improves after a night in the fridge. Keep for up to 4 days.\n* Freeze (without the soured cream) for up to 3 months. Reheat gently until piping hot.\n\n### Variations:\n\n* Add 300 g cooked beef brisket or smoked sausage, cut into pieces, in step 4.\n* Add a 400 g tin of drained kidney beans for a vegetarian main course.\n* Serve cold in summer, thinned with kefir.",
     servings: 4,
     slug: "borscht",
-    time: 40,
+    time: 50,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [16], // Russian
     categories: [8], // Soups
   },
@@ -1524,10 +1664,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/samosas.webp"),
     content:
-      "Samosas are triangular pastries filled with spiced potato and peas, a staple of Indian street food. The crisp, blistered crust comes from a stiff dough enriched with oil and fried slowly in moderately hot oil, not fiercely hot. The filling should be dry and well seasoned, with plenty of cumin, coriander and amchur (dried mango powder) for tang.\n\n**Prep:** 30 min · **Rest:** 15 min · **Cook:** 25 min\n\n### Equipment:\n\n* Large deep pan or deep fat fryer\n* Kitchen thermometer\n* Rolling pin\n* Slotted spoon\n* Baking tray lined with kitchen paper\n\n### Ingredients:\n\n**For the dough:**\n\n* 250 g plain flour, plus extra for dusting\n* 1/2 tsp ajwain (carom) seeds or cumin seeds\n* 1/2 tsp fine salt\n* 4 tbsp (60 ml) neutral oil\n* 100–110 ml cold water\n\n**For the filling:**\n\n* 600 g floury potatoes, peeled and cut into 2 cm cubes\n* 2 tbsp (30 ml) neutral oil\n* 1 tsp cumin seeds\n* 1 small onion (about 100 g), finely chopped\n* 2 cm piece fresh ginger (about 10 g), finely grated\n* 1 green chilli, finely chopped\n* 1 tsp ground coriander\n* 1 tsp garam masala\n* 1/2 tsp ground turmeric\n* 1/2 tsp chilli powder\n* 1 tsp amchur (or 1 tbsp / 15 ml lemon juice)\n* 100 g frozen peas\n* 1 tsp fine salt\n* 2 tbsp chopped coriander\n\n**To fry and serve:**\n\n* About 1 litre neutral oil, for frying\n* 1 tbsp plain flour mixed with 2 tbsp water, as glue\n* Mint or tamarind chutney\n\n### Instructions:\n\n1. Mix the flour, seeds and salt in a bowl. Rub in the oil with your fingertips until the mixture resembles breadcrumbs and holds when squeezed. Add 100 ml water and knead for 3 minutes to a stiff, smooth dough, adding the extra water only if needed. Cover and rest for 15 minutes.\n2. Meanwhile, boil the potatoes in salted water for 10–12 minutes, until just tender. Drain well and leave to steam dry for 2 minutes. Break them roughly with a fork, leaving some lumps.\n3. Heat the 2 tbsp (30 ml) oil in a frying pan over medium heat. Add the cumin seeds and sizzle for 20 seconds. Add the onion and cook for 4 minutes until soft. Stir in the ginger, chilli and ground spices and cook for 1 minute.\n4. Add the potatoes, peas, amchur and salt and cook for 3 minutes, stirring, until the peas are hot. Stir in the coriander and cool completely, as warm filling softens the pastry.\n5. Divide the dough into 6 balls. Roll each into a 20 cm circle, then cut in half to make 2 semicircles (12 in total).\n6. Brush the straight edge of a semicircle with flour paste. Fold the corners together to form a cone, overlapping the edges by 1 cm and pressing to seal. Fill with about 2 tbsp of filling, brush the open rim with paste and pinch firmly shut. Repeat.\n7. Heat the oil to 150–160°C in a deep pan, so that a pinch of dough sinks and then rises slowly. Fry the samosas in batches of 6 for 8–10 minutes, turning occasionally, until the pastry is deep golden and blistered. Low heat cooks the pastry through, and the bubbles on the surface are a good sign.\n8. Drain on kitchen paper and serve hot with chutney.\n\n### Tips:\n\n* A stiff dough gives a crisp, flaky crust. If it is soft, the samosas turn out greasy.\n* Do not overfill, or the seams will burst in the oil.\n* If the samosas brown too fast, the oil is too hot and the pastry stays raw inside.\n\n### Make ahead and storage:\n\n* Freeze shaped, uncooked samosas on a tray, then bag. Fry from frozen at 150°C for 12 minutes.\n* Cooked samosas keep for 2 days in the fridge. Reheat at 180°C (160°C fan) for 10 minutes.\n\n### Variations:\n\n* Bake at 200°C (180°C fan) for 25 minutes, brushed with oil and turned halfway, for a lighter version.\n* Replace the potato with 400 g spiced minced lamb.",
+      "Samosas are triangular pastries filled with spiced potato and peas, a staple of Indian street food. The crisp, blistered crust comes from a stiff dough enriched with oil and fried slowly in moderately hot oil, not fiercely hot. The filling should be dry and well seasoned, with plenty of cumin, coriander and amchur (dried mango powder) for tang.\n\n**Prep:** 30 min · **Rest:** 15 min · **Cook:** 40 min\n\n### Equipment:\n\n* Large deep pan or deep fat fryer\n* Kitchen thermometer\n* Rolling pin\n* Slotted spoon\n* Baking tray lined with kitchen paper\n\n### Ingredients:\n\n**For the dough:**\n\n* 250 g plain flour, plus extra for dusting\n* 1/2 tsp ajwain (carom) seeds or cumin seeds\n* 1/2 tsp fine salt\n* 4 tbsp (60 ml) neutral oil\n* 100–110 ml cold water\n\n**For the filling:**\n\n* 600 g floury potatoes, peeled and cut into 2 cm cubes\n* 2 tbsp (30 ml) neutral oil\n* 1 tsp cumin seeds\n* 1 small onion (about 100 g), finely chopped\n* 2 cm piece fresh ginger (about 10 g), finely grated\n* 1 green chilli, finely chopped\n* 1 tsp ground coriander\n* 1 tsp garam masala\n* 1/2 tsp ground turmeric\n* 1/2 tsp chilli powder\n* 1 tsp amchur (or 1 tbsp / 15 ml lemon juice)\n* 100 g frozen peas\n* 1 tsp fine salt\n* 2 tbsp chopped coriander\n\n**To fry and serve:**\n\n* About 1 litre neutral oil, for frying\n* 1 tbsp plain flour mixed with 2 tbsp water, as glue\n* Mint or tamarind chutney\n\n### Instructions:\n\n1. Mix the flour, seeds and salt in a bowl. Rub in the oil with your fingertips until the mixture resembles breadcrumbs and holds when squeezed. Add 100 ml water and knead for 3 minutes to a stiff, smooth dough, adding the extra water only if needed. Cover and rest for 15 minutes.\n2. Meanwhile, boil the potatoes in salted water for 10–12 minutes, until just tender. Drain well and leave to steam dry for 2 minutes. Break them roughly with a fork, leaving some lumps.\n3. Heat the 2 tbsp (30 ml) oil in a frying pan over medium heat. Add the cumin seeds and sizzle for 20 seconds. Add the onion and cook for 4 minutes until soft. Stir in the ginger, chilli and ground spices and cook for 1 minute.\n4. Add the potatoes, peas, amchur and salt and cook for 3 minutes, stirring, until the peas are hot. Stir in the coriander and cool completely, as warm filling softens the pastry.\n5. Divide the dough into 6 balls. Roll each into a 20 cm circle, then cut in half to make 2 semicircles (12 in total).\n6. Brush the straight edge of a semicircle with flour paste. Fold the corners together to form a cone, overlapping the edges by 1 cm and pressing to seal. Fill with about 2 tbsp of filling, brush the open rim with paste and pinch firmly shut. Repeat.\n7. Heat the oil to 150–160°C in a deep pan, so that a pinch of dough sinks and then rises slowly. Fry the samosas in batches of 6 for 8–10 minutes, turning occasionally, until the pastry is deep golden and blistered. Low heat cooks the pastry through, and the bubbles on the surface are a good sign.\n8. Drain on kitchen paper and serve hot with chutney.\n\n### Tips:\n\n* A stiff dough gives a crisp, flaky crust. If it is soft, the samosas turn out greasy.\n* Do not overfill, or the seams will burst in the oil.\n* If the samosas brown too fast, the oil is too hot and the pastry stays raw inside.\n\n### Make ahead and storage:\n\n* Freeze shaped, uncooked samosas on a tray, then bag. Fry from frozen at 150°C for 12 minutes.\n* Cooked samosas keep for 2 days in the fridge. Reheat at 180°C (160°C fan) for 10 minutes.\n\n### Variations:\n\n* Bake at 200°C (180°C fan) for 25 minutes, brushed with oil and turned halfway, for a lighter version.\n* Replace the potato with 400 g spiced minced lamb.",
     servings: 6,
     slug: "samosas",
-    time: 70,
+    time: 85,
+    prepTime: 30,
+    cookTime: 40,
     cuisines: [4], // Indian
     categories: [7, 31, 32], // Appetisers, Vegetarian, Dumplings
   },
@@ -1542,6 +1684,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tandoori-chicken",
     time: 55,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 18, 33], // Dinner, Chicken, Grill and Barbecue
   },
@@ -1556,6 +1700,8 @@ export const RECIPES = [
     servings: 6,
     slug: "paella",
     time: 60,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [8], // Spanish
     categories: [3, 20, 19], // Dinner, Rice, Seafood
   },
@@ -1571,6 +1717,8 @@ export const RECIPES = [
     servings: 4,
     slug: "eggplant-parmesan",
     time: 70,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [1], // Italian
     categories: [3], // Dinner
   },
@@ -1586,6 +1734,8 @@ export const RECIPES = [
     servings: 6,
     slug: "spanakopita",
     time: 65,
+    prepTime: 20,
+    cookTime: 35,
     cuisines: [9], // Greek
     categories: [10, 14, 31], // Sides, Pies, Vegetarian
   },
@@ -1601,6 +1751,8 @@ export const RECIPES = [
     servings: 4,
     slug: "okonomiyaki",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [5], // Japanese
     categories: [3], // Dinner
   },
@@ -1615,6 +1767,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pork-schnitzel",
     time: 30,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [22], // German
     categories: [3, 22], // Dinner, Pork
   },
@@ -1626,10 +1780,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/cottage-pie.webp"),
     content:
-      "Cottage pie is Britain's beef and mash comfort dish: minced beef in a rich, savoury gravy topped with creamy mashed potato and baked until the ridges brown. This version builds depth with mushrooms, a splash of red wine and Worcestershire sauce, and finishes with a cheese-flecked top. The gravy should be thick enough to hold its shape, or the mash sinks into it.\n\n**Prep:** 15 min · **Cook:** 35 min\n\n### Equipment:\n\n* Large deep frying pan or sauté pan\n* Large pan for potatoes\n* Potato masher or ricer\n* Ovenproof dish, about 28 x 20 cm and 6 cm deep\n* Fork\n\n### Ingredients:\n\n**For the topping:**\n\n* 1.2 kg floury potatoes (Maris Piper or King Edward), peeled and cut into 4 cm chunks\n* 50 g unsalted butter\n* 100 ml whole milk, warmed\n* 60 g mature Cheddar, grated\n* 1 tsp fine salt, plus extra for the water\n* Freshly ground black pepper\n\n**For the filling:**\n\n* 1 tbsp (15 ml) olive oil\n* 750 g lean minced beef\n* 1 large onion (about 200 g), finely diced\n* 2 medium carrots (about 200 g), finely diced\n* 150 g chestnut mushrooms, finely chopped\n* 3 garlic cloves, crushed\n* 2 tbsp (30 ml) tomato purée\n* 2 tbsp (16 g) plain flour\n* 100 ml red wine\n* 300 ml beef stock\n* 2 tbsp (30 ml) Worcestershire sauce\n* 2 thyme sprigs, leaves picked\n* 1 bay leaf\n* 1 tsp fine salt\n\n### Instructions:\n\n1. Heat the oven to 220°C (200°C fan). Put the potatoes in a large pan, cover with cold water, add a generous pinch of salt and bring to the boil. Simmer for 15 minutes, until a knife slides in easily.\n2. Meanwhile, heat the oil in a large pan over high heat. Add the beef in two batches and cook for 4–5 minutes each, breaking it up with a spoon, until deeply browned with no pink. Drain off all but 1 tbsp (15 ml) fat.\n3. Reduce the heat to medium. Add the onion, carrots and mushrooms and cook for 6 minutes, stirring, until the vegetables soften and the mushroom moisture has evaporated. Add the garlic and tomato purée and cook for 1 minute.\n4. Sprinkle in the flour, stir for 1 minute, then pour in the wine. Let it bubble for 2 minutes, scraping up the browned bits.\n5. Add the stock, Worcestershire sauce, thyme, bay leaf and salt and simmer over medium-low heat for 12–15 minutes, stirring now and then, until thick, glossy and not runny. Discard the bay leaf and season.\n6. Drain the potatoes and leave to steam for 2 minutes. Mash with the butter, warm milk, half the cheese, salt and pepper until smooth and fluffy.\n7. Spoon the beef into the dish, level it and let it cool slightly for 2 minutes. Spoon over the mash, spreading to the edges to seal. Rough the surface with a fork and scatter with the remaining cheese.\n8. Bake on the top shelf for 15–20 minutes, until the top is golden with crisp ridges and the filling bubbles at the edges. Rest for 5 minutes before serving.\n\n### Tips:\n\n* Brown the beef properly in batches, which is where the flavour comes from.\n* Mash while the potatoes are still hot, and use warm milk so the mash stays light.\n* Do not make the filling too wet. If it is runny, simmer a few minutes longer.\n\n### Make ahead and storage:\n\n* Assemble up to 1 day ahead and keep it covered in the fridge. Bake for 25–30 minutes.\n* Freeze for up to 3 months. Defrost overnight, then bake at 200°C (180°C fan) until hot all through (75°C).\n* Leftovers keep for 3 days in the fridge.\n\n### Variations:\n\n* Stir 100 g frozen peas into the filling for the last 2 minutes.\n* Top with a mix of mash and celeriac, or add a layer of sliced leeks.",
+      "Cottage pie is Britain's beef and mash comfort dish: minced beef in a rich, savoury gravy topped with creamy mashed potato and baked until the ridges brown. This version builds depth with mushrooms, a splash of red wine and Worcestershire sauce, and finishes with a cheese-flecked top. The gravy should be thick enough to hold its shape, or the mash sinks into it.\n\n**Prep:** 15 min · **Cook:** 50 min · **Rest:** 5 min\n\n### Equipment:\n\n* Large deep frying pan or sauté pan\n* Large pan for potatoes\n* Potato masher or ricer\n* Ovenproof dish, about 28 x 20 cm and 6 cm deep\n* Fork\n\n### Ingredients:\n\n**For the topping:**\n\n* 1.2 kg floury potatoes (Maris Piper or King Edward), peeled and cut into 4 cm chunks\n* 50 g unsalted butter\n* 100 ml whole milk, warmed\n* 60 g mature Cheddar, grated\n* 1 tsp fine salt, plus extra for the water\n* Freshly ground black pepper\n\n**For the filling:**\n\n* 1 tbsp (15 ml) olive oil\n* 750 g lean minced beef\n* 1 large onion (about 200 g), finely diced\n* 2 medium carrots (about 200 g), finely diced\n* 150 g chestnut mushrooms, finely chopped\n* 3 garlic cloves, crushed\n* 2 tbsp (30 ml) tomato purée\n* 2 tbsp (16 g) plain flour\n* 100 ml red wine\n* 300 ml beef stock\n* 2 tbsp (30 ml) Worcestershire sauce\n* 2 thyme sprigs, leaves picked\n* 1 bay leaf\n* 1 tsp fine salt\n\n### Instructions:\n\n1. Heat the oven to 220°C (200°C fan). Put the potatoes in a large pan, cover with cold water, add a generous pinch of salt and bring to the boil. Simmer for 15 minutes, until a knife slides in easily.\n2. Meanwhile, heat the oil in a large pan over high heat. Add the beef in two batches and cook for 4–5 minutes each, breaking it up with a spoon, until deeply browned with no pink. Drain off all but 1 tbsp (15 ml) fat.\n3. Reduce the heat to medium. Add the onion, carrots and mushrooms and cook for 6 minutes, stirring, until the vegetables soften and the mushroom moisture has evaporated. Add the garlic and tomato purée and cook for 1 minute.\n4. Sprinkle in the flour, stir for 1 minute, then pour in the wine. Let it bubble for 2 minutes, scraping up the browned bits.\n5. Add the stock, Worcestershire sauce, thyme, bay leaf and salt and simmer over medium-low heat for 12–15 minutes, stirring now and then, until thick, glossy and not runny. Discard the bay leaf and season.\n6. Drain the potatoes and leave to steam for 2 minutes. Mash with the butter, warm milk, half the cheese, salt and pepper until smooth and fluffy.\n7. Spoon the beef into the dish, level it and let it cool slightly for 2 minutes. Spoon over the mash, spreading to the edges to seal. Rough the surface with a fork and scatter with the remaining cheese.\n8. Bake on the top shelf for 15–20 minutes, until the top is golden with crisp ridges and the filling bubbles at the edges. Rest for 5 minutes before serving.\n\n### Tips:\n\n* Brown the beef properly in batches, which is where the flavour comes from.\n* Mash while the potatoes are still hot, and use warm milk so the mash stays light.\n* Do not make the filling too wet. If it is runny, simmer a few minutes longer.\n\n### Make ahead and storage:\n\n* Assemble up to 1 day ahead and keep it covered in the fridge. Bake for 25–30 minutes.\n* Freeze for up to 3 months. Defrost overnight, then bake at 200°C (180°C fan) until hot all through (75°C).\n* Leftovers keep for 3 days in the fridge.\n\n### Variations:\n\n* Stir 100 g frozen peas into the filling for the last 2 minutes.\n* Top with a mix of mash and celeriac, or add a layer of sliced leeks.",
     servings: 6,
     slug: "cottage-pie",
-    time: 50,
+    time: 70,
+    prepTime: 15,
+    cookTime: 50,
     cuisines: [20], // British
     categories: [3, 14, 24], // Dinner, Pies, Beef
   },
@@ -1641,10 +1797,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/stuffed-bell-peppers.webp"),
     content:
-      "Stuffed peppers are an American family favourite: sweet, tender bell peppers filled with seasoned beef, rice, tomato and melted cheese. This version uses already-cooked rice so that the whole dish is done in 45 minutes, and it covers the peppers for the first half of the bake to soften them, then uncovers to brown the cheese. Cutting the peppers in half lengthways makes them sturdy, and gives more of the browned filling.\n\n**Prep:** 15 min · **Cook:** 30 min\n\n### Equipment:\n\n* Large frying pan\n* Baking dish about 30 x 20 cm\n* Foil\n* Sharp knife\n\n### Ingredients:\n\n* 4 large bell peppers (about 800 g total), any colour\n* 2 tbsp (30 ml) olive oil, divided\n* 400 g lean minced beef\n* 1 medium onion (about 150 g), finely chopped\n* 3 garlic cloves, finely chopped\n* 1 tsp smoked paprika\n* 1 tsp ground cumin\n* 1 tsp dried oregano\n* 250 g cooked long-grain rice (from about 90 g raw rice), cooled\n* 400 g tin chopped tomatoes, divided\n* 1 tbsp (15 ml) Worcestershire sauce\n* 3/4 tsp fine salt\n* Freshly ground black pepper\n* 150 g Cheddar or mozzarella, grated, divided\n* 1 small handful flat-leaf parsley (about 10 g), chopped\n\n### Instructions:\n\n1. Heat the oven to 200°C (180°C fan). Cut the peppers in half lengthways through the stalk, remove the seeds and white ribs, and brush the outsides with 1 tbsp (15 ml) of the oil. Arrange cut-side up in the baking dish.\n2. Heat the remaining 1 tbsp (15 ml) oil in a large frying pan over medium-high heat. Add the beef and cook for 5–6 minutes, breaking it up, until browned with no pink remaining.\n3. Add the onion and cook for 4 minutes until soft. Stir in the garlic, paprika, cumin and oregano and cook for 1 minute until fragrant.\n4. Add the rice, half the tomatoes, the Worcestershire sauce, salt and pepper. Stir for 3 minutes until most of the liquid is absorbed and the mixture is moist but not wet. Taste and adjust the seasoning.\n5. Stir in half the cheese and the parsley. Spoon the filling into the pepper halves, mounding it generously.\n6. Pour the remaining tomatoes around the peppers in the dish, so that they sit in a little sauce.\n7. Cover tightly with foil and bake for 15 minutes, until the peppers start to soften.\n8. Remove the foil, scatter with the remaining cheese and bake for 12–15 minutes more, until the peppers are tender when pierced, the edges lightly charred and the cheese golden and bubbling.\n9. Rest for 5 minutes before serving, with spoonfuls of the tomato sauce from the dish.\n\n### Tips:\n\n* Pick peppers that sit flat. Slice a thin piece off the base of any that rock.\n* If you do not have cooked rice, cook 90 g rice in boiling water for 10 minutes first, then drain.\n* For softer peppers, microwave the halves for 3 minutes before filling.\n\n### Make ahead and storage:\n\n* Fill the peppers up to 1 day ahead and keep covered in the fridge. Add 5–8 minutes to the baking time.\n* Leftovers keep for 3 days in the fridge. Reheat at 180°C (160°C fan) for 15 minutes.\n* Freeze baked peppers for up to 3 months.\n\n### Variations:\n\n* Use minced turkey, lamb or crumbled Italian sausage.\n* For vegetarian peppers, replace the beef with black beans and sweetcorn.\n* Add a pinch of chilli flakes or a diced jalapeño for heat.",
+      "Stuffed peppers are an American family favourite: sweet, tender bell peppers filled with seasoned beef, rice, tomato and melted cheese. This version uses already-cooked rice so that the whole dish is done in an hour, and it covers the peppers for the first half of the bake to soften them, then uncovers to brown the cheese. Cutting the peppers in half lengthways makes them sturdy, and gives more of the browned filling.\n\n**Prep:** 15 min · **Cook:** 40 min · **Rest:** 5 min\n\n### Equipment:\n\n* Large frying pan\n* Baking dish about 30 x 20 cm\n* Foil\n* Sharp knife\n\n### Ingredients:\n\n* 4 large bell peppers (about 800 g total), any colour\n* 2 tbsp (30 ml) olive oil, divided\n* 400 g lean minced beef\n* 1 medium onion (about 150 g), finely chopped\n* 3 garlic cloves, finely chopped\n* 1 tsp smoked paprika\n* 1 tsp ground cumin\n* 1 tsp dried oregano\n* 250 g cooked long-grain rice (from about 90 g raw rice), cooled\n* 400 g tin chopped tomatoes, divided\n* 1 tbsp (15 ml) Worcestershire sauce\n* 3/4 tsp fine salt\n* Freshly ground black pepper\n* 150 g Cheddar or mozzarella, grated, divided\n* 1 small handful flat-leaf parsley (about 10 g), chopped\n\n### Instructions:\n\n1. Heat the oven to 200°C (180°C fan). Cut the peppers in half lengthways through the stalk, remove the seeds and white ribs, and brush the outsides with 1 tbsp (15 ml) of the oil. Arrange cut-side up in the baking dish.\n2. Heat the remaining 1 tbsp (15 ml) oil in a large frying pan over medium-high heat. Add the beef and cook for 5–6 minutes, breaking it up, until browned with no pink remaining.\n3. Add the onion and cook for 4 minutes until soft. Stir in the garlic, paprika, cumin and oregano and cook for 1 minute until fragrant.\n4. Add the rice, half the tomatoes, the Worcestershire sauce, salt and pepper. Stir for 3 minutes until most of the liquid is absorbed and the mixture is moist but not wet. Taste and adjust the seasoning.\n5. Stir in half the cheese and the parsley. Spoon the filling into the pepper halves, mounding it generously.\n6. Pour the remaining tomatoes around the peppers in the dish, so that they sit in a little sauce.\n7. Cover tightly with foil and bake for 15 minutes, until the peppers start to soften.\n8. Remove the foil, scatter with the remaining cheese and bake for 12–15 minutes more, until the peppers are tender when pierced, the edges lightly charred and the cheese golden and bubbling.\n9. Rest for 5 minutes before serving, with spoonfuls of the tomato sauce from the dish.\n\n### Tips:\n\n* Pick peppers that sit flat. Slice a thin piece off the base of any that rock.\n* If you do not have cooked rice, cook 90 g rice in boiling water for 10 minutes first, then drain.\n* For softer peppers, microwave the halves for 3 minutes before filling.\n\n### Make ahead and storage:\n\n* Fill the peppers up to 1 day ahead and keep covered in the fridge. Add 5–8 minutes to the baking time.\n* Leftovers keep for 3 days in the fridge. Reheat at 180°C (160°C fan) for 15 minutes.\n* Freeze baked peppers for up to 3 months.\n\n### Variations:\n\n* Use minced turkey, lamb or crumbled Italian sausage.\n* For vegetarian peppers, replace the beef with black beans and sweetcorn.\n* Add a pinch of chilli flakes or a diced jalapeño for heat.",
     servings: 4,
     slug: "stuffed-bell-peppers",
-    time: 45,
+    time: 60,
+    prepTime: 15,
+    cookTime: 40,
     cuisines: [14], // American
     categories: [3], // Dinner
   },
@@ -1659,6 +1817,8 @@ export const RECIPES = [
     servings: 6,
     slug: "pao-de-queijo",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [15], // Brazilian
     categories: [10], // Sides
   },
@@ -1670,10 +1830,12 @@ export const RECIPES = [
     difficulty: "medium",
     image: seedImage("recipes/dum-aloo.webp"),
     content:
-      "Dum aloo is a Kashmiri-style North Indian curry of small potatoes, pricked, fried until golden and then simmered in a yoghurt and spice gravy. The yoghurt is cooked slowly and kept moving so it doesn't split, and the browned onions and fennel give the sauce its depth. Baby potatoes soak up the gravy, which makes this a dish that tastes better after a short rest in the pan.\n\n**Prep:** 10 min · **Cook:** 30 min\n\n### Equipment:\n\n* Heavy 28 cm sauté pan or kadhai with a lid\n* Fork or skewer for pricking the potatoes\n\n### Ingredients:\n\n**For the potatoes:**\n\n* 600 g baby potatoes, scrubbed\n* 3 tbsp (45 ml) mustard oil or neutral oil\n* 1/2 tsp (2.5 ml) salt\n\n**For the gravy:**\n\n* 2 tbsp (30 ml) ghee or neutral oil\n* 1 tsp (5 ml) cumin seeds\n* 2 green cardamom pods, bruised\n* 1 small cinnamon stick\n* 2 cloves\n* 1 large onion (about 200 g), finely chopped\n* 1 tbsp (15 g) ginger-garlic paste\n* 2 medium tomatoes (about 250 g), puréed\n* 1 tsp (5 ml) Kashmiri chilli powder\n* 1 tsp (5 ml) ground fennel\n* 1/2 tsp (2.5 ml) ground ginger\n* 1/2 tsp (2.5 ml) turmeric\n* 1 tsp (5 ml) ground coriander\n* 150 g full-fat plain yoghurt, whisked until smooth, at room temperature\n* 1 tsp (5 ml) salt, or to taste\n* 150 ml hot water\n* 1/2 tsp (2.5 ml) garam masala\n* 1 tbsp (15 ml) dried fenugreek leaves (kasuri methi), crushed\n* 3 tbsp (45 ml) chopped fresh coriander\n\n### Instructions:\n\n1. Put the potatoes in a pan of salted cold water, bring to the boil and cook for 10 minutes until just tender when pierced with a knife. Drain, cool for 2 minutes and peel if you like. Prick each potato 4–5 times with a fork so the gravy can get inside.\n2. Heat the mustard oil in the pan over medium-high heat until it smokes lightly (if using mustard oil), then lower the heat. Fry the potatoes for 5–6 minutes, turning, until golden and slightly wrinkled. Sprinkle with the 1/2 tsp salt and lift out onto a plate.\n3. In the same pan, heat the ghee over medium heat. Add the cumin, cardamom, cinnamon and cloves and sizzle for 30 seconds until fragrant.\n4. Add the onion and cook for 8 minutes, stirring often, until deep golden brown. Add the ginger-garlic paste and cook for 1 minute until the raw smell has gone.\n5. Pour in the tomato purée and cook for 5 minutes, stirring, until it thickens and the oil separates at the edges.\n6. Lower the heat. Stir in the chilli powder, fennel, ginger, turmeric and coriander with a splash of water and cook for 30 seconds so they don't scorch.\n7. Take the pan off the heat for 1 minute, then add the yoghurt in two additions, stirring constantly. Return to low heat and stir for 2–3 minutes until the yoghurt is blended and the oil starts to shimmer on top.\n8. Add the salt and hot water and bring to a gentle simmer. Return the potatoes to the pan, cover and cook on low heat for 8–10 minutes, stirring once, until the gravy is thick and clings to the potatoes.\n9. Stir in the garam masala and crush the kasuri methi between your palms over the pan. Cover and rest for 5 minutes off the heat. Scatter with fresh coriander and serve.\n\n### Tips:\n\n* Take the yoghurt out of the fridge 20 minutes ahead and use full-fat; cold or low-fat yoghurt curdles.\n* Keep the heat low once the yoghurt goes in and never stop stirring until it is fully blended.\n* Pricking the potatoes properly is what flavours the centres, so don't skip it.\n* If the gravy is too thick, loosen it with 2–3 tbsp hot water; if too thin, simmer uncovered for 2 minutes.\n\n### Make ahead and storage:\n\n* Keeps for 3 days in the fridge in a covered container; the flavour improves overnight.\n* Reheat gently in a pan over low heat with a splash of water until steaming. Not suitable for freezing, as the potatoes turn grainy.\n\n### To serve:\n\n* With hot naan, roti or jeera rice, and a cucumber raita.",
+      "Dum aloo is a Kashmiri-style North Indian curry of small potatoes, pricked, fried until golden and then simmered in a yoghurt and spice gravy. The yoghurt is cooked slowly and kept moving so it doesn't split, and the browned onions and fennel give the sauce its depth. Baby potatoes soak up the gravy, which makes this a dish that tastes better after a short rest in the pan.\n\n**Prep:** 10 min · **Cook:** 45 min · **Rest:** 5 min\n\n### Equipment:\n\n* Heavy 28 cm sauté pan or kadhai with a lid\n* Fork or skewer for pricking the potatoes\n\n### Ingredients:\n\n**For the potatoes:**\n\n* 600 g baby potatoes, scrubbed\n* 3 tbsp (45 ml) mustard oil or neutral oil\n* 1/2 tsp (2.5 ml) salt\n\n**For the gravy:**\n\n* 2 tbsp (30 ml) ghee or neutral oil\n* 1 tsp (5 ml) cumin seeds\n* 2 green cardamom pods, bruised\n* 1 small cinnamon stick\n* 2 cloves\n* 1 large onion (about 200 g), finely chopped\n* 1 tbsp (15 g) ginger-garlic paste\n* 2 medium tomatoes (about 250 g), puréed\n* 1 tsp (5 ml) Kashmiri chilli powder\n* 1 tsp (5 ml) ground fennel\n* 1/2 tsp (2.5 ml) ground ginger\n* 1/2 tsp (2.5 ml) turmeric\n* 1 tsp (5 ml) ground coriander\n* 150 g full-fat plain yoghurt, whisked until smooth, at room temperature\n* 1 tsp (5 ml) salt, or to taste\n* 150 ml hot water\n* 1/2 tsp (2.5 ml) garam masala\n* 1 tbsp (15 ml) dried fenugreek leaves (kasuri methi), crushed\n* 3 tbsp (45 ml) chopped fresh coriander\n\n### Instructions:\n\n1. Put the potatoes in a pan of salted cold water, bring to the boil and cook for 10 minutes until just tender when pierced with a knife. Drain, cool for 2 minutes and peel if you like. Prick each potato 4–5 times with a fork so the gravy can get inside.\n2. Heat the mustard oil in the pan over medium-high heat until it smokes lightly (if using mustard oil), then lower the heat. Fry the potatoes for 5–6 minutes, turning, until golden and slightly wrinkled. Sprinkle with the 1/2 tsp salt and lift out onto a plate.\n3. In the same pan, heat the ghee over medium heat. Add the cumin, cardamom, cinnamon and cloves and sizzle for 30 seconds until fragrant.\n4. Add the onion and cook for 8 minutes, stirring often, until deep golden brown. Add the ginger-garlic paste and cook for 1 minute until the raw smell has gone.\n5. Pour in the tomato purée and cook for 5 minutes, stirring, until it thickens and the oil separates at the edges.\n6. Lower the heat. Stir in the chilli powder, fennel, ginger, turmeric and coriander with a splash of water and cook for 30 seconds so they don't scorch.\n7. Take the pan off the heat for 1 minute, then add the yoghurt in two additions, stirring constantly. Return to low heat and stir for 2–3 minutes until the yoghurt is blended and the oil starts to shimmer on top.\n8. Add the salt and hot water and bring to a gentle simmer. Return the potatoes to the pan, cover and cook on low heat for 8–10 minutes, stirring once, until the gravy is thick and clings to the potatoes.\n9. Stir in the garam masala and crush the kasuri methi between your palms over the pan. Cover and rest for 5 minutes off the heat. Scatter with fresh coriander and serve.\n\n### Tips:\n\n* Take the yoghurt out of the fridge 20 minutes ahead and use full-fat; cold or low-fat yoghurt curdles.\n* Keep the heat low once the yoghurt goes in and never stop stirring until it is fully blended.\n* Pricking the potatoes properly is what flavours the centres, so don't skip it.\n* If the gravy is too thick, loosen it with 2–3 tbsp hot water; if too thin, simmer uncovered for 2 minutes.\n\n### Make ahead and storage:\n\n* Keeps for 3 days in the fridge in a covered container; the flavour improves overnight.\n* Reheat gently in a pan over low heat with a splash of water until steaming. Not suitable for freezing, as the potatoes turn grainy.\n\n### To serve:\n\n* With hot naan, roti or jeera rice, and a cucumber raita.",
     servings: 4,
     slug: "dum-aloo",
-    time: 40,
+    time: 60,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [4], // Indian
     categories: [3, 31], // Dinner, Vegetarian
   },
@@ -1685,10 +1847,12 @@ export const RECIPES = [
     difficulty: "hard",
     image: seedImage("recipes/pierogi.webp"),
     content:
-      "Pierogi are Polish filled dumplings, and the potato and twaróg (curd cheese) version, known as ruskie, is the classic. A soft dough made with sour cream and warm water rolls thin without springing back, and the filling is seasoned boldly with fried onion and pepper. Boil them, then pan-fry in butter for a golden, slightly crisp finish.\n\n**Prep:** 25 min · **Cook:** 20 min · **Rest:** 15 min\n\n### Equipment:\n\n* 7–8 cm round cutter or a glass\n* Large wide pan for boiling\n* 28 cm frying pan\n* Rolling pin\n* Slotted spoon\n\n### Ingredients:\n\n**For the dough:**\n\n* 400 g plain flour, plus extra for dusting\n* 1/2 tsp (2.5 ml) salt\n* 1 large egg\n* 2 tbsp (30 g) sour cream\n* 190 ml warm water\n* 1 tbsp (15 ml) neutral oil\n\n**For the filling:**\n\n* 600 g floury potatoes (such as Maris Piper), peeled and cut into 3 cm chunks\n* 250 g twaróg or dry cottage cheese, well drained and crumbled\n* 1 large onion (about 200 g), finely chopped\n* 2 tbsp (30 g) butter\n* 3/4 tsp (4 ml) salt\n* 1/2 tsp (2.5 ml) freshly ground black pepper\n\n**To finish:**\n\n* 40 g butter\n* 1 onion (about 150 g), thinly sliced\n* 100 g sour cream, to serve\n\n### Instructions:\n\n1. Put the potatoes in a pan of salted cold water, bring to the boil and cook for 12–15 minutes until completely tender. Drain and let the steam escape for 2 minutes.\n2. Meanwhile, melt the 2 tbsp butter in the frying pan over medium heat and cook the chopped onion for 8 minutes until soft and pale gold. Tip it into a bowl.\n3. Mash the potatoes until completely smooth. Mix in the twaróg, the fried onion, salt and pepper. Taste and season generously; the filling should be a little over-seasoned as the dough is bland. Cool for 10 minutes.\n4. For the dough, mix the flour and salt in a large bowl. Add the egg, sour cream, oil and warm water and mix to a shaggy dough. Knead on a lightly floured surface for 5 minutes until smooth and elastic. Cover with a bowl and rest for 15 minutes.\n5. Roll the dough out to 2 mm thick in two batches, keeping the rest covered. Cut rounds with the cutter and re-roll the trimmings once.\n6. Place 1 heaped tsp (about 20 g) of filling in the centre of each round, fold over into a half-moon and pinch the edge firmly to seal, with no filling on the rim. Place on a floured tray, not touching.\n7. Bring a large pan of salted water to a gentle boil. Cook in 3 batches of about 12 for 4–5 minutes after they float to the surface, until the dough is tender and slightly translucent. Lift out with a slotted spoon and drain.\n8. Melt the 40 g butter in the frying pan over medium heat and fry the sliced onion for 8 minutes until golden. Push to the side, add the boiled pierogi in one layer and fry for 2 minutes per side until lightly golden and crisp at the edges.\n9. Serve hot with the onions and sour cream.\n\n### Tips:\n\n* Keep the dough you are not rolling covered, or it dries and the edges will not seal.\n* A dusting of flour on the edge stops a seal; wipe it off with a damp finger before pinching.\n* Boil at a gentle bubble. A hard boil splits the seams.\n\n### Make ahead and storage:\n\n* Freeze uncooked pierogi on a tray, then bag; cook from frozen for 7–8 minutes after they float.\n* Boiled pierogi keep 3 days in the fridge, tossed in a little oil; re-fry in butter until hot.\n\n### Variations:\n\n* Fillings: sauerkraut with mushrooms, minced meat, or sweet farmer's cheese with a little sugar and vanilla, served with sour cream and sugar.",
+      "Pierogi are Polish filled dumplings, and the potato and twaróg (curd cheese) version, known as ruskie, is the classic. A soft dough made with sour cream and warm water rolls thin without springing back, and the filling is seasoned boldly with fried onion and pepper. Boil them, then pan-fry in butter for a golden, slightly crisp finish.\n\n**Prep:** 35 min · **Cook:** 40 min · **Rest:** 15 min\n\n### Equipment:\n\n* 7–8 cm round cutter or a glass\n* Large wide pan for boiling\n* 28 cm frying pan\n* Rolling pin\n* Slotted spoon\n\n### Ingredients:\n\n**For the dough:**\n\n* 400 g plain flour, plus extra for dusting\n* 1/2 tsp (2.5 ml) salt\n* 1 large egg\n* 2 tbsp (30 g) sour cream\n* 190 ml warm water\n* 1 tbsp (15 ml) neutral oil\n\n**For the filling:**\n\n* 600 g floury potatoes (such as Maris Piper), peeled and cut into 3 cm chunks\n* 250 g twaróg or dry cottage cheese, well drained and crumbled\n* 1 large onion (about 200 g), finely chopped\n* 2 tbsp (30 g) butter\n* 3/4 tsp (4 ml) salt\n* 1/2 tsp (2.5 ml) freshly ground black pepper\n\n**To finish:**\n\n* 40 g butter\n* 1 onion (about 150 g), thinly sliced\n* 100 g sour cream, to serve\n\n### Instructions:\n\n1. Put the potatoes in a pan of salted cold water, bring to the boil and cook for 12–15 minutes until completely tender. Drain and let the steam escape for 2 minutes.\n2. Meanwhile, melt the 2 tbsp butter in the frying pan over medium heat and cook the chopped onion for 8 minutes until soft and pale gold. Tip it into a bowl.\n3. Mash the potatoes until completely smooth. Mix in the twaróg, the fried onion, salt and pepper. Taste and season generously; the filling should be a little over-seasoned as the dough is bland. Cool for 10 minutes.\n4. For the dough, mix the flour and salt in a large bowl. Add the egg, sour cream, oil and warm water and mix to a shaggy dough. Knead on a lightly floured surface for 5 minutes until smooth and elastic. Cover with a bowl and rest for 15 minutes.\n5. Roll the dough out to 2 mm thick in two batches, keeping the rest covered. Cut rounds with the cutter and re-roll the trimmings once.\n6. Place 1 heaped tsp (about 20 g) of filling in the centre of each round, fold over into a half-moon and pinch the edge firmly to seal, with no filling on the rim. Place on a floured tray, not touching.\n7. Bring a large pan of salted water to a gentle boil. Cook in 3 batches of about 12 for 4–5 minutes after they float to the surface, until the dough is tender and slightly translucent. Lift out with a slotted spoon and drain.\n8. Melt the 40 g butter in the frying pan over medium heat and fry the sliced onion for 8 minutes until golden. Push to the side, add the boiled pierogi in one layer and fry for 2 minutes per side until lightly golden and crisp at the edges.\n9. Serve hot with the onions and sour cream.\n\n### Tips:\n\n* Keep the dough you are not rolling covered, or it dries and the edges will not seal.\n* A dusting of flour on the edge stops a seal; wipe it off with a damp finger before pinching.\n* Boil at a gentle bubble. A hard boil splits the seams.\n\n### Make ahead and storage:\n\n* Freeze uncooked pierogi on a tray, then bag; cook from frozen for 7–8 minutes after they float.\n* Boiled pierogi keep 3 days in the fridge, tossed in a little oil; re-fry in butter until hot.\n\n### Variations:\n\n* Fillings: sauerkraut with mushrooms, minced meat, or sweet farmer's cheese with a little sugar and vanilla, served with sour cream and sugar.",
     servings: 6,
     slug: "pierogi",
-    time: 60,
+    time: 90,
+    prepTime: 35,
+    cookTime: 40,
     cuisines: [23], // Polish
     categories: [10, 32], // Sides, Dumplings
   },
@@ -1703,6 +1867,8 @@ export const RECIPES = [
     servings: 2,
     slug: "cacio-e-pepe",
     time: 20,
+    prepTime: 5,
+    cookTime: 15,
     cuisines: [1], // Italian
     categories: [21], // Pasta
   },
@@ -1718,6 +1884,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bulgogi",
     time: 35,
+    prepTime: 12,
+    cookTime: 8,
     cuisines: [10], // Korean
     categories: [3, 24], // Dinner, Beef
   },
@@ -1732,6 +1900,8 @@ export const RECIPES = [
     servings: 6,
     slug: "jambalaya",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [14], // American
     categories: [3], // Dinner
   },
@@ -1747,6 +1917,8 @@ export const RECIPES = [
     servings: 4,
     slug: "shawarma",
     time: 45,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [12], // Lebanese
     categories: [6, 18, 2], // Sandwiches, Wraps and Rolls, Chicken, Lunch
   },
@@ -1761,6 +1933,8 @@ export const RECIPES = [
     servings: 4,
     slug: "gado-gado",
     time: 25,
+    prepTime: 10,
+    cookTime: 15,
     cuisines: [19], // Indonesian
     categories: [9, 2], // Salads, Lunch
   },
@@ -1775,6 +1949,8 @@ export const RECIPES = [
     servings: 8,
     slug: "tres-leches-cake",
     time: 180,
+    prepTime: 25,
+    cookTime: 30,
     cuisines: [3], // Mexican
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -1789,6 +1965,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bibimbap",
     time: 45,
+    prepTime: 25,
+    cookTime: 20,
     cuisines: [10], // Korean
     categories: [3, 20], // Dinner, Rice
   },
@@ -1803,6 +1981,8 @@ export const RECIPES = [
     servings: 4,
     slug: "kimchi-jjigae",
     time: 40,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [10], // Korean
     categories: [8, 26], // Soups, Stews
   },
@@ -1817,6 +1997,8 @@ export const RECIPES = [
     servings: 4,
     slug: "arepas",
     time: 30,
+    prepTime: 12,
+    cookTime: 18,
     cuisines: [17], // Venezuelan
     categories: [10, 31], // Sides, Vegetarian
   },
@@ -1832,6 +2014,8 @@ export const RECIPES = [
     servings: 6,
     slug: "ratatouille",
     time: 50,
+    prepTime: 15,
+    cookTime: 35,
     cuisines: [7], // French
     categories: [10, 31], // Sides, Vegetarian
   },
@@ -1846,6 +2030,8 @@ export const RECIPES = [
     servings: 6,
     slug: "jollof-rice",
     time: 45,
+    prepTime: 10,
+    cookTime: 35,
     cuisines: [18], // West African
     categories: [10], // Sides
   },
@@ -1861,6 +2047,8 @@ export const RECIPES = [
     servings: 4,
     slug: "pav-bhaji",
     time: 40,
+    prepTime: 10,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 31], // Dinner, Vegetarian
   },
@@ -1875,6 +2063,8 @@ export const RECIPES = [
     servings: 4,
     slug: "tteokbokki",
     time: 30,
+    prepTime: 5,
+    cookTime: 25,
     cuisines: [10], // Korean
     categories: [11], // Snacks
   },
@@ -1889,6 +2079,8 @@ export const RECIPES = [
     servings: 6,
     slug: "empanadas",
     time: 45,
+    prepTime: 8,
+    cookTime: 27,
     cuisines: [25], // Argentine
     categories: [7, 32], // Appetisers, Dumplings
   },
@@ -1903,6 +2095,8 @@ export const RECIPES = [
     servings: 6,
     slug: "hummus",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [12], // Lebanese
     categories: [10, 29, 31, 34], // Sides, Dips and Sauces, Vegetarian, Beans and Lentils
   },
@@ -1918,6 +2112,8 @@ export const RECIPES = [
     servings: 4,
     slug: "coconut-curry",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [6], // Thai
     categories: [3], // Dinner
   },
@@ -1932,6 +2128,8 @@ export const RECIPES = [
     servings: 4,
     slug: "japchae",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [10], // Korean
     categories: [3, 27], // Dinner, Noodles
   },
@@ -1947,6 +2145,8 @@ export const RECIPES = [
     servings: 4,
     slug: "jjajangmyeon",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [10], // Korean
     categories: [3, 27], // Dinner, Noodles
   },
@@ -1962,6 +2162,8 @@ export const RECIPES = [
     servings: 2,
     slug: "rice-waffles-with-ketchup",
     time: 5,
+    prepTime: 5,
+    cookTime: 0,
     cuisines: [23], // Polish
     categories: [11], // Snacks
   },
@@ -1977,6 +2179,8 @@ export const RECIPES = [
     servings: 2,
     slug: "full-english-breakfast",
     time: 35,
+    prepTime: 5,
+    cookTime: 30,
     cuisines: [20], // British
     categories: [1, 23], // Breakfast, Sausages
   },
@@ -1992,6 +2196,8 @@ export const RECIPES = [
     servings: 6,
     slug: "beef-wellington",
     time: 160,
+    prepTime: 45,
+    cookTime: 65,
     cuisines: [20], // British
     categories: [3, 24], // Dinner, Beef
   },
@@ -2007,6 +2213,8 @@ export const RECIPES = [
     servings: 8,
     slug: "sticky-toffee-pudding",
     time: 70,
+    prepTime: 20,
+    cookTime: 40,
     cuisines: [20], // British
     categories: [15, 31], // Desserts, Vegetarian
   },
@@ -2022,6 +2230,8 @@ export const RECIPES = [
     servings: 8,
     slug: "scones",
     time: 35,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [20], // British
     categories: [11, 25, 31], // Snacks, Bread, Vegetarian
   },
@@ -2037,6 +2247,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-paprikash",
     time: 75,
+    prepTime: 15,
+    cookTime: 60,
     cuisines: [21], // Hungarian
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2052,6 +2264,8 @@ export const RECIPES = [
     servings: 6,
     slug: "langos",
     time: 120,
+    prepTime: 20,
+    cookTime: 30,
     cuisines: [21], // Hungarian
     categories: [25, 11, 31], // Bread, Snacks, Vegetarian
   },
@@ -2067,6 +2281,8 @@ export const RECIPES = [
     servings: 4,
     slug: "kasespatzle",
     time: 60,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [22], // German
     categories: [3, 21], // Dinner, Pasta
   },
@@ -2082,6 +2298,8 @@ export const RECIPES = [
     servings: 12,
     slug: "black-forest-cake",
     time: 270,
+    prepTime: 40,
+    cookTime: 35,
     cuisines: [22], // German
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2097,6 +2315,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bratwurst-with-sauerkraut",
     time: 60,
+    prepTime: 10,
+    cookTime: 50,
     cuisines: [22], // German
     categories: [3, 23, 22], // Dinner, Sausages, Pork
   },
@@ -2112,6 +2332,8 @@ export const RECIPES = [
     servings: 8,
     slug: "bigos",
     time: 210,
+    prepTime: 30,
+    cookTime: 180,
     cuisines: [23], // Polish
     categories: [26, 22], // Stews, Pork
   },
@@ -2127,6 +2349,8 @@ export const RECIPES = [
     servings: 6,
     slug: "zurek",
     time: 75,
+    prepTime: 15,
+    cookTime: 60,
     cuisines: [23], // Polish
     categories: [8, 23], // Soups, Sausages
   },
@@ -2142,6 +2366,8 @@ export const RECIPES = [
     servings: 4,
     slug: "lomo-saltado",
     time: 45,
+    prepTime: 20,
+    cookTime: 25,
     cuisines: [24], // Peruvian
     categories: [3, 24], // Dinner, Beef
   },
@@ -2157,6 +2383,8 @@ export const RECIPES = [
     servings: 6,
     slug: "aji-de-gallina",
     time: 75,
+    prepTime: 20,
+    cookTime: 55,
     cuisines: [24], // Peruvian
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2172,6 +2400,8 @@ export const RECIPES = [
     servings: 4,
     slug: "steak-with-chimichurri",
     time: 60,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [25], // Argentine
     categories: [3, 24, 29, 33], // Dinner, Beef, Dips and Sauces, Grill and Barbecue
   },
@@ -2187,6 +2417,8 @@ export const RECIPES = [
     servings: 20,
     slug: "alfajores",
     time: 90,
+    prepTime: 20,
+    cookTime: 20,
     cuisines: [25], // Argentine
     categories: [4, 15, 31], // Biscuits and Cookies, Desserts, Vegetarian
   },
@@ -2202,6 +2434,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-tagine-with-preserved-lemons",
     time: 100,
+    prepTime: 15,
+    cookTime: 85,
     cuisines: [26], // Moroccan
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2217,6 +2451,8 @@ export const RECIPES = [
     servings: 8,
     slug: "harira",
     time: 120,
+    prepTime: 20,
+    cookTime: 100,
     cuisines: [26], // Moroccan
     categories: [8, 34], // Soups, Beans and Lentils
   },
@@ -2232,6 +2468,8 @@ export const RECIPES = [
     servings: 6,
     slug: "vegetable-couscous",
     time: 100,
+    prepTime: 25,
+    cookTime: 75,
     cuisines: [26], // Moroccan
     categories: [3, 10, 31], // Dinner, Sides, Vegetarian
   },
@@ -2247,6 +2485,8 @@ export const RECIPES = [
     servings: 6,
     slug: "doro-wat",
     time: 150,
+    prepTime: 20,
+    cookTime: 130,
     cuisines: [27], // Ethiopian
     categories: [18, 26], // Chicken, Stews
   },
@@ -2262,6 +2502,8 @@ export const RECIPES = [
     servings: 6,
     slug: "misir-wot",
     time: 50,
+    prepTime: 10,
+    cookTime: 40,
     cuisines: [27], // Ethiopian
     categories: [3, 26, 31, 34], // Dinner, Stews, Vegetarian, Beans and Lentils
   },
@@ -2277,6 +2519,8 @@ export const RECIPES = [
     servings: 4,
     slug: "jerk-chicken",
     time: 310,
+    prepTime: 20,
+    cookTime: 50,
     cuisines: [28], // Jamaican
     categories: [3, 18, 33], // Dinner, Chicken, Grill and Barbecue
   },
@@ -2292,6 +2536,8 @@ export const RECIPES = [
     servings: 6,
     slug: "rice-and-peas",
     time: 100,
+    prepTime: 10,
+    cookTime: 90,
     cuisines: [28], // Jamaican
     categories: [10, 20, 31, 34], // Sides, Rice, Vegetarian, Beans and Lentils
   },
@@ -2307,6 +2553,8 @@ export const RECIPES = [
     servings: 6,
     slug: "curry-goat",
     time: 300,
+    prepTime: 20,
+    cookTime: 240,
     cuisines: [28], // Jamaican
     categories: [3, 26], // Dinner, Stews
   },
@@ -2322,6 +2570,8 @@ export const RECIPES = [
     servings: 4,
     slug: "chicken-adobo",
     time: 75,
+    prepTime: 10,
+    cookTime: 45,
     cuisines: [29], // Filipino
     categories: [3, 18], // Dinner, Chicken
   },
@@ -2337,6 +2587,8 @@ export const RECIPES = [
     servings: 6,
     slug: "pancit-canton",
     time: 45,
+    prepTime: 20,
+    cookTime: 25,
     cuisines: [29], // Filipino
     categories: [3, 27], // Dinner, Noodles
   },
@@ -2352,6 +2604,8 @@ export const RECIPES = [
     servings: 6,
     slug: "lumpia-shanghai",
     time: 75,
+    prepTime: 40,
+    cookTime: 20,
     cuisines: [29], // Filipino
     categories: [7, 6, 22], // Appetisers, Sandwiches, Wraps and Rolls, Pork
   },
@@ -2367,6 +2621,8 @@ export const RECIPES = [
     servings: 4,
     slug: "masala-chai",
     time: 15,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [4], // Indian
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2382,6 +2638,8 @@ export const RECIPES = [
     servings: 4,
     slug: "mango-lassi",
     time: 10,
+    prepTime: 10,
+    cookTime: 0,
     cuisines: [4], // Indian
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2397,6 +2655,8 @@ export const RECIPES = [
     servings: 6,
     slug: "horchata",
     time: 80,
+    prepTime: 20,
+    cookTime: 0,
     cuisines: [3], // Mexican
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2412,6 +2672,8 @@ export const RECIPES = [
     servings: 4,
     slug: "thai-iced-tea",
     time: 135,
+    prepTime: 5,
+    cookTime: 10,
     cuisines: [6], // Thai
     categories: [28, 31], // Drinks, Vegetarian
   },
@@ -2427,6 +2689,8 @@ export const RECIPES = [
     servings: 6,
     slug: "guacamole",
     time: 15,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [3], // Mexican
     categories: [29, 7, 31], // Dips and Sauces, Appetisers, Vegetarian
   },
@@ -2442,6 +2706,8 @@ export const RECIPES = [
     servings: 6,
     slug: "tzatziki",
     time: 45,
+    prepTime: 15,
+    cookTime: 0,
     cuisines: [9], // Greek
     categories: [29, 31], // Dips and Sauces, Vegetarian
   },
@@ -2453,10 +2719,12 @@ export const RECIPES = [
     difficulty: "easy",
     image: seedImage("recipes/pesto-alla-genovese.webp"),
     content:
-      "Pesto alla Genovese is the raw basil sauce of Liguria, traditionally pounded in a marble mortar, from which it takes its name (pestare, to pound). Small-leaved Genoese basil, pine nuts, garlic, Parmigiano, Pecorino and mild olive oil are its only ingredients. A blender or food processor is quicker, but heat from the blades darkens basil, so the trick is to keep everything cold and pulse in short bursts.\n\n**Prep:** 20 min\n\n### Equipment:\n\n* Marble mortar and wooden pestle, or a small food processor\n* Sharp knife\n* Small frying pan, for toasting the nuts\n\n### Ingredients:\n\n* 60 g fresh basil leaves (about 2 large bunches), stalks removed\n* 40 g pine nuts, lightly toasted and cooled\n* 1 small garlic clove (about 4 g), peeled\n* 50 g Parmigiano Reggiano, finely grated\n* 25 g Pecorino Sardo or Pecorino Romano, finely grated\n* 1/2 tsp (3 g) coarse sea salt\n* 100 ml mild extra virgin olive oil (Ligurian, if you can), chilled for 10 minutes\n* 320 g trofie or linguine, to serve (optional, for 4 portions)\n\n### Instructions:\n\n1. Toast the pine nuts in a dry frying pan over medium heat for 2–3 minutes, shaking constantly, until pale golden and fragrant. Tip onto a plate and cool completely.\n2. Wash the basil only if needed, then dry it thoroughly in a salad spinner and on a tea towel. Wet basil makes a watery pesto.\n3. If using a mortar, pound the garlic with the salt to a smooth paste. Add the pine nuts and crush. Add the basil in handfuls, grinding in a circular motion for about 5 minutes, until a bright green, creamy paste forms.\n4. If using a food processor, chill the bowl and blade for 10 minutes first. Pulse the garlic, salt and pine nuts for 10 seconds. Add the basil and pulse 5–6 times in short bursts, stopping to scrape down once.\n5. Stir in both cheeses by hand with a spoon.\n6. Pour in the olive oil in a thin stream, stirring until it is the consistency of a loose paste that falls off the spoon.\n7. Taste and adjust the salt. The pesto should be vibrant green and taste sweet, nutty and herby.\n8. To serve with pasta, cook 320 g trofie in well-salted boiling water according to the packet, until al dente. Reserve 100 ml of the cooking water, drain the pasta, and toss it off the heat with the pesto, loosening with 2–3 tbsp of the water until the sauce coats each piece.\n\n### Tips:\n\n* Never heat pesto. Stir it into hot pasta off the heat, or it will turn dark and bitter.\n* Use mild oil. A peppery oil will overpower the basil.\n* Real Genoese basil has small, tender leaves; if yours are large, use 70 g.\n* Blanching the basil for 5 seconds in boiling water, then plunging into iced water and drying, keeps the colour brighter in a processor.\n\n### Make ahead and storage:\n\n* Cover the surface with a thin layer of olive oil and refrigerate in a jar for up to 5 days.\n* Freeze in ice cube trays without the cheese for up to 3 months; stir the cheese in after thawing.\n\n### Variations:\n\n* Replace the pine nuts with blanched almonds or walnuts.\n* Add a handful of green beans and sliced potato to the pasta water for the Genoese classic.",
+      "Pesto alla Genovese is the raw basil sauce of Liguria, traditionally pounded in a marble mortar, from which it takes its name (pestare, to pound). Small-leaved Genoese basil, pine nuts, garlic, Parmigiano, Pecorino and mild olive oil are its only ingredients. A blender or food processor is quicker, but heat from the blades darkens basil, so the trick is to keep everything cold and pulse in short bursts.\n\n**Prep:** 17 min · **Cook:** 3 min\n\n### Equipment:\n\n* Marble mortar and wooden pestle, or a small food processor\n* Sharp knife\n* Small frying pan, for toasting the nuts\n\n### Ingredients:\n\n* 60 g fresh basil leaves (about 2 large bunches), stalks removed\n* 40 g pine nuts, lightly toasted and cooled\n* 1 small garlic clove (about 4 g), peeled\n* 50 g Parmigiano Reggiano, finely grated\n* 25 g Pecorino Sardo or Pecorino Romano, finely grated\n* 1/2 tsp (3 g) coarse sea salt\n* 100 ml mild extra virgin olive oil (Ligurian, if you can), chilled for 10 minutes\n* 320 g trofie or linguine, to serve (optional, for 4 portions)\n\n### Instructions:\n\n1. Toast the pine nuts in a dry frying pan over medium heat for 2–3 minutes, shaking constantly, until pale golden and fragrant. Tip onto a plate and cool completely.\n2. Wash the basil only if needed, then dry it thoroughly in a salad spinner and on a tea towel. Wet basil makes a watery pesto.\n3. If using a mortar, pound the garlic with the salt to a smooth paste. Add the pine nuts and crush. Add the basil in handfuls, grinding in a circular motion for about 5 minutes, until a bright green, creamy paste forms.\n4. If using a food processor, chill the bowl and blade for 10 minutes first. Pulse the garlic, salt and pine nuts for 10 seconds. Add the basil and pulse 5–6 times in short bursts, stopping to scrape down once.\n5. Stir in both cheeses by hand with a spoon.\n6. Pour in the olive oil in a thin stream, stirring until it is the consistency of a loose paste that falls off the spoon.\n7. Taste and adjust the salt. The pesto should be vibrant green and taste sweet, nutty and herby.\n8. To serve with pasta, cook 320 g trofie in well-salted boiling water according to the packet, until al dente. Reserve 100 ml of the cooking water, drain the pasta, and toss it off the heat with the pesto, loosening with 2–3 tbsp of the water until the sauce coats each piece.\n\n### Tips:\n\n* Never heat pesto. Stir it into hot pasta off the heat, or it will turn dark and bitter.\n* Use mild oil. A peppery oil will overpower the basil.\n* Real Genoese basil has small, tender leaves; if yours are large, use 70 g.\n* Blanching the basil for 5 seconds in boiling water, then plunging into iced water and drying, keeps the colour brighter in a processor.\n\n### Make ahead and storage:\n\n* Cover the surface with a thin layer of olive oil and refrigerate in a jar for up to 5 days.\n* Freeze in ice cube trays without the cheese for up to 3 months; stir the cheese in after thawing.\n\n### Variations:\n\n* Replace the pine nuts with blanched almonds or walnuts.\n* Add a handful of green beans and sliced potato to the pasta water for the Genoese classic.",
     servings: 4,
     slug: "pesto-alla-genovese",
     time: 20,
+    prepTime: 17,
+    cookTime: 3,
     cuisines: [1], // Italian
     categories: [29], // Dips and Sauces
   },
@@ -2472,6 +2740,8 @@ export const RECIPES = [
     servings: 6,
     slug: "muhammara",
     time: 60,
+    prepTime: 10,
+    cookTime: 40,
     cuisines: [12], // Lebanese
     categories: [29, 7, 31], // Dips and Sauces, Appetisers, Vegetarian
   },
@@ -2487,6 +2757,8 @@ export const RECIPES = [
     servings: 4,
     slug: "dan-dan-noodles",
     time: 40,
+    prepTime: 15,
+    cookTime: 25,
     cuisines: [2], // Chinese
     categories: [27, 22], // Noodles, Pork
   },
@@ -2502,6 +2774,8 @@ export const RECIPES = [
     servings: 4,
     slug: "yakisoba",
     time: 30,
+    prepTime: 15,
+    cookTime: 15,
     cuisines: [5], // Japanese
     categories: [3, 27], // Dinner, Noodles
   },
@@ -2517,6 +2791,8 @@ export const RECIPES = [
     servings: 4,
     slug: "khao-soi",
     time: 90,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [6], // Thai
     categories: [27, 8, 18], // Noodles, Soups, Chicken
   },
@@ -2532,6 +2808,8 @@ export const RECIPES = [
     servings: 12,
     slug: "carrot-cake",
     time: 180,
+    prepTime: 30,
+    cookTime: 40,
     cuisines: [14], // American
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2547,6 +2825,8 @@ export const RECIPES = [
     servings: 10,
     slug: "basque-cheesecake",
     time: 240,
+    prepTime: 15,
+    cookTime: 45,
     cuisines: [8], // Spanish
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2562,6 +2842,8 @@ export const RECIPES = [
     servings: 8,
     slug: "victoria-sponge",
     time: 80,
+    prepTime: 25,
+    cookTime: 25,
     cuisines: [20], // British
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },
@@ -2577,6 +2859,8 @@ export const RECIPES = [
     servings: 8,
     slug: "feijoada",
     time: 240,
+    prepTime: 30,
+    cookTime: 210,
     cuisines: [15], // Brazilian
     categories: [26, 22, 34], // Stews, Pork, Beans and Lentils
   },
@@ -2592,6 +2876,8 @@ export const RECIPES = [
     servings: 6,
     slug: "egusi-soup",
     time: 90,
+    prepTime: 20,
+    cookTime: 70,
     cuisines: [18], // West African
     categories: [8, 26], // Soups, Stews
   },
@@ -2607,6 +2893,8 @@ export const RECIPES = [
     servings: 6,
     slug: "coq-au-vin",
     time: 180,
+    prepTime: 30,
+    cookTime: 150,
     cuisines: [7], // French
     categories: [3, 18, 26], // Dinner, Chicken, Stews
   },
@@ -2622,6 +2910,8 @@ export const RECIPES = [
     servings: 4,
     slug: "mapo-tofu",
     time: 30,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [2], // Chinese
     categories: [3, 16], // Dinner, Mince
   },
@@ -2637,6 +2927,8 @@ export const RECIPES = [
     servings: 4,
     slug: "katsu-curry",
     time: 75,
+    prepTime: 30,
+    cookTime: 45,
     cuisines: [5], // Japanese
     categories: [3, 22, 20], // Dinner, Pork, Rice
   },
@@ -2652,6 +2944,8 @@ export const RECIPES = [
     servings: 4,
     slug: "palak-paneer",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [4], // Indian
     categories: [3, 31], // Dinner, Vegetarian
   },
@@ -2667,6 +2961,8 @@ export const RECIPES = [
     servings: 6,
     slug: "beef-rendang",
     time: 240,
+    prepTime: 20,
+    cookTime: 220,
     cuisines: [19], // Indonesian
     categories: [26, 24], // Stews, Beef
   },
@@ -2682,6 +2978,8 @@ export const RECIPES = [
     servings: 4,
     slug: "bun-cha",
     time: 120,
+    prepTime: 30,
+    cookTime: 30,
     cuisines: [11], // Vietnamese
     categories: [27, 22], // Noodles, Pork
   },
@@ -2697,6 +2995,8 @@ export const RECIPES = [
     servings: 4,
     slug: "cachapas",
     time: 40,
+    prepTime: 10,
+    cookTime: 20,
     cuisines: [17], // Venezuelan
     categories: [1, 31], // Breakfast, Vegetarian
   },
@@ -2712,6 +3012,8 @@ export const RECIPES = [
     servings: 6,
     slug: "golabki",
     time: 150,
+    prepTime: 45,
+    cookTime: 105,
     cuisines: [23], // Polish
     categories: [3, 16], // Dinner, Mince
   },
@@ -2727,6 +3029,8 @@ export const RECIPES = [
     servings: 4,
     slug: "kotlet-schabowy",
     time: 35,
+    prepTime: 15,
+    cookTime: 20,
     cuisines: [23], // Polish
     categories: [3, 22], // Dinner, Pork
   },
@@ -2742,6 +3046,8 @@ export const RECIPES = [
     servings: 6,
     slug: "rosol",
     time: 225,
+    prepTime: 15,
+    cookTime: 210,
     cuisines: [23], // Polish
     categories: [8, 18], // Soups, Chicken
   },
@@ -2757,6 +3063,8 @@ export const RECIPES = [
     servings: 4,
     slug: "placki-ziemniaczane",
     time: 45,
+    prepTime: 15,
+    cookTime: 30,
     cuisines: [23], // Polish
     categories: [10, 11, 31], // Sides, Snacks, Vegetarian
   },
@@ -2772,6 +3080,8 @@ export const RECIPES = [
     servings: 12,
     slug: "sernik",
     time: 270,
+    prepTime: 40,
+    cookTime: 80,
     cuisines: [23], // Polish
     categories: [15, 30, 31], // Desserts, Cakes, Vegetarian
   },

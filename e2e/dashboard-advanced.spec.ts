@@ -151,6 +151,35 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(page.getByRole("checkbox", { name: "Vegan" })).toBeChecked();
   });
 
+  test("prep and cook time fit in the total, are published and copied", async ({
+    page,
+  }) => {
+    const title = unique("E2E Timed Soup");
+    await createRecipe(page, title);
+    const prep = page.getByRole("spinbutton", { name: "Prep time (min)" });
+    const cook = page.getByRole("spinbutton", { name: "Cook time (min)" });
+    const save = page.getByRole("button", { name: "Save changes" });
+    const error = page.getByText("Total time can't be shorter than prep");
+
+    await prep.fill("10");
+    await cook.fill("16");
+    await save.press("Enter");
+    await expect(error).toBeVisible();
+
+    await cook.fill("0");
+    await expect(error).toBeHidden();
+    await save.press("Enter");
+    await expect(page.getByText("Recipe was modified.")).toBeVisible();
+
+    await openRowMenu(page, "recipes", title);
+    await page.getByRole("menuitem", { name: "Duplicate Recipe" }).click();
+    await expect(prep).toHaveValue("10");
+    await expect(cook).toHaveValue("0");
+
+    await page.goto(`/recipe/${recipeSlug(title)}`);
+    await expect(page.getByText("10 min prep, no cooking")).toBeVisible();
+  });
+
   test("closing a dialog or leaving a page with unsaved edits asks first", async ({
     page,
   }) => {

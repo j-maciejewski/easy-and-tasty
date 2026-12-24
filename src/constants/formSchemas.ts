@@ -96,6 +96,30 @@ export const recipeDietsSchema = z
   .array(z.enum(DIETS))
   .transform(normalizeDiets);
 
+export const prepTimeSchema = positiveIntSchema(
+  "Prep time must be at least 1 minute.",
+).nullable();
+
+export const cookTimeSchema = z
+  .number()
+  .int()
+  .min(0, { error: "Cook time can't be negative." })
+  .max(INT32_MAX)
+  .nullable();
+
+/** `refine` arguments shared by the recipe form and the server input */
+export const fitsTotalTime = [
+  (recipe: {
+    time: number;
+    prepTime: number | null;
+    cookTime: number | null;
+  }) => (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0) <= recipe.time,
+  {
+    path: ["time"] as PropertyKey[],
+    error: "Total time can't be shorter than prep and cook time together.",
+  },
+] as const;
+
 export const categoryFormSchema = z.object({
   name: z
     .string()
@@ -106,27 +130,31 @@ export const categoryFormSchema = z.object({
   published: z.boolean(),
 });
 
-export const recipeFormSchema = z.object({
-  title: recipeTitleSchema,
-  image: imageSchema,
-  description: descriptionSchema(FIELD_LIMITS.description),
-  content: recipeContentSchema,
-  difficulty: recipeDifficultyEnum,
-  diets: recipeDietsSchema,
-  time: z.coerce
-    .number()
-    .pipe(positiveIntSchema("Time must be at least 1 minute.")),
-  servings: z.coerce
-    .number()
-    .pipe(positiveIntSchema("The dish should have at least 1 serving.")),
-  cuisines: z.number().array().min(1, {
-    error: "The dish should have at least 1 cuisine.",
-  }),
-  categories: z.number().array().min(1, {
-    error: "The dish should have at least 1 category.",
-  }),
-  published: z.boolean(),
-});
+export const recipeFormSchema = z
+  .object({
+    title: recipeTitleSchema,
+    image: imageSchema,
+    description: descriptionSchema(FIELD_LIMITS.description),
+    content: recipeContentSchema,
+    difficulty: recipeDifficultyEnum,
+    diets: recipeDietsSchema,
+    time: z.coerce
+      .number()
+      .pipe(positiveIntSchema("Time must be at least 1 minute.")),
+    prepTime: prepTimeSchema,
+    cookTime: cookTimeSchema,
+    servings: z.coerce
+      .number()
+      .pipe(positiveIntSchema("The dish should have at least 1 serving.")),
+    cuisines: z.number().array().min(1, {
+      error: "The dish should have at least 1 cuisine.",
+    }),
+    categories: z.number().array().min(1, {
+      error: "The dish should have at least 1 category.",
+    }),
+    published: z.boolean(),
+  })
+  .refine(...fitsTotalTime);
 
 export const pageFormSchema = z.object({
   title: titleSchema,

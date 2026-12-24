@@ -32,6 +32,8 @@ type RecipeForStructuredData = {
   slug: string;
   content: string;
   time: number;
+  prepTime: number | null;
+  cookTime: number | null;
   servings: number;
   diets: Diet[];
   createdAt: Date;
@@ -58,6 +60,11 @@ export function getRecipeStructuredData(recipe: RecipeForStructuredData) {
     datePublished: toIsoDate(recipe.publishedAt ?? recipe.createdAt),
     dateModified: toIsoDate(recipe.updatedAt ?? recipe.publishedAt),
     totalTime: `PT${recipe.time}M`,
+    ...(recipe.prepTime !== null &&
+      recipe.cookTime !== null && {
+        prepTime: `PT${recipe.prepTime}M`,
+        cookTime: `PT${recipe.cookTime}M`,
+      }),
     recipeYield: String(recipe.servings),
     ...(recipe.categories.length > 0 && {
       recipeCategory: recipe.categories.map((category) => category.name),

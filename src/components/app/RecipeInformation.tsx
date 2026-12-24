@@ -4,7 +4,10 @@ import { Star, Timer, Users } from "lucide-react";
 import { getDifficultyIcon } from "@/utils";
 
 interface RecipeInformationProps {
-  recipe: Pick<Recipe, "difficulty" | "servings" | "time"> &
+  recipe: Pick<
+    Recipe,
+    "difficulty" | "servings" | "time" | "prepTime" | "cookTime"
+  > &
     RecipeRatingOptions;
   className?: string;
 }
@@ -20,6 +23,11 @@ export const RecipeInformation = ({
       label: "Time",
       icon: <Timer className="size-4" strokeWidth={1.75} aria-hidden />,
       value: `${recipe.time} min`,
+      detail:
+        recipe.prepTime !== null && recipe.cookTime !== null
+          ? // Non-breaking spaces, so a narrow column wraps between the two
+            `${recipe.prepTime}\u00a0min\u00a0prep, ${recipe.cookTime ? `${recipe.cookTime}\u00a0min\u00a0cooking` : "no\u00a0cooking"}`
+          : null,
     },
     {
       label: "Serves",
@@ -71,7 +79,8 @@ export const RecipeInformation = ({
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex flex-col gap-1.5 sm:px-5 sm:first:pl-0"
+          // Phones: the detail gets its own line below all items
+          className="flex flex-col gap-1.5 max-sm:contents sm:px-5 sm:first:pl-0"
         >
           <dt className="text-muted-foreground text-sm max-sm:sr-only">
             {item.label}
@@ -82,6 +91,11 @@ export const RecipeInformation = ({
             )}
             {item.value}
           </dd>
+          {item.detail && (
+            <dd className="text-muted-foreground text-sm tabular-nums max-sm:order-last max-sm:basis-full">
+              {item.detail}
+            </dd>
+          )}
         </div>
       ))}
     </dl>

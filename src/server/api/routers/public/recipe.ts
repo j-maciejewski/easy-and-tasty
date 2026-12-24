@@ -268,6 +268,8 @@ const getRecipeDetails = async (
     .select({
       ...recipeCardColumns,
       diets: recipes.diets,
+      prepTime: recipes.prepTime,
+      cookTime: recipes.cookTime,
       content: recipes.content,
       createdAt: recipes.createdAt,
       updatedAt: recipes.updatedAt,
