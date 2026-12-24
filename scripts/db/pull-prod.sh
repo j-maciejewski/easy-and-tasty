@@ -11,7 +11,7 @@ set -euo pipefail
 
 : "${PROD_DATABASE_URL:?Set PROD_DATABASE_URL to the production connection string (the direct Neon host, not the pooler)}"
 
-tables=(category cuisine recipe recipe_category recipe_cuisine article seo config)
+tables=(category cuisine recipe recipe_category recipe_cuisine recipe_ingredient article seo config)
 
 dump_args=()
 truncate_list=()

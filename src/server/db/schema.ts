@@ -509,6 +509,30 @@ export const recipe_cuisines = createTable(
   ],
 );
 
+// Derived from the recipe's ingredient list on every save. The ingredients
+// themselves live in code, so they are referenced by slug.
+export const recipe_ingredients = createTable(
+  "recipe_ingredient",
+  {
+    recipeId: integer("recipe_id").notNull(),
+    ingredient: varchar("ingredient", { length: 64 }).notNull(),
+    // False for staples (salt), traces (chicken in chicken stock) and garnishes
+    main: boolean("main").notNull(),
+  },
+  (link) => [
+    primaryKey({
+      name: "recipe_ingredient_pk",
+      columns: [link.recipeId, link.ingredient],
+    }),
+    foreignKey({
+      name: "recipe_ingredient_recipe_id_fk",
+      columns: [link.recipeId],
+      foreignColumns: [recipes.id],
+    }).onDelete("cascade"),
+    index("recipe_ingredient_ingredient_idx").on(link.ingredient),
+  ],
+);
+
 export const categories = createTable("category", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 256 }).notNull().unique(),
