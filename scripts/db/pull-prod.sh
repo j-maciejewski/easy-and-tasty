@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copies published content (recipes, categories, cuisines, articles, SEO and
-# site config) from production into the local Docker database. Users, auth
+# Copies published content (recipes, categories, cuisines, articles, menus,
+# SEO and site config) from production into the local Docker database. Users, auth
 # tables, comments, ratings, bookmarks, collections and tracking events are never
 # copied. The local tables are truncated with CASCADE first, which also deletes
 # local comments, ratings and bookmarks (they reference the replaced recipes) and
@@ -11,7 +11,7 @@ set -euo pipefail
 
 : "${PROD_DATABASE_URL:?Set PROD_DATABASE_URL to the production connection string (the direct Neon host, not the pooler)}"
 
-tables=(category cuisine recipe recipe_category recipe_cuisine recipe_ingredient article seo config)
+tables=(category cuisine recipe recipe_category recipe_cuisine recipe_ingredient article menu menu_recipe seo config)
 
 dump_args=()
 truncate_list=()
