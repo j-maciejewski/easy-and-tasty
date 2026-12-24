@@ -9,6 +9,7 @@ import {
   absoluteUrl,
   getArticleStructuredData,
   getBreadcrumbStructuredData,
+  getRecipeListStructuredData,
   getRecipeStructuredData,
 } from "./structuredData";
 
@@ -201,6 +202,26 @@ describe("getArticleStructuredData", () => {
     expect(
       getArticleStructuredData({ ...article, image: null }),
     ).not.toHaveProperty("image");
+  });
+});
+
+describe("getRecipeListStructuredData", () => {
+  it("numbers recipes from 1 and links their pages", () => {
+    expect(
+      getRecipeListStructuredData([{ slug: "soup" }, { slug: "stew" }])
+        .itemListElement,
+    ).toEqual([
+      {
+        "@type": "ListItem",
+        position: 1,
+        url: "https://example.test/recipe/soup",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        url: "https://example.test/recipe/stew",
+      },
+    ]);
   });
 });
 

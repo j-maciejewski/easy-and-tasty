@@ -14,8 +14,11 @@ import {
 } from "@/lib/data";
 import { TRPCReactProvider } from "@/trpc/react";
 
+const description =
+  "Menus and cooking guides for holidays, weekends and get-togethers";
+
 export const generateMetadata = () =>
-  getSeoMetadata("articles", "Articles", "/articles");
+  getSeoMetadata("articles", "Articles", "/articles", description);
 
 export default async function () {
   const [articlesCount, firstPage] = await Promise.all([
@@ -26,10 +29,7 @@ export default async function () {
   return (
     <div className="w-full">
       <Breadcrumbs paths={[{ label: "Articles", href: "/articles" }]} />
-      <PageHeading
-        title="Articles"
-        description="Menus and cooking guides for holidays, weekends and get-togethers"
-      />
+      <PageHeading title="Articles" description={description} />
       {articlesCount !== 0 ? (
         <>
           <h2 className="sr-only">All articles</h2>
