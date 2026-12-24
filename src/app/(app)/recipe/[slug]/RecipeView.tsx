@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import {
   AlsoViewedRecipes,
+  AvoidNotice,
   BackToTop,
   BookmarkButton,
   Breadcrumbs,
@@ -38,7 +39,10 @@ import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { TRPCReactProvider } from "@/trpc/react";
 import { findTin, formatTinParam, parseRecipeContent } from "@/utils";
-import { getLinkedIngredients } from "@/utils/matchRecipeIngredients";
+import {
+  getLinkedIngredients,
+  matchRecipeIngredients,
+} from "@/utils/matchRecipeIngredients";
 
 interface RecipeViewProps {
   recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>;
@@ -211,6 +215,13 @@ export const RecipeView = ({
                   <RecipeContent
                     slug={recipe.slug}
                     matchIngredients={matchIngredients}
+                    notice={
+                      <AvoidNotice
+                        ingredients={matchRecipeIngredients(recipe).map(
+                          ({ ingredient }) => ingredient,
+                        )}
+                      />
+                    }
                   >
                     {recipe.content}
                   </RecipeContent>

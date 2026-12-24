@@ -3,9 +3,14 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 
-import { RecipeGrid } from "@/components/app";
+import {
+  NoVisibleRecipes,
+  RecipeGrid,
+  RecipeGridSkeleton,
+} from "@/components/app";
 import { LoadMoreError } from "@/components/app/LoadMoreError";
 import { useLoadMore } from "@/components/app/useLoadMore";
+import { useAvoidInput } from "@/context/avoided";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
 import type { RecipeFilters } from "@/utils/recipeFilters";
 
@@ -25,18 +30,23 @@ export const SearchResults = ({
   initialPage,
 }: SearchResultsProps) => {
   const api = useTRPC();
+  const avoidInput = useAvoidInput();
   const {
     data,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
   } = useInfiniteQuery(
     api.public.recipe.searchRecipes.infiniteQueryOptions(
-      { query, ...filters, limit: pageSize },
+      { query, ...filters, ...avoidInput, limit: pageSize },
       {
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
-        initialData: { pages: [initialPage], pageParams: [null] },
+        initialData: avoidInput.avoid
+          ? undefined
+          : { pages: [initialPage], pageParams: [null] },
       },
     ),
   );
@@ -48,8 +58,26 @@ export const SearchResults = ({
     hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
   );
 
+  if (!data) {
+    return isError ? (
+      <LoadMoreError
+        message="Results couldn't be loaded."
+        onRetry={() => refetch()}
+      />
+    ) : (
+      <RecipeGridSkeleton />
+    );
+  }
+
+  const total = data.pages[0]?.total ?? 0;
+
+  if (!total) return <NoVisibleRecipes />;
+
   return (
-    <>
+    <div className={avoidInput.avoid ? undefined : "in-data-avoided:invisible"}>
+      <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
+        {total === 1 ? "1 recipe" : `${total} recipes`}, best matches first
+      </p>
       <RecipeGrid
         recipes={data.pages.flatMap((page) => page.recipes)}
         animateFrom={data.pages[0]?.recipes.length}
@@ -64,6 +92,6 @@ export const SearchResults = ({
           onRetry={() => fetchNextPage()}
         />
       )}
-    </>
+    </div>
   );
 };

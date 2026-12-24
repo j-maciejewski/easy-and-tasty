@@ -204,10 +204,13 @@ const hash = (text: string) =>
 export const RecipeContent = ({
   slug,
   matchIngredients,
+  notice,
   children,
 }: {
   slug: string;
   matchIngredients: MatchStep;
+  /** Shown right above the ingredients */
+  notice?: ReactNode;
   children: string;
 }) => {
   const { before, ingredients, after } = splitIngredientsSection(children);
@@ -217,6 +220,7 @@ export const RecipeContent = ({
       {before && <Markdown options={textOptions}>{before}</Markdown>}
       {ingredients && (
         <>
+          {notice}
           <IngredientChecklist
             storageKey={`ingredients:${slug}`}
             version={hash(ingredients)}

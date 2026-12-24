@@ -1,6 +1,8 @@
 /** Ingredients with fewer recipes are left out of the index and search engines */
 export const MIN_INGREDIENT_RECIPES = 3;
 
+export const MAX_AVOIDED_INGREDIENTS = 50;
+
 type Ingredient = {
   /** As written mid-sentence; defaults to the slug with spaces */
   name?: string;
@@ -778,13 +780,25 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   },
 };
 
-const getPlainName = (slug: string) =>
+/** As written mid-sentence */
+export const getPlainName = (slug: string) =>
   INGREDIENTS[slug]?.name ?? slug.replaceAll("-", " ");
 
 export const getIngredientName = (slug: string) => {
   const name = getPlainName(slug);
   return name.charAt(0).toUpperCase() + name.slice(1);
 };
+
+const isPartOf = (broad: string, slug: string): boolean => {
+  const { is = [], contains = [] } = INGREDIENTS[slug]!;
+  return [...is, ...contains].some(
+    (part) => part === broad || isPartOf(broad, part),
+  );
+};
+
+/** Ingredients that are a kind of this one or made with it, so avoided along with it */
+export const getCoveredIngredients = (slug: string) =>
+  Object.keys(INGREDIENTS).filter((other) => isPartOf(slug, other));
 
 export const getIngredientDescription = (slug: string) =>
   `Recipes with ${getPlainName(slug)} as a main ingredient`;

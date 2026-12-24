@@ -6,9 +6,11 @@ import { Suspense } from "react";
 import {
   Breadcrumbs,
   EmptyState,
+  HiddenRecipesLine,
   NoFilteredRecipes,
   PageHeading,
   RecipeFilters,
+  RecipesCount,
 } from "@/components/app";
 import { Button, Input } from "@/components/ui";
 import { APP_NAME } from "@/consts";
@@ -109,12 +111,9 @@ async function SearchContent({
       <>
         <h2 className="sr-only">Recipes</h2>
         <RecipeFilters />
-        <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
-          {pluralize(results.total ?? 0)}
-          {!!results.total && ", best matches first"}
-        </p>
         {results.total ? (
           <TRPCReactProvider>
+            <HiddenRecipesLine />
             <SearchResults
               // Remount on a new search so the infinite list starts from its own
               // first page
@@ -126,7 +125,10 @@ async function SearchContent({
             />
           </TRPCReactProvider>
         ) : (
-          <NoFilteredRecipes />
+          <>
+            <RecipesCount count={0} />
+            <NoFilteredRecipes />
+          </>
         )}
       </>
     );

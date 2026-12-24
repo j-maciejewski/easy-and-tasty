@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 
+import { useAvoidInput } from "@/context/avoided";
 import { useTRPC } from "@/trpc/react";
 import { hasRecipeFilters, parseRecipeFilters } from "@/utils/recipeFilters";
 
@@ -12,17 +13,33 @@ export const RecipesCount = ({ count }: { count?: number }) => (
   </p>
 );
 
-export const FilteredRecipesCount = ({ total }: { total: number }) => {
+interface FilteredRecipesCountProps {
+  total: number;
+  /** The category, cuisine or ingredient counted; without one, all recipes with the URL's filters */
+  list?: { type: "category" | "cuisine" | "ingredient"; slug: string };
+}
+
+export const FilteredRecipesCount = ({
+  total,
+  list,
+}: FilteredRecipesCountProps) => {
   const api = useTRPC();
   const searchParams = useSearchParams();
-  const filters = parseRecipeFilters((name) => searchParams.getAll(name));
-  const isFiltered = hasRecipeFilters(filters);
+  const avoidInput = useAvoidInput();
+  const filters = list
+    ? {}
+    : parseRecipeFilters((name) => searchParams.getAll(name));
+  const isFiltered = hasRecipeFilters(filters) || !!avoidInput.avoid;
   const { data } = useQuery(
-    api.public.recipe.getTotalRecipesCount.queryOptions(filters, {
-      enabled: isFiltered,
-      placeholderData: keepPreviousData,
-    }),
+    api.public.recipe.getTotalRecipesCount.queryOptions(
+      { ...filters, ...avoidInput, list },
+      { enabled: isFiltered, placeholderData: keepPreviousData },
+    ),
   );
 
-  return <RecipesCount count={isFiltered ? data : total} />;
+  return (
+    <div className={avoidInput.avoid ? undefined : "in-data-avoided:invisible"}>
+      <RecipesCount count={isFiltered ? data : total} />
+    </div>
+  );
 };

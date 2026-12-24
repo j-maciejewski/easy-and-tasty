@@ -77,6 +77,35 @@ test.describe("recipe sorting", { tag: "@advanced" }, () => {
     await clear();
   });
 
+  test("the next page loads when scroll changes arrive together", async ({
+    page,
+  }) => {
+    // What a busy browser does: "out of view" and "in view" in a single call
+    await page.addInitScript(() => {
+      const Native = window.IntersectionObserver;
+      window.IntersectionObserver = class extends Native {
+        constructor(
+          callback: IntersectionObserverCallback,
+          options?: IntersectionObserverInit,
+        ) {
+          super((entries, observer) => {
+            const outOfView = entries.map(
+              ({ target }) =>
+                ({
+                  target,
+                  isIntersecting: false,
+                }) as IntersectionObserverEntry,
+            );
+            callback([...outOfView, ...entries], observer);
+          }, options);
+        }
+      };
+    });
+
+    await page.goto("/all-recipes");
+    await scrollToEnd(page, 24);
+  });
+
   test("quickest works together with filters", async ({ page }) => {
     const recipes = await sql<{ slug: string }[]>`
       select slug from "easy-and-tasty_recipe"

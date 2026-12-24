@@ -12,6 +12,8 @@ export const createTRPCHandler =
       endpoint,
       req,
       router,
+      // Lets queries that name what a reader avoids stay out of the URL, see trpc/react.tsx
+      allowMethodOverride: true,
       createContext: () => createTRPCContext({ headers: req.headers }),
       onError: ({ path, error }) => {
         const where = `tRPC failed on ${path ?? "<no-path>"}`;

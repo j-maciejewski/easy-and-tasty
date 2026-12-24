@@ -2,6 +2,7 @@
 
 import { createContext, use, useEffect, useState } from "react";
 
+import { AVOIDED_SCRIPT } from "./avoidedScript";
 import { THEME_SCRIPT, THEME_STORAGE_KEY } from "./themeScript";
 import { UNITS_SCRIPT } from "./unitsScript";
 
@@ -74,7 +75,9 @@ export function ThemeScript() {
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
       // biome-ignore lint/security/noDangerouslySetInnerHtml: constant scripts, no user input
-      dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${UNITS_SCRIPT}` }}
+      dangerouslySetInnerHTML={{
+        __html: `${THEME_SCRIPT};${UNITS_SCRIPT};${AVOIDED_SCRIPT}`,
+      }}
     />
   );
 }
