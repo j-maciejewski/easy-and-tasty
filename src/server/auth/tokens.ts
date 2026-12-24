@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 
 import { db } from "@/server/db";
 import { verificationTokens } from "@/server/db/schema";
@@ -30,22 +30,25 @@ export const getIdentifier = (purpose: TokenPurpose, email: string) =>
 export async function createToken(purpose: TokenPurpose, email: string) {
   const identifier = getIdentifier(purpose, email);
 
-  const [existing] = await db
-    .select()
-    .from(verificationTokens)
-    .where(eq(verificationTokens.identifier, identifier));
+  return db.transaction(async (tx) => {
+    // Parallel requests would each miss the others' token, leaving several valid ones
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${identifier}, 0))`,
+    );
+    const [existing] = await tx
+      .select()
+      .from(verificationTokens)
+      .where(eq(verificationTokens.identifier, identifier));
 
-  if (
-    existing &&
-    existing.expires.getTime() - TOKEN_TTL[purpose] + RESEND_COOLDOWN >
-      Date.now()
-  ) {
-    return null;
-  }
+    if (
+      existing &&
+      existing.expires.getTime() - TOKEN_TTL[purpose] + RESEND_COOLDOWN >
+        Date.now()
+    ) {
+      return null;
+    }
 
-  const token = randomBytes(32).toString("hex");
-
-  await db.transaction(async (tx) => {
+    const token = randomBytes(32).toString("hex");
     await tx
       .delete(verificationTokens)
       .where(eq(verificationTokens.identifier, identifier));
@@ -54,9 +57,9 @@ export async function createToken(purpose: TokenPurpose, email: string) {
       token: hashToken(token),
       expires: new Date(Date.now() + TOKEN_TTL[purpose]),
     });
-  });
 
-  return token;
+    return token;
+  });
 }
 
 /**

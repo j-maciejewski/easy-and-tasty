@@ -1,6 +1,9 @@
 export const APP_NAME = "Easy and Tasty";
 export const APP_DESCRIPTION =
   "Delicious recipes for every occasion. Find your next favorite meal!";
+/** Calls one tRPC request can hold: the client splits larger batches, the server refuses them */
+export const MAX_BATCH_SIZE = 20;
+
 // Column length in src/server/db/schema.ts
 export const COLLECTION_NAME_MAX = 64;
 

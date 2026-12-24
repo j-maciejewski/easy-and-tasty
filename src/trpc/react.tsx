@@ -13,6 +13,7 @@ import { createTRPCContext } from "@trpc/tanstack-react-query";
 import { useState } from "react";
 import SuperJSON from "superjson";
 
+import { MAX_BATCH_SIZE } from "@/consts";
 import type { AppRouter } from "@/server/api/root";
 
 import { createQueryClient } from "./query-client";
@@ -42,6 +43,7 @@ const rawTrpcClient = createTRPCClient({
       condition: (op) => op.path.startsWith("authorized.newsletter.send"),
       true: httpBatchStreamLink({
         transformer: SuperJSON,
+        maxItems: MAX_BATCH_SIZE,
         url: getBaseUrl() + "/api/trpc-send",
       }),
       false: splitLink({
@@ -50,11 +52,13 @@ const rawTrpcClient = createTRPCClient({
           !!(op.input as { avoid?: string[] } | undefined)?.avoid,
         true: httpBatchStreamLink({
           transformer: SuperJSON,
+          maxItems: MAX_BATCH_SIZE,
           url: getBaseUrl() + "/api/trpc",
           methodOverride: "POST",
         }),
         false: httpBatchStreamLink({
           transformer: SuperJSON,
+          maxItems: MAX_BATCH_SIZE,
           url: getBaseUrl() + "/api/trpc",
         }),
       }),
