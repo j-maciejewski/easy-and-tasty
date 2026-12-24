@@ -113,24 +113,18 @@ export const fillSearch = async (page: Page, name: string, text: string) => {
   }).toPass();
 };
 
-/** Turns the weekly digest opt-in in the account menu on or off, from any public page. */
+/** The weekly email switch on the account page. */
+export const digestSwitch = (page: Page) =>
+  page.getByRole("switch", { name: "Weekly recipe email" });
+
+/** Turns the weekly digest opt-in on or off, and leaves the page on the account page. */
 export const setDigestOptIn = async (page: Page, subscribed: boolean) => {
-  const item = page.getByRole("menuitemcheckbox", {
-    name: "Weekly recipe email",
-  });
-  // A menu opened while the header is still hydrating can close again, so retry from the top.
-  await expect(async () => {
-    if (!(await item.isVisible())) {
-      await page.getByRole("button", { name: "Open user menu" }).click();
-    }
-    // Disabled until the current setting has loaded
-    await expect(item).toBeEnabled({ timeout: 2000 });
-    if ((await item.getAttribute("aria-checked")) !== String(subscribed)) {
-      await item.click({ timeout: 2000 });
-    }
-    await expect(item).toHaveAttribute("aria-checked", String(subscribed), {
-      timeout: 2000,
-    });
-  }).toPass();
-  await page.keyboard.press("Escape");
+  await page.goto("/account");
+  const item = digestSwitch(page);
+  // Disabled until the current setting has loaded
+  await expect(item).toBeEnabled();
+  if ((await item.isChecked()) !== subscribed) await item.click();
+  // Disabled again while it saves
+  await expect(item).toBeEnabled();
+  await expect(item).toBeChecked({ checked: subscribed });
 };

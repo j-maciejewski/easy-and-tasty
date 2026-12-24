@@ -27,6 +27,7 @@ export const INT32_MAX = 2_147_483_647;
 
 /** Top-level routes that would shadow an article served by `(app)/[...slug]`. */
 export const RESERVED_SLUGS = [
+  "account",
   "all-recipes",
   "api",
   "articles",

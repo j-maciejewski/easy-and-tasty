@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ProfileSchema,
   RegisterFormSchema,
   RequestPasswordResetFormSchema,
 } from "./definitions";
@@ -23,5 +24,20 @@ describe("email length", () => {
 
     expect(schema.safeParse("cook@example.com").success).toBe(true);
     expect(schema.safeParse(email).success).toBe(false);
+  });
+});
+
+describe("ProfileSchema", () => {
+  it("trims the name and accepts only listed avatars", () => {
+    expect(ProfileSchema.parse({ name: " Max ", avatar: "🍕" })).toEqual({
+      name: "Max",
+      avatar: "🍕",
+    });
+    expect(ProfileSchema.safeParse({ name: "Max", avatar: "💩" }).success).toBe(
+      false,
+    );
+    expect(ProfileSchema.safeParse({ name: " a ", avatar: "🍕" }).success).toBe(
+      false,
+    );
   });
 });

@@ -1,0 +1,1 @@
+ALTER TABLE "easy-and-tasty_user" ADD COLUMN "avatar" varchar(16);

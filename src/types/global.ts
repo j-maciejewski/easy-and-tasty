@@ -1,5 +1,6 @@
 import type { DefaultSession } from "next-auth";
 
+import type { AvatarEmoji } from "@/constants/avatars";
 import type { categories, cuisines, recipes, seo } from "@/server/db/schema";
 
 declare global {
@@ -35,6 +36,7 @@ declare module "next-auth" {
     user: {
       id: string;
       role?: string;
+      avatar?: AvatarEmoji | null;
     } & DefaultSession["user"];
   }
 
