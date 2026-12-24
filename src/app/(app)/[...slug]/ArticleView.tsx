@@ -9,6 +9,7 @@ import {
   SharedHeroImage,
   Tracker,
 } from "@/components/app";
+import { Path } from "@/config/paths";
 import { type PageSection, parsePageSections } from "@/constants";
 import { type getArticle, getLatestArticles } from "@/lib/data";
 import { getArticleStructuredData } from "@/lib/structuredData";
@@ -17,6 +18,7 @@ import { TRPCReactProvider } from "@/trpc/react";
 import { readingMinutes } from "@/utils";
 
 import { loadSectionFeeds, renderFeedSection } from "../sections";
+import { KitchenConversions } from "./KitchenConversions";
 
 interface ArticleViewProps {
   page: NonNullable<Awaited<ReturnType<typeof getArticle>>>;
@@ -107,7 +109,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
           {page.image && (
             <SharedHeroImage
               name={getImageTransitionName(page.slug)}
-              containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl"
+              containerClassName="bg-muted mt-8 overflow-hidden rounded-3xl print:mt-6 print:max-w-[12cm] print:rounded-xl"
               src={page.image}
               width={1200}
               height={675}
@@ -118,10 +120,22 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
               className="aspect-video w-full object-cover"
             />
           )}
-          <div className="mt-10 space-y-10">{sections.map(renderSection)}</div>
-          {!preview && <ArticleComments articleId={page.id} />}
+          <div className="mt-10 space-y-10">
+            {renderSection(sections[0]!, 0)}
+            {`/${page.slug}` === Path.KITCHEN_CONVERSIONS && (
+              <KitchenConversions />
+            )}
+            {sections
+              .slice(1)
+              .map((section, index) => renderSection(section, index + 1))}
+          </div>
+          {!preview && (
+            <div className="print:hidden">
+              <ArticleComments articleId={page.id} />
+            </div>
+          )}
         </div>
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside className="lg:sticky lg:top-28 lg:self-start print:hidden">
           <ArticlesList heading="More to read" articles={latestArticles} />
         </aside>
       </div>
