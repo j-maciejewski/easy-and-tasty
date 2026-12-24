@@ -54,7 +54,8 @@ export const ProfileForm = ({ user }: { user: Session["user"] }) => {
           aria-describedby="name-description"
         />
         <p id="name-description" className="text-muted-foreground text-sm">
-          At least {USER_NAME_MIN} characters. Shown next to your comments.
+          At least {USER_NAME_MIN} characters. Your name and avatar are shown
+          next to your comments.
         </p>
       </div>
       <fieldset>

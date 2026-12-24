@@ -10,7 +10,11 @@ import { createCaller } from "@/server/api/root";
 // Newest first, like the queries
 const parents = [
   { id: 2, parentId: null, user: { id: "u2", name: null, role: "admin" } },
-  { id: 1, parentId: null, user: { id: "u1", name: "Ann", role: "viewer" } },
+  {
+    id: 1,
+    parentId: null,
+    user: { id: "u1", name: "Ann", avatar: "🍕", role: "viewer" },
+  },
 ];
 const replies = [
   { id: 5, parentId: 1, user: { id: "u1", name: "Ann", role: "viewer" } },
@@ -70,4 +74,9 @@ it("marks staff replies without exposing roles", async () => {
     false,
   ]);
   expect(JSON.stringify(comments)).not.toContain("role");
+});
+
+it("returns each author's avatar", async () => {
+  const comments = await getComments();
+  expect(comments[1]?.user).toEqual({ id: null, name: "Ann", avatar: "🍕" });
 });
