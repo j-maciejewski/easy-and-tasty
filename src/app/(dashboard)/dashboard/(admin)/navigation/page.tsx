@@ -9,6 +9,7 @@ import {
   ListSkeleton,
   NavigationItemForm,
   PageHeader,
+  ResetOnVisit,
   SortableNavigation,
 } from "@/components/dashboard";
 import {
@@ -84,6 +85,14 @@ const toSavedNavigation = (navigation: NavigationItem[]) =>
   }));
 
 export default function () {
+  return (
+    <ResetOnVisit>
+      <NavigationEditor />
+    </ResetOnVisit>
+  );
+}
+
+function NavigationEditor() {
   const api = useTRPC();
   const queryClient = useQueryClient();
   const { data: savedNavigation, isLoading } = useQuery(

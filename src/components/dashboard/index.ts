@@ -3,6 +3,7 @@ export { Header } from "./Header";
 export { MediaLibrary } from "./media/MediaLibrary";
 export { NewsletterOverview } from "./NewsletterOverview";
 export { PageHeader } from "./PageHeader";
+export { ResetOnVisit } from "./ResetOnVisit";
 export { Sidebar } from "./Sidebar";
 export { ListSkeleton, TabsCardSkeleton } from "./Skeletons";
 export { SortableNavigation } from "./SortableNavigation";

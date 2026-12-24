@@ -50,6 +50,7 @@ export function useEditorSubmit<V extends FieldValues>({
   const { isDirty } = useFormState({ control: form.control });
   const [version, setVersion] = useState(updatedAt);
   const [fetchedVersion, setFetchedVersion] = useState(updatedAt);
+  const [isCreating, setIsCreating] = useState(false);
 
   // A refetch keeps unsaved edits, so they still belong to the version they started from.
   if (updatedAt?.getTime() !== fetchedVersion?.getTime()) {
@@ -58,6 +59,7 @@ export function useEditorSubmit<V extends FieldValues>({
   }
 
   return {
+    isCreating,
     onCancel: () => router.push(returnTo),
     onSubmit: form.handleSubmit(async (values) => {
       const submitted = JSON.stringify(form.getValues());
@@ -78,12 +80,16 @@ export function useEditorSubmit<V extends FieldValues>({
           done();
         });
       } else {
+        setIsCreating(true);
+        let isCreated = false;
         await onCreate(values, (newId) => {
+          isCreated = true;
           done();
           router.replace(
             newId ? withReturnTo(getEditPath(newId), returnTo) : returnTo,
           );
         });
+        if (!isCreated) setIsCreating(false);
       }
     }),
   };
@@ -95,6 +101,7 @@ interface EditorLayoutProps {
   viewHref?: string;
   preview?: PreviewTarget;
   submitLabel?: string;
+  isCreating: boolean;
   onCancel: () => void;
   onSubmit: React.SubmitEventHandler<HTMLFormElement>;
   children: React.ReactNode;
@@ -107,6 +114,7 @@ export const EditorLayout = ({
   viewHref,
   preview,
   submitLabel = "Save",
+  isCreating,
   onCancel,
   onSubmit,
   children,
@@ -165,7 +173,11 @@ export const EditorLayout = ({
           )}
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-3">
+        {/* The new item's own page replaces this one, losing anything typed meanwhile */}
+        <div
+          inert={isCreating}
+          className="grid items-start gap-6 lg:grid-cols-3"
+        >
           <div className="min-w-0 space-y-6 lg:col-span-2">{children}</div>
           <div className="min-w-0 space-y-6">{sidebar}</div>
         </div>

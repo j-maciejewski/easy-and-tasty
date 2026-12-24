@@ -1,7 +1,11 @@
 "use client";
 
-import { MenuForm } from "@/components/dashboard";
+import { MenuForm, ResetOnVisit } from "@/components/dashboard";
 
 export default function () {
-  return <MenuForm />;
+  return (
+    <ResetOnVisit>
+      <MenuForm />
+    </ResetOnVisit>
+  );
 }
