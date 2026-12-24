@@ -4,7 +4,8 @@ import { type ReactNode, useState, useTransition } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { LazyAvoidPicker, preloadAvoidPicker } from "./LazyAvoidPicker";
+import { preloadOnIntent } from "../preloadOnIntent";
+import { LazyAvoidPicker, loadAvoidPicker } from "./LazyAvoidPicker";
 
 interface AvoidButtonProps {
   children: ReactNode;
@@ -20,9 +21,7 @@ export const AvoidButton = ({ children, className }: AvoidButtonProps) => {
     <>
       <button
         type="button"
-        onPointerEnter={preloadAvoidPicker}
-        onFocus={preloadAvoidPicker}
-        onTouchStart={preloadAvoidPicker}
+        {...preloadOnIntent(loadAvoidPicker)}
         onClick={() => startTransition(() => setOpen(true))}
         aria-busy={isPending}
         aria-haspopup="dialog"

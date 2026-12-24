@@ -55,9 +55,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="w-full">
       <Breadcrumbs
-        paths={[
-          { label: "Privacy policy", href: "/privacy-policy", active: true },
-        ]}
+        paths={[{ label: "Privacy policy", href: "/privacy-policy" }]}
       />
       <PageHeading
         title="Privacy policy"

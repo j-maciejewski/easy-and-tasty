@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Facebook, Twitter } from "@/components/icons";
 import {
@@ -13,16 +13,15 @@ import {
   Input,
 } from "@/components/ui";
 
+import type { LazyDialogProps } from "./useLazyDialog";
+
 export type ShareChannel = "copy_link" | "facebook" | "twitter";
 
-interface ShareDialogContentProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+interface ShareDialogContentProps extends LazyDialogProps {
   shareUrl: string;
   text: string;
   type: "recipe" | "article";
   trackShare: (channel: ShareChannel) => void;
-  returnFocusRef: RefObject<HTMLElement | null>;
 }
 
 export default function ShareDialogContent({
@@ -32,7 +31,7 @@ export default function ShareDialogContent({
   text,
   type,
   trackShare,
-  returnFocusRef,
+  returnFocus,
 }: ShareDialogContentProps) {
   const [copied, setCopied] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
@@ -81,7 +80,7 @@ export default function ShareDialogContent({
         className="flex flex-col sm:max-w-md"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          returnFocusRef.current?.focus();
+          returnFocus();
         }}
       >
         <DialogHeader>

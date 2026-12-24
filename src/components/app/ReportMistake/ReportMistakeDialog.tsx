@@ -23,12 +23,10 @@ import { FIELD_LIMITS, reportFormSchema } from "@/constants/formSchemas";
 import { REPORT_REASON_LABELS } from "@/constants/reports";
 import { useTRPC } from "@/trpc/react";
 
-interface ReportMistakeDialogProps {
+import type { LazyDialogProps } from "../useLazyDialog";
+
+interface ReportMistakeDialogProps extends LazyDialogProps {
   recipeId: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Radix only restores focus to its own trigger, so the caller does it */
-  returnFocus: () => void;
 }
 
 export default function ReportMistakeDialog({
@@ -74,7 +72,13 @@ export default function ReportMistakeDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setError(undefined);
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent
         className="sm:max-w-md"
         onCloseAutoFocus={(event) => {

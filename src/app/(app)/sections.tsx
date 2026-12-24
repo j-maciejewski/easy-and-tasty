@@ -34,7 +34,7 @@ type Articles = Awaited<ReturnType<typeof getArticlesForSection>>;
 type Comments = Awaited<ReturnType<typeof getRecentRecipeComments>>;
 type TaxonomyItems = Awaited<ReturnType<typeof getCategories>>;
 
-export type SectionFeeds = {
+type SectionFeeds = {
   recipes: Map<string, Recipes>;
   articles: Map<string, Articles>;
   comments: Map<string, Comments>;
@@ -232,10 +232,12 @@ export function renderFeedSection(
         ({ slug }) => slug === section.slug,
       );
       if (!group) return null;
-      return section.taxonomy === "cuisines" ? (
-        <RecipesGroupPreview key={section.id} cuisine={group} />
-      ) : (
-        <RecipesGroupPreview key={section.id} category={group} />
+      return (
+        <RecipesGroupPreview
+          key={section.id}
+          taxonomy={section.taxonomy}
+          group={group}
+        />
       );
     }
     case "faq":

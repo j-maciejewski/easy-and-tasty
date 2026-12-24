@@ -147,9 +147,7 @@ const SearchLayout = ({
   children,
 }: React.PropsWithChildren<{ query: string; filters?: Filters }>) => (
   <div className="w-full">
-    <Breadcrumbs
-      paths={[{ label: "Search", href: SEARCH_PATH, active: true }]}
-    />
+    <Breadcrumbs paths={[{ label: "Search", href: SEARCH_PATH }]} />
     <PageHeading title={query ? `Results for “${query}”` : "Search recipes"} />
     <Form
       action={SEARCH_PATH}

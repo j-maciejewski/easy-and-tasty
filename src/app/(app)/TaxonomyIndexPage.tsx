@@ -17,7 +17,7 @@ export const TaxonomyIndexPage = async ({
   items,
 }: TaxonomyIndexPageProps) => (
   <div className="w-full">
-    <Breadcrumbs paths={[{ label: title, href: path, active: true }]} />
+    <Breadcrumbs paths={[{ label: title, href: path }]} />
     <PageHeading title={title} description={description} />
     <TaxonomyGrid items={await items} basePath={path} />
   </div>

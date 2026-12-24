@@ -9,22 +9,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui";
 
-interface PrintButtonProps {
-  type: "recipe" | "article";
-}
-
-export const PrintButton = ({ type }: PrintButtonProps) => (
+export const PrintButton = () => (
   <Tooltip>
     <TooltipTrigger asChild>
       <Button
         variant="ghost"
         className="size-10"
-        aria-label={`Print ${type}`}
+        aria-label="Print recipe"
         onClick={() => window.print()}
       >
         <Printer className="absolute size-4" />
       </Button>
     </TooltipTrigger>
-    <TooltipContent>Print {type}</TooltipContent>
+    <TooltipContent>Print recipe</TooltipContent>
   </Tooltip>
 );

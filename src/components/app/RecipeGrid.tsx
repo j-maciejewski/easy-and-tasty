@@ -1,12 +1,11 @@
 import { RecipeCard, type RecipeCardProps } from "@/components/app/RecipeCards";
 
 import {
+  PRIORITY_CARDS,
   recipeListGridClassName,
   recipeListGridSizes,
-} from "./RecipeGridSkeleton";
+} from "./cardGrid";
 
-/** Roughly the first row on desktop, where the images are the LCP candidates */
-export const PRIORITY_CARDS = 3;
 const STAGGER_MS = 50;
 const MAX_STAGGER_STEPS = 8;
 

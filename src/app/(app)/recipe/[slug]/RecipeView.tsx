@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -15,6 +16,7 @@ import {
   JsonLd,
   PreviewBanner,
   PrintButton,
+  proseClassName,
   RecipeContent,
   RecipeFeedback,
   RecipeInformation,
@@ -50,6 +52,9 @@ interface RecipeViewProps {
   preview?: boolean;
 }
 
+const toolbarLink =
+  "text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center text-sm underline underline-offset-4";
+
 /** The recipe page, shared by the public route and the editor preview */
 export const RecipeView = ({
   recipe,
@@ -75,7 +80,7 @@ export const RecipeView = ({
   ];
 
   const formatDate = (date: Date) =>
-    new Date(date).toLocaleDateString("en-US", {
+    date.toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
       year: "numeric",
@@ -111,13 +116,12 @@ export const RecipeView = ({
               {
                 label: recipe.title,
                 href: `/recipe/${recipe.slug}`,
-                active: true,
               },
             ]}
             structuredData={!preview}
           >
-            <BookmarkButton recipeId={recipe.id} className="size-10" />
-            <PrintButton type="recipe" />
+            <BookmarkButton recipeId={recipe.id} />
+            <PrintButton />
             <ShareDialog
               shareConfig={{
                 path: `/recipe/${recipe.slug}`,
@@ -135,12 +139,10 @@ export const RecipeView = ({
               {recipe.description}
             </p>
           )}
-          {recipe.createdAt && (
-            <p className="text-muted-foreground mt-3 text-sm">
-              Added {formatDate(recipe.createdAt)}
-              {wasUpdated && `, updated ${formatDate(recipe.updatedAt!)}`}
-            </p>
-          )}
+          <p className="text-muted-foreground mt-3 text-sm">
+            Added {formatDate(recipe.createdAt)}
+            {wasUpdated && `, updated ${formatDate(recipe.updatedAt!)}`}
+          </p>
           <SharedHeroImage
             name={getImageTransitionName(`recipe/${recipe.slug}`)}
             containerClassName="bg-muted mt-6 overflow-hidden rounded-3xl md:mt-8 print:mt-6 print:max-w-[12cm] print:rounded-xl"
@@ -177,16 +179,13 @@ export const RecipeView = ({
               )}
               <div className="flex flex-wrap items-center gap-x-4 md:order-4 md:basis-full print:hidden">
                 <UnitSwitch className="w-fit" />
-                <Link
-                  href={Path.KITCHEN_CONVERSIONS}
-                  className="text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center text-sm underline underline-offset-4"
-                >
+                <Link href={Path.KITCHEN_CONVERSIONS} className={toolbarLink}>
                   Conversions
                 </Link>
                 {tin && (
                   <Link
                     href={`${Path.KITCHEN_CONVERSIONS}?tin=${formatTinParam(tin)}#tins`}
-                    className="text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center text-sm underline underline-offset-4"
+                    className={toolbarLink}
                   >
                     Use another tin
                   </Link>
@@ -209,7 +208,12 @@ export const RecipeView = ({
                 )}
               </div>
               <div className="order-4 min-w-0 basis-full md:mt-6">
-                <article className="prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-display prose-ol:marker:font-semibold prose-ol:marker:text-primary! print:prose-base max-w-[68ch] print:mt-6 print:max-w-none">
+                <article
+                  className={clsx(
+                    proseClassName,
+                    "print:prose-base print:mt-6 print:max-w-none",
+                  )}
+                >
                   {/* Recipe markdown uses ### sections; keep the outline h1 > h2 > h3 */}
                   <h2 className="sr-only">Recipe</h2>
                   <RecipeContent

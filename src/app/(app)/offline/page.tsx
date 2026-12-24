@@ -14,7 +14,7 @@ export default function OfflinePage() {
   return (
     <div className="w-full">
       <Breadcrumbs
-        paths={[{ label: "Available offline", href: "/offline", active: true }]}
+        paths={[{ label: "Available offline", href: "/offline" }]}
         structuredData={false}
       />
       <PageHeading

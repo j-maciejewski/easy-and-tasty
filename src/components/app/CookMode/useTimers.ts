@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 export type CookTimer = {
   id: number;
   label: string;
-  seconds: number;
   /** Set while running; timers count against the clock, not ticks */
   endsAt: number | null;
   /** Milliseconds left while paused */
@@ -109,7 +108,6 @@ export function useTimers({ onDone }: { onDone: (timer: CookTimer) => void }) {
         {
           id: nextId.current++,
           label,
-          seconds,
           endsAt: startedAt + seconds * 1000,
           remaining: seconds * 1000,
           done: false,

@@ -1,11 +1,9 @@
-import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { RetryImage } from "./RetryImage";
 
 interface BannerProps {
-  className?: string;
   title: string;
   text?: string;
   image: string;
@@ -13,20 +11,10 @@ interface BannerProps {
   priority?: boolean;
 }
 
-export const Banner = ({
-  className,
-  title,
-  text,
-  image,
-  href,
-  priority,
-}: BannerProps) => (
+export const Banner = ({ title, text, image, href, priority }: BannerProps) => (
   <Link
     href={href}
-    className={clsx(
-      "group bg-banner grid w-full text-white outline-offset-[-4px] md:min-h-[min(32rem,70vh)] md:grid-cols-[2fr_3fr]",
-      className,
-    )}
+    className="group bg-banner grid w-full text-white outline-offset-[-4px] md:min-h-[min(32rem,70vh)] md:grid-cols-[2fr_3fr]"
   >
     {/* Left edge lines up with the centred content column */}
     <div className="flex flex-col justify-end px-4 py-8 md:py-12 md:pr-10 md:pl-[max(1rem,calc(50vw-39rem))]">

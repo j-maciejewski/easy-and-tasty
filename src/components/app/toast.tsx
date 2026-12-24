@@ -26,32 +26,23 @@ const subscribe = (listener: () => void) => {
 
 // Sonner replays toasts created before the Toaster subscribes, so the toast
 // can be queued while the Toaster chunk is still loading.
-const load = () => {
+const withToast = (show: (toast: Sonner) => void) => {
   if (!requested) {
     requested = true;
     for (const listener of listeners) listener();
   }
-  return import("sonner").then((m) => m.toast);
+  import("sonner").then(
+    (m) => show(m.toast),
+    () => {},
+  );
 };
 
-export const toast = (...args: Parameters<Sonner>) => {
-  void load().then(
-    (t) => t(...args),
-    () => {},
-  );
-};
-toast.success = (...args: Parameters<Sonner["success"]>) => {
-  void load().then(
-    (t) => t.success(...args),
-    () => {},
-  );
-};
-toast.error = (...args: Parameters<Sonner["error"]>) => {
-  void load().then(
-    (t) => t.error(...args),
-    () => {},
-  );
-};
+export const toast = (...args: Parameters<Sonner>) =>
+  withToast((t) => t(...args));
+toast.success = (...args: Parameters<Sonner["success"]>) =>
+  withToast((t) => t.success(...args));
+toast.error = (...args: Parameters<Sonner["error"]>) =>
+  withToast((t) => t.error(...args));
 
 export const LazyToaster = (props: ComponentProps<typeof Toaster>) => {
   const show = useSyncExternalStore(

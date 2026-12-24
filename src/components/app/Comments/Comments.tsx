@@ -1,43 +1,29 @@
 "use client";
 
-import {
-  keepPreviousData,
-  replaceEqualDeep,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { Heart, Pencil, Trash2, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { flushSync } from "react-dom";
 
-import { toast } from "@/components/app/toast";
 import { AuthDialogContent } from "@/components/auth_forms";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   Dialog,
   DialogTrigger,
   Skeleton,
-  Textarea,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
 } from "@/components/ui";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { useTRPC } from "@/trpc/react";
-import { holdOrder } from "@/utils";
 
-const MAX_LENGTH = 256;
+import {
+  CommentInput,
+  type CommentToDelete,
+  countLabel,
+  DeleteDialog,
+  EditForm,
+  Likes,
+} from "./CommentParts";
+
 // Longer threads start collapsed
 const MAX_OPEN_REPLIES = 3;
 
@@ -45,14 +31,14 @@ const SORTS = [
   { value: "newest", label: "Newest" },
   { value: "likes", label: "Most liked" },
 ] as const;
-type Sort = (typeof SORTS)[number]["value"];
+export type Sort = (typeof SORTS)[number]["value"];
 
 interface Mutation<TInput> {
   mutate(input: TInput, options?: { onSuccess?: () => void }): void;
   isPending: boolean;
 }
 
-interface CommentItem {
+export interface CommentItem {
   id: number;
   text: string;
   createdAt: Date;
@@ -63,7 +49,7 @@ interface CommentItem {
   user: { id: string | null; name: string | null } | null;
 }
 
-interface CommentThread extends CommentItem {
+export interface CommentThread extends CommentItem {
   replies: CommentItem[];
 }
 
@@ -86,85 +72,7 @@ interface CommentsProps<TTarget> {
   unlike: Mutation<number>;
 }
 
-const mutationOptions =
-  (invalidate: () => Promise<unknown>) =>
-  (errorMessage: string, successMessage?: string) => ({
-    onSuccess: () => {
-      if (successMessage) toast.success(successMessage);
-      void invalidate();
-    },
-    onError: (error: { message: string }) => {
-      toast.error(error.message || errorMessage);
-    },
-  });
-
-const listOptions = (sort: Sort) => ({
-  placeholderData: keepPreviousData,
-  // Refetching after a like must not move the comment under the reader's finger
-  structuralSharing: (shown: unknown, fresh: unknown) =>
-    // An unchanged list must stay the same array, or the placeholder renders forever
-    replaceEqualDeep(
-      shown,
-      holdOrder(shown as CommentThread[] | undefined, fresh as CommentThread[]),
-    ),
-  // Dropped when switched away from, so that choosing it again ranks afresh
-  gcTime: sort === "likes" ? 0 : undefined,
-});
-
-const validate = (text: string) => {
-  if (!text.trim()) {
-    toast.error("Comment cannot be empty");
-    return false;
-  }
-  if (text.length > MAX_LENGTH) {
-    toast.error(`Comment is too long (max ${MAX_LENGTH} characters)`);
-    return false;
-  }
-  return true;
-};
-
-const countLabel = (count: number) =>
-  `${count} ${count === 1 ? "reply" : "replies"}`;
-
 const authorName = ({ user }: CommentItem) => user?.name || "Anonymous";
-
-const focusOnMount = (element: HTMLTextAreaElement | null) => element?.focus();
-
-const CommentInput = ({
-  value,
-  onChange,
-  className,
-  placeholder,
-  label,
-  focused = false,
-  children,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  className: string;
-  placeholder?: string;
-  label?: string;
-  focused?: boolean;
-  children: ReactNode;
-}) => (
-  <>
-    <Textarea
-      ref={focused ? focusOnMount : undefined}
-      aria-label={label}
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={className}
-      maxLength={MAX_LENGTH}
-    />
-    <div className="flex items-center justify-between">
-      <span className="text-muted-foreground text-sm">
-        {value.length}/{MAX_LENGTH}
-      </span>
-      {children}
-    </div>
-  </>
-);
 
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("en-US", {
@@ -175,7 +83,8 @@ const formatDate = (date: Date) =>
     minute: "2-digit",
   }).format(new Date(date));
 
-const Comments = <TTarget extends object>({
+/** The comments under a recipe or an article; `RecipeComments` and `ArticleComments` connect it */
+export const Comments = <TTarget extends object>({
   kind,
   target,
   sort,
@@ -192,11 +101,8 @@ const Comments = <TTarget extends object>({
   const failedToLoad = isError && !data;
   const [commentText, setCommentText] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
-  const [editText, setEditText] = useState("");
-  const [commentToDelete, setCommentToDelete] = useState<{
-    id: number;
-    repliesCount: number;
-  } | null>(null);
+  const [commentToDelete, setCommentToDelete] =
+    useState<CommentToDelete | null>(null);
   const [replyTarget, setReplyTarget] = useState<{
     id: number;
     parentId: number;
@@ -210,37 +116,18 @@ const Comments = <TTarget extends object>({
     (count, { replies }) => count + 1 + replies.length,
     0,
   );
-  const isArticle = kind === "article";
 
   const handleSubmitComment = () => {
-    if (!session) {
-      toast.error("Sign in to comment");
-      return;
-    }
-    if (!validate(commentText)) return;
     add.mutate(
       { ...target, text: commentText.trim() },
       { onSuccess: () => setCommentText("") },
     );
   };
 
-  const startEdit = (commentId: number | null, text = "") => {
-    setEditingCommentId(commentId);
-    setEditText(text);
-  };
-
   const closeEdit = (commentId: number) => {
     // The Edit button is only back in the page after this render
-    flushSync(() => startEdit(null));
+    flushSync(() => setEditingCommentId(null));
     document.getElementById(`edit-${commentId}`)?.focus();
-  };
-
-  const handleSaveEdit = (commentId: number) => {
-    if (!validate(editText)) return;
-    edit.mutate(
-      { commentId, text: editText.trim() },
-      { onSuccess: () => closeEdit(commentId) },
-    );
   };
 
   const closeReply = () => {
@@ -251,7 +138,6 @@ const Comments = <TTarget extends object>({
   };
 
   const handleSubmitReply = (parentId: number) => {
-    if (!validate(replyText)) return;
     add.mutate(
       { ...target, text: replyText.trim(), parentId },
       {
@@ -263,13 +149,6 @@ const Comments = <TTarget extends object>({
     );
   };
 
-  const confirmDelete = () => {
-    if (commentToDelete) {
-      remove.mutate(commentToDelete.id);
-      setCommentToDelete(null);
-    }
-  };
-
   const renderComment = (
     comment: CommentItem,
     parentId: number,
@@ -277,8 +156,7 @@ const Comments = <TTarget extends object>({
   ) => {
     const noun = comment.id === parentId ? "comment" : "reply";
     const isOwner = !!session && session.user.id === comment.user?.id;
-    const isLiked = comment.isLikedByUser;
-    const likes = comment.likesCount > 0 ? comment.likesCount : "";
+    const isEditing = editingCommentId === comment.id;
 
     return (
       <>
@@ -290,61 +168,26 @@ const Comments = <TTarget extends object>({
             </p>
             <p className="text-muted-foreground text-xs">
               {formatDate(comment.createdAt)}
-              {comment.updatedAt &&
-                comment.updatedAt !== comment.createdAt &&
-                " (edited)"}
+              {comment.updatedAt && " (edited)"}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {isOwner ? (
-              comment.likesCount > 0 && (
-                <div className="text-muted-foreground flex h-8 items-center gap-1 px-2">
-                  <Heart className="h-4 w-4" />
-                  <span className="text-xs">{comment.likesCount}</span>
-                </div>
-              )
-            ) : session ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  "h-8 gap-1",
-                  isLiked && "text-red-500 hover:text-red-600",
-                )}
-                onClick={() => (isLiked ? unlike : like).mutate(comment.id)}
-                aria-label={`${isLiked ? "Unlike" : "Like"} ${noun}`}
-              >
-                <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
-                <span className="text-xs">{likes}</span>
-              </Button>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 gap-1"
-                      disabled
-                      aria-label={`Sign in to like this ${noun}`}
-                    >
-                      <Heart className="h-4 w-4" />
-                      <span className="text-xs">{likes}</span>
-                    </Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Sign in to like this {noun}</p>
-                </TooltipContent>
-              </Tooltip>
-            )}
-            {isOwner && editingCommentId !== comment.id && (
+            <Likes
+              comment={comment}
+              noun={noun}
+              isOwner={isOwner}
+              isSignedIn={!!session}
+              onToggle={() =>
+                (comment.isLikedByUser ? unlike : like).mutate(comment.id)
+              }
+            />
+            {isOwner && !isEditing && (
               <>
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
-                  onClick={() => startEdit(comment.id, comment.text)}
+                  onClick={() => setEditingCommentId(comment.id)}
                   aria-label={`Edit ${noun}`}
                   id={`edit-${comment.id}`}
                 >
@@ -366,48 +209,31 @@ const Comments = <TTarget extends object>({
             )}
           </div>
         </div>
-        {editingCommentId === comment.id ? (
-          <div className="space-y-2">
-            <CommentInput
-              value={editText}
-              onChange={setEditText}
-              label={`Edit ${noun}`}
-              focused
-              className={isArticle ? "min-h-20" : "min-h-25"}
-            >
-              <div className="flex gap-2">
-                <Button
-                  variant={isArticle ? "outline" : "ghost"}
-                  size="sm"
-                  onClick={() => closeEdit(comment.id)}
-                  disabled={!isArticle && edit.isPending}
-                >
-                  <X
-                    className={cn("mr-1", isArticle ? "h-3 w-3" : "h-4 w-4")}
-                  />
-                  Cancel
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => handleSaveEdit(comment.id)}
-                  disabled={edit.isPending || !editText.trim()}
-                >
-                  {edit.isPending ? "Saving…" : "Save"}
-                </Button>
-              </div>
-            </CommentInput>
-          </div>
+        {isEditing ? (
+          <EditForm
+            kind={kind}
+            noun={noun}
+            text={comment.text}
+            isPending={edit.isPending}
+            onSave={(text) =>
+              edit.mutate(
+                { commentId: comment.id, text },
+                { onSuccess: () => closeEdit(comment.id) },
+              )
+            }
+            onCancel={() => closeEdit(comment.id)}
+          />
         ) : (
           <p
             className={cn(
               "text-sm wrap-break-word",
-              isArticle && "leading-relaxed",
+              kind === "article" && "leading-relaxed",
             )}
           >
             {comment.text}
           </p>
         )}
-        {session && editingCommentId !== comment.id && (
+        {session && !isEditing && (
           <Button
             variant="ghost"
             size="sm"
@@ -586,136 +412,12 @@ const Comments = <TTarget extends object>({
         </div>
       )}
 
-      <AlertDialog
-        open={commentToDelete !== null}
-        onOpenChange={(open) => !open && setCommentToDelete(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {isArticle ? "Delete Comment?" : "Delete Comment"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {!!commentToDelete?.repliesCount &&
-                `This also deletes ${countLabel(commentToDelete.repliesCount)} to it, including other people's. `}
-              {isArticle
-                ? "This action cannot be undone. This will permanently delete your comment."
-                : "Are you sure you want to delete this comment? This action cannot be undone."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteDialog
+        kind={kind}
+        comment={commentToDelete}
+        onClose={() => setCommentToDelete(null)}
+        onConfirm={remove.mutate}
+      />
     </div>
-  );
-};
-
-export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
-  const api = useTRPC();
-  const queryClient = useQueryClient();
-  const [sort, setSort] = useState<Sort>("newest");
-  const options = mutationOptions(() =>
-    queryClient.invalidateQueries(
-      api.public.comment.getCommentsByRecipeId.queryFilter({ recipeId }),
-    ),
-  );
-  const { comment } = api.authenticated;
-
-  return (
-    <Comments
-      kind="recipe"
-      target={{ recipeId }}
-      sort={sort}
-      onSortChange={setSort}
-      query={useQuery(
-        api.public.comment.getCommentsByRecipeId.queryOptions(
-          { recipeId, sort },
-          listOptions(sort),
-        ),
-      )}
-      add={useMutation(
-        comment.addComment.mutationOptions(
-          options("Failed to add comment", "Comment posted"),
-        ),
-      )}
-      edit={useMutation(
-        comment.editComment.mutationOptions(
-          options("Failed to update comment", "Comment updated"),
-        ),
-      )}
-      remove={useMutation(
-        comment.deleteComment.mutationOptions(
-          options("Failed to delete comment", "Comment deleted"),
-        ),
-      )}
-      like={useMutation(
-        comment.likeComment.mutationOptions(options("Failed to like comment")),
-      )}
-      unlike={useMutation(
-        comment.unlikeComment.mutationOptions(
-          options("Failed to unlike comment"),
-        ),
-      )}
-    />
-  );
-};
-
-export const ArticleComments = ({ articleId }: { articleId: number }) => {
-  const api = useTRPC();
-  const queryClient = useQueryClient();
-  const [sort, setSort] = useState<Sort>("newest");
-  const options = mutationOptions(() =>
-    queryClient.invalidateQueries(
-      api.public.comment.getCommentsByArticleId.queryFilter({ articleId }),
-    ),
-  );
-  const { comment } = api.authenticated;
-
-  return (
-    <Comments
-      kind="article"
-      target={{ articleId }}
-      sort={sort}
-      onSortChange={setSort}
-      query={useQuery(
-        api.public.comment.getCommentsByArticleId.queryOptions(
-          { articleId, sort },
-          listOptions(sort),
-        ),
-      )}
-      add={useMutation(
-        comment.addArticleComment.mutationOptions(
-          options("Failed to add comment", "Comment posted"),
-        ),
-      )}
-      edit={useMutation(
-        comment.editArticleComment.mutationOptions(
-          options("Failed to update comment", "Comment updated"),
-        ),
-      )}
-      remove={useMutation(
-        comment.deleteArticleComment.mutationOptions(
-          options("Failed to delete comment", "Comment deleted"),
-        ),
-      )}
-      like={useMutation(
-        comment.likeArticleComment.mutationOptions(
-          options("Failed to like comment"),
-        ),
-      )}
-      unlike={useMutation(
-        comment.unlikeArticleComment.mutationOptions(
-          options("Failed to unlike comment"),
-        ),
-      )}
-    />
   );
 };

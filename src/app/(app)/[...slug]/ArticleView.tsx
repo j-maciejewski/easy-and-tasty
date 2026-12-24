@@ -1,3 +1,5 @@
+import clsx from "clsx";
+
 import {
   ArticleFeedback,
   ArticlesList,
@@ -5,6 +7,8 @@ import {
   JsonLd,
   MarkdownContent,
   PreviewBanner,
+  PublishedDate,
+  proseClassName,
   ShareDialog,
   SharedHeroImage,
   Tracker,
@@ -34,12 +38,6 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
     loadSectionFeeds(sections, page.slug),
   ]);
 
-  const formattedCreatedAt = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(page.createdAt));
-
   const minutes = readingMinutes(
     sections
       .map((section) => (section.type === "markdown" ? section.content : ""))
@@ -48,10 +46,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
 
   const renderSection = (section: PageSection, index: number) =>
     section.type === "markdown" ? (
-      <div
-        key={section.id}
-        className="link-slide prose prose-lg prose-stone prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-headings:font-medium prose-h3:text-2xl prose-h3:mt-12 prose-li:marker:text-muted-foreground prose-ol:marker:font-display prose-ol:marker:font-semibold prose-ol:marker:text-primary! max-w-[68ch]"
-      >
+      <div key={section.id} className={clsx("link-slide", proseClassName)}>
         <MarkdownContent>{section.content}</MarkdownContent>
       </div>
     ) : (
@@ -83,7 +78,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
           <Breadcrumbs
             paths={[
               { label: "Articles", href: "/articles" },
-              { label: page.title, href: `/${page.slug}`, active: true },
+              { label: page.title, href: `/${page.slug}` },
             ]}
             structuredData={!preview}
           >
@@ -100,9 +95,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
             {page.title}
           </h1>
           <p className="text-muted-foreground mt-4 text-sm">
-            <time dateTime={new Date(page.createdAt).toISOString()}>
-              {formattedCreatedAt}
-            </time>
+            <PublishedDate date={page.createdAt} />
             <span aria-hidden> · </span>
             <span>{minutes} min read</span>
           </p>

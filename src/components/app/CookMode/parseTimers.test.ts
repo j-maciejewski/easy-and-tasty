@@ -8,11 +8,7 @@ import {
 } from "./parseTimers";
 
 const durations = (text: string) =>
-  parseTimers(text).map(({ text, seconds, maxSeconds }) => ({
-    text,
-    seconds,
-    maxSeconds,
-  }));
+  parseTimers(text).map(({ text, seconds }) => ({ text, seconds }));
 
 describe("parseTimers", () => {
   it.each([
@@ -34,39 +30,37 @@ describe("parseTimers", () => {
     ["Chill for twenty minutes", "twenty minutes", 1200],
     ["Boil 5-minute eggs", "5-minute", 300],
   ])("finds the duration in %j", (text, match, seconds) => {
-    expect(durations(text)).toEqual([
-      { text: match, seconds, maxSeconds: null },
-    ]);
+    expect(durations(text)).toEqual([{ text: match, seconds }]);
   });
 
   it("counts down the lower bound of a range", () => {
     expect(durations("Bake 25-30 mins until golden")).toEqual([
-      { text: "25-30 mins", seconds: 1500, maxSeconds: 1800 },
+      { text: "25-30 mins", seconds: 1500 },
     ]);
     expect(durations("Cook 8–10 min")).toEqual([
-      { text: "8–10 min", seconds: 480, maxSeconds: 600 },
+      { text: "8–10 min", seconds: 480 },
     ]);
     expect(durations("Cook 2 to 3 minutes")).toEqual([
-      { text: "2 to 3 minutes", seconds: 120, maxSeconds: 180 },
+      { text: "2 to 3 minutes", seconds: 120 },
     ]);
   });
 
   it("merges compound durations into one timer", () => {
     expect(durations("Rest 1 hr 15 min")).toEqual([
-      { text: "1 hr 15 min", seconds: 4500, maxSeconds: null },
+      { text: "1 hr 15 min", seconds: 4500 },
     ]);
     expect(durations("Bake 2 hours and 30 minutes")).toEqual([
-      { text: "2 hours and 30 minutes", seconds: 9000, maxSeconds: null },
+      { text: "2 hours and 30 minutes", seconds: 9000 },
     ]);
     expect(durations("Cook 1 minute, 30 seconds")).toEqual([
-      { text: "1 minute, 30 seconds", seconds: 90, maxSeconds: null },
+      { text: "1 minute, 30 seconds", seconds: 90 },
     ]);
   });
 
   it("keeps separate durations apart", () => {
     expect(durations("Fry 5 minutes, then bake 20 minutes.")).toEqual([
-      { text: "5 minutes", seconds: 300, maxSeconds: null },
-      { text: "20 minutes", seconds: 1200, maxSeconds: null },
+      { text: "5 minutes", seconds: 300 },
+      { text: "20 minutes", seconds: 1200 },
     ]);
     // A larger unit after a smaller one isn't a compound duration
     expect(durations("Stir 30 seconds then 1 hour")).toHaveLength(2);

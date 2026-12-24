@@ -1,15 +1,13 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 
 import {
   NoVisibleRecipes,
   RecipeGrid,
   RecipeGridSkeleton,
 } from "@/components/app";
-import { LoadMoreError } from "@/components/app/LoadMoreError";
-import { useLoadMore } from "@/components/app/useLoadMore";
+import { LoadMore, LoadMoreError } from "@/components/app/LoadMore";
 import { useAvoidInput } from "@/context/avoided";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
 import type { RecipeFilters } from "@/utils/recipeFilters";
@@ -31,15 +29,7 @@ export const SearchResults = ({
 }: SearchResultsProps) => {
   const api = useTRPC();
   const avoidInput = useAvoidInput();
-  const {
-    data,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-  } = useInfiniteQuery(
+  const search = useInfiniteQuery(
     api.public.recipe.searchRecipes.infiniteQueryOptions(
       { query, ...filters, ...avoidInput, limit: pageSize },
       {
@@ -51,12 +41,7 @@ export const SearchResults = ({
     ),
   );
 
-  // After a failed page the button below retries, rather than the observer
-  // refiring straight away
-  const loadMoreRef = useLoadMore(
-    fetchNextPage,
-    hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
-  );
+  const { data, isError, refetch } = search;
 
   if (!data) {
     return isError ? (
@@ -82,16 +67,10 @@ export const SearchResults = ({
         recipes={data.pages.flatMap((page) => page.recipes)}
         animateFrom={data.pages[0]?.recipes.length}
       />
-      <div ref={loadMoreRef} />
-      {isFetchingNextPage && (
-        <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
-      )}
-      {isFetchNextPageError && !isFetchingNextPage && (
-        <LoadMoreError
-          message="More results couldn't be loaded."
-          onRetry={() => fetchNextPage()}
-        />
-      )}
+      <LoadMore
+        query={search}
+        errorMessage="More results couldn't be loaded."
+      />
     </div>
   );
 };

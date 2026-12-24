@@ -16,9 +16,7 @@ export default async function () {
 
   return (
     <div className="w-full">
-      <Breadcrumbs
-        paths={[{ label: title, href: "/ingredients", active: true }]}
-      />
+      <Breadcrumbs paths={[{ label: title, href: "/ingredients" }]} />
       <PageHeading title={title} description={description} />
       {ingredients.length === 0 && (
         <EmptyState

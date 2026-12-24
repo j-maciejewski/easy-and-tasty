@@ -1,7 +1,6 @@
 "use client";
 
 import { FolderPlus } from "lucide-react";
-import { useRef, useState } from "react";
 
 import {
   Button,
@@ -10,41 +9,28 @@ import {
   TooltipTrigger,
 } from "@/components/ui";
 
+import { useLazyDialog } from "../useLazyDialog";
 import {
   LazyCollectionPicker,
-  preloadCollectionPicker,
+  loadCollectionPicker,
 } from "./LazyCollectionPicker";
 
 /** Opens the collection picker for a recipe the reader has saved */
-export const CollectionButton = ({
-  recipeId,
-  className,
-}: {
-  recipeId: number;
-  className?: string;
-}) => {
-  const [open, setOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+export const CollectionButton = ({ recipeId }: { recipeId: number }) => {
+  const { hasOpened, openDialog, triggerProps, dialogProps } =
+    useLazyDialog(loadCollectionPicker);
 
   return (
     <>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            ref={buttonRef}
+            {...triggerProps}
             variant="ghost"
-            className={className}
+            className="size-10"
             aria-label="Add to a collection"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onPointerEnter={preloadCollectionPicker}
-            onFocus={preloadCollectionPicker}
-            onTouchStart={preloadCollectionPicker}
-            onClick={() => {
-              setHasOpened(true);
-              setOpen(true);
-            }}
+            aria-expanded={dialogProps.open}
+            onClick={openDialog}
           >
             <FolderPlus className="absolute size-4" />
           </Button>
@@ -52,12 +38,7 @@ export const CollectionButton = ({
         <TooltipContent>Add to a collection</TooltipContent>
       </Tooltip>
       {hasOpened && (
-        <LazyCollectionPicker
-          recipeId={recipeId}
-          open={open}
-          onOpenChange={setOpen}
-          returnFocus={() => buttonRef.current?.focus()}
-        />
+        <LazyCollectionPicker recipeId={recipeId} {...dialogProps} />
       )}
     </>
   );

@@ -6,6 +6,7 @@ import { lazy, Suspense, useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
 
 import { LoadFailed } from "./LoadFailed";
+import { preloadOnIntent } from "./preloadOnIntent";
 
 export interface FilterSelectProps {
   label: string;
@@ -21,7 +22,6 @@ export interface FilterSelectProps {
 // The menu (Radix Select and its positioning library) loads on intent. Until
 // then a button that looks the same stands in for it.
 const loadMenu = () => import("./FilterSelectMenu");
-const preloadMenu = () => void loadMenu().catch(() => {});
 
 const FilterSelectMenu = lazy(() =>
   loadMenu().then(
@@ -43,9 +43,7 @@ export const FilterSelect = (props: FilterSelectProps) => {
       aria-expanded={false}
       aria-haspopup="listbox"
       aria-busy={isPending}
-      onPointerEnter={preloadMenu}
-      onFocus={preloadMenu}
-      onTouchStart={preloadMenu}
+      {...preloadOnIntent(loadMenu)}
       onClick={open}
       onKeyDown={(event) => {
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;

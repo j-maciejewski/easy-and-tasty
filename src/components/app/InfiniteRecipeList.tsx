@@ -14,11 +14,10 @@ import {
 } from "@/utils/recipeFilters";
 
 import { NoVisibleRecipes } from "./AvoidedIngredients/NoVisibleRecipes";
-import { LoadMoreError } from "./LoadMoreError";
+import { LoadMore } from "./LoadMore";
 import { NoFilteredRecipes } from "./NoFilteredRecipes";
 import { RecipeGrid } from "./RecipeGrid";
 import { RecipeGridSkeleton } from "./RecipeGridSkeleton";
-import { useLoadMore } from "./useLoadMore";
 
 type RecipesPage = RouterOutputs["public"]["recipe"]["getInfiniteAllRecipes"];
 
@@ -63,37 +62,22 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
     placeholderData: avoidInput.avoid ? undefined : keepPreviousData,
   };
 
-  const {
-    data: recipes,
-    error,
-    isLoading,
-    isPlaceholderData,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    fetchNextPage,
-    hasNextPage,
-  } = props.type === "all"
-    ? useInfiniteQuery(
-        api.public.recipe.getInfiniteAllRecipes.infiniteQueryOptions(
-          { sortBy, ...filters, ...avoidInput },
-          queryOptions,
-        ),
-      )
-    : useInfiniteQuery(
-        api.public.recipe[INFINITE_QUERIES[props.type]].infiniteQueryOptions(
-          { slug: props.slug, sortBy, ...avoidInput },
-          queryOptions,
-        ),
-      );
+  const query =
+    props.type === "all"
+      ? useInfiniteQuery(
+          api.public.recipe.getInfiniteAllRecipes.infiniteQueryOptions(
+            { sortBy, ...filters, ...avoidInput },
+            queryOptions,
+          ),
+        )
+      : useInfiniteQuery(
+          api.public.recipe[INFINITE_QUERIES[props.type]].infiniteQueryOptions(
+            { slug: props.slug, sortBy, ...avoidInput },
+            queryOptions,
+          ),
+        );
 
-  const loadMoreRef = useLoadMore(
-    fetchNextPage,
-    // Placeholder pages belong to the previous list, so their cursor is meaningless here
-    !!hasNextPage &&
-      !isFetchingNextPage &&
-      !isFetchNextPageError &&
-      !isPlaceholderData,
-  );
+  const { data: recipes, error, isLoading, isPlaceholderData } = query;
 
   if (isLoading) {
     return <RecipeGridSkeleton />;
@@ -154,16 +138,7 @@ export const InfiniteRecipeList = (props: InfiniteRecipeListProps) => {
           animateFrom={recipes.pages[0]?.recipes.length}
         />
       </div>
-      <div ref={loadMoreRef} />
-      {isFetchingNextPage && (
-        <LoaderCircle className="text-muted-foreground mx-auto my-4 animate-spin" />
-      )}
-      {isFetchNextPageError && !isFetchingNextPage && (
-        <LoadMoreError
-          message="More recipes couldn't be loaded."
-          onRetry={() => fetchNextPage()}
-        />
-      )}
+      <LoadMore query={query} errorMessage="More recipes couldn't be loaded." />
     </div>
   );
 };

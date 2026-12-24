@@ -2,7 +2,6 @@
 
 import { Share2 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
 
 import {
   Button,
@@ -15,6 +14,7 @@ import { useTrackEvent } from "@/hooks";
 import { LoadFailed } from "./LoadFailed";
 import type { ShareChannel } from "./ShareDialogContent";
 import { getShareUrl } from "./shareUrl";
+import { useLazyDialog } from "./useLazyDialog";
 
 // Fetched on intent and rendered on click, like cook mode
 const loadContent = () => import("./ShareDialogContent");
@@ -25,7 +25,7 @@ const ShareDialogContent = dynamic(() =>
   ),
 );
 
-export interface ShareDialogProps {
+interface ShareDialogProps {
   shareConfig: {
     path: string;
     text: string;
@@ -41,15 +41,8 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
   const trackShare = (channel: ShareChannel) =>
     track({ type: "share", entityType: type, entityId: id, channel });
 
-  const [open, setOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  const preload = () => void loadContent().catch(() => {});
-  const openDialog = () => {
-    setHasOpened(true);
-    setOpen(true);
-  };
+  const { hasOpened, openDialog, triggerProps, dialogProps } =
+    useLazyDialog(loadContent);
 
   // Prefer the platform share sheet (mostly mobile) and only fall back to the
   // dialog when it is unavailable or fails for a reason other than the user
@@ -71,15 +64,11 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            ref={buttonRef}
+            {...triggerProps}
             variant="ghost"
             className="size-10"
             aria-label={`Share ${type}`}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onPointerEnter={preload}
-            onFocus={preload}
-            onTouchStart={preload}
+            aria-expanded={dialogProps.open}
             onClick={handleClick}
           >
             <Share2 className="absolute size-4" />
@@ -89,13 +78,11 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
       </Tooltip>
       {hasOpened && (
         <ShareDialogContent
-          open={open}
-          onOpenChange={setOpen}
+          {...dialogProps}
           shareUrl={shareUrl}
           text={text}
           type={type}
           trackShare={trackShare}
-          returnFocusRef={buttonRef}
         />
       )}
     </>
