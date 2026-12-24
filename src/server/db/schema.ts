@@ -19,6 +19,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+import { COURSES } from "@/constants/courses";
 import { DIETS } from "@/constants/diets";
 
 export const createTable = pgTableCreator((name) => `easy-and-tasty_${name}`);
@@ -584,13 +585,7 @@ export const menus = createTable("menu", {
   publishedAt: timestamp("publishedAt", { withTimezone: true }),
 });
 
-export const courseEnum = pgEnum("course", [
-  "starter",
-  "main",
-  "side",
-  "dessert",
-  "drink",
-]);
+export const courseEnum = pgEnum("course", COURSES);
 
 export const menu_recipes = createTable(
   "menu_recipe",

@@ -4,6 +4,7 @@ export { publicCommentRouter } from "./comment";
 export { publicCuisineRouter } from "./cuisine";
 export { publicEventRouter } from "./event";
 export { publicHomeRouter } from "./home";
+export { publicMenuRouter } from "./menu";
 export { publicNavigationRouter } from "./navigation";
 export { publicRecipeRouter } from "./recipe";
 export { publicSeoRouter } from "./seo";

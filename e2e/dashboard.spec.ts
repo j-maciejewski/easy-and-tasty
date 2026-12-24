@@ -341,6 +341,8 @@ test.describe("as an editor", () => {
       "/recipes/1/stats",
       "/articles",
       "/articles/new",
+      "/menus",
+      "/menus/new",
       "/media",
       "/broken-content",
       "/categories",

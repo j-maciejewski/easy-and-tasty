@@ -11,6 +11,7 @@ const linkGroups = [
       { label: "Categories", href: "/categories" },
       { label: "Cuisines", href: "/cuisines" },
       { label: "Ingredients", href: "/ingredients" },
+      { label: "Menus", href: Path.MENUS },
       { label: "Articles", href: "/articles" },
     ],
   },

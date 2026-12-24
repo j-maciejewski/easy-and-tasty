@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { COURSES } from "@/constants/courses";
 import { DIETS, normalizeDiets } from "@/constants/diets";
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE, slugify } from "@/utils";
@@ -34,6 +35,7 @@ export const RESERVED_SLUGS = [
   "faq",
   "ingredients",
   "login",
+  "menus",
   "offline",
   "post-login",
   "preview",
@@ -164,6 +166,27 @@ export const pageFormSchema = z.object({
   image: imageSchema,
   description: descriptionSchema(FIELD_LIMITS.description),
   sections: pageSectionsSchema,
+  published: z.boolean(),
+});
+
+export const menuFormSchema = z.object({
+  title: titleSchema,
+  slug: slugSchema,
+  image: imageSchema,
+  description: descriptionSchema(FIELD_LIMITS.description),
+  recipes: z
+    .array(
+      z.object({
+        id: z.number().int().positive().max(INT32_MAX),
+        course: z.enum(COURSES),
+      }),
+    )
+    .min(1, { error: "Add at least one recipe." })
+    .max(30, { error: "A menu can have at most 30 recipes." })
+    .refine(
+      (recipes) => new Set(recipes.map(({ id }) => id)).size === recipes.length,
+      { error: "Each recipe can only be added once." },
+    ),
   published: z.boolean(),
 });
 

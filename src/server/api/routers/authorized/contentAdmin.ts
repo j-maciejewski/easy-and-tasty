@@ -12,11 +12,28 @@ import {
   type Transaction,
 } from "@/server/api/helpers";
 import { authorizedProcedure } from "@/server/api/trpc";
-import type { articles, recipes } from "@/server/db/schema";
+import type { articles, menus, recipes } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
 
+type Table = typeof recipes | typeof articles | typeof menus;
+
+export const previewLinkProcedure = (
+  type: "recipe" | "article",
+  table: Table,
+) =>
+  authorizedProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => {
+      const [item] = await ctx.db
+        .select({ slug: table.slug })
+        .from(table)
+        .where(eq(table.id, input.id));
+
+      return getPreviewLink(type, input.id, item);
+    });
+
 /**
- * Publishing, preview and delete procedures that recipes and articles share.
+ * Publishing and delete procedures that recipes, articles and menus share.
  * Every mutation expires the cache tags of the slugs it touched.
  */
 export const contentAdminProcedures = ({
@@ -25,8 +42,8 @@ export const contentAdminProcedures = ({
   cacheTags,
   deleteWithRelations,
 }: {
-  type: "recipe" | "article";
-  table: typeof recipes | typeof articles;
+  type: "recipe" | "article" | "menu";
+  table: Table;
   cacheTags: (slugs: string[]) => string[];
   deleteWithRelations: (tx: Transaction, ids: number[]) => Promise<void>;
 }) => {
@@ -76,17 +93,6 @@ export const contentAdminProcedures = ({
   return {
     getSlugs,
     getEditError,
-
-    getPreviewLink: authorizedProcedure
-      .input(z.object({ id: z.number().int().positive() }))
-      .query(async ({ ctx, input }) => {
-        const [item] = await ctx.db
-          .select({ slug: table.slug })
-          .from(table)
-          .where(eq(table.id, input.id));
-
-        return getPreviewLink(type, input.id, item);
-      }),
 
     publish: authorizedProcedure
       .input(idInput)

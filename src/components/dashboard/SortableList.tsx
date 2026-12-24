@@ -113,7 +113,7 @@ const SortableItem = ({ id, className, children }: SortableItemProps) => {
           ref={setActivatorNodeRef}
           type="button"
           className="cursor-grab touch-none rounded-sm active:cursor-grabbing"
-          aria-label="Drag to reorder section"
+          aria-label="Drag to reorder"
           {...attributes}
           {...listeners}
         >

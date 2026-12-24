@@ -167,7 +167,7 @@ export const MediaLibrary = () => {
         return {
           title: `Delete all ${unusedCount} unused ${unusedCount === 1 ? "file" : "files"}?`,
           description:
-            "Every file not referenced by recipes, articles, SEO or page configs will be permanently removed, except files uploaded in the last 24 hours. This action cannot be undone.",
+            "Every file not referenced by recipes, articles, menus, SEO or page configs will be permanently removed, except files uploaded in the last 24 hours. This action cannot be undone.",
         };
       default:
         return { title: "" };
@@ -276,7 +276,7 @@ export const MediaLibrary = () => {
                   icon: ImageOff,
                   title: "No files yet",
                   description:
-                    "Images uploaded in recipe, article and page editors will show up here.",
+                    "Images uploaded in recipe, article, menu and page editors will show up here.",
                 }
           }
         />

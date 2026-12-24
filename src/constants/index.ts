@@ -1,4 +1,10 @@
 export {
+  COURSE_LABELS,
+  COURSES,
+  type Course,
+  groupByCourse,
+} from "./courses";
+export {
   DIET_LABELS,
   DIETS,
   type Diet,
@@ -12,6 +18,7 @@ export {
   FIELD_LIMITS,
   fitsTotalTime,
   imageSchema,
+  menuFormSchema,
   pageFormSchema,
   positiveIntSchema,
   prepTimeSchema,

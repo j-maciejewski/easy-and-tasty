@@ -40,6 +40,7 @@ const find = (overrides: Partial<SiteContent> = {}) => {
     articles: [article(1)],
     categories: { items: [{ id: 1, slug: "dinner", publishedAt }], links },
     cuisines: { items: [{ id: 1, slug: "italian", publishedAt }], links },
+    menus: [],
     homeSections: [],
     ...overrides,
   });
@@ -51,6 +52,25 @@ const issuesOf = (overrides: Partial<SiteContent>) =>
 describe("findBrokenContent", () => {
   it("returns nothing when everything is fine", () => {
     expect(find()).toEqual([]);
+  });
+
+  it("reports links to missing and draft menus", () => {
+    expect(
+      issuesOf({
+        recipes: [
+          recipe(1, {
+            content: "[a](/menus/feast) [b](/menus/draft) [c](/menus/gone)",
+          }),
+        ],
+        menus: [
+          { id: 1, slug: "feast", publishedAt },
+          { id: 2, slug: "draft", publishedAt: null },
+        ],
+      }),
+    ).toEqual([
+      "Links to /menus/draft, which isn't published",
+      "Links to /menus/gone, which doesn't exist",
+    ]);
   });
 
   it("reports missing images, content, categories and cuisines", () => {

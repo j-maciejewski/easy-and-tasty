@@ -7,6 +7,7 @@ import { use } from "react";
 
 import {
   getDashboardArticlePath,
+  getDashboardMenuPath,
   getDashboardRecipePath,
 } from "@/config/paths";
 import { PaginationContext } from "@/context";
@@ -51,6 +52,7 @@ const ACTION_LABELS: Record<string, string> = {
 const ENTITY_TYPES = {
   recipe: "Recipe",
   article: "Article",
+  menu: "Menu",
   category: "Category",
   cuisine: "Cuisine",
   comment: "Comment",
@@ -68,6 +70,7 @@ const getEditPath = (entityType: string, entityId: string | null) => {
   if (!Number.isInteger(id) || id <= 0) return null;
   if (entityType === "recipe") return getDashboardRecipePath(id);
   if (entityType === "article") return getDashboardArticlePath(id);
+  if (entityType === "menu") return getDashboardMenuPath(id);
   return null;
 };
 

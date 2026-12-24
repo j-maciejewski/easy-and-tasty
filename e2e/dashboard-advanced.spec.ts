@@ -2,6 +2,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import {
   createRecipe,
+  EDITOR_STORAGE_STATE,
   fillSearch,
   logIn,
   OWNER_STORAGE_STATE,
@@ -440,5 +441,52 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(categoryRow).toContainText("Allen Brown");
     await expect(categoryRow.getByRole("link")).toHaveCount(0);
     await expectNoContent();
+  });
+});
+
+test.describe("menus as an editor", { tag: "@advanced" }, () => {
+  test.use({ storageState: EDITOR_STORAGE_STATE });
+
+  test("an editor publishes a menu and a visitor sees it by course", async ({
+    page,
+    browser,
+  }) => {
+    const title = `E2E Menu ${Date.now()}`;
+    await page.goto("/dashboard/menus/new");
+    await page.getByRole("textbox", { name: "Title" }).fill(title);
+    await page
+      .getByRole("textbox", { name: "Description" })
+      .fill("Two dishes for a quiet evening.");
+
+    await page.getByRole("button", { name: "Add recipes" }).click();
+    const picker = page.getByRole("dialog", { name: "Add recipes" });
+    for (const recipe of ["Tiramisu", "Risotto"]) {
+      await picker.getByRole("searchbox").fill(recipe);
+      await picker.getByRole("button", { name: recipe, exact: true }).click();
+    }
+    await picker.getByRole("button", { name: "Done" }).click();
+
+    await page.getByRole("combobox", { name: "Course for Tiramisu" }).click();
+    await page.getByRole("option", { name: "Desserts" }).click();
+    await page.getByRole("switch", { name: "Publish" }).click();
+    await page.getByRole("button", { name: "Create menu" }).click();
+    await expect(page.getByText("Menu was added.")).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard\/menus\/\d+/);
+
+    const visitor = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const site = await visitor.newPage();
+    await site.goto("/menus");
+    await site.getByRole("link", { name: title }).click();
+    await expect(
+      site.getByRole("heading", { name: title, level: 1 }),
+    ).toBeVisible();
+    await expect(
+      site.getByRole("main").getByRole("heading", { level: 2 }),
+    ).toHaveText(["Starters", "Desserts"]);
+    await expect(site.getByRole("link", { name: /Tiramisu/ })).toBeVisible();
+    expect((await site.goto("/menus/no-such-menu"))?.status()).toBe(404);
+    await visitor.close();
   });
 });

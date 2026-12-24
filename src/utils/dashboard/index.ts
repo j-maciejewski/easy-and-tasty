@@ -35,6 +35,7 @@ export { useCategoriesActions } from "./useCategoriesActions";
 export { useColumnsToggler } from "./useColumnsToggler";
 export { useCommentsActions } from "./useCommentsActions";
 export { useCuisinesActions } from "./useCuisinesActions";
+export { useMenusActions } from "./useMenusActions";
 export { useModalAction } from "./useModalAction";
 export { useRecipesActions } from "./useRecipesActions";
 export { useReplaceSearchParams } from "./useReplaceSearchParams";

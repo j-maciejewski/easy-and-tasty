@@ -17,7 +17,7 @@ const tagged = (...tags: string[]) => {
   cacheTag(...tags);
 };
 
-const { recipes, articles, categories, cuisines } = CACHE_TAGS;
+const { recipes, articles, categories, cuisines, menus } = CACHE_TAGS;
 
 type StaticPageType = (typeof staticPageTypeEnum.enumValues)[number];
 
@@ -118,6 +118,19 @@ export async function getCuisine(slug: string) {
   "use cache: remote";
   tagged(CACHE_TAGS.cuisine(slug));
   return api.public.cuisine.getCuisineBySlug(slug);
+}
+
+// Menus also carry the `recipes` tag: editing or unpublishing a recipe changes what they show.
+export async function getMenus() {
+  "use cache: remote";
+  tagged(menus, recipes);
+  return api.public.menu.getMenus();
+}
+
+export async function getMenu(slug: string) {
+  "use cache: remote";
+  tagged(recipes, CACHE_TAGS.menu(slug));
+  return api.public.menu.getMenuBySlug(slug);
 }
 
 /** `since` should be rounded (e.g. to the hour) so callers share cache entries */

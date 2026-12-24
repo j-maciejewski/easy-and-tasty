@@ -46,7 +46,10 @@ import {
   toPagination,
   withUniqueConflict,
 } from "@/server/api/helpers";
-import { contentAdminProcedures } from "@/server/api/routers/authorized/contentAdmin";
+import {
+  contentAdminProcedures,
+  previewLinkProcedure,
+} from "@/server/api/routers/authorized/contentAdmin";
 import { getRecipesOrderBy } from "@/server/api/routers/authorized/recipeSort";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
@@ -372,7 +375,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
     };
   }),
 
-  getPreviewLink: content.getPreviewLink,
+  getPreviewLink: previewLinkProcedure("recipe", recipes),
 
   getRecipe: authorizedProcedure
     .input(idInput)

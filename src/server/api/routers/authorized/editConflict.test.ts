@@ -81,6 +81,15 @@ it("editRecipe leaves the budget alone unless it is sent", async () => {
   });
   expect(cleared.getUpdate()?.sql).toContain('"budget"');
 });
+const menu = {
+  id: 1,
+  title: "Soup night",
+  slug: "soup-night",
+  image: "https://example.com/soup.png",
+  description: "Two soups and bread.",
+  recipes: [{ id: 1, course: "starter" as const }],
+  published: true,
+};
 
 type Caller = ReturnType<typeof setup>["caller"];
 
@@ -94,6 +103,11 @@ describe.each([
     name: "editArticle",
     edit: (caller: Caller, updatedAt: Date | null) =>
       caller.authorized.article.editArticle({ ...article, updatedAt }),
+  },
+  {
+    name: "editMenu",
+    edit: (caller: Caller, updatedAt: Date | null) =>
+      caller.authorized.menu.editMenu({ ...menu, updatedAt }),
   },
 ])("$name", ({ edit }) => {
   it("returns the version the next save must send", async () => {
