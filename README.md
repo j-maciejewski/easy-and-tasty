@@ -14,6 +14,7 @@ A recipe site with a dashboard for editors and admins, built with Next.js 16, Re
 - 🔍 Full-text search, and filters by diet, time and difficulty; browse by category, cuisine or ingredient, and hide recipes with ingredients you can't eat
 - 🍽️ Set menus by course, kitchen conversions and a baking tin converter
 - 🔖 Private collections of saved recipes, ratings, comments with replies, and a "Report a mistake" link
+- 👤 An account page for your name, emoji avatar, weekly email and hidden ingredients
 - 📶 Installable PWA with offline access to visited pages, in light and dark
 - 🛠️ Dashboard for editors, admins and one owner: Markdown editing with live preview, menus, media library, reader reports, a list of broken content, and protection against losing edits
 - 📬 Weekly new-recipes email with one-click unsubscribe, an email log and an audit log
