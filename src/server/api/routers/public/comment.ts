@@ -134,6 +134,7 @@ export const publicCommentRouter = createTRPCRouter({
           text: comments.text,
           createdAt: comments.createdAt,
           userName: users.name,
+          userAvatar: users.avatar,
           recipe: {
             title: recipes.title,
             slug: recipes.slug,

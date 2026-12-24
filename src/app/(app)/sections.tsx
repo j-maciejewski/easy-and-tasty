@@ -20,6 +20,7 @@ import {
 } from "@/components/app";
 import { Separator } from "@/components/ui";
 import { getYoutubeId, type HomeSection, type PageSection } from "@/constants";
+import { DEFAULT_AVATAR } from "@/constants/avatars";
 import {
   getArticlesForSection,
   getCategories,
@@ -371,6 +372,9 @@ const RecentComments = ({
               <div className="min-w-0">
                 <p className="line-clamp-3">“{comment.text}”</p>
                 <p className="text-muted-foreground mt-2 truncate text-sm">
+                  <span aria-hidden>
+                    {comment.userAvatar ?? DEFAULT_AVATAR}
+                  </span>{" "}
                   {comment.userName ?? "A cook"} on{" "}
                   <span className="text-foreground font-medium">
                     {comment.recipe.title}
