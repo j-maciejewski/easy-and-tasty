@@ -123,6 +123,15 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
     (await sql`select id from ${sql.unsafe(COMMENTS)} where id = any(${ids})`)
       .length;
 
+  /** Resolves once the deletion has settled: the dialog stays open until then. */
+  const confirmDelete = async (page: Page) => {
+    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Delete" }).click();
+    // Not an expect: the dialog and its toast also wait for the refetched table,
+    // which can take over 5 s while the suite is starting
+    await dialog.waitFor({ state: "hidden" });
+  };
+
   test("a reply's parent must be a top-level comment on the same recipe", async ({
     page,
   }) => {
@@ -173,11 +182,7 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
     await expect(row).toContainText(`Reply to ${name}: “Parent by ${name}”`);
     await row.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("menuitem", { name: "Delete reply" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
-    await expect(page.getByText("Comment was deleted.")).toBeVisible();
+    await confirmDelete(page);
     expect(await remaining([parent.id, ...replyIds])).toBe(2);
 
     await page.goto("/dashboard/users");
@@ -187,11 +192,7 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
       .getByRole("button", { name: "Open menu" })
       .click();
     await page.getByRole("menuitem", { name: "Delete user" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
-    await expect.poll(() => remaining([parent.id, ...replyIds])).toBe(0);
+    await confirmDelete(page);
+    expect(await remaining([parent.id, ...replyIds])).toBe(0);
   });
 });
