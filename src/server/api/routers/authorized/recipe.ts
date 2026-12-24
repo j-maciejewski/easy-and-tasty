@@ -50,6 +50,7 @@ import { contentAdminProcedures } from "@/server/api/routers/authorized/contentA
 import { getRecipesOrderBy } from "@/server/api/routers/authorized/recipeSort";
 import { authorizedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
+  budgetEnum,
   comment_likes,
   comments,
   difficultyEnum,
@@ -236,6 +237,8 @@ const recipeInput = z
     cuisines: linkIdsInput,
     difficulty: z.enum(difficultyEnum.enumValues),
     diets: recipeDietsSchema,
+    // Editors opened before this field existed omit it, which leaves the column as it is.
+    budget: z.enum(budgetEnum.enumValues).nullish(),
     time: positiveIntSchema("Time must be at least 1 minute."),
     prepTime: prepTimeSchema,
     cookTime: cookTimeSchema,
@@ -251,6 +254,7 @@ const toRecipeValues = (input: z.infer<typeof recipeInput>) => ({
   content: input.content,
   difficulty: input.difficulty,
   diets: input.diets,
+  budget: input.budget,
   servings: input.servings,
   time: input.time,
   prepTime: input.prepTime,
@@ -380,6 +384,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
           prepTime: recipes.prepTime,
           cookTime: recipes.cookTime,
           content: recipes.content,
+          budget: recipes.budget,
           createdAt: recipes.createdAt,
           updatedAt: recipes.updatedAt,
           publishedAt: recipes.publishedAt,

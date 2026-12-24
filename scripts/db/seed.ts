@@ -96,6 +96,7 @@ export const seed = async () => {
             ...RECIPES.map(({ cuisines: _, categories: __, ...recipe }) => ({
               ...recipe,
               difficulty: recipe.difficulty as "easy" | "medium" | "hard",
+              budget: recipe.budget as "cheap" | "medium" | "pricey",
             })),
             ...moreRecipes.map(({ recipe }) => recipe),
           ].map((recipe, i) => ({

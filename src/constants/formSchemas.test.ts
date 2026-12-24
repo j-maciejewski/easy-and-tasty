@@ -10,6 +10,7 @@ const valid = {
   content: "Steps",
   difficulty: "easy",
   diets: [],
+  budget: null,
   time: 30,
   prepTime: null,
   cookTime: null,

@@ -5,6 +5,8 @@ type SeedRecipe = {
   slug: string;
   description: string;
   difficulty: "easy" | "medium" | "hard";
+  /** The rule is in the recipe_budgets migration */
+  budget: "cheap" | "medium" | "pricey";
   /** Total minutes, resting and chilling included */
   time: number;
   /** Hands-on minutes before cooking */
@@ -26,6 +28,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Chilled Andalusian tomato soup, blended until silky with cucumber, pepper, sherry vinegar and good olive oil.",
     difficulty: "easy",
+    budget: "cheap",
     time: 140,
     prepTime: 20,
     cookTime: 0,
@@ -104,6 +107,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Smooth Turkish red lentil soup finished with sizzling paprika butter and a squeeze of lemon.",
     difficulty: "easy",
+    budget: "cheap",
     time: 40,
     prepTime: 10,
     cookTime: 30,
@@ -181,6 +185,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese potato soup with finely shredded kale and slices of smoky chouriço.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 10,
     cookTime: 35,
@@ -250,6 +255,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Velvety squash soup made by roasting the vegetables first, so they taste sweet and nutty rather than watery.",
     difficulty: "easy",
+    budget: "cheap",
     time: 65,
     prepTime: 15,
     cookTime: 50,
@@ -323,6 +329,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thick Spanish omelette of potatoes and onion cooked slowly in olive oil, then set until just tender in the middle.",
     difficulty: "medium",
+    budget: "cheap",
     time: 55,
     prepTime: 15,
     cookTime: 35,
@@ -384,6 +391,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp Vietnamese baguette filled with lemongrass pork, quick-pickled carrot and daikon, cucumber, coriander and chilli.",
     difficulty: "medium",
+    budget: "medium",
     time: 60,
     prepTime: 20,
     cookTime: 10,
@@ -464,6 +472,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Soft rice-paper rolls with prawns, rice noodles and herbs, served with a warm peanut and hoisin dip.",
     difficulty: "medium",
+    budget: "medium",
     time: 45,
     prepTime: 35,
     cookTime: 10,
@@ -537,6 +546,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thin, crisp Turkish flatbreads baked with a spiced lamb, tomato and pepper topping and rolled up with parsley and lemon.",
     difficulty: "medium",
+    budget: "medium",
     time: 110,
     prepTime: 40,
     cookTime: 30,
@@ -617,6 +627,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Indonesian fried rice, dark and savoury from sweet soy sauce and shrimp paste, topped with a crisp fried egg.",
     difficulty: "easy",
+    budget: "cheap",
     time: 25,
     prepTime: 15,
     cookTime: 10,
@@ -693,6 +704,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp romaine, garlicky croutons and Parmesan in a proper anchovy and lemon dressing, made in one bowl.",
     difficulty: "easy",
+    budget: "cheap",
     time: 30,
     prepTime: 15,
     cookTime: 15,
@@ -769,6 +781,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "A full meal from the south of France: tuna, eggs, green beans, tomatoes and olives with a mustard and anchovy dressing.",
     difficulty: "easy",
+    budget: "medium",
     time: 35,
     prepTime: 15,
     cookTime: 20,
@@ -840,6 +853,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "A bright Lebanese salad that is mostly parsley, with mint, tomato, a little bulgur and plenty of lemon.",
     difficulty: "easy",
+    budget: "cheap",
     time: 30,
     prepTime: 20,
     cookTime: 0,
@@ -906,6 +920,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Turkish bread rings dipped in grape molasses and rolled in toasted sesame, with a crisp shell and chewy middle.",
     difficulty: "medium",
+    budget: "cheap",
     time: 130,
     prepTime: 30,
     cookTime: 20,
@@ -980,6 +995,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Deeply dimpled Italian flatbread with a crisp, oily base and an open, airy crumb. No kneading, just time.",
     difficulty: "easy",
+    budget: "cheap",
     time: 240,
     prepTime: 20,
     cookTime: 25,
@@ -1048,6 +1064,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "American cornbread baked in a hot buttered pan for a crisp brown crust and a tender, slightly sweet crumb.",
     difficulty: "easy",
+    budget: "cheap",
     time: 35,
     prepTime: 10,
     cookTime: 25,
@@ -1116,6 +1133,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Soft, blistered yoghurt flatbreads cooked in a very hot dry pan and brushed with garlic butter.",
     difficulty: "easy",
+    budget: "cheap",
     time: 95,
     prepTime: 20,
     cookTime: 15,
@@ -1193,6 +1211,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Ethiopia's spongy, sour teff flatbread, which works as plate, cutlery and side dish. The batter ferments for two days first.",
     difficulty: "hard",
+    budget: "cheap",
     // Hands-on only: cards print minutes, and "2940 min" helps nobody
     time: 45,
     prepTime: 10,
@@ -1259,6 +1278,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Indonesian grilled chicken skewers in a turmeric and coriander marinade with a rich, lightly spicy peanut sauce.",
     difficulty: "easy",
+    budget: "medium",
     time: 90,
     prepTime: 20,
     cookTime: 10,
@@ -1340,6 +1360,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Round, golden Nigerian doughnuts, crisp outside and stretchy inside, with a hint of nutmeg.",
     difficulty: "easy",
+    budget: "cheap",
     time: 90,
     prepTime: 10,
     cookTime: 20,
@@ -1402,6 +1423,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuelan party snack: sticks of salty white cheese wrapped in ribbons of dough and fried until crisp.",
     difficulty: "medium",
+    budget: "medium",
     time: 75,
     prepTime: 30,
     cookTime: 15,
@@ -1475,6 +1497,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp fried potatoes with a smoky, spicy tomato sauce and a spoonful of garlic mayonnaise.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 10,
     cookTime: 40,
@@ -1555,6 +1578,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Small yeasted buckwheat pancakes, warm from the pan, with soured cream, smoked salmon and dill.",
     difficulty: "medium",
+    budget: "medium",
     time: 100,
     prepTime: 15,
     cookTime: 25,
@@ -1629,6 +1653,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crunchy baked oats with almonds, hazelnuts and seeds, sweetened with honey and full of proper clusters.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 10,
     cookTime: 25,
@@ -1697,6 +1722,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Three eggs, butter and two minutes: a smooth, pale omelette with a soft, creamy middle.",
     difficulty: "medium",
+    budget: "cheap",
     time: 10,
     prepTime: 5,
     cookTime: 5,
@@ -1760,6 +1786,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Brazilian fish and prawn stew from Bahia with coconut milk, peppers, lime and bright orange palm oil.",
     difficulty: "medium",
+    budget: "pricey",
     time: 50,
     prepTime: 15,
     cookTime: 25,
@@ -1839,6 +1866,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Small, tender beef and pork meatballs in cream gravy with mashed potato and lingonberry jam.",
     difficulty: "medium",
+    budget: "medium",
     time: 60,
     prepTime: 25,
     cookTime: 25,
@@ -1923,6 +1951,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Slowly browned pork sausages on buttery mash with a dark, sweet onion gravy.",
     difficulty: "easy",
+    budget: "medium",
     time: 50,
     prepTime: 10,
     cookTime: 40,
@@ -2000,6 +2029,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Leg of lamb studded with garlic and rosemary, roasted until pink and served with a simple pan gravy.",
     difficulty: "medium",
+    budget: "pricey",
     time: 150,
     prepTime: 15,
     cookTime: 105,
@@ -2077,6 +2107,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Juicy minced lamb kebabs with cumin, parsley and onion, grilled on skewers and served with yoghurt and flatbread.",
     difficulty: "easy",
+    budget: "medium",
     time: 50,
     prepTime: 15,
     cookTime: 10,
@@ -2152,6 +2183,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Salmon fillets baked with butter, garlic, lemon and dill. On the table in 25 minutes.",
     difficulty: "easy",
+    budget: "pricey",
     time: 25,
     prepTime: 10,
     cookTime: 15,
@@ -2218,6 +2250,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Mussels steamed in white wine with shallots, garlic and parsley. Bring bread for the broth.",
     difficulty: "easy",
+    budget: "pricey",
     time: 30,
     prepTime: 20,
     cookTime: 10,
@@ -2279,6 +2312,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Macaroni in a smooth Cheddar and Gruyère sauce, baked under a layer of crisp buttered breadcrumbs.",
     difficulty: "easy",
+    budget: "medium",
     time: 50,
     prepTime: 15,
     cookTime: 35,
@@ -2350,6 +2384,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Slow-cooked beef and pork ragù layered with pasta, béchamel and Parmesan, baked until the edges crisp.",
     difficulty: "medium",
+    budget: "medium",
     time: 210,
     prepTime: 40,
     cookTime: 150,
@@ -2432,6 +2467,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "North Indian chickpeas in a tangy tomato, ginger and spice sauce. Vegan, filling and mostly from the cupboard.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 10,
     cookTime: 35,
@@ -2501,6 +2537,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Tender chicken, carrots and peas in a creamy thyme sauce under a golden puff pastry lid.",
     difficulty: "medium",
+    budget: "medium",
     time: 85,
     prepTime: 30,
     cookTime: 45,
@@ -2578,6 +2615,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Firm, smoky veggie burgers that hold together in the pan, with lettuce, tomato and lime mayonnaise.",
     difficulty: "easy",
+    budget: "cheap",
     time: 60,
     prepTime: 20,
     cookTime: 15,
@@ -2660,6 +2698,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Craggy, crunchy buttermilk chicken in a soft bun with pickles and a quick slaw.",
     difficulty: "medium",
+    budget: "medium",
     time: 160,
     prepTime: 25,
     cookTime: 25,
@@ -2745,6 +2784,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp tomato and mozzarella pizza topped after baking with prosciutto, peppery rocket and shaved Parmesan.",
     difficulty: "medium",
+    budget: "medium",
     time: 120,
     prepTime: 20,
     cookTime: 25,
@@ -2821,6 +2861,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Brazil's birthday-party sweet: soft chocolate fudge balls made from condensed milk and rolled in sprinkles.",
     difficulty: "easy",
+    budget: "cheap",
     time: 90,
     prepTime: 15,
     cookTime: 15,
@@ -2881,6 +2922,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Swedish cinnamon buns with cardamom in the dough and crunchy pearl sugar on top.",
     difficulty: "medium",
+    budget: "cheap",
     time: 150,
     prepTime: 40,
     cookTime: 20,
@@ -2958,6 +3000,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese custard tarts with shatteringly crisp pastry and a scorched, cinnamon-scented filling.",
     difficulty: "hard",
+    budget: "cheap",
     time: 75,
     prepTime: 25,
     cookTime: 25,
@@ -3036,6 +3079,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp-edged, chewy-centred cookies with browned butter and big pieces of dark chocolate.",
     difficulty: "easy",
+    budget: "cheap",
     time: 75,
     prepTime: 15,
     cookTime: 20,
@@ -3100,6 +3144,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Spiced cut-out biscuits that keep their shape in the oven, ready for icing or hanging on the tree.",
     difficulty: "easy",
+    budget: "cheap",
     time: 110,
     prepTime: 20,
     cookTime: 20,
@@ -3173,6 +3218,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Buttery, crumbly shortbread made with four ingredients and a cool oven.",
     difficulty: "easy",
+    budget: "cheap",
     time: 90,
     prepTime: 15,
     cookTime: 40,
@@ -3243,6 +3289,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Double-crust pie packed with spiced apples in a flaky all-butter pastry.",
     difficulty: "medium",
+    budget: "cheap",
     time: 210,
     prepTime: 40,
     cookTime: 65,
@@ -3318,6 +3365,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Silky vanilla custard under a thin sheet of burnt sugar that cracks when you tap it.",
     difficulty: "medium",
+    budget: "medium",
     time: 300,
     prepTime: 25,
     cookTime: 45,
@@ -3386,6 +3434,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Small British Christmas pies with crumbly orange pastry and a fruity, brandy-spiked filling.",
     difficulty: "easy",
+    budget: "cheap",
     time: 95,
     prepTime: 40,
     cookTime: 20,
@@ -3462,6 +3511,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thick, dark hot chocolate made with real chocolate and whole milk instead of powder.",
     difficulty: "easy",
+    budget: "medium",
     time: 10,
     prepTime: 3,
     cookTime: 7,
@@ -3527,6 +3577,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Warm red wine with orange, cinnamon and cloves, sweetened with a quick spiced syrup.",
     difficulty: "easy",
+    budget: "medium",
     time: 30,
     prepTime: 10,
     cookTime: 20,
@@ -3593,6 +3644,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Sharp, cold lemonade made with a zest-infused syrup for real lemon flavour.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 15,
     cookTime: 5,
@@ -3654,6 +3706,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Flaky, chewy Chinese pancakes made from a hot-water dough, rolled with spring onions and salt and pan-fried until golden.",
     difficulty: "medium",
+    budget: "cheap",
     time: 75,
     prepTime: 25,
     cookTime: 20,
@@ -3730,6 +3783,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Sichuan stir-fry of diced chicken, roasted peanuts, dried chillies and spring onion in a sweet, sour and savoury sauce.",
     difficulty: "medium",
+    budget: "medium",
     time: 40,
     prepTime: 15,
     cookTime: 15,
@@ -3809,6 +3863,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp-coated pork strips tossed in a glossy sweet and sour sauce with pineapple, green pepper and red onion.",
     difficulty: "medium",
+    budget: "medium",
     time: 50,
     prepTime: 20,
     cookTime: 15,
@@ -3889,6 +3944,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Lao and Thai minced meat salad with lime, fish sauce, toasted rice powder, chilli and plenty of fresh herbs.",
     difficulty: "easy",
+    budget: "medium",
     time: 30,
     prepTime: 15,
     cookTime: 15,
@@ -3962,6 +4018,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Chicken simmered in coconut milk with a fresh homemade green curry paste, aubergine, green beans and Thai basil.",
     difficulty: "medium",
+    budget: "medium",
     time: 50,
     prepTime: 20,
     cookTime: 30,
@@ -4044,6 +4101,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crisp Vietnamese turmeric pancake filled with pork, prawns and bean sprouts, eaten wrapped in lettuce with herbs and dipping sauce.",
     difficulty: "medium",
+    budget: "medium",
     time: 70,
     prepTime: 20,
     cookTime: 35,
@@ -4127,6 +4185,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Vietnamese beef stew with lemongrass, star anise and carrots in a rich orange broth, eaten with baguette or noodles.",
     difficulty: "medium",
+    budget: "medium",
     time: 180,
     prepTime: 25,
     cookTime: 155,
@@ -4211,6 +4270,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Vietnamese chicken salad with shredded cabbage, carrot, red onion, herbs and peanuts in a sweet, sour and salty lime dressing.",
     difficulty: "easy",
+    budget: "medium",
     time: 45,
     prepTime: 25,
     cookTime: 20,
@@ -4290,6 +4350,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Strong dark-roast coffee poured over sweetened condensed milk and ice, known in Vietnam as cà phê sữa đá.",
     difficulty: "easy",
+    budget: "cheap",
     time: 10,
     prepTime: 5,
     cookTime: 0,
@@ -4350,6 +4411,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Indonesian turmeric chicken soup with lemongrass, ginger and glass noodles, topped with egg, bean sprouts and fried shallots.",
     difficulty: "medium",
+    budget: "medium",
     time: 75,
     prepTime: 20,
     cookTime: 55,
@@ -4430,6 +4492,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Indonesian fried noodles with chicken, pak choi and egg in a sweet, savoury kecap manis sauce.",
     difficulty: "easy",
+    budget: "cheap",
     time: 30,
     prepTime: 15,
     cookTime: 15,
@@ -4503,6 +4566,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Indonesian fried banana fritters in a light, crisp rice-flour batter, served hot with a drizzle of honey.",
     difficulty: "easy",
+    budget: "cheap",
     time: 30,
     prepTime: 10,
     cookTime: 15,
@@ -4574,6 +4638,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Raw Balinese sambal of sliced shallots, lemongrass, chilli and lime leaf, mixed with hot coconut oil and lime juice.",
     difficulty: "easy",
+    budget: "cheap",
     time: 15,
     prepTime: 12,
     cookTime: 3,
@@ -4639,6 +4704,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Filipino sour pork soup with tamarind, tomato, daikon, green beans and water spinach.",
     difficulty: "easy",
+    budget: "medium",
     time: 105,
     prepTime: 15,
     cookTime: 90,
@@ -4702,6 +4768,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Filipino oxtail stew in a thick peanut sauce with aubergine, green beans and pak choi, eaten with shrimp paste.",
     difficulty: "hard",
+    budget: "pricey",
     time: 210,
     prepTime: 30,
     cookTime: 180,
@@ -4780,6 +4847,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Filipino dessert of shaved ice, evaporated milk, sweet beans, coconut gel, jackfruit, banana and ube ice cream, mixed together as you eat.",
     difficulty: "easy",
+    budget: "medium",
     time: 15,
     prepTime: 15,
     cookTime: 0,
@@ -4848,6 +4916,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Chopped, crisp-edged pork belly with onion, chilli and lime, served sizzling and topped with a fried egg. A Pampanga classic.",
     difficulty: "medium",
+    budget: "medium",
     time: 110,
     prepTime: 20,
     cookTime: 75,
@@ -4924,6 +4993,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Filipino chicken and rice porridge with plenty of ginger and garlic, turmeric colour, fish sauce, boiled egg and fried garlic.",
     difficulty: "easy",
+    budget: "medium",
     time: 70,
     prepTime: 15,
     cookTime: 55,
@@ -4994,6 +5064,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Salmon cured for two days in salt, sugar, white pepper and dill, sliced thin and served with a sweet mustard and dill sauce.",
     difficulty: "easy",
+    budget: "pricey",
     time: 2900,
     prepTime: 20,
     cookTime: 0,
@@ -5070,6 +5141,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Swedish gratin of sliced potato, onion and spiced sprats or anchovies baked in cream until golden. A Christmas table staple.",
     difficulty: "easy",
+    budget: "cheap",
     time: 80,
     prepTime: 20,
     cookTime: 55,
@@ -5135,6 +5207,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Swedish potato pancakes fried in butter until crisp at the edges, served with fried bacon and lingonberry jam.",
     difficulty: "easy",
+    budget: "cheap",
     time: 40,
     prepTime: 15,
     cookTime: 25,
@@ -5201,6 +5274,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Swedish sticky chocolate cake with a crisp top and a soft, fudgy middle. It is mixed in one pan and needs no whisking.",
     difficulty: "easy",
+    budget: "cheap",
     time: 60,
     prepTime: 10,
     cookTime: 20,
@@ -5268,6 +5342,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Swedish buttery shortbread biscuits with a raspberry jam filling in a small hollow, known as raspberry caves.",
     difficulty: "easy",
+    budget: "cheap",
     time: 60,
     prepTime: 25,
     cookTime: 15,
@@ -5330,6 +5405,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Swedish yellow pea soup with smoked pork, onion and marjoram, served with mustard. Traditionally eaten on Thursdays.",
     difficulty: "easy",
+    budget: "cheap",
     time: 100,
     prepTime: 10,
     cookTime: 90,
@@ -5399,6 +5475,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Juicy turkey burgers with grated onion, smoked paprika and melted cheddar, served in toasted buns with lettuce and tomato.",
     difficulty: "easy",
+    budget: "medium",
     time: 30,
     prepTime: 15,
     cookTime: 15,
@@ -5470,6 +5547,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Hand-chopped salmon patties with lemon zest, capers and Dijon mustard, in toasted buns with a lemon and dill mayonnaise.",
     difficulty: "easy",
+    budget: "pricey",
     time: 40,
     prepTime: 15,
     cookTime: 15,
@@ -5548,6 +5626,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Twice-baked Tuscan almond biscuits with orange zest. Crisp, dry and made to be dunked in coffee or vin santo.",
     difficulty: "medium",
+    budget: "cheap",
     time: 85,
     prepTime: 20,
     cookTime: 45,
@@ -5614,6 +5693,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Spanish garlic prawns sizzled in olive oil with chilli and smoked paprika, served in the pan with bread for mopping.",
     difficulty: "easy",
+    budget: "pricey",
     time: 20,
     prepTime: 10,
     cookTime: 10,
@@ -5679,6 +5759,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Spanish pork and beef meatballs, lightly fried and simmered in a smoky tomato and onion sauce.",
     difficulty: "medium",
+    budget: "medium",
     time: 60,
     prepTime: 25,
     cookTime: 35,
@@ -5761,6 +5842,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Spanish ham croquettes with a creamy béchamel centre inside a crisp, golden breadcrumb coating.",
     difficulty: "medium",
+    budget: "medium",
     time: 240,
     prepTime: 30,
     cookTime: 30,
@@ -5836,6 +5918,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Greek pork skewers marinated in lemon, oregano and garlic, grilled with peppers and onion and wrapped in pitta.",
     difficulty: "easy",
+    budget: "medium",
     time: 150,
     prepTime: 15,
     cookTime: 15,
@@ -5919,6 +6002,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Greek lamb slow-baked in a sealed parcel with potatoes, garlic, lemon and oregano until it falls off the bone.",
     difficulty: "easy",
+    budget: "pricey",
     time: 225,
     prepTime: 15,
     cookTime: 210,
@@ -5988,6 +6072,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Lamb mince burgers flavoured with oregano, mint and garlic, topped with feta and a cucumber yoghurt sauce.",
     difficulty: "easy",
+    budget: "medium",
     time: 35,
     prepTime: 15,
     cookTime: 15,
@@ -6066,6 +6151,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Boat-shaped Turkish flatbread baked with a filling of spinach, feta and melting cheese, with a golden egg wash.",
     difficulty: "medium",
+    budget: "medium",
     time: 120,
     prepTime: 30,
     cookTime: 20,
@@ -6143,6 +6229,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Greek Christmas biscuits made with olive oil and orange, soaked in honey syrup and topped with walnuts and cinnamon.",
     difficulty: "medium",
+    budget: "cheap",
     time: 90,
     prepTime: 30,
     cookTime: 25,
@@ -6223,6 +6310,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Istanbul's 'wet burger': small beef patties and soft buns steamed in a garlicky tomato sauce until soaked through.",
     difficulty: "easy",
+    budget: "cheap",
     time: 40,
     prepTime: 15,
     cookTime: 25,
@@ -6290,6 +6378,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Tiny Turkish lamb dumplings boiled and served with garlic yoghurt and a spiced, melted butter sauce.",
     difficulty: "hard",
+    budget: "medium",
     time: 100,
     prepTime: 45,
     cookTime: 25,
@@ -6360,6 +6449,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese salt cod shredded and cooked with onion, fried matchstick potatoes and soft scrambled egg, finished with olives and parsley.",
     difficulty: "medium",
+    budget: "pricey",
     time: 45,
     prepTime: 15,
     cookTime: 30,
@@ -6419,6 +6509,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese pork sandwich: thin slices marinated in white wine, garlic and paprika, simmered in a savoury sauce in a crusty roll.",
     difficulty: "easy",
+    budget: "medium",
     time: 270,
     prepTime: 10,
     cookTime: 20,
@@ -6484,6 +6575,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese octopus simmered until tender, then roasted with smashed potatoes, garlic and plenty of olive oil.",
     difficulty: "medium",
+    budget: "pricey",
     time: 120,
     prepTime: 15,
     cookTime: 90,
@@ -6543,6 +6635,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese seafood rice: a soupy, tomato-based dish with prawns, clams and mussels, finished with fresh coriander.",
     difficulty: "medium",
+    budget: "pricey",
     time: 50,
     prepTime: 15,
     cookTime: 35,
@@ -6605,6 +6698,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese spatchcocked chicken marinated in chilli, garlic, paprika and lemon, then roasted or grilled until crisp.",
     difficulty: "medium",
+    budget: "medium",
     time: 190,
     prepTime: 15,
     cookTime: 45,
@@ -6668,6 +6762,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Portuguese sponge cake made with only eggs, sugar and flour, light and golden with a hint of lemon.",
     difficulty: "medium",
+    budget: "cheap",
     time: 70,
     prepTime: 20,
     cookTime: 35,
@@ -6728,6 +6823,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Moroccan lamb slowly stewed with onions, saffron, cinnamon and ginger, finished with sweet prunes, honey and toasted almonds.",
     difficulty: "easy",
+    budget: "pricey",
     time: 150,
     prepTime: 15,
     cookTime: 125,
@@ -6794,6 +6890,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Moroccan semolina pancakes cooked on one side only, covered in tiny holes and served with warm honey butter.",
     difficulty: "easy",
+    budget: "cheap",
     time: 60,
     prepTime: 10,
     cookTime: 25,
@@ -6860,6 +6957,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Moroccan smoky aubergine and tomato salad cooked with garlic, cumin and paprika, served warm or cold with bread.",
     difficulty: "easy",
+    budget: "cheap",
     time: 70,
     prepTime: 10,
     cookTime: 50,
@@ -6922,6 +7020,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Moroccan pie of spiced shredded chicken, egg and toasted almonds between crisp filo layers, dusted with sugar and cinnamon.",
     difficulty: "hard",
+    budget: "medium",
     time: 130,
     prepTime: 30,
     cookTime: 90,
@@ -6993,6 +7092,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Sweet Moroccan green tea brewed with plenty of fresh spearmint and poured from a height to make it froth.",
     difficulty: "easy",
+    budget: "cheap",
     time: 10,
     prepTime: 5,
     cookTime: 0,
@@ -7051,6 +7151,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Ethiopian chickpea stew thickened with ground chickpea flour and flavoured with berbere, garlic and onion.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 10,
     cookTime: 40,
@@ -7114,6 +7215,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Ethiopian sautéed beef strips with onions, green chilli and tomato, seasoned with berbere and served with injera.",
     difficulty: "easy",
+    budget: "pricey",
     time: 30,
     prepTime: 10,
     cookTime: 20,
@@ -7177,6 +7279,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Ethiopian braised collard greens cooked with onion, garlic, ginger and green chilli until soft and savoury.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 15,
     cookTime: 30,
@@ -7240,6 +7343,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Mild Ethiopian stew of cabbage, carrots and potatoes cooked in turmeric, garlic and ginger.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 15,
     cookTime: 35,
@@ -7304,6 +7408,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Ethiopian yellow split pea stew, mild and creamy, flavoured with onion, garlic, ginger and turmeric.",
     difficulty: "easy",
+    budget: "cheap",
     time: 70,
     prepTime: 10,
     cookTime: 60,
@@ -7365,6 +7470,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Neapolitan pizza with crushed tomato, garlic, oregano and olive oil and no cheese, on a puffy, chewy crust.",
     difficulty: "medium",
+    budget: "cheap",
     time: 160,
     prepTime: 20,
     cookTime: 20,
@@ -7428,6 +7534,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thin, crisp-edged pizza with tomato sauce, mozzarella and slices of pepperoni that curl and crisp in the oven.",
     difficulty: "medium",
+    budget: "medium",
     time: 150,
     prepTime: 15,
     cookTime: 25,
@@ -7497,6 +7604,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Brazilian lanchonete burger: a seared beef patty with melted cheese, lettuce, tomato and mayonnaise in a soft toasted bun.",
     difficulty: "easy",
+    budget: "medium",
     time: 30,
     prepTime: 15,
     cookTime: 15,
@@ -7562,6 +7670,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Brazilian pizza with ham, mozzarella, sliced boiled eggs, onion, green pepper and olives on a tomato base.",
     difficulty: "medium",
+    budget: "medium",
     time: 150,
     prepTime: 25,
     cookTime: 35,
@@ -7634,6 +7743,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Brazil's national cocktail: cachaça muddled with fresh lime and sugar, served over crushed ice.",
     difficulty: "easy",
+    budget: "medium",
     time: 5,
     prepTime: 5,
     cookTime: 0,
@@ -7694,6 +7804,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Brazilian teardrop-shaped snacks: shredded chicken in a soft dough, coated in breadcrumbs and deep-fried until golden.",
     difficulty: "hard",
+    budget: "cheap",
     time: 150,
     prepTime: 40,
     cookTime: 60,
@@ -7761,6 +7872,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuela's national dish: shredded beef in a tomato sofrito with black beans, white rice and fried sweet plantain.",
     difficulty: "medium",
+    budget: "medium",
     time: 165,
     prepTime: 25,
     cookTime: 125,
@@ -7841,6 +7953,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuelan green sauce of avocado, green pepper, coriander, parsley, garlic and vinegar, served with grilled meat and arepas.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 15,
     cookTime: 0,
@@ -7905,6 +8018,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuelan beef pot roast braised for 3 hours in a dark caramelised-sugar sauce with wine, onion and peppers.",
     difficulty: "medium",
+    budget: "medium",
     time: 240,
     prepTime: 15,
     cookTime: 205,
@@ -7970,6 +8084,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuelan sweet rolls filled with dark sugar syrup, aniseed and cinnamon, glazed and topped with grated white cheese.",
     difficulty: "medium",
+    budget: "cheap",
     time: 165,
     prepTime: 25,
     cookTime: 35,
@@ -8041,6 +8156,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Venezuelan filled arepas: griddled maize cakes stuffed with shredded chicken, avocado, mayonnaise and coriander.",
     difficulty: "medium",
+    budget: "cheap",
     time: 75,
     prepTime: 15,
     cookTime: 45,
@@ -8109,6 +8225,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Cold Peruvian potato terrine seasoned with ají amarillo and lime, layered with tuna, avocado and mayonnaise.",
     difficulty: "medium",
+    budget: "cheap",
     time: 115,
     prepTime: 25,
     cookTime: 30,
@@ -8174,6 +8291,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Peruvian grilled beef skewers marinated in ají panca, cumin, garlic and vinegar, served with boiled potato and corn.",
     difficulty: "easy",
+    budget: "pricey",
     time: 270,
     prepTime: 15,
     cookTime: 15,
@@ -8240,6 +8358,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Peruvian-Chinese fried rice with chicken, egg, spring onion and red pepper, seasoned with soy, ginger and sesame oil.",
     difficulty: "easy",
+    budget: "cheap",
     time: 165,
     prepTime: 12,
     cookTime: 33,
@@ -8305,6 +8424,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Peruvian boiled potatoes in a yellow sauce of white cheese, ají amarillo and evaporated milk, with egg and olives.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 10,
     cookTime: 25,
@@ -8370,6 +8490,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Peruvian cocktail of pisco, lime juice, sugar syrup and egg white, shaken until foamy and finished with bitters.",
     difficulty: "easy",
+    budget: "medium",
     time: 5,
     prepTime: 5,
     cookTime: 0,
@@ -8431,6 +8552,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Argentine grilled chorizo in a crusty roll with a sharp, garlicky parsley chimichurri.",
     difficulty: "easy",
+    budget: "cheap",
     time: 35,
     prepTime: 10,
     cookTime: 20,
@@ -8503,6 +8625,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Argentine breaded beef cutlet topped with tomato sauce, ham and mozzarella, then baked until bubbling.",
     difficulty: "medium",
+    budget: "medium",
     time: 50,
     prepTime: 20,
     cookTime: 20,
@@ -8572,6 +8695,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Argentine winter stew of dried white maize, white beans, squash, beef, pork and chorizo, served with a spicy oil.",
     difficulty: "medium",
+    budget: "medium",
     time: 950,
     prepTime: 20,
     cookTime: 195,
@@ -8641,6 +8765,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Argentine stuffed pizza from Buenos Aires: a thick crust filled with mozzarella and topped with soft onions.",
     difficulty: "medium",
+    budget: "medium",
     time: 150,
     prepTime: 20,
     cookTime: 35,
@@ -8706,6 +8831,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Argentine barbecue starter: a thick slice of provolone cheese grilled until crisp outside and molten inside, with oregano.",
     difficulty: "easy",
+    budget: "medium",
     time: 15,
     prepTime: 5,
     cookTime: 10,
@@ -8767,6 +8893,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Flaky turmeric-yellow pastry turnovers filled with spiced beef, thyme and scotch bonnet.",
     difficulty: "medium",
+    budget: "cheap",
     time: 130,
     prepTime: 30,
     cookTime: 55,
@@ -8840,6 +8967,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Jamaica's national dish: salt cod sautéed with ackee, onion, tomato, thyme and scotch bonnet.",
     difficulty: "medium",
+    budget: "medium",
     time: 1500,
     prepTime: 25,
     cookTime: 35,
@@ -8911,6 +9039,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Jamaican sweet fried dumplings made with flour and cornmeal, crisp outside and soft inside, eaten with jerk or fish.",
     difficulty: "easy",
+    budget: "cheap",
     time: 60,
     prepTime: 15,
     cookTime: 15,
@@ -8982,6 +9111,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Jamaican fried fish topped with a hot pickle of vinegar, onion, carrot, scotch bonnet and allspice.",
     difficulty: "medium",
+    budget: "pricey",
     time: 70,
     prepTime: 15,
     cookTime: 25,
@@ -9060,6 +9190,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Dense, moist cake with rum-soaked dried fruit and warming spice, soaked with a buttery rum glaze while hot.",
     difficulty: "medium",
+    budget: "medium",
     time: 190,
     prepTime: 25,
     cookTime: 75,
@@ -9133,6 +9264,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Senegalese chicken marinated in lemon, mustard and a lot of onion, then browned and simmered until the onions turn sweet.",
     difficulty: "medium",
+    budget: "cheap",
     time: 320,
     prepTime: 20,
     cookTime: 60,
@@ -9201,6 +9333,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "West African peanut stew of beef, sweet potato, carrot and cabbage in a tomato and peanut sauce.",
     difficulty: "easy",
+    budget: "medium",
     time: 130,
     prepTime: 20,
     cookTime: 110,
@@ -9274,6 +9407,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Nigerian grilled beef skewers coated in a dry rub of ground peanuts, paprika, ginger and cayenne.",
     difficulty: "easy",
+    budget: "pricey",
     time: 180,
     prepTime: 20,
     cookTime: 10,
@@ -9355,6 +9489,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "West African black-eyed pea fritters: skinned beans whipped with onion and chilli, then deep-fried until crisp.",
     difficulty: "medium",
+    budget: "cheap",
     time: 270,
     prepTime: 35,
     cookTime: 25,
@@ -9423,6 +9558,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Ghanaian black-eyed pea stew cooked in a tomato and palm oil sauce, served with fried ripe plantain.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 15,
     cookTime: 35,
@@ -9499,6 +9635,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Small Russian dumplings of thin egg dough around spiced pork and beef, boiled and served with butter, sour cream and dill.",
     difficulty: "hard",
+    budget: "cheap",
     time: 100,
     prepTime: 50,
     cookTime: 20,
@@ -9575,6 +9712,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Russian curd cheese fritters, golden outside and soft inside, served with sour cream and jam for breakfast.",
     difficulty: "easy",
+    budget: "cheap",
     time: 30,
     prepTime: 15,
     cookTime: 15,
@@ -9647,6 +9785,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "A sour, salty Russian soup of mixed smoked meats and sausage, pickled cucumbers, olives and capers, finished with lemon and sour cream.",
     difficulty: "medium",
+    budget: "medium",
     time: 45,
     prepTime: 15,
     cookTime: 30,
@@ -9723,6 +9862,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Russian potato salad with diced ham, eggs, pickled cucumber, peas and carrot in mayonnaise, the usual centrepiece of a New Year table.",
     difficulty: "easy",
+    budget: "cheap",
     time: 105,
     prepTime: 20,
     cookTime: 25,
@@ -9795,6 +9935,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Soft baked Russian buns filled with cabbage and boiled egg, glazed and golden, for lunch or a snack.",
     difficulty: "medium",
+    budget: "cheap",
     time: 155,
     prepTime: 40,
     cookTime: 35,
@@ -9874,6 +10015,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thin Hungarian pancakes rolled with apricot jam or ground walnuts and dusted with icing sugar.",
     difficulty: "easy",
+    budget: "medium",
     time: 60,
     prepTime: 10,
     cookTime: 20,
@@ -9955,6 +10097,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Hungarian stew of peppers, tomatoes and onions with paprika and smoked sausage, served with fresh bread.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 12,
     cookTime: 38,
@@ -10026,6 +10169,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Hungarian fisherman's soup of carp and onions in a deep red paprika broth, made hot or mild to taste.",
     difficulty: "medium",
+    budget: "medium",
     time: 60,
     prepTime: 15,
     cookTime: 45,
@@ -10095,6 +10239,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Hungarian cake of six thin sponge layers filled with chocolate buttercream and topped with a hard caramel glaze.",
     difficulty: "hard",
+    budget: "cheap",
     time: 270,
     prepTime: 60,
     cookTime: 40,
@@ -10168,6 +10313,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "A Hungarian paprika-spiced curd cheese spread with butter, onion and caraway, eaten on rye bread.",
     difficulty: "easy",
+    budget: "cheap",
     time: 75,
     prepTime: 15,
     cookTime: 0,
@@ -10244,6 +10390,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Berlin street food: grilled sausage sliced and covered in a spiced tomato and curry sauce, with chips.",
     difficulty: "easy",
+    budget: "cheap",
     time: 35,
     prepTime: 10,
     cookTime: 25,
@@ -10326,6 +10473,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thin crisp Alsatian flatbread topped with crème fraîche, onion and smoked bacon, baked in a very hot oven.",
     difficulty: "easy",
+    budget: "cheap",
     time: 45,
     prepTime: 15,
     cookTime: 10,
@@ -10404,6 +10552,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Crumbly vanilla and almond crescent biscuits, rolled in vanilla sugar while still warm, a Christmas favourite in Germany and Austria.",
     difficulty: "medium",
+    budget: "cheap",
     time: 120,
     prepTime: 35,
     cookTime: 25,
@@ -10484,6 +10633,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "German beef rolls filled with mustard, bacon, onion and gherkin, then braised in red wine gravy until tender.",
     difficulty: "medium",
+    budget: "medium",
     time: 150,
     prepTime: 25,
     cookTime: 125,
@@ -10558,6 +10708,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian boat-shaped bread filled with melted cheese and finished with an egg yolk and butter, torn and dipped.",
     difficulty: "medium",
+    budget: "pricey",
     time: 110,
     prepTime: 25,
     cookTime: 25,
@@ -10634,6 +10785,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian dumplings with a twisted top, filled with spiced beef and pork and a juicy broth, boiled and eaten with plenty of black pepper.",
     difficulty: "hard",
+    budget: "medium",
     time: 100,
     prepTime: 45,
     cookTime: 25,
@@ -10714,6 +10866,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian beef and rice soup thickened with ground walnuts and flavoured with sour plum, garlic and herbs.",
     difficulty: "medium",
+    budget: "medium",
     time: 140,
     prepTime: 20,
     cookTime: 120,
@@ -10787,6 +10940,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian aubergine rolls spread with garlicky walnut paste and topped with pomegranate seeds, served cold.",
     difficulty: "medium",
+    budget: "medium",
     time: 70,
     prepTime: 15,
     cookTime: 25,
@@ -10869,6 +11023,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian kidney bean stew with onion, walnuts, garlic and fresh coriander, eaten with bread.",
     difficulty: "easy",
+    budget: "cheap",
     time: 40,
     prepTime: 10,
     cookTime: 30,
@@ -10942,6 +11097,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian cold spinach and walnut balls with garlic and coriander, topped with pomegranate seeds.",
     difficulty: "easy",
+    budget: "medium",
     time: 60,
     prepTime: 25,
     cookTime: 5,
@@ -11015,6 +11171,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian chicken stew braised with tomatoes, onions, garlic and fresh herbs, with no added water.",
     difficulty: "medium",
+    budget: "medium",
     time: 75,
     prepTime: 15,
     cookTime: 60,
@@ -11088,6 +11245,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Georgian chicken fried until crisp, then simmered in a milk and garlic sauce.",
     difficulty: "easy",
+    budget: "medium",
     time: 50,
     prepTime: 10,
     cookTime: 40,
@@ -11159,6 +11317,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Iranian herb stew of lamb, kidney beans and a lot of fresh parsley, coriander and fenugreek, soured with dried limes.",
     difficulty: "medium",
+    budget: "medium",
     time: 150,
     prepTime: 25,
     cookTime: 125,
@@ -11236,6 +11395,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Iranian chicken stew in a thick sauce of ground walnuts and pomegranate molasses, sweet, sour and rich.",
     difficulty: "medium",
+    budget: "pricey",
     time: 110,
     prepTime: 15,
     cookTime: 95,
@@ -11312,6 +11472,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Persian steamed rice with a crisp, golden saffron crust on the bottom, turned out whole.",
     difficulty: "hard",
+    budget: "pricey",
     time: 90,
     prepTime: 10,
     cookTime: 50,
@@ -11380,6 +11541,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Persian baked herb frittata packed with parsley, coriander and dill, served warm or cold with flatbread.",
     difficulty: "easy",
+    budget: "cheap",
     time: 50,
     prepTime: 20,
     cookTime: 25,
@@ -11454,6 +11616,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Iranian saffron and lemon chicken skewers marinated in yoghurt and onion, grilled until golden.",
     difficulty: "medium",
+    budget: "pricey",
     time: 270,
     prepTime: 15,
     cookTime: 15,
@@ -11528,6 +11691,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Thick Iranian soup of noodles, beans, lentils and fresh herbs, finished with fried onion, mint and yoghurt-like kashk.",
     difficulty: "medium",
+    budget: "cheap",
     time: 90,
     prepTime: 20,
     cookTime: 70,
@@ -11607,6 +11771,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Iranian saffron rice with sweet-sour barberries, served with braised chicken.",
     difficulty: "hard",
+    budget: "pricey",
     time: 120,
     prepTime: 15,
     cookTime: 75,
@@ -11690,6 +11855,7 @@ export const ALL_MORE_RECIPES: SeedRecipe[] = [
     description:
       "Persian cucumber and yoghurt dip with dried mint, walnuts and raisins, served cold.",
     difficulty: "easy",
+    budget: "cheap",
     time: 40,
     prepTime: 10,
     cookTime: 0,

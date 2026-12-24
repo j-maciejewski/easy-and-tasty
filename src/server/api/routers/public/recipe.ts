@@ -291,6 +291,7 @@ const getRecipeDetails = async (
       prepTime: recipes.prepTime,
       cookTime: recipes.cookTime,
       content: recipes.content,
+      budget: recipes.budget,
       createdAt: recipes.createdAt,
       updatedAt: recipes.updatedAt,
       publishedAt: recipes.publishedAt,

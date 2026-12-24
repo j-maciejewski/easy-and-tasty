@@ -43,6 +43,8 @@ export const createRecipe = async (
 
   await page.getByRole("combobox", { name: "Difficulty" }).click();
   await page.getByRole("option", { name: "Easy" }).click();
+  await page.getByRole("combobox", { name: "Budget" }).click();
+  await page.getByRole("option", { name: "Cheap" }).click();
   await page.getByRole("spinbutton", { name: "Total time (min)" }).fill("25");
   await page.getByRole("spinbutton", { name: "Servings" }).fill("4");
 
