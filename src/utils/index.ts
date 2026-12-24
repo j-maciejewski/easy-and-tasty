@@ -8,6 +8,7 @@ export {
 export { diffIds } from "./diffIds";
 export { getDifficultyIcon } from "./getDifficultyIcon";
 export { getPaginationTiles } from "./getPaginationTiles";
+export { holdOrder } from "./holdOrder";
 export { maskEmail, maskEmailIn } from "./maskEmail";
 export {
   INGREDIENTS_HEADING,

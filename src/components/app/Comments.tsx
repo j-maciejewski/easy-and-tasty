@@ -1,6 +1,12 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  replaceEqualDeep,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Heart, Pencil, Trash2, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
@@ -28,10 +34,17 @@ import {
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/react";
+import { holdOrder } from "@/utils";
 
 const MAX_LENGTH = 256;
 // Longer threads start collapsed
 const MAX_OPEN_REPLIES = 3;
+
+const SORTS = [
+  { value: "newest", label: "Newest" },
+  { value: "likes", label: "Most liked" },
+] as const;
+type Sort = (typeof SORTS)[number]["value"];
 
 interface Mutation<TInput> {
   mutate(input: TInput, options?: { onSuccess?: () => void }): void;
@@ -56,6 +69,8 @@ interface CommentThread extends CommentItem {
 interface CommentsProps<TTarget> {
   kind: "recipe" | "article";
   target: TTarget;
+  sort: Sort;
+  onSortChange: (sort: Sort) => void;
   query: {
     data?: CommentThread[];
     isPending: boolean;
@@ -81,6 +96,19 @@ const mutationOptions =
       toast.error(error.message || errorMessage);
     },
   });
+
+const listOptions = (sort: Sort) => ({
+  placeholderData: keepPreviousData,
+  // Refetching after a like must not move the comment under the reader's finger
+  structuralSharing: (shown: unknown, fresh: unknown) =>
+    // An unchanged list must stay the same array, or the placeholder renders forever
+    replaceEqualDeep(
+      shown,
+      holdOrder(shown as CommentThread[] | undefined, fresh as CommentThread[]),
+    ),
+  // Dropped when switched away from, so that choosing it again ranks afresh
+  gcTime: sort === "likes" ? 0 : undefined,
+});
 
 const validate = (text: string) => {
   if (!text.trim()) {
@@ -149,6 +177,8 @@ const formatDate = (date: Date) =>
 const Comments = <TTarget extends object>({
   kind,
   target,
+  sort,
+  onSortChange,
   query: { data, isPending, isError, isFetching, refetch },
   add,
   edit,
@@ -394,14 +424,31 @@ const Comments = <TTarget extends object>({
 
   return (
     <div className="mt-12 border-t pt-10">
-      <h3 className="font-display mb-5 text-2xl font-medium tracking-tight">
-        Comments
-        {data && (
-          <span className="text-muted-foreground ml-2 text-base tabular-nums">
-            {commentsCount}
-          </span>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-display text-2xl font-medium tracking-tight">
+          Comments
+          {data && (
+            <span className="text-muted-foreground ml-2 text-base tabular-nums">
+              {commentsCount}
+            </span>
+          )}
+        </h3>
+        {comments.length > 1 && (
+          <div role="group" aria-label="Sort comments" className="flex gap-1">
+            {SORTS.map(({ value, label }) => (
+              <Button
+                key={value}
+                variant={sort === value ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={sort === value}
+                onClick={() => onSortChange(value)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
         )}
-      </h3>
+      </div>
 
       {status === "loading" ? (
         <Skeleton className="mb-6 h-9 w-60" />
@@ -564,6 +611,7 @@ const Comments = <TTarget extends object>({
 export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
   const api = useTRPC();
   const queryClient = useQueryClient();
+  const [sort, setSort] = useState<Sort>("newest");
   const options = mutationOptions(() =>
     queryClient.invalidateQueries(
       api.public.comment.getCommentsByRecipeId.queryFilter({ recipeId }),
@@ -575,8 +623,13 @@ export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
     <Comments
       kind="recipe"
       target={{ recipeId }}
+      sort={sort}
+      onSortChange={setSort}
       query={useQuery(
-        api.public.comment.getCommentsByRecipeId.queryOptions({ recipeId }),
+        api.public.comment.getCommentsByRecipeId.queryOptions(
+          { recipeId, sort },
+          listOptions(sort),
+        ),
       )}
       add={useMutation(
         comment.addComment.mutationOptions(
@@ -608,6 +661,7 @@ export const RecipeComments = ({ recipeId }: { recipeId: number }) => {
 export const ArticleComments = ({ articleId }: { articleId: number }) => {
   const api = useTRPC();
   const queryClient = useQueryClient();
+  const [sort, setSort] = useState<Sort>("newest");
   const options = mutationOptions(() =>
     queryClient.invalidateQueries(
       api.public.comment.getCommentsByArticleId.queryFilter({ articleId }),
@@ -619,8 +673,13 @@ export const ArticleComments = ({ articleId }: { articleId: number }) => {
     <Comments
       kind="article"
       target={{ articleId }}
+      sort={sort}
+      onSortChange={setSort}
       query={useQuery(
-        api.public.comment.getCommentsByArticleId.queryOptions({ articleId }),
+        api.public.comment.getCommentsByArticleId.queryOptions(
+          { articleId, sort },
+          listOptions(sort),
+        ),
       )}
       add={useMutation(
         comment.addArticleComment.mutationOptions(

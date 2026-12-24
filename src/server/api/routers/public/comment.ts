@@ -20,17 +20,22 @@ import { comments, recipes, users } from "@/server/db/schema";
 const MAX_COMMENTS = 200;
 const MAX_REPLIES = 1000;
 
+const sortInput = z.enum(["newest", "likes"]).default("newest");
+
 // Comments are only readable while their recipe or article is published, matching the
 // published checks on the comment mutations in `@/server/api/engagement`.
 const getComments = async (
   ctx: { db: Database; getSession: () => Promise<Session | null> },
   type: keyof typeof commentSources,
   targetId: number,
+  sort: z.infer<typeof sortInput>,
 ) => {
   const source = commentSources[type];
   const userId = (await ctx.getSession())?.user.id;
 
-  const select = async (where: SQL, limit: number) => {
+  const likesCount = sql<number>`CAST(COUNT(DISTINCT ${source.likes.id}) as int)`;
+
+  const select = async (where: SQL, limit: number, byLikes = false) => {
     const rows = await ctx.db
       .select({
         id: source.comments.id,
@@ -43,7 +48,7 @@ const getComments = async (
           name: users.name,
           role: users.role,
         },
-        likesCount: sql<number>`CAST(COUNT(DISTINCT ${source.likes.id}) as int)`,
+        likesCount,
         isLikedByUser: userId
           ? sql<boolean>`CAST(COUNT(DISTINCT CASE WHEN ${source.likes.userId} = ${userId} THEN 1 END) as int) > 0`
           : sql<boolean>`false`,
@@ -60,7 +65,11 @@ const getComments = async (
       .leftJoin(users, eq(users.id, source.comments.userId))
       .leftJoin(source.likes, eq(source.likeCommentId, source.comments.id))
       .groupBy(source.comments.id, users.id)
-      .orderBy(desc(source.comments.createdAt), desc(source.comments.id))
+      .orderBy(
+        ...(byLikes ? [desc(likesCount)] : []),
+        desc(source.comments.createdAt),
+        desc(source.comments.id),
+      )
       .limit(limit);
 
     // Readers only get their own id, which the UI uses to offer edit and delete,
@@ -75,7 +84,11 @@ const getComments = async (
     }));
   };
 
-  const parents = await select(isNull(source.comments.parentId), MAX_COMMENTS);
+  const parents = await select(
+    isNull(source.comments.parentId),
+    MAX_COMMENTS,
+    sort === "likes",
+  );
   if (!parents.length) return [];
 
   const replies = await select(
@@ -96,12 +109,16 @@ const getComments = async (
 
 export const publicCommentRouter = createTRPCRouter({
   getCommentsByRecipeId: publicProcedure
-    .input(z.object({ recipeId: idInput }))
-    .query(({ ctx, input }) => getComments(ctx, "recipe", input.recipeId)),
+    .input(z.object({ recipeId: idInput, sort: sortInput }))
+    .query(({ ctx, input }) =>
+      getComments(ctx, "recipe", input.recipeId, input.sort),
+    ),
 
   getCommentsByArticleId: publicProcedure
-    .input(z.object({ articleId: idInput }))
-    .query(({ ctx, input }) => getComments(ctx, "article", input.articleId)),
+    .input(z.object({ articleId: idInput, sort: sortInput }))
+    .query(({ ctx, input }) =>
+      getComments(ctx, "article", input.articleId, input.sort),
+    ),
 
   getRecentRecipeComments: publicProcedure
     .input(z.number().int().min(1).max(12))
