@@ -46,3 +46,11 @@ export {
 } from "./searchQuery";
 export { SLUG_PATTERN, SLUG_PATTERN_MESSAGE, slugify } from "./slugify";
 export { sortItems } from "./sortItems";
+export {
+  convertTinSize,
+  findTin,
+  formatTinParam,
+  getTinFactor,
+  parseTinParam,
+  type TinShape,
+} from "./tins";

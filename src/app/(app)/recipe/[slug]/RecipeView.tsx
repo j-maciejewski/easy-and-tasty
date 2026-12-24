@@ -35,7 +35,7 @@ import {
 import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { TRPCReactProvider } from "@/trpc/react";
-import { parseRecipeContent } from "@/utils";
+import { findTin, formatTinParam, parseRecipeContent } from "@/utils";
 
 interface RecipeViewProps {
   recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>;
@@ -53,6 +53,7 @@ export const RecipeView = ({
     .filter(({ id }) => id !== recipe.id)
     .slice(0, SUGGESTED_RECIPES_COUNT);
 
+  const tin = findTin(recipe.content);
   const { instructions } = parseRecipeContent(recipe.content);
   const ingredientGroups = getIngredientGroups(recipe.content);
   const matchIngredients = createStepMatcher(ingredientGroups, instructions);
@@ -158,7 +159,7 @@ export const RecipeView = ({
                   className="md:order-2 print:hidden"
                 />
               )}
-              <div className="flex items-center gap-4 md:order-4 md:basis-full print:hidden">
+              <div className="flex flex-wrap items-center gap-x-4 md:order-4 md:basis-full print:hidden">
                 <UnitSwitch className="w-fit" />
                 <Link
                   href={Path.KITCHEN_CONVERSIONS}
@@ -166,6 +167,14 @@ export const RecipeView = ({
                 >
                   Conversions
                 </Link>
+                {tin && (
+                  <Link
+                    href={`${Path.KITCHEN_CONVERSIONS}?tin=${formatTinParam(tin)}#tins`}
+                    className="text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center text-sm underline underline-offset-4"
+                  >
+                    Use another tin
+                  </Link>
+                )}
               </div>
               {/* Phones: stays in thumb reach for as long as the recipe is on
                 screen. Wider screens: part of the row above the recipe. */}

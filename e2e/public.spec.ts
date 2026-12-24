@@ -198,6 +198,33 @@ test("kitchen conversions page converts and lists the tables", async ({
   ).toBeHidden();
 });
 
+test("a recipe's tin opens in the tin converter", async ({ page }) => {
+  await page.goto("/recipe/kladdkaka");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Use another tin" })
+    .click();
+  await expect(page).toHaveURL("/kitchen-conversions?tin=round-20#tins");
+
+  const converter = page.getByRole("region", { name: "Baking tin converter" });
+  const result = converter.getByRole("status");
+  const recipeTin = converter.getByRole("group", { name: "The recipe’s tin" });
+  const ownTin = converter.getByRole("group", { name: "Your tin" });
+  await expect(recipeTin.getByLabel("Diameter (cm)")).toHaveValue("20");
+  await expect(result).toHaveText("Use the ingredients as they are");
+  await ownTin.getByLabel("Diameter (cm)").fill("23");
+  await expect(result).toHaveText("Use 1.3 times the ingredients");
+
+  await converter.getByRole("button", { name: "US" }).click();
+  await expect(recipeTin.getByLabel("Diameter (in)")).toHaveValue("8");
+  await ownTin.getByRole("combobox", { name: "Shape" }).click();
+  await page.getByRole("option", { name: "Rectangular" }).click();
+  await ownTin.getByLabel("Length (in)").fill("13");
+  await expect(result).toHaveText("Use 2.35 times the ingredients");
+  await ownTin.getByLabel("Length (in)").fill("");
+  await expect(result).toHaveText("Enter sizes from 2 to 24 in");
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
