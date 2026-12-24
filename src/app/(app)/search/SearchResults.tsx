@@ -7,17 +7,20 @@ import { RecipeGrid } from "@/components/app";
 import { LoadMoreError } from "@/components/app/LoadMoreError";
 import { useLoadMore } from "@/components/app/useLoadMore";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
+import type { RecipeFilters } from "@/utils/recipeFilters";
 
 type SearchPage = RouterOutputs["public"]["recipe"]["searchRecipes"];
 
 interface SearchResultsProps {
   query: string;
+  filters: RecipeFilters;
   pageSize: number;
   initialPage: SearchPage;
 }
 
 export const SearchResults = ({
   query,
+  filters,
   pageSize,
   initialPage,
 }: SearchResultsProps) => {
@@ -30,7 +33,7 @@ export const SearchResults = ({
     isFetchNextPageError,
   } = useInfiniteQuery(
     api.public.recipe.searchRecipes.infiniteQueryOptions(
-      { query, limit: pageSize },
+      { query, ...filters, limit: pageSize },
       {
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
         initialData: { pages: [initialPage], pageParams: [null] },

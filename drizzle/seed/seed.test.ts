@@ -1,12 +1,14 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { normalizeDiets } from "@/constants/diets";
 import { homeSectionsSchema } from "@/constants/homeSections";
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { convertIngredient, parseRecipeContent } from "@/utils";
 
 import { MORE_ARTICLES, PAGES } from "./articles";
 import { ARTICLES, CATEGORIES, CUISINES, RECIPES } from "./data";
+import { DIETS_BY_SLUG } from "./diets";
 import { hasSeedImage } from "./images";
 import uploaded from "./images.json";
 import { ALL_MORE_RECIPES, MORE_RECIPES } from "./recipes";
@@ -48,6 +50,26 @@ describe("seed content", () => {
         }
       }
     }
+  });
+
+  it("has diet labels for every recipe, with vegan implying the rest", () => {
+    expect(Object.keys(DIETS_BY_SLUG).sort()).toEqual(
+      [...RECIPES, ...MORE_RECIPES].map(({ slug }) => slug).sort(),
+    );
+    for (const diets of Object.values(DIETS_BY_SLUG))
+      expect(diets).toEqual(normalizeDiets(diets));
+  });
+
+  it("migrates the same diet labels it seeds", () => {
+    const sql = readFileSync(
+      new URL("../0041_diet_labels.sql", import.meta.url),
+      "utf8",
+    );
+    expect(
+      [...sql.matchAll(/\('([\w-]+)', '\{(.+)\}'\)/g)].map(
+        ([, slug, diets]) => [slug, diets!.split(",")],
+      ),
+    ).toEqual(Object.entries(DIETS_BY_SLUG).filter(([, d]) => d.length));
   });
 
   it("stores sections the site can render", () => {

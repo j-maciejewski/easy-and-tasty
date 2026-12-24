@@ -10,6 +10,7 @@ import {
   USERS,
 } from "drizzle/seed/data";
 import { spreadDates } from "drizzle/seed/dates";
+import { DIETS_BY_SLUG } from "drizzle/seed/diets";
 import { seedImage } from "drizzle/seed/images";
 import { MORE_RECIPES } from "drizzle/seed/recipes";
 import { HOME_SECTIONS, NAVIGATION } from "drizzle/seed/site";
@@ -97,6 +98,7 @@ export const seed = async () => {
             ...moreRecipes.map(({ recipe }) => recipe),
           ].map((recipe, i) => ({
             ...recipe,
+            diets: DIETS_BY_SLUG[recipe.slug] ?? [],
             createdAt: recipeDates[i],
             publishedAt: recipeDates[i],
           })),

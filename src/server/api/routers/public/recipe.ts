@@ -1,5 +1,6 @@
 import {
   and,
+  arrayContains,
   count,
   desc,
   eq,
@@ -13,7 +14,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { recipeDifficultyEnum, recipeFeedModeEnum } from "@/constants";
+import { DIETS, recipeDifficultyEnum, recipeFeedModeEnum } from "@/constants";
 import { verifyPreviewToken } from "@/lib/preview";
 import {
   cursorPage,
@@ -42,6 +43,7 @@ import {
   MIN_SEARCH_LENGTH,
   type ParsedSearchQuery,
   parseSearchQuery,
+  type RecipeFilters,
   SEARCH_SUGGESTIONS_LIMIT,
 } from "@/utils";
 
@@ -59,6 +61,19 @@ const infiniteRecipesInput = z.object({
   cursor: cursorSchema,
   sortBy: z.enum(["title", "createdAt"]).default("createdAt"),
 });
+
+const recipeFiltersInput = z.object({
+  diets: z.array(z.enum(DIETS)).max(DIETS.length).optional(),
+  maxTime: z.number().int().min(1).max(1440).optional(),
+  difficulty: recipeDifficultyEnum.optional(),
+});
+
+const matchesFilters = ({ diets, maxTime, difficulty }: RecipeFilters) =>
+  and(
+    diets?.length ? arrayContains(recipes.diets, diets) : undefined,
+    maxTime ? lte(recipes.time, maxTime) : undefined,
+    difficulty ? eq(recipes.difficulty, difficulty) : undefined,
+  );
 
 // One recipe's rating summary, joined LATERAL so it is computed only for the
 // rows that make it past the filters and limit.
@@ -225,6 +240,7 @@ const getRecipeDetails = async (
   const [recipe] = await db
     .select({
       ...recipeCardColumns,
+      diets: recipes.diets,
       content: recipes.content,
       createdAt: recipes.createdAt,
       updatedAt: recipes.updatedAt,
@@ -251,7 +267,7 @@ const searchCursorSchema = z.object({
   id: z.number(),
 });
 
-const searchRecipesInput = z.object({
+const searchRecipesInput = recipeFiltersInput.extend({
   query: z.string().max(MAX_SEARCH_LENGTH * 2),
   limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(12),
   cursor: searchCursorSchema.nullish(),
@@ -286,7 +302,11 @@ const searchRecipes = async (
   }
 
   const match = getSearchMatch(query);
-  const filter = and(isNotNull(recipes.publishedAt), match.where);
+  const filter = and(
+    isNotNull(recipes.publishedAt),
+    match.where,
+    matchesFilters(input),
+  );
 
   const ratings = getRatingsLateral(db);
 
@@ -480,10 +500,7 @@ export const publicRecipeRouter = createTRPCRouter({
             input.mode === "specific"
               ? inArray(recipes.id, input.recipeIds)
               : undefined,
-            input.maxTime ? lte(recipes.time, input.maxTime) : undefined,
-            input.difficulty
-              ? eq(recipes.difficulty, input.difficulty)
-              : undefined,
+            matchesFilters(input),
           ),
         );
 
@@ -536,12 +553,19 @@ export const publicRecipeRouter = createTRPCRouter({
     .query(({ ctx, input }) => searchRecipes(ctx.db, input)),
 
   getInfiniteAllRecipes: publicProcedure
-    .input(infiniteRecipesInput)
-    .query(({ ctx, input }) => getInfiniteRecipes(ctx.db, input)),
+    .input(infiniteRecipesInput.extend(recipeFiltersInput.shape))
+    .query(({ ctx, input }) =>
+      getInfiniteRecipes(ctx.db, input, matchesFilters(input)),
+    ),
 
-  getTotalRecipesCount: publicProcedure.query(({ ctx }) =>
-    ctx.db.$count(recipes, isNotNull(recipes.publishedAt)),
-  ),
+  getTotalRecipesCount: publicProcedure
+    .input(recipeFiltersInput.default({}))
+    .query(({ ctx, input }) =>
+      ctx.db.$count(
+        recipes,
+        and(isNotNull(recipes.publishedAt), matchesFilters(input)),
+      ),
+    ),
 
   getRecipesPublishedSince: publicProcedure
     .input(z.iso.datetime())

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { DIETS, normalizeDiets } from "@/constants/diets";
 import { pageSectionsSchema } from "@/constants/pageSections";
 import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE, slugify } from "@/utils";
 
@@ -91,6 +92,10 @@ export const recipeContentSchema = z
 export const positiveIntSchema = (message: string) =>
   z.number().int().min(1, { error: message }).max(INT32_MAX);
 
+export const recipeDietsSchema = z
+  .array(z.enum(DIETS))
+  .transform(normalizeDiets);
+
 export const categoryFormSchema = z.object({
   name: z
     .string()
@@ -107,6 +112,7 @@ export const recipeFormSchema = z.object({
   description: descriptionSchema(FIELD_LIMITS.description),
   content: recipeContentSchema,
   difficulty: recipeDifficultyEnum,
+  diets: recipeDietsSchema,
   time: z.coerce
     .number()
     .pipe(positiveIntSchema("Time must be at least 1 minute.")),

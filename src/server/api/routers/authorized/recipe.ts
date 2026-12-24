@@ -16,6 +16,7 @@ import {
   imageSchema,
   positiveIntSchema,
   recipeContentSchema,
+  recipeDietsSchema,
   recipeTitleSchema,
 } from "@/constants";
 import {
@@ -211,6 +212,7 @@ const recipeInput = z.object({
   categories: linkIdsInput,
   cuisines: linkIdsInput,
   difficulty: z.enum(difficultyEnum.enumValues),
+  diets: recipeDietsSchema,
   time: positiveIntSchema("Time must be at least 1 minute."),
   servings: positiveIntSchema("The dish should have at least 1 serving."),
   published: z.boolean(),
@@ -222,6 +224,7 @@ const toRecipeValues = (input: z.infer<typeof recipeInput>) => ({
   description: input.description,
   content: input.content,
   difficulty: input.difficulty,
+  diets: input.diets,
   servings: input.servings,
   time: input.time,
 });
@@ -345,6 +348,7 @@ export const authorizedRecipeRouter = createTRPCRouter({
       const results = await ctx.db
         .select({
           ...recipeCardColumns,
+          diets: recipes.diets,
           content: recipes.content,
           createdAt: recipes.createdAt,
           updatedAt: recipes.updatedAt,

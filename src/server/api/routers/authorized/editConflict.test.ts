@@ -50,6 +50,7 @@ const recipe = {
   categories: [1],
   cuisines: [1],
   difficulty: "easy" as const,
+  diets: [],
   time: 10,
   servings: 2,
   published: true,
