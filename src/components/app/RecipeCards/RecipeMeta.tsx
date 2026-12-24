@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { Star, Timer } from "lucide-react";
 
+import { formatRecipeTime } from "@/utils";
+
 interface RecipeMetaProps {
   recipe: Pick<Recipe, "time"> & RecipeRatingOptions;
   className?: string;
@@ -18,7 +20,7 @@ export const RecipeMeta = ({ recipe, className }: RecipeMetaProps) => {
     >
       <span className="flex items-center gap-1.5 whitespace-nowrap">
         <Timer className="size-3.5" strokeWidth={1.75} aria-hidden />
-        {recipe.time} min
+        {formatRecipeTime(recipe.time)}
       </span>
       {isRated && (
         <span className="flex items-center gap-1.5 whitespace-nowrap">

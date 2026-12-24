@@ -68,7 +68,9 @@ export const pageColumns: TableColumn<{
   {
     label: "Description",
     sortKey: "description",
-    render: ({ description }) => description,
+    render: ({ description }) => (
+      <p className="max-w-md min-w-56 whitespace-normal">{description}</p>
+    ),
   },
   statusColumn,
   {

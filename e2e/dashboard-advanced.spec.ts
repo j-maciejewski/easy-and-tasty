@@ -438,7 +438,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await page.goto("/dashboard/audit?entity=recipe&limit=100");
     const main = page.getByRole("main");
     const recipeLink = { name: `Recipe "${title}"` };
-    for (const action of ["recipe.addRecipe", "recipe.editRecipe"]) {
+    for (const action of ["Added recipe", "Edited recipe"]) {
       const row = main
         .getByRole("row")
         .filter({ hasText: action })
@@ -452,7 +452,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     }
     const unpublished = main
       .getByRole("row")
-      .filter({ hasText: "recipe.unpublishRecipe" })
+      .filter({ hasText: "Unpublished recipe" })
       .filter({ hasText: `Recipe #${recipeId}` });
     await expect(unpublished).toHaveCount(1);
     await expect(unpublished).toContainText("Allen Brown");
@@ -476,7 +476,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     const categoryRow = main
       .getByRole("row")
       .filter({ hasText: `Category "${category}"` });
-    await expect(categoryRow).toContainText("category.addCategory");
+    await expect(categoryRow).toContainText("Added category");
     await expect(categoryRow).toContainText("Allen Brown");
     await expect(categoryRow.getByRole("link")).toHaveCount(0);
     await expectNoContent();

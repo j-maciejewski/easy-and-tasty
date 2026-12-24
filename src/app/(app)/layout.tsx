@@ -20,7 +20,8 @@ export default async function ({ children }: React.PropsWithChildren) {
           <main
             id="main"
             tabIndex={-1}
-            className="flex w-full grow flex-col outline-none max-md:mt-16"
+            // Clips FullWidthWrapper, whose 100vw includes the scrollbar
+            className="flex w-full grow flex-col overflow-x-clip outline-none max-md:mt-16"
           >
             <div className="width-content mx-auto flex w-full grow flex-col px-4 pt-4 pb-16">
               {children}
