@@ -558,7 +558,7 @@ for (const path of ["/all-recipes", "/articles", "/search?q=chicken"]) {
     // Coming back online refetches lists older than the query stale time;
     // repeated because the page only listens once it has hydrated
     await expect(async () => {
-      await page.clock.fastForward("01:00");
+      await page.clock.fastForward("06:00");
       await context.setOffline(true);
       await context.setOffline(false);
       await expect.poll(() => responses.length, { timeout: 2000 }).not.toBe(0);

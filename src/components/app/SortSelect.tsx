@@ -2,15 +2,10 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui";
 import { RECIPE_SORT_LABELS, RECIPE_SORTS } from "@/constants/recipeSorts";
 import { parseRecipeSort } from "@/utils/recipeFilters";
+
+import { FilterSelect } from "./FilterSelect";
 
 export const SortSelect = () => {
   const router = useRouter();
@@ -26,21 +21,17 @@ export const SortSelect = () => {
   };
 
   return (
-    <Select onValueChange={handleChange} value={sortBy}>
-      <SelectTrigger
-        aria-label="Sort recipes"
-        className="bg-muted w-44 rounded-xl border-transparent px-4 data-[size=default]:h-10"
-      >
-        <span className="text-muted-foreground">Sort:</span>
-        <SelectValue placeholder="Newest" />
-      </SelectTrigger>
-      <SelectContent>
-        {RECIPE_SORTS.map((sort) => (
-          <SelectItem key={sort} value={sort}>
-            {RECIPE_SORT_LABELS[sort]}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <FilterSelect
+      label="Sort recipes"
+      prefix="Sort:"
+      value={sortBy}
+      text={RECIPE_SORT_LABELS[sortBy]}
+      options={RECIPE_SORTS.map((sort) => ({
+        value: sort,
+        label: RECIPE_SORT_LABELS[sort],
+      }))}
+      onChange={handleChange}
+      className="w-44"
+    />
   );
 };
