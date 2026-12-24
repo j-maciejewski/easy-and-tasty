@@ -1,7 +1,7 @@
 import { Meter, StatsCard } from "./StatsCard";
 import { formatNumber, formatPercent } from "./utils";
 
-export type EventTotals = {
+type EventTotals = {
   views: number;
   engaged: number;
   prints: number;
@@ -16,11 +16,9 @@ const perHundredFormat = new Intl.NumberFormat(undefined, {
 export const EngagementFunnel = ({
   totals,
   conversions,
-  description = "Share of views, last 30 days",
 }: {
   totals: EventTotals;
   conversions: { label: string; count: number }[];
-  description?: string;
 }) => {
   const steps = [
     { label: "Engaged (read or stayed 30s+)", count: totals.engaged },
@@ -32,7 +30,7 @@ export const EngagementFunnel = ({
   return (
     <StatsCard
       title="Engagement"
-      description={description}
+      description="Share of views, last 30 days"
       contentClassName="space-y-4"
     >
       <div className="flex items-baseline justify-between">

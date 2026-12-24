@@ -21,6 +21,9 @@ import {
 
 import { COURSES } from "@/constants/courses";
 import { DIETS } from "@/constants/diets";
+import { EMAIL_STATUSES, EMAIL_TYPES } from "@/constants/emails";
+import { BUDGETS, DIFFICULTIES } from "@/constants/recipeEnums";
+import { REPORT_REASONS } from "@/constants/reports";
 
 export const createTable = pgTableCreator((name) => `easy-and-tasty_${name}`);
 
@@ -54,9 +57,9 @@ export const users = createTable(
   ],
 );
 
-export const difficultyEnum = pgEnum("difficulty", ["easy", "medium", "hard"]);
+export const difficultyEnum = pgEnum("difficulty", DIFFICULTIES);
 export const dietEnum = pgEnum("diet", DIETS);
-export const budgetEnum = pgEnum("budget", ["cheap", "medium", "pricey"]);
+export const budgetEnum = pgEnum("budget", BUDGETS);
 
 const tsvector = customType<{ data: string }>({
   dataType: () => "tsvector",
@@ -323,12 +326,7 @@ export const collection_bookmarks = createTable(
   ],
 );
 
-export const reportReasonEnum = pgEnum("report_reason", [
-  "amount",
-  "step",
-  "typo",
-  "other",
-]);
+export const reportReasonEnum = pgEnum("report_reason", REPORT_REASONS);
 
 // Mistakes readers report on recipes. Nothing here says who sent one.
 export const recipe_reports = createTable(
@@ -678,22 +676,8 @@ export const rateLimits = createTable("rate_limit", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
-export const emailTypeEnum = pgEnum("email_type", [
-  "verification",
-  "account-exists",
-  "password-reset",
-  "test",
-  "custom",
-  "newsletter",
-  "broadcast",
-]);
-
-// skipped = SMTP isn't configured, so the email was only printed to the console
-export const emailStatusEnum = pgEnum("email_status", [
-  "sent",
-  "failed",
-  "skipped",
-]);
+export const emailTypeEnum = pgEnum("email_type", EMAIL_TYPES);
+export const emailStatusEnum = pgEnum("email_status", EMAIL_STATUSES);
 
 export const emailLog = createTable(
   "email_log",

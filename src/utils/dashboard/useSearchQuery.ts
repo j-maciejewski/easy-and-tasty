@@ -8,7 +8,7 @@ import { useReplaceSearchParams } from "./useReplaceSearchParams";
 
 const QUERY_PARAM = "q";
 
-export const useDebouncedSearchQuery = (onChange?: () => void) => {
+export const useDebouncedSearchQuery = () => {
   const searchParams = useSearchParams();
   const replaceSearchParams = useReplaceSearchParams();
 
@@ -31,8 +31,6 @@ export const useDebouncedSearchQuery = (onChange?: () => void) => {
       if (value) params.set(QUERY_PARAM, value);
       else params.delete(QUERY_PARAM);
     });
-
-    onChange?.();
   };
 
   const commitDebounced = useEffectEvent(commitQuery);

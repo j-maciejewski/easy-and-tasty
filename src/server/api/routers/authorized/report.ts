@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
+import { REPORT_STATUSES } from "@/constants/reports";
 import {
   containsPattern,
   countAll,
@@ -47,14 +48,14 @@ export const authorizedReportRouter = createTRPCRouter({
     .input(
       z.object({
         query: z.string().optional(),
-        status: z.enum(["open", "resolved"]).optional(),
+        status: z.enum(REPORT_STATUSES).optional(),
         ...orderInput,
         ...pageInput,
       }),
     )
     .query(async ({ ctx, input }) => {
       const pattern = containsPattern(input.query ?? "");
-      const statusWhere: Record<"open" | "resolved", SQL> = {
+      const statusWhere: Record<(typeof REPORT_STATUSES)[number], SQL> = {
         open: isNull(recipe_reports.resolvedAt),
         resolved: isNotNull(recipe_reports.resolvedAt),
       };

@@ -1,19 +1,20 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import {
+  COMMENTER,
+  confirm,
   createRecipe,
   EDITOR_STORAGE_STATE,
   fillSearch,
-  logIn,
   OWNER_STORAGE_STATE,
+  openCommenterPage,
+  unique,
 } from "./fixtures";
 
 // Tests here write to the database, so every name is unique per run and no
 // test changes seeded rows that other specs read.
 test.describe("dashboard", { tag: "@advanced" }, () => {
   test.use({ storageState: OWNER_STORAGE_STATE });
-
-  const unique = (prefix: string) => `${prefix} ${Date.now()}`;
 
   const recipeSlug = (title: string) =>
     title.toLowerCase().replace(/\s+/g, "-");
@@ -61,20 +62,14 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
 
     await openRowMenu(page, "recipes", title);
     await page.getByRole("menuitem", { name: "Unpublish Recipe" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Unpublish" })
-      .click();
+    await confirm(page, "Unpublish");
     await expect(page.getByText("Recipe was unpublished.")).toBeVisible();
 
     expect((await page.goto(`/recipe/${slug}`))?.status()).toBe(404);
 
     await openRowMenu(page, "recipes", title);
     await page.getByRole("menuitem", { name: "Delete Recipe" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
+    await confirm(page, "Delete");
     await expect(page.getByText("Recipe was deleted.")).toBeVisible();
     await expect(
       page.getByRole("row", { name: new RegExp(title) }),
@@ -102,10 +97,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     const other = await page.context().newPage();
     await openRowMenu(other, "recipes", title);
     await other.getByRole("menuitem", { name: "Unpublish Recipe" }).click();
-    await other
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Unpublish" })
-      .click();
+    await confirm(other, "Unpublish");
     await expect(other.getByText("Recipe was unpublished.")).toBeVisible();
 
     await description.fill("Typed before noticing.");
@@ -228,7 +220,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     page,
   }) => {
     await page.goto("/dashboard/navigation");
-    const confirm = page.getByRole("alertdialog", {
+    const discard = page.getByRole("alertdialog", {
       name: "Discard unsaved changes?",
     });
     const dialog = page.getByRole("dialog", { name: "Add navigation item" });
@@ -237,13 +229,13 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await page.getByRole("button", { name: "New item" }).click();
     await label.fill("Unsaved item");
     await page.keyboard.press("Escape");
-    await confirm.getByRole("button", { name: "Keep editing" }).click();
+    await discard.getByRole("button", { name: "Keep editing" }).click();
     await expect(label).toHaveValue("Unsaved item");
     await dialog.getByRole("button", { name: "Create" }).click();
     await expect(dialog).toBeHidden();
 
     await page.getByRole("link", { name: "Recipes", exact: true }).click();
-    await confirm.getByRole("button", { name: "Discard" }).click();
+    await discard.getByRole("button", { name: "Discard" }).click();
     await page.waitForURL("**/dashboard/recipes");
   });
 
@@ -353,23 +345,12 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
     await expect(page).toHaveURL(/\/dashboard\/articles\/new$/);
   });
 
-  const viewerPage = async (browser: Browser) => {
-    // A fresh context: the admin's storage state must not leak into it.
-    const context = await browser.newContext({ storageState: undefined });
-    const page = await context.newPage();
-    await page.goto("/login");
-    // test3 is otherwise unused, so posting comments can't disturb other specs.
-    await logIn(page, { email: "test3@mail.com", password: "Test1234." });
-    await page.waitForURL((url) => url.pathname === "/");
-    return page;
-  };
-
   test("deleting a comment in the dashboard removes it from the recipe", async ({
     page,
     browser,
   }) => {
     const comment = unique("E2E comment");
-    const viewer = await viewerPage(browser);
+    const viewer = await openCommenterPage(browser);
 
     await viewer.goto("/recipe/gyoza#comments");
     await viewer.getByRole("textbox", { name: "Add a comment" }).fill(comment);
@@ -378,10 +359,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
 
     await openRowMenu(page, "comments", comment);
     await page.getByRole("menuitem", { name: "Delete comment" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
+    await confirm(page, "Delete");
     await expect(
       page.getByRole("row", { name: new RegExp(comment) }),
     ).toHaveCount(0);
@@ -395,7 +373,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
   });
 
   test("sending an email to a user validates the form", async ({ page }) => {
-    await openRowMenu(page, "users", "test3@mail.com");
+    await openRowMenu(page, "users", COMMENTER.email);
     await page.getByRole("menuitem", { name: "Send email" }).click();
 
     const dialog = page.getByRole("dialog");
@@ -442,10 +420,7 @@ test.describe("dashboard", { tag: "@advanced" }, () => {
 
     await openRowMenu(page, "recipes", title);
     await page.getByRole("menuitem", { name: "Unpublish Recipe" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Unpublish" })
-      .click();
+    await confirm(page, "Unpublish");
     await expect(page.getByText("Recipe was unpublished.")).toBeVisible();
 
     const category = unique("E2E Audited Category");
@@ -515,7 +490,7 @@ test.describe("menus as an editor", { tag: "@advanced" }, () => {
     page,
     browser,
   }) => {
-    const title = `E2E Menu ${Date.now()}`;
+    const title = unique("E2E Menu");
     await page.goto("/dashboard/menus/new");
     await page.getByRole("textbox", { name: "Title" }).fill(title);
     await page

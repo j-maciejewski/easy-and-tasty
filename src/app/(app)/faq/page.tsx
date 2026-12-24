@@ -9,7 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { CONTACT_EMAIL } from "@/consts";
+import { CONTACT_EMAIL } from "@/constants/site";
 import { parseMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = parseMetadata(

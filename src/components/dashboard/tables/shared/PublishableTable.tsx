@@ -21,9 +21,10 @@ import { ActiveFilter } from "./ActiveFilter";
 import { AddButton } from "./AddButton";
 import type { BulkAction } from "./BulkActionsBar";
 import { BulkActionsBar } from "./BulkActionsBar";
+import { DateCell } from "./DateCell";
 import { getTableEmptyState } from "./EmptyState";
+import { FilterSelect } from "./FilterSelect";
 import { StatusBadge } from "./StatusBadge";
-import { StatusFilter } from "./StatusFilter";
 import { type TableAction, TableDropdownActions } from "./TableDropdownActions";
 import { TableShell } from "./TableShell";
 import type { ModalAction, TableColumn } from "./types";
@@ -53,6 +54,47 @@ export const statusColumn: TableColumn<{ publishedAt: unknown }> = {
   label: "Status",
   render: ({ publishedAt }) => <StatusBadge isPublished={!!publishedAt} />,
 };
+
+/** Articles and menus */
+export const pageColumns: TableColumn<{
+  title: string;
+  slug: string;
+  description: string;
+  createdAt: Date;
+  updatedAt: Date | null;
+  publishedAt: Date | null;
+}>[] = [
+  ...titleColumns,
+  {
+    label: "Description",
+    sortKey: "description",
+    render: ({ description }) => description,
+  },
+  statusColumn,
+  {
+    label: "Created at",
+    sortKey: "createdAt",
+    render: ({ createdAt }) => <DateCell date={createdAt} />,
+    defaultHidden: true,
+  },
+  {
+    label: "Updated at",
+    sortKey: "updatedAt",
+    render: ({ updatedAt }) => <DateCell date={updatedAt} />,
+    defaultHidden: true,
+  },
+  {
+    label: "Published at",
+    sortKey: "publishedAt",
+    render: ({ publishedAt }) => <DateCell date={publishedAt} />,
+    defaultHidden: true,
+  },
+];
+
+const statusOptions = [
+  { value: "published", label: "Published" },
+  { value: "draft", label: "Draft" },
+] as const;
 
 /** `filterDeps`: extra filter values whose change clears the row selection. */
 export const usePublishableTable = (filterDeps: unknown[] = []) => {
@@ -98,7 +140,6 @@ interface PublishableTableProps<T extends PublishableRow> {
   rowActions?: (id: number) => TableAction[];
   /** Bulk actions shown between "Unpublish" and "Delete". */
   bulkActions?: BulkAction[];
-  toolbarActions?: ReactNode;
   /** Filters shown after the status filter. */
   extraFilters?: {
     controls: ReactNode;
@@ -108,7 +149,6 @@ interface PublishableTableProps<T extends PublishableRow> {
   };
   deleteDescriptions?: { single: string; bulk: string };
   renderForm?: (id: number | undefined, onSubmit: () => void) => ReactNode;
-  children?: ReactNode;
 }
 
 const UNDOABLE = "This action cannot be undone.";
@@ -127,11 +167,9 @@ export const PublishableTable = <T extends PublishableRow>({
   onEdit,
   rowActions,
   bulkActions = [],
-  toolbarActions,
   extraFilters,
   deleteDescriptions = { single: UNDOABLE, bulk: UNDOABLE },
   renderForm,
-  children,
 }: PublishableTableProps<T>) => {
   const { search, status, setStatus, clearStatus, action, setAction } = table;
   const { selectedKeys, setSelectedKeys, clearSelection } = table.selection;
@@ -210,16 +248,18 @@ export const PublishableTable = <T extends PublishableRow>({
       error={error}
       filters={
         <>
-          <StatusFilter value={status} onChange={setStatus} />
+          <FilterSelect
+            label="Filter by status"
+            allLabel="All statuses"
+            options={statusOptions}
+            value={status}
+            onChange={setStatus}
+            className="w-36"
+          />
           {extraFilters?.controls}
         </>
       }
-      actions={
-        <>
-          {toolbarActions}
-          <AddButton onClick={add} />
-        </>
-      }
+      actions={<AddButton onClick={add} />}
       activeFilters={
         <>
           {status && (
@@ -312,8 +352,6 @@ export const PublishableTable = <T extends PublishableRow>({
           handleClose={table.clearAction}
         />
       )}
-
-      {children}
     </TableShell>
   );
 };

@@ -3,7 +3,7 @@ import "server-only";
 import { Metadata } from "next";
 import { OpenGraphType } from "next/dist/lib/metadata/types/opengraph-types";
 
-import { APP_NAME } from "@/consts";
+import { APP_NAME } from "@/constants/site";
 
 // Fallback share image for pages without their own SEO image. Resolved
 // against `metadataBase` set in the root layout.

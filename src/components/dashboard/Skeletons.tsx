@@ -1,21 +1,10 @@
 import { Skeleton } from "@/components/ui";
-import { cn } from "@/lib/utils";
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i);
 
-export const FormSkeleton = ({
-  fields = 3,
-  className,
-}: {
-  fields?: number;
-  className?: string;
-}) => (
-  <div
-    role="status"
-    aria-label="Loading"
-    className={cn("space-y-4", className)}
-  >
-    {range(fields).map((i) => (
+export const FormSkeleton = () => (
+  <div role="status" aria-label="Loading" className="space-y-4">
+    {range(4).map((i) => (
       <div key={i} className="space-y-2">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-9 w-full" />
@@ -24,17 +13,11 @@ export const FormSkeleton = ({
   </div>
 );
 
-export const ListSkeleton = ({
-  rows = 4,
-  className,
-}: {
-  rows?: number;
-  className?: string;
-}) => (
+export const ListSkeleton = ({ rows = 4 }: { rows?: number }) => (
   <div
     role="status"
     aria-label="Loading"
-    className={cn("divide-y rounded-lg border", className)}
+    className="divide-y rounded-lg border"
   >
     {range(rows).map((i) => (
       <div key={i} className="flex items-center gap-3 p-3">

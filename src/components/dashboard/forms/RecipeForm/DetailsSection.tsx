@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui";
 import { DIET_LABELS, DIETS, normalizeDiets, VEGAN_IMPLIES } from "@/constants";
+import { BUDGETS, DIFFICULTIES } from "@/constants/recipeEnums";
+import { capitalize } from "@/utils/dashboard";
 
 import { FormSection } from "../shared";
 import type { RecipeFormValues } from "./types";
@@ -52,9 +54,11 @@ export const DetailsSection = () => {
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="easy">Easy</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="hard">Hard</SelectItem>
+                {DIFFICULTIES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {capitalize(value)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <FormMessage />
@@ -81,9 +85,11 @@ export const DetailsSection = () => {
               </FormControl>
               <SelectContent>
                 <SelectItem value="none">Not set</SelectItem>
-                <SelectItem value="cheap">Cheap</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="pricey">Pricey</SelectItem>
+                {BUDGETS.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {capitalize(value)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <FormMessage />

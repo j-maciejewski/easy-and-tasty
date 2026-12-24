@@ -80,7 +80,7 @@ function TaxonomyForm({
   const handleSlugChange = useSlugAutofill(form, "name", !isEditMode);
 
   if (isEditMode && isLoading) {
-    return <FormSkeleton fields={4} />;
+    return <FormSkeleton />;
   }
 
   if (isEditMode && !data) {
@@ -133,7 +133,7 @@ export namespace CategoryForm {
 
 export function CategoryForm({ categoryId, onSubmit }: CategoryForm.Props) {
   const api = useTRPC();
-  const { handleCreateCategory, handleUpdateCategory } = useCategoriesActions();
+  const { handleCreate, handleUpdate } = useCategoriesActions();
   const query = useQuery(
     api.authorized.category.getCategory.queryOptions(categoryId!, {
       enabled: categoryId !== undefined,
@@ -146,8 +146,8 @@ export function CategoryForm({ categoryId, onSubmit }: CategoryForm.Props) {
       query={query}
       noun="category"
       listPath={Path.DASHBOARD_CATEGORIES}
-      onCreate={handleCreateCategory}
-      onUpdate={handleUpdateCategory}
+      onCreate={handleCreate}
+      onUpdate={handleUpdate}
       onSubmit={onSubmit}
     />
   );
@@ -162,7 +162,7 @@ export namespace CuisineForm {
 
 export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
   const api = useTRPC();
-  const { handleCreateCuisine, handleUpdateCuisine } = useCuisinesActions();
+  const { handleCreate, handleUpdate } = useCuisinesActions();
   const query = useQuery(
     api.authorized.cuisine.getCuisine.queryOptions(cuisineId!, {
       enabled: cuisineId !== undefined,
@@ -175,8 +175,8 @@ export function CuisineForm({ cuisineId, onSubmit }: CuisineForm.Props) {
       query={query}
       noun="cuisine"
       listPath={Path.DASHBOARD_CUISINES}
-      onCreate={handleCreateCuisine}
-      onUpdate={handleUpdateCuisine}
+      onCreate={handleCreate}
+      onUpdate={handleUpdate}
       onSubmit={onSubmit}
     />
   );

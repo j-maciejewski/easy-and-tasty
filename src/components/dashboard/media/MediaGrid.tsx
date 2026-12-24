@@ -19,7 +19,6 @@ interface MediaGridProps {
   selectedKeys?: Set<string>;
   onToggleSelect?: (item: MediaItem) => void;
   onOpen: (item: MediaItem) => void;
-  className?: string;
 }
 
 const gridClassName =
@@ -131,11 +130,10 @@ export const MediaGrid = ({
   selectedKeys,
   onToggleSelect,
   onOpen,
-  className,
 }: MediaGridProps) => {
   if (isLoading)
     return (
-      <div className={cn(gridClassName, className)}>
+      <div className={gridClassName}>
         {Array.from({ length: skeletonCount }, (_, idx) => (
           <div key={idx} className="overflow-hidden rounded-lg border">
             <Skeleton className="aspect-square rounded-none" />
@@ -152,7 +150,7 @@ export const MediaGrid = ({
   if (!items.length) return <EmptyState {...emptyState} />;
 
   return (
-    <div className={cn(gridClassName, className)}>
+    <div className={gridClassName}>
       {items.map((item) => (
         <MediaTile
           key={item.key}

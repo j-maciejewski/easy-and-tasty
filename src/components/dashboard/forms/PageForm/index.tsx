@@ -18,16 +18,9 @@ import { PublishMediaSections, TextField } from "../shared/fields";
 import { createDefaultSection, SectionsField } from "./SectionsField";
 import type { PageFormValues } from "./types";
 
-export namespace PageForm {
-  export interface Props {
-    pageId?: number;
-    onSubmit?: () => void;
-  }
-}
-
-export function PageForm({ pageId, onSubmit }: PageForm.Props) {
+export function PageForm({ pageId }: { pageId?: number }) {
   const api = useTRPC();
-  const { handleCreateArticle, handleUpdateArticle } = useArticlesActions();
+  const { handleCreate, handleUpdate } = useArticlesActions();
   const isEditMode = pageId !== undefined;
 
   const { data, isLoading } = useQuery(
@@ -67,9 +60,8 @@ export function PageForm({ pageId, onSubmit }: PageForm.Props) {
     updatedAt: data?.updatedAt,
     listPath: Path.DASHBOARD_ARTICLES,
     getEditPath: getDashboardArticlePath,
-    onCreate: handleCreateArticle,
-    onUpdate: handleUpdateArticle,
-    onSubmit,
+    onCreate: handleCreate,
+    onUpdate: handleUpdate,
   });
 
   const handleSlugChange = useSlugAutofill(form, "title", !isEditMode);

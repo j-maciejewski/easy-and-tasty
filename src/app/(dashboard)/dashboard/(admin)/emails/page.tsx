@@ -8,9 +8,7 @@ import {
 
 export default async function ({
   searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: PageProps<"/dashboard/emails">) {
   const state = parseTableState(toURLSearchParams(await searchParams));
   await prefetch(
     trpc.authorized.email.getEmails.queryOptions(getEmailsTableInput(state)),

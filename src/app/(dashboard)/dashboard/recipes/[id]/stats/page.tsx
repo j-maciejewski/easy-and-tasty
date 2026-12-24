@@ -5,9 +5,7 @@ import { parseId } from "@/lib/utils";
 
 export default async function ({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<"/dashboard/recipes/[id]/stats">) {
   const id = parseId((await params).id);
   if (!id) notFound();
 

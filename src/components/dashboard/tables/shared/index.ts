@@ -6,6 +6,7 @@ export { getTableEmptyState } from "./EmptyState";
 export { FilterSelect } from "./FilterSelect";
 export {
   PublishableTable,
+  pageColumns,
   statusColumn,
   titleColumns,
   usePublishableTable,

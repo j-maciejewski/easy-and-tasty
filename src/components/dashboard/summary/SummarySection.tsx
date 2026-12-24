@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { capitalize } from "@/utils/dashboard";
 
 import { KpiTile, StatCard } from "./KpiTile";
 import { TrendChart } from "./LazyTrendChart";
@@ -42,7 +43,6 @@ export const SummarySection = ({
       return counts ? [{ metric, counts }] : [];
     },
   );
-  const label = noun.charAt(0).toUpperCase() + noun.slice(1);
 
   return (
     <div className="space-y-4">
@@ -50,7 +50,7 @@ export const SummarySection = ({
         className={cn("grid gap-4 sm:grid-cols-2", kpiGridCols[kpis.length])}
       >
         <StatCard
-          label={label}
+          label={capitalize(noun)}
           period="all time"
           value={content.total}
           change={

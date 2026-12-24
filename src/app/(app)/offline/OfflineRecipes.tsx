@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { EmptyState } from "@/components/app";
 import { Path } from "@/config/paths";
-import { APP_NAME } from "@/consts";
+import { APP_NAME } from "@/constants/site";
 import { OFFLINE_PAGES_CACHE } from "@/lib/pwa";
 
 type OfflineRecipe = { href: string; title: string };

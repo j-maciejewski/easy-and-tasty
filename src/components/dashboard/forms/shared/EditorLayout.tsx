@@ -30,7 +30,6 @@ interface UseEditorSubmitOptions<V extends FieldValues> {
     values: V & { updatedAt: Date | null },
     onSuccess: (saved: { updatedAt: Date }) => void,
   ) => unknown;
-  onSubmit?: () => void;
 }
 
 // Creating navigates to the new entity's editor, keeping the list it came from
@@ -43,7 +42,6 @@ export function useEditorSubmit<V extends FieldValues>({
   getEditPath,
   onCreate,
   onUpdate,
-  onSubmit,
 }: UseEditorSubmitOptions<V>) {
   const router = useRouter();
   const returnTo = useReturnTo(listPath);
@@ -71,7 +69,6 @@ export function useEditorSubmit<V extends FieldValues>({
           keepDirtyValues: false,
           keepValues: JSON.stringify(form.getValues()) !== submitted,
         });
-        onSubmit?.();
       };
 
       if (id !== undefined) {
@@ -100,7 +97,7 @@ interface EditorLayoutProps {
   isPublished?: boolean;
   viewHref?: string;
   preview?: PreviewTarget;
-  submitLabel?: string;
+  submitLabel: string;
   isCreating: boolean;
   onCancel: () => void;
   onSubmit: React.SubmitEventHandler<HTMLFormElement>;
@@ -113,7 +110,7 @@ export const EditorLayout = ({
   isPublished,
   viewHref,
   preview,
-  submitLabel = "Save",
+  submitLabel,
   isCreating,
   onCancel,
   onSubmit,

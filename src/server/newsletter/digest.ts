@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, eq, type SQL, sql } from "drizzle-orm";
 
 import { Path } from "@/config/paths";
-import { APP_NAME } from "@/consts";
+import { APP_NAME } from "@/constants/site";
 import { env } from "@/env";
 import { renderBroadcast, renderSubscriberEmail } from "@/lib/newsletterEmail";
 import { type ConfigType, getConfigData, ts } from "@/server/api/helpers";

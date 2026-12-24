@@ -8,13 +8,11 @@ import {
   FormMessage,
 } from "@/components/ui";
 import { useCategories, useCuisines } from "@/context";
+import { toTaxonomyOptions } from "@/utils/dashboard";
 
 import { FormSection } from "../shared";
 import { TaxonomyField } from "./TaxonomyField";
 import type { RecipeFormValues } from "./types";
-
-const toOptions = (items: Map<number, { id: number; name: string }>) =>
-  [...items.values()].map(({ id, name }) => ({ label: name, value: id }));
 
 export const TaxonomySection = () => {
   const form = useFormContext<RecipeFormValues>();
@@ -22,8 +20,16 @@ export const TaxonomySection = () => {
   const { cuisines } = useCuisines();
 
   const fields = [
-    { name: "cuisines", label: "Cuisines", options: toOptions(cuisines) },
-    { name: "categories", label: "Categories", options: toOptions(categories) },
+    {
+      name: "cuisines",
+      label: "Cuisines",
+      options: toTaxonomyOptions(cuisines),
+    },
+    {
+      name: "categories",
+      label: "Categories",
+      options: toTaxonomyOptions(categories),
+    },
   ] as const;
 
   return (

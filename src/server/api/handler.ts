@@ -3,7 +3,7 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import type { NextRequest } from "next/server";
 
-import { MAX_BATCH_SIZE } from "@/consts";
+import { MAX_BATCH_SIZE } from "@/constants/site";
 import { env } from "@/env";
 import { createTRPCContext } from "@/server/api/trpc";
 

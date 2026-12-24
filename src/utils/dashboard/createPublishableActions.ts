@@ -1,3 +1,4 @@
+import { capitalize } from "./capitalize";
 import { runAction } from "./runAction";
 
 interface PublishableMutations<V, E, R> {
@@ -21,9 +22,6 @@ interface PublishableOptions<V, E, R> {
   /** Called after edit/publish/unpublish of a single item. */
   invalidateItem?: (id: number) => unknown;
 }
-
-export const capitalize = (text: string) =>
-  text.charAt(0).toUpperCase() + text.slice(1);
 
 export const createPublishableActions = <V, E = V, R = unknown>({
   noun,

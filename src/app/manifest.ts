@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/consts";
+import { APP_DESCRIPTION, APP_NAME, APP_THEME_COLOR } from "@/constants/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

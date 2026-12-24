@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { Header, Sidebar } from "@/components/dashboard";
 import { SidebarProvider, Toaster } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { APP_NAME } from "@/consts";
+import { APP_NAME } from "@/constants/site";
 import {
   CategoriesProvider,
   CuisinesProvider,

@@ -5,7 +5,7 @@ vi.mock("@/env", () => ({ env: { NODE_ENV: "test" } }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/server/db", () => ({ db: {} }));
 
-import { MAX_BATCH_SIZE } from "@/consts";
+import { MAX_BATCH_SIZE } from "@/constants/site";
 import { createTRPCHandler } from "@/server/api/handler";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 

@@ -51,17 +51,10 @@ const toFormValues = (
   published: Boolean(recipe.publishedAt),
 });
 
-export namespace RecipeForm {
-  export interface Props {
-    recipeId?: number;
-    onSubmit?: () => void;
-  }
-}
-
-export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
+export function RecipeForm({ recipeId }: { recipeId?: number }) {
   const api = useTRPC();
   const isEditMode = recipeId !== undefined;
-  const { handleCreateRecipe, handleUpdateRecipe } = useRecipesActions();
+  const { handleCreate, handleUpdate } = useRecipesActions();
 
   const { data, isLoading } = useQuery(
     api.authorized.recipe.getRecipe.queryOptions(recipeId!, {
@@ -93,44 +86,22 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
     resolver: zodResolver(recipeFormSchema) as Resolver<RecipeFormValues>,
     // Keep unsaved edits, still marked as unsaved, when a background refetch updates `values`.
     resetOptions: { keepDirtyValues: true, keepDirty: true },
-    ...(isEditMode
-      ? {
-          values: data
-            ? toFormValues(data)
-            : {
-                title: "",
-                description: "",
-                cuisines: [],
-                categories: [],
-                diets: [],
-                content: "",
-                difficulty: "medium",
-                budget: null,
-                time: 0,
-                prepTime: null,
-                cookTime: null,
-                servings: 0,
-                image: "",
-                published: false,
-              },
-        }
-      : {
-          defaultValues: {
-            title: "",
-            image: "",
-            description: "",
-            content: "",
-            budget: null,
-            time: 1,
-            prepTime: null,
-            cookTime: null,
-            servings: 1,
-            cuisines: [],
-            categories: [],
-            diets: [],
-            published: false,
-          },
-        }),
+    values: data ? toFormValues(data) : undefined,
+    defaultValues: {
+      title: "",
+      image: "",
+      description: "",
+      content: "",
+      budget: null,
+      time: 1,
+      prepTime: null,
+      cookTime: null,
+      servings: 1,
+      cuisines: [],
+      categories: [],
+      diets: [],
+      published: false,
+    },
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: prefill once when the source recipe and taken titles are loaded
@@ -159,9 +130,8 @@ export function RecipeForm({ recipeId, onSubmit }: RecipeForm.Props) {
     updatedAt: data?.updatedAt,
     listPath: Path.DASHBOARD_RECIPES,
     getEditPath: getDashboardRecipePath,
-    onCreate: handleCreateRecipe,
-    onUpdate: handleUpdateRecipe,
-    onSubmit,
+    onCreate: handleCreate,
+    onUpdate: handleUpdate,
   });
 
   if (

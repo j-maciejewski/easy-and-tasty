@@ -51,7 +51,7 @@ import {
 type AnySection = HomeSection | PageSection;
 type SectionType = AnySection["type"];
 
-export type SectionDraftBase = SharedSectionDraft & {
+type SectionDraftBase = SharedSectionDraft & {
   id: string;
   type: SectionType;
 };
@@ -75,7 +75,7 @@ const sectionLabels: Record<SectionType, string> = {
   recent_comments: "Recent Comments",
 };
 
-export type SectionDefaults<S extends AnySection> = {
+type SectionDefaults<S extends AnySection> = {
   [K in S["type"]]: Omit<Extract<S, { type: K }>, "id" | "type">;
 };
 

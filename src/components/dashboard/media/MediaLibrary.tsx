@@ -177,7 +177,7 @@ export const MediaLibrary = () => {
   const isFiltered = !!debouncedQuery || filter !== "all";
 
   return (
-    <ErrorCatcher errors={[error] as (Error | null)[]}>
+    <ErrorCatcher error={error}>
       <div>
         <TableToolbar
           search={

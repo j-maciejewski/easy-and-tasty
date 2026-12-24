@@ -17,32 +17,18 @@ export const useCommentsActions = () => {
   );
 
   const invalidateCommentQueries = () =>
-    Promise.all([
-      queryClient.invalidateQueries(
-        api.authorized.comment.getComments.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getSummaryStats.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.recipe.getRecipes.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.authorized.article.getSummaryStats.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.public.comment.getCommentsByRecipeId.pathFilter(),
-      ),
-      queryClient.invalidateQueries(
-        api.public.comment.getCommentsByArticleId.pathFilter(),
-      ),
-    ]);
+    Promise.all(
+      [
+        api.authorized.comment.getComments,
+        api.authorized.recipe.getSummaryStats,
+        api.authorized.recipe.getRecipes,
+        api.authorized.article.getSummaryStats,
+        api.public.comment.getCommentsByRecipeId,
+        api.public.comment.getCommentsByArticleId,
+      ].map((query) => queryClient.invalidateQueries(query.pathFilter())),
+    );
 
-  const handleDeleteComment = (
-    type: CommentType,
-    id: number,
-    onSuccess?: () => void,
-  ) =>
+  const handleDeleteComment = (type: CommentType, id: number) =>
     runAction(
       async () => {
         await deleteComments.mutateAsync({ type, ids: [id] });
@@ -50,14 +36,9 @@ export const useCommentsActions = () => {
       },
       "Comment was deleted.",
       "There was an error while deleting the comment.",
-      onSuccess,
     );
 
-  const handleDeleteCommentsByUser = (
-    type: CommentType,
-    userId: string,
-    onSuccess?: () => void,
-  ) =>
+  const handleDeleteCommentsByUser = (type: CommentType, userId: string) =>
     runAction(
       async () => {
         const { count } = await deleteCommentsByUser.mutateAsync({
@@ -72,7 +53,6 @@ export const useCommentsActions = () => {
           ? "1 comment was deleted."
           : `${count} comments were deleted.`,
       "There was an error while deleting the comments.",
-      onSuccess,
     );
 
   return { handleDeleteComment, handleDeleteCommentsByUser };

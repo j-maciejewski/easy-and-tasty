@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { DIFFICULTIES } from "@/constants/recipeEnums";
+
 export const homeSectionTypeEnum = z.enum([
   "banner",
   "recipe_full_card",
@@ -29,7 +31,7 @@ export const recipeFeedModeEnum = z.enum([
   "specific",
 ]);
 
-export const recipeDifficultyEnum = z.enum(["easy", "medium", "hard"]);
+export const recipeDifficultyEnum = z.enum(DIFFICULTIES);
 
 const recipeFeedSchema = z.object({
   mode: recipeFeedModeEnum,

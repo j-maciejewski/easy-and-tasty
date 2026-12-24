@@ -4,9 +4,9 @@ import {
   EDITOR,
   EDITOR_STORAGE_STATE,
   logIn,
+  logInAsViewer,
   OWNER,
   OWNER_STORAGE_STATE,
-  VIEWER,
   VIEWER_STORAGE_STATE,
 } from "./fixtures";
 
@@ -28,9 +28,7 @@ for (const { role, account, path } of [
 }
 
 setup("log in as the seeded viewer", async ({ page }) => {
-  await page.goto("/login");
-  await logIn(page, VIEWER);
-  await page.waitForURL((url) => url.pathname === "/");
+  await logInAsViewer(page);
 
   await page.context().storageState({ path: VIEWER_STORAGE_STATE });
 });

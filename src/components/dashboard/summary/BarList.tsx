@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Meter, StatsCard } from "./StatsCard";
 import { formatNumber } from "./utils";
 
-export type BarListItem = {
+type BarListItem = {
   key: string | number;
   label: string;
   value: number;

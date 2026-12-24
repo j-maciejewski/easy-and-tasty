@@ -1,16 +1,9 @@
 export const ErrorCatcher = ({
-  errors,
+  error,
   children,
-}: React.PropsWithChildren<{ errors: Array<Error | null> }>) => {
-  if (errors.every((error) => error === null)) return children;
-
-  return (
-    <div>
-      {errors
-        .filter((error) => error !== null)
-        .map((error, idx) => (
-          <div key={idx}>{error?.message ?? JSON.stringify(error)}</div>
-        ))}
-    </div>
+}: React.PropsWithChildren<{ error: unknown }>) =>
+  error ? (
+    <div>{(error as Error).message ?? JSON.stringify(error)}</div>
+  ) : (
+    children
   );
-};

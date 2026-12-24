@@ -3,6 +3,8 @@ import { z } from "zod";
 import { COURSES } from "@/constants/courses";
 import { DIETS, normalizeDiets } from "@/constants/diets";
 import { pageSectionsSchema } from "@/constants/pageSections";
+import { BUDGETS } from "@/constants/recipeEnums";
+import { REPORT_REASONS } from "@/constants/reports";
 import { SLUG_PATTERN, SLUG_PATTERN_MESSAGE, slugify } from "@/utils";
 
 import { recipeDifficultyEnum } from "./homeSections";
@@ -127,7 +129,7 @@ export const recipeFormSchema = z
     content: recipeContentSchema,
     difficulty: recipeDifficultyEnum,
     diets: recipeDietsSchema,
-    budget: z.enum(["cheap", "medium", "pricey"]).nullable(),
+    budget: z.enum(BUDGETS).nullable(),
     time: z.coerce
       .number()
       .pipe(positiveIntSchema("Time must be at least 1 minute.")),
@@ -204,16 +206,8 @@ export const userEmailFormSchema = z.object({
     .max(FIELD_LIMITS.emailBody, maxMessage("Message", FIELD_LIMITS.emailBody)),
 });
 
-/** Mirrors reportReasonEnum in the db schema. */
-export const REPORT_REASONS = {
-  amount: "Wrong amount",
-  step: "Unclear step",
-  typo: "Typo",
-  other: "Something else",
-};
-
 export const reportFormSchema = z.object({
-  reason: z.enum(["amount", "step", "typo", "other"]).optional(),
+  reason: z.enum(REPORT_REASONS).optional(),
   message: z
     .string()
     .trim()

@@ -7,9 +7,9 @@ import { Suspense, useOptimistic, useTransition } from "react";
 
 import { Button } from "@/components/ui";
 import { DIET_LABELS, DIETS } from "@/constants/diets";
+import { DIFFICULTIES } from "@/constants/recipeEnums";
 import { useAvoidedIngredients } from "@/context/avoided";
 import {
-  DIFFICULTIES,
   type RecipeFilters as Filters,
   getFilteredPath,
   hasRecipeFilters,

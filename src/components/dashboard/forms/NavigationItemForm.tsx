@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 import { useDialogDirty } from "@/components/dashboard/modals";
@@ -39,17 +38,6 @@ export function NavigationItemForm({
   data,
   isSublink = false,
 }: NavigationItemForm.Props) {
-  async function handleSubmit(values: z.infer<typeof formSchema>) {
-    try {
-      onSubmit(values);
-    } catch (error) {
-      toast.error(
-        (error as Error)?.message ??
-          "There was an error while modifying config.",
-      );
-    }
-  }
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(isSublink ? sublinkFormSchema : formSchema),
     values: data
@@ -62,7 +50,7 @@ export function NavigationItemForm({
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(handleSubmit)}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="min-w-1 space-y-6"
       >
         <TextField control={form.control} name="label" label="Label" />

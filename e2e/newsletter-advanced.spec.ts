@@ -4,10 +4,9 @@ import { expect, type Page, test } from "@playwright/test";
 import { connectDb } from "./db";
 import {
   createRecipe,
-  logIn,
+  logInAsViewer,
   OWNER_STORAGE_STATE,
   setDigestOptIn,
-  VIEWER,
 } from "./fixtures";
 
 // Same format as src/server/newsletter/token.ts
@@ -46,10 +45,7 @@ test.describe("digest opt-in", { tag: "@advanced" }, () => {
   test.describe.configure({ mode: "serial" });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/login");
-    await logIn(page, VIEWER);
-    await page.waitForURL((url) => !url.pathname.startsWith("/login"));
-    await page.goto("/");
+    await logInAsViewer(page);
   });
 
   test("viewer opts in and out from the account menu", async ({ page }) => {

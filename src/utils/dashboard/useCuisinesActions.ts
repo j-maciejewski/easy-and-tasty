@@ -13,7 +13,7 @@ export const useCuisinesActions = () => {
   const queryClient = useQueryClient();
   const { cuisine } = api.authorized;
 
-  const actions = createPublishableActions<z.infer<typeof categoryFormSchema>>({
+  return createPublishableActions<z.infer<typeof categoryFormSchema>>({
     noun: "cuisine",
     plural: "cuisines",
     mutations: {
@@ -37,14 +37,6 @@ export const useCuisinesActions = () => {
         ),
       ]),
     invalidateItem: (id) =>
-      queryClient.invalidateQueries(
-        api.authorized.cuisine.getCuisine.queryFilter(id),
-      ),
+      queryClient.invalidateQueries(cuisine.getCuisine.queryFilter(id)),
   });
-
-  return {
-    ...actions,
-    handleCreateCuisine: actions.handleCreate,
-    handleUpdateCuisine: actions.handleUpdate,
-  };
 };

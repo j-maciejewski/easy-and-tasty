@@ -78,7 +78,7 @@ export function matchIngredientLine(line: string) {
   return [...found];
 }
 
-export type RecipeIngredient = {
+type RecipeIngredient = {
   ingredient: string;
   /** Worth finding the recipe by, unlike staples, garnishes and the chicken in chicken stock */
   main: boolean;

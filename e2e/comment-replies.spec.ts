@@ -1,7 +1,13 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { connectDb } from "./db";
-import { fillSearch, logIn, OWNER_STORAGE_STATE } from "./fixtures";
+import {
+  confirm,
+  fillSearch,
+  OWNER_STORAGE_STATE,
+  openCommenterPage,
+  unique,
+} from "./fixtures";
 
 const COMMENTS = '"easy-and-tasty_comment"';
 
@@ -14,18 +20,6 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
     sql = connectDb();
   });
   test.afterAll(() => sql.end());
-
-  const unique = (prefix: string) =>
-    `${prefix} ${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-  const viewerPage = async (browser: Browser) => {
-    const context = await browser.newContext({ storageState: undefined });
-    const page = await context.newPage();
-    await page.goto("/login");
-    await logIn(page, { email: "test3@mail.com", password: "Test1234." });
-    await page.waitForURL((url) => url.pathname === "/");
-    return page;
-  };
 
   const thread = (page: Page, text: string) =>
     page.locator(".rounded-2xl", { hasText: text });
@@ -41,7 +35,7 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
       const comment = unique("E2E parent");
       const reply = unique("E2E reply");
 
-      const viewer = await viewerPage(browser);
+      const viewer = await openCommenterPage(browser);
       await viewer.goto(path);
       await viewer
         .getByRole("textbox", { name: "Add a comment" })
@@ -125,11 +119,10 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
 
   /** Resolves once the deletion has settled: the dialog stays open until then. */
   const confirmDelete = async (page: Page) => {
-    const dialog = page.getByRole("alertdialog");
-    await dialog.getByRole("button", { name: "Delete" }).click();
+    await confirm(page, "Delete");
     // Not an expect: the dialog and its toast also wait for the refetched table,
     // which can take over 5 s while the suite is starting
-    await dialog.waitFor({ state: "hidden" });
+    await page.getByRole("alertdialog").waitFor({ state: "hidden" });
   };
 
   test("a reply's parent must be a top-level comment on the same recipe", async ({
