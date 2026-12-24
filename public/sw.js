@@ -46,6 +46,10 @@ const isCacheablePage = (url) =>
       url.pathname === prefix || url.pathname.startsWith(`${prefix}/`),
   );
 
+// These pages read their query in the browser, so every variant (?utm_source=…,
+// ?diet=…) is the same HTML and /offline can link to the plain path.
+const pageKey = (url) => url.origin + url.pathname;
+
 const isCacheableResponse = (response) =>
   response?.ok && response.type === "basic" && !response.redirected;
 
@@ -61,10 +65,17 @@ const trimCache = async (cacheName, maxEntries) => {
   );
 };
 
-const putInCache = async (cacheName, request, response, maxEntries) => {
-  const cache = await caches.open(cacheName);
-  await cache.put(request, response);
-  await trimCache(cacheName, maxEntries);
+// Runs in the background: waiting for it would hold back the response until all
+// of it has downloaded, and a full disk would look like being offline.
+const putInCache = (event, cacheName, key, response, maxEntries) => {
+  const copy = response.clone();
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(cacheName);
+      await cache.put(key, copy);
+      await trimCache(cacheName, maxEntries);
+    })().catch(() => undefined),
+  );
 };
 
 // Build asset URLs referenced by a page, from script/link tags and from the
@@ -119,20 +130,16 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const fetchPage = (event, cacheable) =>
-  (async () => {
-    const response =
-      (await event.preloadResponse) || (await fetch(event.request));
-    if (cacheable && isCacheableResponse(response)) {
-      await putInCache(PAGES_CACHE, event.request, response.clone(), MAX_PAGES);
-    } else if (
-      cacheable &&
-      (response.status === 404 || response.status === 410)
-    ) {
-      await (await caches.open(PAGES_CACHE)).delete(event.request);
-    }
-    return response;
-  })();
+const fetchPage = async (event, key) => {
+  const response =
+    (await event.preloadResponse) || (await fetch(event.request));
+  if (key && isCacheableResponse(response)) {
+    putInCache(event, PAGES_CACHE, key, response, MAX_PAGES);
+  } else if (key && (response.status === 404 || response.status === 410)) {
+    await (await caches.open(PAGES_CACHE)).delete(key);
+  }
+  return response;
+};
 
 const offlinePage = async () => {
   const offline = await caches.open(OFFLINE_CACHE);
@@ -144,10 +151,9 @@ const offlinePage = async () => {
 // next visit). A page that isn't cached yet still waits for the network, then
 // falls back to /offline when that fails.
 const handleNavigation = (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
-  const cacheable = isCacheablePage(url);
-  const network = fetchPage(event, cacheable);
+  const url = new URL(event.request.url);
+  const key = isCacheablePage(url) ? pageKey(url) : null;
+  const network = fetchPage(event, key);
 
   // Keep the worker alive for the background refresh even when a cached page
   // is returned straight away.
@@ -160,9 +166,9 @@ const handleNavigation = (event) => {
 
   event.respondWith(
     (async () => {
-      if (cacheable) {
+      if (key) {
         const cache = await caches.open(PAGES_CACHE);
-        const cached = await cache.match(request);
+        const cached = await cache.match(key);
         if (cached) return cached;
       }
 
@@ -182,9 +188,7 @@ const cacheFirst = async (event, cacheName, maxEntries) => {
 
   const response = await fetch(event.request);
   if (isCacheableResponse(response)) {
-    event.waitUntil(
-      putInCache(cacheName, event.request, response.clone(), maxEntries),
-    );
+    putInCache(event, cacheName, event.request, response, maxEntries);
   }
   return response;
 };
@@ -194,12 +198,7 @@ const staleWhileRevalidate = async (event, cacheName, maxEntries) => {
   const cached = await cache.match(event.request);
   const network = fetch(event.request).then((response) => {
     if (isCacheableResponse(response)) {
-      return putInCache(
-        cacheName,
-        event.request,
-        response.clone(),
-        maxEntries,
-      ).then(() => response);
+      putInCache(event, cacheName, event.request, response, maxEntries);
     }
     return response;
   });
@@ -219,7 +218,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(handleNavigation(event));
+    handleNavigation(event);
     return;
   }
 
@@ -259,9 +258,9 @@ self.addEventListener("message", (event) => {
             credentials: "same-origin",
           });
           if (isCacheableResponse(response))
-            await cache.put(url.href, response);
+            await cache.put(pageKey(url), response);
           else if (response.status === 404 || response.status === 410)
-            await cache.delete(url.href);
+            await cache.delete(pageKey(url));
         } catch {
           // Offline or failed; it will be cached when the page is next opened.
         }

@@ -20,7 +20,7 @@ export const InfiniteArticleList = ({
 }) => {
   const api = useTRPC();
   const searchParams = useSearchParams();
-  const sortBy = searchParams.get("sortBy") || "createdAt";
+  const sortBy = searchParams.get("sortBy") === "title" ? "title" : "createdAt";
   const initialData =
     initialPage && sortBy === "createdAt"
       ? { pages: [initialPage], pageParams: [null] }
@@ -37,7 +37,7 @@ export const InfiniteArticleList = ({
     hasNextPage,
   } = useInfiniteQuery(
     api.public.article.getInfiniteArticles.infiniteQueryOptions(
-      { sortBy: sortBy as "title" | "createdAt" },
+      { sortBy },
       {
         getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
         initialData,

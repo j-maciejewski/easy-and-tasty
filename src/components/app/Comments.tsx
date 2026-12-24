@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { Heart, Pencil, Trash2, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { toast } from "@/components/app/toast";
 import { AuthDialogContent } from "@/components/auth_forms";
@@ -228,11 +229,17 @@ const Comments = <TTarget extends object>({
     setEditText(text);
   };
 
+  const closeEdit = (commentId: number) => {
+    // The Edit button is only back in the page after this render
+    flushSync(() => startEdit(null));
+    document.getElementById(`edit-${commentId}`)?.focus();
+  };
+
   const handleSaveEdit = (commentId: number) => {
     if (!validate(editText)) return;
     edit.mutate(
       { commentId, text: editText.trim() },
-      { onSuccess: () => startEdit(null) },
+      { onSuccess: () => closeEdit(commentId) },
     );
   };
 
@@ -339,6 +346,7 @@ const Comments = <TTarget extends object>({
                   className="h-8 w-8"
                   onClick={() => startEdit(comment.id, comment.text)}
                   aria-label={`Edit ${noun}`}
+                  id={`edit-${comment.id}`}
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -363,13 +371,15 @@ const Comments = <TTarget extends object>({
             <CommentInput
               value={editText}
               onChange={setEditText}
+              label={`Edit ${noun}`}
+              focused
               className={isArticle ? "min-h-20" : "min-h-25"}
             >
               <div className="flex gap-2">
                 <Button
                   variant={isArticle ? "outline" : "ghost"}
                   size="sm"
-                  onClick={() => startEdit(null)}
+                  onClick={() => closeEdit(comment.id)}
                   disabled={!isArticle && edit.isPending}
                 >
                   <X
