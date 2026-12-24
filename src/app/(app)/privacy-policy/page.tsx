@@ -11,7 +11,7 @@ export const metadata: Metadata = parseMetadata(
   Path.PRIVACY_POLICY,
 );
 
-const LAST_UPDATED = "6 November 2026";
+const LAST_UPDATED = "24 December 2026";
 
 const content = `
 ${APP_NAME} is a recipe site run by a small team of home cooks. This policy explains what data we collect, why, and what you can do about it.
@@ -24,9 +24,11 @@ ${APP_NAME} is a recipe site run by a small team of home cooks. This policy expl
 
 **When you browse the site**, we record anonymous page views to understand which recipes and articles are popular. To count unique visitors we use a salted hash of your IP address and browser details. The salt changes every day, so we never store your IP address and can't link your visits across days.
 
+**When you report a mistake in a recipe**, we store your message and the reason you pick, but not who sent it, even if you're signed in. To stop spam we count reports per visitor for an hour, using the same kind of daily hash.
+
 ## Cookies and local storage
 
-We use a session cookie to keep you signed in. Your browser's local storage remembers your colour theme and recent searches, and the offline cache stores recipes you've opened so they work without a connection. None of this is used for advertising or shared with third parties, and you can clear it at any time from your browser settings.
+We use a session cookie to keep you signed in. Your browser's local storage remembers your colour theme, units and recent searches, and the offline cache stores recipes you've opened so they work without a connection. None of this is used for advertising or shared with third parties, and you can clear it at any time from your browser settings.
 
 ## How we use your data
 
@@ -38,7 +40,7 @@ We use a small number of service providers to host the site, store data and send
 
 ## How long we keep it
 
-We keep your account data until you delete your account. Anonymous page view data is kept for as long as it's useful for statistics.
+We keep your account data until you delete your account. Mistake reports are kept until our editors delete them. Anonymous page view data is kept for as long as it's useful for statistics.
 
 ## Your rights
 

@@ -14,8 +14,10 @@ export const EMAIL_TYPES = [
   "broadcast",
 ] as const;
 export const EMAIL_STATUSES = ["sent", "failed", "skipped"] as const;
+export const REPORT_STATUSES = ["open", "resolved"] as const;
 type EmailType = (typeof EMAIL_TYPES)[number];
 type EmailStatus = (typeof EMAIL_STATUSES)[number];
+type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
@@ -29,6 +31,7 @@ const parseOneOf =
 
 export const parseEmailType = parseOneOf(EMAIL_TYPES);
 export const parseEmailStatus = parseOneOf(EMAIL_STATUSES);
+export const parseReportStatus = parseOneOf(REPORT_STATUSES);
 
 export const parseCommentType = (value: string | null): CommentType =>
   value === "article" ? "article" : "recipe";
@@ -109,6 +112,14 @@ export const getCommentsTableInput = (
   state: TableState & { type: CommentType },
 ) => ({ ...getBaseTableInput(state), type: state.type, query: state.query });
 
+export const getReportsTableInput = (
+  state: TableState & { reportStatus: ReportStatus | undefined },
+) => ({
+  ...getBaseTableInput(state),
+  query: state.query,
+  status: state.reportStatus,
+});
+
 export const parseUserView = (value: string | null): UserView =>
   value === "verified" || value === "unverified" ? value : "all";
 
@@ -152,6 +163,7 @@ export const parseTableState = (searchParams: SearchParamsLike) => {
     view: parseUserView(searchParams.get("view")),
     emailType: parseEmailType(searchParams.get("type")),
     emailStatus: parseEmailStatus(searchParams.get("status")),
+    reportStatus: parseReportStatus(searchParams.get("status")),
     userId: searchParams.get("user") || undefined,
     entityType: searchParams.get("entity") || undefined,
     categoryId: parseId(searchParams.get("category")),

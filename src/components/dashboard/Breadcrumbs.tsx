@@ -20,6 +20,7 @@ const sectionLabels: Record<string, string> = {
   "home-sections": "Home sections",
   seo: "SEO",
   comments: "Comments",
+  reports: "Reports",
   media: "Media",
   "broken-content": "Broken content",
   tracking: "Tracking",

@@ -7,6 +7,7 @@ import {
   ChefHat,
   Earth,
   FileText,
+  Flag,
   Ham,
   House,
   Images,
@@ -42,9 +43,9 @@ import {
 import { Path } from "@/config/paths";
 import { isAdmin } from "@/lib/roles";
 
-import { BrokenContentCount } from "./BrokenContentCount";
 import { LinkSpinner } from "./LinkSpinner";
 import { NavUser } from "./NavUser";
+import { BrokenContentCount, OpenReportsCount } from "./SidebarCounts";
 
 interface SidebarItem {
   label: string;
@@ -84,6 +85,12 @@ const groups: { label: string; items: SidebarItem[] }[] = [
     label: "Community",
     items: [
       { label: "Comments", url: Path.DASHBOARD_COMMENTS, icon: MessageSquare },
+      {
+        label: "Reports",
+        url: Path.DASHBOARD_REPORTS,
+        icon: Flag,
+        Count: OpenReportsCount,
+      },
       {
         label: "Users",
         url: Path.DASHBOARD_USERS,

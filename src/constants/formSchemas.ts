@@ -18,6 +18,7 @@ export const FIELD_LIMITS = {
   recipeContent: 8192,
   emailSubject: 256,
   emailBody: 5000,
+  reportMessage: 500,
 };
 
 export const INT32_MAX = 2_147_483_647;
@@ -210,4 +211,26 @@ export const userEmailFormSchema = z.object({
     .trim()
     .min(1, { error: "Message is required." })
     .max(FIELD_LIMITS.emailBody, maxMessage("Message", FIELD_LIMITS.emailBody)),
+});
+
+/** Mirrors reportReasonEnum in the db schema. */
+export const REPORT_REASONS = {
+  amount: "Wrong amount",
+  step: "Unclear step",
+  typo: "Typo",
+  other: "Something else",
+};
+
+export const reportFormSchema = z.object({
+  reason: z.enum(["amount", "step", "typo", "other"]).optional(),
+  message: z
+    .string()
+    .trim()
+    .min(1, { error: "Tell us what's wrong." })
+    .max(
+      FIELD_LIMITS.reportMessage,
+      maxMessage("Message", FIELD_LIMITS.reportMessage),
+    ),
+  // Honeypot: hidden from people, so only bots fill it in
+  website: z.string().optional(),
 });

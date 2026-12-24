@@ -40,6 +40,7 @@ export { RecipesCarousel } from "./RecipesCarousel";
 export { FilteredRecipesCount, RecipesCount } from "./RecipesCount";
 export { RecipesGroupPreview } from "./RecipesGroupPreview";
 export { RecipesList } from "./RecipesList";
+export { ReportMistake } from "./ReportMistake/ReportMistake";
 export { RetryImage } from "./RetryImage";
 export { ScrollableRecipes } from "./ScrollableRecipes";
 export { SectionHeading } from "./SectionHeading";

@@ -7,4 +7,5 @@ export { CuisinesTable } from "./CuisinesTable/CuisinesTable";
 export { EmailsTable } from "./EmailsTable/EmailsTable";
 export { MenusTable } from "./MenusTable/MenusTable";
 export { RecipesTable } from "./RecipesTable/RecipesTable";
+export { ReportsTable } from "./ReportsTable/ReportsTable";
 export { UsersTable } from "./UsersTable/UsersTable";
