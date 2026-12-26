@@ -5,18 +5,20 @@
 | Check | Workflow | What it runs |
 | --- | --- | --- |
 | Typecheck, lint, build | `ci.yml` | typecheck, `biome ci ./src`, unit tests, knip, a schema-vs-migration check (fails if `schema.ts` changed without `bun db:generate`), then the build |
-| Playwright smoke tests | `e2e.yml` | e2e against a seeded Postgres in CI, basic or full tier (below) |
-| Lighthouse budgets | `lighthouse.yml` | 3 desktop runs per page against `next start`; fails on `lighthouserc.json` / `budget.json` budgets |
+| Playwright smoke tests | `e2e.yml` | e2e against a seeded Postgres in CI, basic or full tier (below), split over 4 runners by `scripts/ci/e2e-shard.ts` |
+| Lighthouse budgets | `lighthouse.yml` | 3 desktop runs per page against `next start`, one runner per page in `lighthouserc.json`; fails on `lighthouserc.json` / `budget.json` budgets |
 
 Not required:
 - **Vercel**: the preview deployment. "Deployment rate limited — retry in 24 hours" is the account's build quota, not a code failure.
 - **Lighthouse bot comment**: a results table posted on each PR. Only the `Lighthouse budgets` check gates.
 - **Dependency review**: blocks dependencies with high-severity advisories.
 
+The last two are summary jobs: they pass only when every shard or page job passed. Jobs share `.github/actions/setup` (Node, Bun, dependencies, Postgres). Tests are CPU-bound, so to go faster add shards, not Playwright workers.
+
 ### Skips
 The required checks still pass when their job is skipped:
 - CI and E2E skip PRs that only touch docs (`docs/`, `.claude/`, `.github/screenshots/`, `*.md`).
-- Lighthouse skips PRs that only touch tests (including the Playwright configs), docs, `.github/` (except its own workflow) or the dashboard (`src/app/(dashboard)`, `src/components/dashboard`, `src/utils/dashboard`).
+- Lighthouse skips PRs that only touch tests (including the Playwright configs), docs, `.github/` (except its own workflow and `.github/actions`) or the dashboard (`src/app/(dashboard)`, `src/components/dashboard`, `src/utils/dashboard`).
 
 ## e2e tiers
 - Untagged tests are basic (smoke tests; only `dashboard.spec.ts` writes, one new recipe per run). Other tests that write data, need the service worker or are slow go in `test.describe(..., { tag: "@advanced" })`.

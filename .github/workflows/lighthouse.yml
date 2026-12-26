@@ -24,6 +24,7 @@ jobs:
       pull-requests: read
     outputs:
       audit: ${{ steps.files.outputs.audit }}
+      urls: ${{ steps.urls.outputs.urls }}
     steps:
       - id: files
         env:
@@ -32,9 +33,10 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           skip='^(e2e/|docs/|\.github/|\.claude/|.*\.md$|.*\.test\.tsx?$|playwright(\.preview)?\.config\.ts$|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/)'
-          own='^\.github/workflows/lighthouse\.yml$'
+          own='^\.github/(workflows/lighthouse\.yml|actions/)'
           # Audit on main pushes, when the file list is unavailable, or when
-          # any file outside the skip list (or this workflow) changed.
+          # any file outside the skip list (or this workflow or the setup
+          # action) changed.
           if [ "$EVENT" != pull_request ] \
             || ! files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY") \
             || printf '%s\n' "$files" | grep -qE "$own" \
@@ -44,30 +46,25 @@ jobs:
             echo "audit=false" >> "$GITHUB_OUTPUT"
           fi
 
-  lighthouse:
-    name: Lighthouse budgets
+      - id: urls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          urls=$(gh api "repos/$GITHUB_REPOSITORY/contents/lighthouserc.json?ref=$GITHUB_SHA" \
+            -H "Accept: application/vnd.github.raw" | jq -ce .ci.collect.url)
+          echo "urls=$urls" >> "$GITHUB_OUTPUT"
+
+  # One runner per page: audits can't share a machine without skewing scores.
+  audit:
+    name: Audit ${{ matrix.url }}
     needs: scope
     if: needs.scope.outputs.audit == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: write
-
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        url: ${{ fromJSON(needs.scope.outputs.urls) }}
 
     # Same dummy values as ci.yml. Nothing here reaches a real service: pages
     # are audited against the seeded local database.
@@ -82,14 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       # Seeded content, so the audited pages render real recipes and images
       # instead of empty lists. See ci.yml for why this is push, not migrate.
@@ -113,15 +103,15 @@ jobs:
         run: bun run build
 
       # lighthouserc.json starts `next start` (startServerCommand), lists the
-      # URLs and holds the assertions, so `lhci autorun` locally runs the same
-      # audit.
+      # URLs (this job audits one of them) and holds the assertions, so
+      # `lhci autorun` locally runs the same audit.
       - name: Run Lighthouse
         id: lhci
         uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
         with:
           configPath: ./lighthouserc.json
+          urls: ${{ matrix.url }}
           temporaryPublicStorage: true
-          uploadArtifacts: true
 
       # LHCI refuses budgets and assertions in one assert call, so check
       # budget.json in a second pass over the same saved runs.
@@ -129,21 +119,54 @@ jobs:
         if: ${{ !cancelled() && steps.lhci.outputs.resultsPath }}
         run: npx --yes @lhci/cli@0.17.0 assert --no-lighthouserc --budgetsFile=budget.json
 
+      - name: Upload reports
+        if: ${{ !cancelled() && steps.lhci.outputs.resultsPath }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-results-${{ strategy.job-index }}
+          path: ${{ steps.lhci.outputs.resultsPath }}
+          include-hidden-files: true
+
+  # The required check. `always()`, because a job skipped by a failed `needs`
+  # would count as passed.
+  lighthouse:
+    name: Lighthouse budgets
+    needs: [scope, audit]
+    if: always() && needs.scope.outputs.audit != 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lighthouse-results-*
+          path: lighthouse-results
+
       # Fork PRs get a read-only token, so only comment on same-repo PRs.
       - name: Comment scores on the PR
-        if: ${{ !cancelled() && steps.lhci.outputs.resultsPath && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          RESULTS_PATH: ${{ steps.lhci.outputs.resultsPath }}
         with:
           script: |
             const fs = require("node:fs");
             const path = require("node:path");
 
-            const dir = process.env.RESULTS_PATH;
-            const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
-            const linksFile = path.join(dir, "links.json");
-            const links = fs.existsSync(linksFile) ? JSON.parse(fs.readFileSync(linksFile, "utf8")) : {};
+            // One directory per audited page. The manifest's paths are from the audit runner.
+            const root = "lighthouse-results";
+            const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+            const results = fs.readdirSync(root).sort().map((name) => {
+              const dir = path.join(root, name);
+              const run = readJson(path.join(dir, "manifest.json")).find((run) => run.isRepresentativeRun);
+              const linksFile = path.join(dir, "links.json");
+              return {
+                run,
+                audits: readJson(path.join(dir, path.basename(run.jsonPath))).audits,
+                link: fs.existsSync(linksFile) ? readJson(linksFile)[run.url] : undefined,
+              };
+            });
             const budgetKb = JSON.parse(fs.readFileSync("budget.json", "utf8"))[0]
               .resourceSizes.find((size) => size.resourceType === "script").budget;
 
@@ -152,27 +175,24 @@ jobs:
               return `${rounded >= 90 ? "🟢" : rounded >= 50 ? "🟠" : "🔴"} ${rounded}`;
             };
 
-            const rows = manifest
-              .filter((run) => run.isRepresentativeRun)
-              .map((run) => {
-                const { audits } = JSON.parse(fs.readFileSync(run.jsonPath, "utf8"));
-                const script = audits["resource-summary"].details.items
-                  .find((item) => item.resourceType === "script");
-                const page = new URL(run.url).pathname;
-                const report = links[run.url] ? `[report](${links[run.url]})` : "";
-                return [
-                  `\`${page}\``,
-                  score(run.summary.performance),
-                  score(run.summary.accessibility),
-                  score(run.summary["best-practices"]),
-                  score(run.summary.seo),
-                  `${(audits["largest-contentful-paint"].numericValue / 1000).toFixed(2)} s`,
-                  audits["cumulative-layout-shift"].numericValue.toFixed(3),
-                  `${Math.round(audits["total-blocking-time"].numericValue)} ms`,
-                  `${Math.round(script.transferSize / 1024)} KB`,
-                  report,
-                ].join(" | ");
-              });
+            const rows = results.map(({ run, audits, link }) => {
+              const script = audits["resource-summary"].details.items
+                .find((item) => item.resourceType === "script");
+              const page = new URL(run.url).pathname;
+              const report = link ? `[report](${link})` : "";
+              return [
+                `\`${page}\``,
+                score(run.summary.performance),
+                score(run.summary.accessibility),
+                score(run.summary["best-practices"]),
+                score(run.summary.seo),
+                `${(audits["largest-contentful-paint"].numericValue / 1000).toFixed(2)} s`,
+                audits["cumulative-layout-shift"].numericValue.toFixed(3),
+                `${Math.round(audits["total-blocking-time"].numericValue)} ms`,
+                `${Math.round(script.transferSize / 1024)} KB`,
+                report,
+              ].join(" | ");
+            });
 
             const marker = "<!-- lighthouse-ci -->";
             const body = [
@@ -197,3 +217,7 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
+      - name: Check that every audit passed
+        if: always()
+        run: '[ "${{ needs.audit.result }}" = success ]'
