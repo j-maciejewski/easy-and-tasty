@@ -1,0 +1,32 @@
+name: Setup
+description: Node, Bun, dependencies and a Postgres with an empty `ci` database on port 5432
+
+runs:
+  using: composite
+  steps:
+    # Not a `services:` container: those block the job ~16 s before the first
+    # step. This one pulls and boots while the toolchain installs.
+    - name: Start Postgres
+      shell: bash
+      run: |
+        nohup docker run -d --name postgres -p 5432:5432 \
+          -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=ci \
+          postgres:16-alpine -c fsync=off > "$RUNNER_TEMP/postgres.log" 2>&1 &
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    # Over TCP: the image's init phase runs a temporary server that only
+    # listens on the unix socket.
+    - name: Wait for Postgres
+      shell: bash
+      run: |
+        timeout 60 bash -c 'until docker exec postgres pg_isready -q -h localhost -U ci 2>/dev/null; do sleep 0.3; done' \
+          || { cat "$RUNNER_TEMP/postgres.log"; docker logs postgres; exit 1; }

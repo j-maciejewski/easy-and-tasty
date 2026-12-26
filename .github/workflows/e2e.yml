@@ -43,27 +43,18 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
 
-  e2e:
-    name: Playwright smoke tests
+  # Tests are CPU-bound on the 4-core runner, so more runners help where more
+  # workers don't. Each shard has its own database.
+  shard:
+    name: Playwright shard ${{ matrix.shard }}
     needs: scope
     if: needs.scope.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
 
     env:
       # src/env.js skips validation when this is set. The tests never touch
@@ -81,14 +72,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       # Pushes the schema from schema.ts and seeds the editor and viewer
       # accounts, recipes and articles the specs rely on.
@@ -123,7 +107,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') }}
         run: |
-          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/|src/constants/formSchemas\.ts|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml)'
+          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/|src/constants/formSchemas\.ts|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml|\.github/actions/)'
           if [ "$EVENT" != pull_request ] || [ "$FULL_LABEL" = true ] \
             || git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE "$full_paths"; then
             echo "args=" >> "$GITHUB_OUTPUT"
@@ -132,14 +116,24 @@ jobs:
           fi
 
       - name: Run Playwright
-        run: bun run test:e2e ${{ steps.tier.outputs.args }}
+        run: bun run test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} ${{ steps.tier.outputs.args }}
 
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+
+  # The required check. `always()`, because a job skipped by a failed `needs`
+  # would count as passed.
+  e2e:
+    name: Playwright smoke tests
+    needs: [scope, shard]
+    if: always() && needs.scope.outputs.run != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ needs.shard.result }}" = success ]'
