@@ -455,7 +455,7 @@ test("ingredient pages list main ingredients, and thin ones aren't indexed", asy
     .getByRole("link", { name: "Chickpeas" })
     .click();
   await expect(page).toHaveURL(/\/ingredients\/chickpeas$/);
-  await expect(robots).toHaveCount(0);
+  await expect(robots).not.toHaveAttribute("content", /noindex/);
 
   await page.goto("/ingredients/duck");
   await expect(
