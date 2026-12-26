@@ -32,10 +32,11 @@ export async function getSeoMetadata(
   type: StaticPageType,
   fallbackTitle: string,
   slug: string,
+  fallbackDescription = APP_DESCRIPTION,
 ): Promise<Metadata> {
   const seo = await getSeo(type);
 
-  if (!seo) return parseMetadata(fallbackTitle, APP_DESCRIPTION, slug);
+  if (!seo) return parseMetadata(fallbackTitle, fallbackDescription, slug);
 
   return parseMetadata(
     seo.title ?? fallbackTitle,

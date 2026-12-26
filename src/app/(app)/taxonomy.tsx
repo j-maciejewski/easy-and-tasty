@@ -8,6 +8,7 @@ import {
   FilteredRecipesCount,
   HiddenRecipesLine,
   InfiniteRecipeList,
+  JsonLd,
   PageHeading,
   RecipeFilters,
   RecipeGrid,
@@ -26,6 +27,7 @@ import {
   getIngredientRecipesCount,
 } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
+import { getRecipeListStructuredData } from "@/lib/structuredData";
 import { TRPCReactProvider } from "@/trpc/react";
 
 type ListProps = ComponentProps<typeof InfiniteRecipeList>;
@@ -56,6 +58,7 @@ export const RecipeListing = ({
     </PageHeading>
     {recipesCount !== 0 ? (
       <>
+        <JsonLd data={getRecipeListStructuredData(list.initialPage.recipes)} />
         <h2 className="sr-only">Recipes</h2>
         {list.type === "all" && <RecipeFilters />}
         <HiddenRecipesLine offer={list.type !== "all"} />
@@ -94,6 +97,7 @@ const TAXONOMIES = {
   categories: {
     type: "category",
     label: "Categories",
+    titleSuffix: " - Recipes",
     getOne: getCategory,
     getCount: getCategoryRecipesCount,
     getFirstPage: getFirstCategoryRecipesPage,
@@ -101,6 +105,7 @@ const TAXONOMIES = {
   cuisines: {
     type: "cuisine",
     label: "Cuisines",
+    titleSuffix: " recipes",
     getOne: getCuisine,
     getCount: getCuisineRecipesCount,
     getFirstPage: getFirstCuisineRecipesPage,
@@ -108,6 +113,7 @@ const TAXONOMIES = {
   ingredients: {
     type: "ingredient",
     label: "Ingredients",
+    titleSuffix: " - Recipes",
     getOne: getIngredient,
     getCount: getIngredientRecipesCount,
     getFirstPage: getFirstIngredientRecipesPage,
@@ -121,14 +127,20 @@ export async function getTaxonomyItemMetadata(
   taxonomy: Taxonomy,
   params: SlugParams,
 ): Promise<Metadata> {
-  const item = await TAXONOMIES[taxonomy].getOne((await params).slug);
+  const { titleSuffix, getOne, getFirstPage } = TAXONOMIES[taxonomy];
+  const slug = (await params).slug;
+  const [item, { recipes }] = await Promise.all([
+    getOne(slug),
+    getFirstPage(slug),
+  ]);
 
   if (!item) return {};
 
   return parseMetadata(
-    item.name,
+    `${item.name}${titleSuffix}`,
     item.description,
     `/${taxonomy}/${item.slug}`,
+    recipes[0]?.image,
   );
 }
 

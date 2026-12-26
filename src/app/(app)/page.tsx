@@ -2,14 +2,16 @@ import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { cardGridClassName } from "@/components/app";
+import { cardGridClassName, JsonLd } from "@/components/app";
 import { Path } from "@/config/paths";
 import type { HomeSection } from "@/constants";
 import { getHomeSections, getSeoMetadata } from "@/lib/data";
+import { getWebSiteStructuredData } from "@/lib/structuredData";
 
 import { loadSectionFeeds, renderFeedSection } from "./sections";
 
-export const generateMetadata = () => getSeoMetadata("home", "Home", "");
+export const generateMetadata = () =>
+  getSeoMetadata("home", "Home cooking recipes", "");
 
 const ctaToneClasses: Record<"tomato" | "sage" | "amber", string> = {
   tomato: "bg-banner text-white",
@@ -60,6 +62,7 @@ export default async function () {
 
   return (
     <>
+      <JsonLd data={getWebSiteStructuredData()} />
       <h1 className="sr-only">Easy and Tasty</h1>
       <h2 className="sr-only">Featured</h2>
       <div className="flex w-full grow flex-col gap-14 md:gap-20">

@@ -20,6 +20,7 @@ import { api } from "@/trpc/server";
 
 export const metadata: Metadata = {
   title: `Dashboard - ${APP_NAME}`,
+  robots: { index: false, follow: false },
   icons: {
     icon:
       env.NODE_ENV === "development"

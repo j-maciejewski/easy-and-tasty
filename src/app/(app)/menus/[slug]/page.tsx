@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   Breadcrumbs,
   EmptyState,
+  JsonLd,
   PageHeading,
   RecipeCard,
   RetryImage,
@@ -15,6 +16,7 @@ import { Path } from "@/config/paths";
 import { COURSE_LABELS, groupByCourse } from "@/constants";
 import { getMenu } from "@/lib/data";
 import { parseMetadata } from "@/lib/metadata";
+import { getRecipeListStructuredData } from "@/lib/structuredData";
 import { withPlaceholderParam } from "@/lib/utils";
 import { api } from "@/trpc/server";
 
@@ -76,6 +78,7 @@ export default async function ({ params }: MenuPageProps) {
       )}
       {menu.recipes.length > 0 ? (
         <div className="space-y-14">
+          <JsonLd data={getRecipeListStructuredData(menu.recipes)} />
           {groupByCourse(menu.recipes).map(({ course, recipes }) => (
             <section
               key={course}
