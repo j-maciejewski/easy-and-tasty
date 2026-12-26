@@ -5,7 +5,7 @@
 | Check | Workflow | What it runs |
 | --- | --- | --- |
 | Typecheck, lint, build | `ci.yml` | typecheck, `biome ci ./src`, unit tests, knip, a schema-vs-migration check (fails if `schema.ts` changed without `bun db:generate`), then the build |
-| Playwright smoke tests | `e2e.yml` | e2e against a seeded Postgres in CI, basic or full tier (below), split over 4 runners |
+| Playwright smoke tests | `e2e.yml` | e2e against a seeded Postgres in CI, basic or full tier (below), split over 4 runners by `scripts/ci/e2e-shard.ts` |
 | Lighthouse budgets | `lighthouse.yml` | 3 desktop runs per page against `next start`, one runner per page in `lighthouserc.json`; fails on `lighthouserc.json` / `budget.json` budgets |
 
 Not required:

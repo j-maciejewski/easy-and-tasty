@@ -107,7 +107,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'e2e:full') }}
         run: |
-          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/|src/constants/formSchemas\.ts|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml|\.github/actions/)'
+          full_paths='^(drizzle/|src/server/|src/lib/|src/app/api/|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/|src/constants/formSchemas\.ts|src/env\.js|src/proxy\.ts|public/sw\.js|next\.config\.|package\.json|bun\.lock|e2e/|playwright\.config\.ts|\.github/workflows/e2e\.yml|\.github/actions/|scripts/ci/e2e-shard\.ts)'
           if [ "$EVENT" != pull_request ] || [ "$FULL_LABEL" = true ] \
             || git diff --name-only "origin/$BASE_REF...HEAD" | grep -qE "$full_paths"; then
             echo "args=" >> "$GITHUB_OUTPUT"
@@ -116,7 +116,7 @@ jobs:
           fi
 
       - name: Run Playwright
-        run: bun run test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }} ${{ steps.tier.outputs.args }}
+        run: bun scripts/ci/e2e-shard.ts ${{ matrix.shard }}/${{ strategy.job-total }} ${{ steps.tier.outputs.args }}
 
       - name: Upload Playwright report
         if: failure()
