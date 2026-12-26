@@ -8,7 +8,9 @@ Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Com
 - Unit tests: `bun run test [file]` (`bun test` is Bun's own runner). They sit next to code as `*.test.ts`; files importing `server-only` can't be tested, so put logic in a sibling file without it.
 - Format: `bunx biome check --write <paths>`.
 - Client JS changed: compare `bun run analyze [route…]` before and after.
-- e2e: `bun run build && bunx playwright test <spec>`, local DB only.
+- e2e: `scripts/agent/e2e.sh [playwright args]` builds if the code changed, runs against this worktree's own database and port, and prints only failures. Don't write your own database, server or wait loop.
+- Running app: `scripts/agent/e2e.sh --serve` prints the URL of a seeded production server; `--stop` ends it. Screenshots: `bunx playwright screenshot [--full-page] [--color-scheme dark] [--device "iPhone 15"] <url> <file>`.
+- Merging: turn on auto-merge once the PR is ready (`pull_request_merge` with `auto`, or `gh pr merge --auto --squash`) and end your turn. Never poll checks with `sleep`.
 - Schema: edit `schema.ts`, then `bun db:generate`; never hand-edit `drizzle/meta`. Production applies migrations on deploy while the old code still serves, so add in one PR and drop in a later one.
 
 ## Read before touching
