@@ -8,5 +8,5 @@ export const cardGridClassName =
 export const recipeListGridSizes =
   "(min-width: 1064px) 294px, (min-width: 800px) 33vw, (min-width: 536px) 50vw, calc(100vw - 2rem)";
 
-/** Roughly the first row on desktop, where the images are the LCP candidates */
-export const PRIORITY_CARDS = 3;
+/** Phones show one column, where more high-priority images delay the first (the LCP) */
+export const PRIORITY_CARDS = 1;
