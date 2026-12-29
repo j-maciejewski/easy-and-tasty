@@ -66,7 +66,13 @@ export const getAuthRedirect = (
     lowerPath === Path.RESET_PASSWORD &&
     new URLSearchParams(search).has("token");
 
-  if (session && SIGNED_IN_REDIRECT_PATHS.includes(lowerPath) && !isResetLink) {
+  // A revoked session leaves a valid cookie without `sub` (see the jwt callback
+  // in lib/auth.ts); that visitor is signed out and must be able to log in.
+  if (
+    session?.sub &&
+    SIGNED_IN_REDIRECT_PATHS.includes(lowerPath) &&
+    !isResetLink
+  ) {
     return Path.HOME;
   }
 
