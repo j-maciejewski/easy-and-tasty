@@ -6,4 +6,4 @@ base=${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}
 git cat-file -e "$base^{commit}" 2>/dev/null || exit 1
 exec git diff --quiet "$base" HEAD -- . ':!docs' ':!e2e' ':!.github' ':!.claude' \
   ':!*.md' ':!*.test.ts' ':!*.test.tsx' ':!playwright.config.ts' \
-  ':!lighthouserc.json' ':!budget.json' ':!lefthook.yml' ':!knip.json'
+  ':!lighthouserc.json' ':!lighthouserc.mobile.json' ':!budget.json' ':!lefthook.yml' ':!knip.json'
