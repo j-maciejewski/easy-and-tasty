@@ -1,5 +1,5 @@
 import { compare } from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -12,6 +12,7 @@ import { isIssuedBeforePasswordChange } from "@/server/auth/sessionRevocation";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
 import { userEmailEquals } from "@/server/db/user-email";
+import type { Units } from "@/utils";
 
 // Compared against for unknown/passwordless users so response time doesn't reveal which emails exist
 const DUMMY_HASH =
@@ -97,6 +98,7 @@ export const authOptions: NextAuthOptions = {
       session.user.role = token.role as string | undefined;
       session.user.name = token.name;
       session.user.avatar = token.avatar as AvatarEmoji | null | undefined;
+      session.user.units = token.units as Units | null | undefined;
       return session;
     },
     async jwt({ token, user }) {
@@ -118,6 +120,12 @@ export const authOptions: NextAuthOptions = {
             avatar: true,
             passwordChangedAt: true,
           },
+          extras: {
+            units:
+              sql<Units | null>`${users.preferences}::jsonb ->> 'units'`.as(
+                "units",
+              ),
+          },
           where: eq(users.id, token.sub),
         });
         // Deleted user or password changed since login: drop the identity so
@@ -131,6 +139,7 @@ export const authOptions: NextAuthOptions = {
         token.role = dbUser.role;
         token.name = dbUser.name;
         token.avatar = dbUser.avatar;
+        token.units = dbUser.units;
       }
       return token;
     },

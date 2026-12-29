@@ -9,6 +9,7 @@ import { useSession } from "@/hooks";
 
 import { DigestSwitch } from "./DigestSwitch";
 import { ProfileForm } from "./ProfileForm";
+import { UnitsSetting } from "./UnitsSetting";
 
 const headingClassName =
   "font-display mb-4 text-2xl font-medium tracking-tight";
@@ -25,7 +26,7 @@ export const AccountSettings = () => {
       <EmptyState
         icon={User}
         title="Sign in to see your account"
-        description="Change your name, pick an avatar and choose which emails you get."
+        description="Change your name, pick an avatar, set your units and choose which emails you get."
         action={{ label: "Sign in", href: Path.LOGIN }}
       />
     );
@@ -44,6 +45,7 @@ export const AccountSettings = () => {
           Preferences
         </h2>
         <DigestSwitch />
+        <UnitsSetting />
         <div className="mt-6">
           <h3 className="font-medium">Ingredients you don't eat</h3>
           <HiddenRecipesLine offer />

@@ -2,6 +2,7 @@ import type { DefaultSession } from "next-auth";
 
 import type { AvatarEmoji } from "@/constants";
 import type { categories, cuisines, recipes, seo } from "@/server/db/schema";
+import type { Units } from "@/utils";
 
 declare global {
   // search_vector is a database-side index column, never sent to the client
@@ -37,6 +38,8 @@ declare module "next-auth" {
       id: string;
       role?: string;
       avatar?: AvatarEmoji | null;
+      /** Empty until chosen on the account page */
+      units?: Units | null;
     } & DefaultSession["user"];
   }
 

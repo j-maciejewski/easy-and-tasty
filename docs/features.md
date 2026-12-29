@@ -22,7 +22,7 @@ What the site and its dashboard do. For pictures, see [Screenshots](screenshots.
 
 - 👩‍🍳 Cook mode: one step at a time, with step timers, ingredients to tick off, and the screen kept awake where the browser allows it
 - ➗ Servings that scale every amount in the ingredient list; pack and tin sizes stay as written
-- ⚖️ Metric by default, with a switch to US units for ingredient amounts and temperatures. Weights and volumes written inside the steps stay metric
+- ⚖️ Metric by default, with US units for ingredient amounts and temperatures as an account setting (signed-out readers can switch on the kitchen conversions page). Weights and volumes written inside the steps stay metric
 - 👆 Tap an ingredient underlined in a step to see how much you need, on the page and in cook mode
 - ⏱️ Total, preparation and cooking time, difficulty, a budget label (cheap, medium or pricey) and diet labels
 - 🧮 Kitchen conversions (`/kitchen-conversions`): cups to grams, spoons, ounces and oven settings, plus a baking tin converter. Recipes that name one clear tin size open it with that tin filled in
@@ -37,7 +37,7 @@ These need a free account, except reporting a mistake.
 - ⭐ Ratings from one to five stars
 - 💬 Comments on recipes and articles, which readers can edit, delete, like, reply to, and sort by newest or most liked. Each shows its author's avatar, and replies from the team carry a badge
 - 🚩 "Report a mistake" on every recipe: anonymous, no account needed
-- 👤 An account page (`/account`) to change your name, pick an emoji avatar (new accounts start with a random one), and set the weekly email and the ingredients you don't eat
+- 👤 An account page (`/account`) to change your name, pick an emoji avatar (new accounts start with a random one), and set the weekly email, your units and the ingredients you don't eat
 - 📬 Opt-in weekly email with new recipes, and one-click unsubscribe
 
 ### Across the site

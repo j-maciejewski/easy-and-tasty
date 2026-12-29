@@ -27,7 +27,6 @@ import {
   ShareDialog,
   SharedHeroImage,
   Tracker,
-  UnitSwitch,
 } from "@/components/app";
 import { Path } from "@/config/paths";
 import { DIET_LABELS } from "@/constants";
@@ -179,7 +178,6 @@ export const RecipeView = ({
                 />
               )}
               <div className="flex flex-wrap items-center gap-x-4 md:order-4 md:basis-full print:hidden">
-                <UnitSwitch className="w-fit" />
                 <Link href={Path.KITCHEN_CONVERSIONS} className={toolbarLink}>
                   Conversions
                 </Link>

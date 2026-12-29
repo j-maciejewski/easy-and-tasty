@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 test("home page renders the header, sections and footer", async ({ page }) => {
   await page.goto("/");
@@ -74,7 +74,16 @@ test("recipe page renders with Recipe JSON-LD", async ({ page }) => {
   );
 });
 
-test("unit switch converts the whole recipe and is remembered", async ({
+/** Signed-out readers have the switch on the conversions page only */
+const chooseUsUnits = async (page: Page) => {
+  await page.goto("/kitchen-conversions");
+  const us = page.getByRole("button", { name: "US", exact: true });
+  await us.click();
+  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-units", "us");
+};
+
+test("the chosen units convert the whole recipe and are remembered", async ({
   page,
   context,
 }) => {
@@ -84,15 +93,12 @@ test("unit switch converts the whole recipe and is remembered", async ({
   await page.goto("/recipe/baked-ziti");
 
   const recipe = page.getByRole("article");
-  const us = page.getByRole("button", { name: "US", exact: true });
-  const metric = page.getByRole("button", { name: "Metric", exact: true });
-  await expect(metric).toHaveAttribute("aria-pressed", "true");
   await expect(recipe.getByText("500 g ziti or penne")).toBeVisible();
   await expect(recipe.getByText("1 lb 2 oz ziti or penne")).toBeHidden();
   await expect(recipe.getByText("°F").first()).toBeHidden();
 
-  await us.click();
-  await expect(us).toHaveAttribute("aria-pressed", "true");
+  await chooseUsUnits(page);
+  await page.goto("/recipe/baked-ziti");
   await expect(recipe.getByText("1 lb 2 oz ziti or penne")).toBeVisible();
   await expect(recipe.getByText("500 g ziti or penne")).toBeHidden();
   await expect(recipe.getByText("°F").first()).toBeVisible();
@@ -110,10 +116,8 @@ test("unit switch converts the whole recipe and is remembered", async ({
   // Remembered on another recipe, and applied before hydration
   await page.goto("/recipe/pad-thai", { waitUntil: "commit" });
   await expect(page.locator("html")).toHaveAttribute("data-units", "us");
-  await expect(us).toHaveAttribute("aria-pressed", "true");
   await page.emulateMedia({ media: "print" });
   await expect(recipe.getByText(/^\d+ g /).first()).toBeHidden();
-  await expect(us).toBeHidden();
   await expect(page.getByText("Budget", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -126,12 +130,7 @@ test("unit switch works when storage is blocked", async ({ page }) => {
       },
     });
   });
-  await page.goto("/recipe/baked-ziti");
-
-  await page.getByRole("button", { name: "US", exact: true }).click();
-  await expect(
-    page.getByRole("article").getByText("1 lb 2 oz ziti or penne"),
-  ).toBeVisible();
+  await chooseUsUnits(page);
 });
 
 test("steps show the amount of an ingredient, in cook mode too", async ({
@@ -152,7 +151,8 @@ test("steps show the amount of an ingredient, in cook mode too", async ({
   await expect(amount).toHaveCount(0);
   await expect(mince).toBeFocused();
 
-  await page.getByRole("button", { name: "US", exact: true }).click();
+  await chooseUsUnits(page);
+  await page.goto("/recipe/baked-ziti");
   await mince.click();
   await expect(amount).toHaveText(/ (?:oz|lb) .*Italian sausage/);
   await page.keyboard.press("Escape");
