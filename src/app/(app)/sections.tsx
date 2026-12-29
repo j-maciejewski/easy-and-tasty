@@ -129,10 +129,7 @@ export async function loadSectionFeeds(
   return feeds;
 }
 
-/**
- * Renders the section types shared by the home page and article pages; returns
- * `undefined` for types the caller renders itself.
- */
+/** Returns `undefined` for types the caller renders itself. */
 export function renderFeedSection(
   section: Section,
   index: number,

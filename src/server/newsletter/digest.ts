@@ -45,7 +45,6 @@ type LastBroadcast = SendState & { subject: string; sentAt: string };
 
 const preferences = sql`coalesce(${users.preferences}, '{}')::jsonb`;
 
-/** SQL value for users.preferences with the digest opt-in turned on or off */
 export const digestPreference = (subscribed: boolean) =>
   subscribed
     ? sql`jsonb_set(${preferences}, '{digest}', 'true')::text`

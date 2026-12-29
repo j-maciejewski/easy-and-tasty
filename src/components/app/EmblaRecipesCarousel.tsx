@@ -31,7 +31,6 @@ export const EmblaRecipesCarousel = ({
   priority = false,
 }: {
   recipes: RecipeCardProps["recipe"][];
-  /** Load the first slide's image eagerly at high priority */
   priority?: boolean;
 }) => {
   const [api, setApi] = useState<CarouselApi>();

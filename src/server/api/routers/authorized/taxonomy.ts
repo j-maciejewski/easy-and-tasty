@@ -67,7 +67,6 @@ const taxonomyInput = categoryFormSchema.extend({
   published: z.boolean().default(false),
 });
 
-/** Admin procedures that categories and cuisines share. */
 export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
   const {
     table,

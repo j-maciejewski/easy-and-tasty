@@ -16,7 +16,6 @@ import { GenericConfirmModal } from "./GenericConfirmModal";
 
 const DirtyRefContext = createContext<RefObject<boolean> | null>(null);
 
-/** Tells the surrounding `GuardedDialog`, if any, that a form in it has unsaved edits. */
 export const useDialogDirty = (isDirty: boolean) => {
   const dirtyRef = use(DirtyRefContext);
 

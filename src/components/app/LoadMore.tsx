@@ -30,7 +30,6 @@ interface LoadMoreProps {
   errorMessage: string;
 }
 
-/** The end of an infinite list: fetches the next page when scrolled near */
 export const LoadMore = ({
   query: {
     hasNextPage,

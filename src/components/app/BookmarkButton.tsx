@@ -34,10 +34,8 @@ export const BookmarkButton = ({ recipeId }: { recipeId: number }) => {
     }),
   );
 
-  // Bookmark and unbookmark mutations for the same recipe share a scope, so
-  // React Query runs their requests one at a time in click order. The UI
-  // still flips instantly (onMutate runs before the queued request), which
-  // lets users toggle quickly without racing requests against each other.
+  // Toggles of one recipe share a scope, so React Query sends their requests one at a time in
+  // click order, while onMutate still flips the UI at once.
   const scopeId = `bookmark-recipe-${recipeId}`;
 
   const optimisticHandlers = (

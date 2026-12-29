@@ -70,7 +70,6 @@ const BoldAmount = ({ text }: { text: string }) => {
   );
 };
 
-/** An ingredient line that follows the chosen servings and units */
 export const ScaledIngredient = ({ text }: { text: string }) => {
   const { factor } = useServings();
   const scaled = scaleIngredient(text, factor);
@@ -95,10 +94,7 @@ export const ScaledIngredient = ({ text }: { text: string }) => {
   );
 };
 
-/**
- * An ingredient named in a step, which shows its amount when pressed. The
- * browser's own popover does the opening, light dismiss and focus.
- */
+/** The browser's own popover does the opening, light dismiss and focus. */
 export const IngredientMention = ({
   text,
   ingredients,

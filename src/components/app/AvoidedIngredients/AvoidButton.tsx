@@ -12,7 +12,6 @@ interface AvoidButtonProps {
   className?: string;
 }
 
-/** Opens the list of ingredients the reader doesn't eat */
 export const AvoidButton = ({ children, className }: AvoidButtonProps) => {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();

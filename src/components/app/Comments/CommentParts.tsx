@@ -73,7 +73,6 @@ interface LikesProps {
   onToggle: () => void;
 }
 
-/** The like button, or only the count on the reader's own comment */
 export const Likes = ({
   comment: { likesCount, isLikedByUser: isLiked },
   noun,
@@ -193,7 +192,6 @@ export interface CommentToDelete {
 
 interface DeleteDialogProps {
   kind: Kind;
-  /** Open while set */
   comment: CommentToDelete | null;
   onClose: () => void;
   onConfirm: (commentId: number) => void;

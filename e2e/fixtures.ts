@@ -27,7 +27,6 @@ export const logIn = async (
   await scope.getByRole("button", { name: "Log in", exact: true }).click();
 };
 
-/** Logs a viewer in on the login page, which leads to the home page. */
 export const logInAsViewer = async (page: Page, account = VIEWER) => {
   await page.goto("/login");
   await logIn(page, account);
@@ -45,11 +44,9 @@ export const openCommenterPage = async (browser: Browser) => {
 export const unique = (prefix: string) =>
   `${prefix} ${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-/** Answers the open confirmation dialog. */
 export const confirm = (page: Page, button: string) =>
   page.getByRole("alertdialog").getByRole("button", { name: button }).click();
 
-/** Creates a recipe through the dashboard form and leaves the page on its edit screen. */
 export const createRecipe = async (
   page: Page,
   title: string,
@@ -113,11 +110,9 @@ export const fillSearch = async (page: Page, name: string, text: string) => {
   }).toPass();
 };
 
-/** The weekly email switch on the account page. */
 export const digestSwitch = (page: Page) =>
   page.getByRole("switch", { name: "Weekly recipe email" });
 
-/** Turns the weekly digest opt-in on or off, and leaves the page on the account page. */
 export const setDigestOptIn = async (page: Page, subscribed: boolean) => {
   await page.goto("/account");
   const item = digestSwitch(page);

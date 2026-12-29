@@ -105,7 +105,6 @@ test.describe("comment sorting", { tag: "@advanced" }, () => {
       ).toHaveText("2");
       expect(await top()).toEqual([...ranked, "Filler 1"]);
 
-      // Adding, replying, editing and deleting keep the order too
       await page
         .getByRole("textbox", { name: "Add a comment" })
         .fill("Brand new");

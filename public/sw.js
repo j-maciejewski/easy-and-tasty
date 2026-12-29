@@ -1,11 +1,5 @@
-// Service worker for Easy and Tasty.
-// - Pages: cache first when available, refreshed in the background
-//   (stale-while-revalidate), falling back to /offline on a cache miss.
-// - Next.js build assets: cache first (their URLs are content hashed).
-// - Optimized images: cache first, successful responses only.
-// - Dashboard, auth, search and API requests are never cached.
-// - /offline and the build assets it references are precached per deploy.
-// Bump VERSION to drop every cache on the next activation.
+// Dashboard, auth, search and API requests must never be cached.
+// Bump VERSION to drop the static and image caches on the next activation.
 
 const VERSION = "v1";
 // Set per build by ServiceWorkerRegistration (/sw.js?v=<build>). A new value
@@ -146,10 +140,8 @@ const offlinePage = async () => {
   return (await offline.match(OFFLINE_URL)) || Response.error();
 };
 
-// Returning visitors get the cached page immediately instead of waiting for
-// the network; the fresh response replaces it in the background (and on the
-// next visit). A page that isn't cached yet still waits for the network, then
-// falls back to /offline when that fails.
+// Serves the cached page without waiting for the network; the fresh response replaces it in
+// the background, for the next visit.
 const handleNavigation = (event) => {
   const url = new URL(event.request.url);
   const key = isCacheablePage(url) ? pageKey(url) : null;
@@ -240,8 +232,7 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// The app sends { type: "CACHE_PAGES", urls } to keep pages (for example the
-// user's saved recipes) available offline before they have been opened.
+// Lets the app keep pages, such as saved recipes, available offline before they have been opened.
 self.addEventListener("message", (event) => {
   if (event.data?.type !== "CACHE_PAGES" || !Array.isArray(event.data.urls)) {
     return;

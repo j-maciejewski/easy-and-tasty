@@ -60,9 +60,8 @@ const primaryButton = cn(
 const kbdClassName = "bg-muted rounded px-1.5 py-0.5 font-mono text-xs";
 
 /**
- * Full-screen, one-step-at-a-time view for cooking. It stays mounted after it
- * is first opened so the step, the ticked ingredients and running timers
- * survive closing it; the screen wake lock is held only while it is open.
+ * Stays mounted after it is first opened, so the step, the ticked ingredients and running
+ * timers survive closing it.
  */
 export default function CookModeOverlay({
   open,

@@ -8,10 +8,7 @@ import { env } from "@/env";
 import * as schema from "./schema";
 import { type QueryTrace, slowQueryMessage } from "./slowQuery";
 
-/**
- * Cache the database connection in development. This avoids creating a new connection on every HMR
- * update.
- */
+/** Reused in development, so an HMR update doesn't open a new connection. */
 const globalForDb = globalThis as unknown as {
   conn: postgres.Sql | undefined;
   slowQueryLogging: boolean | undefined;

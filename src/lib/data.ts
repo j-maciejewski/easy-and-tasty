@@ -26,7 +26,6 @@ async function getSeo(type: StaticPageType) {
   return api.public.seo.getSeo(type);
 }
 
-/** Metadata for a static page, from its editable SEO entry when one exists */
 export async function getSeoMetadata(
   type: StaticPageType,
   fallbackTitle: string,
@@ -94,7 +93,6 @@ async function getRecipeMentions() {
   return api.public.article.getRecipeMentions();
 }
 
-/** The newest articles that link to a recipe or picked it by hand */
 export async function getArticlesFeaturing(recipe: {
   id: number;
   slug: string;
@@ -205,7 +203,6 @@ async function getIngredients() {
   return api.public.recipe.getIngredients();
 }
 
-/** Ingredients with enough recipes to be listed */
 export const getListedIngredients = async () =>
   (await getIngredients()).filter(
     ({ recipesCount }) => recipesCount >= MIN_INGREDIENT_RECIPES,

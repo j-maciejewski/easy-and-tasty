@@ -28,7 +28,6 @@ type Ingredient = {
  * data migration for the recipes already in production.
  */
 export const INGREDIENTS: Record<string, Ingredient> = {
-  // Meat
   beef: {
     aliases: [
       "sirloin",
@@ -69,7 +68,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   lamb: { aliases: ["mutton"] },
   goat: {},
 
-  // Fish and shellfish
   fish: {
     aliases: [
       "haddock",
@@ -124,7 +122,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
     aliases: ["nori", "gim", "wakame", "kombu", "kelp", "aonori"],
   },
 
-  // Eggs and dairy
   eggs: { aliases: ["yolk"] },
   milk: { staple: true },
   butter: {
@@ -179,7 +176,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
     is: ["cheese"],
   },
 
-  // Vegetables
   tomatoes: {
     aliases: [
       "passata",
@@ -335,7 +331,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   horseradish: { staple: true },
   wasabi: { staple: true },
 
-  // Pulses and soya
   beans: {
     aliases: [
       "pinto bean",
@@ -389,7 +384,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
     staple: true,
   },
 
-  // Grains, bread and pasta
   rice: {
     aliases: ["basmati", "arborio", "carnaroli", "sushi rice", "rice paper"],
   },
@@ -529,7 +523,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
     staple: true,
   },
 
-  // Nuts and seeds
   nuts: { aliases: ["cashew", "pecan", "macadamia", "candlenut"] },
   almonds: { is: ["nuts"] },
   walnuts: { is: ["nuts"] },
@@ -558,7 +551,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   },
   egusi: { aliases: ["melon seed"] },
 
-  // Fruit
   lemons: { aliases: ["lemonade"], staple: true },
   limes: { aliases: ["calamansi"], staple: true },
   oranges: {},
@@ -596,7 +588,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   tamarind: { staple: true },
   jam: { staple: true },
 
-  // Herbs
   parsley: { staple: true },
   coriander: { staple: true },
   "ground-coriander": { aliases: ["coriander seed"], staple: true },
@@ -617,7 +608,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   perilla: { aliases: ["shiso"], staple: true },
   fenugreek: { aliases: ["methi"], staple: true },
 
-  // Spices and seasonings
   salt: { staple: true },
   "black-pepper": { aliases: ["pepper", "peppercorn"], staple: true },
   "sichuan-pepper": { aliases: ["sichuan peppercorn"], staple: true },
@@ -660,7 +650,6 @@ export const INGREDIENTS: Record<string, Ingredient> = {
   mustard: { staple: true },
   "mustard-greens": { aliases: ["ya cai"], staple: true },
 
-  // Cupboard
   water: {
     aliases: [
       "ice",

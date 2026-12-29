@@ -10,7 +10,7 @@ export type CookTimer = {
   done: boolean;
 };
 
-/** Three short beeps, twice. Web Audio needs no asset and no dependency. */
+/** Web Audio needs no asset and no dependency. */
 function playChime(context: AudioContext) {
   const start = context.currentTime + 0.05;
 

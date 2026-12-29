@@ -21,7 +21,6 @@ export interface RecipeCardProps {
     | "publishedAt"
   > &
     RecipeRatingOptions;
-  /** Load the image eagerly at high priority, for cards likely above the fold */
   priority?: boolean;
   /** Rendered image width; defaults to a 3-column grid at full page width */
   sizes?: string;

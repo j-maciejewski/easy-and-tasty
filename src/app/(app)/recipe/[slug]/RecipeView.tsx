@@ -57,7 +57,6 @@ interface RecipeViewProps {
 const toolbarLink =
   "text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center text-sm underline underline-offset-4";
 
-/** The recipe page, shared by the public route and the editor preview */
 export const RecipeView = ({
   recipe,
   suggestedRecipes,

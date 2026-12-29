@@ -64,7 +64,6 @@ export const idInput = z.number().int().positive().max(INT32_MAX);
 
 export const idsInput = idInput.array().min(1).max(1000);
 
-/** Sorts rows in the order their ids were picked in */
 export const inPickedOrder = (column: Column, ids: number[]) =>
   sql`array_position(ARRAY[${sql.join(
     ids.map((id) => sql`${id}`),

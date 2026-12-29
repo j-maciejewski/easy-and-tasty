@@ -21,10 +21,7 @@ export type ProxySession = { [claim: string]: unknown } | null;
 const isDashboardPath = (lowerPath: string) =>
   lowerPath === Path.DASHBOARD || lowerPath.startsWith(`${Path.DASHBOARD}/`);
 
-/**
- * Preview links used to be the public URL plus `?preview=<token>`. Previews now
- * live at /preview/<type>/<token>, so links shared before the move still work.
- */
+/** Links shared when previews were the public URL plus `?preview=<token>` must still work. */
 export const getPreviewRedirect = ({
   pathname,
   search,
@@ -39,7 +36,6 @@ export const getPreviewRedirect = ({
   return `/preview/${type}/${encodeURIComponent(previewToken)}`;
 };
 
-/** Whether the request's routing depends on the session token. */
 export const needsSession = (pathname: string) => {
   const lowerPath = pathname.toLowerCase();
 

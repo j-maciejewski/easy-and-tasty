@@ -65,7 +65,6 @@ const headingFields = {
   subheading: z.string().optional(),
 };
 
-// Section blocks available both on the home page and in article pages
 export const sharedSectionSchemas = [
   z.object({
     ...sectionBase,

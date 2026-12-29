@@ -96,8 +96,7 @@ describe("parseTableParams", () => {
     );
   });
 
-  // Regression: these used to become NaN / an unchecked string and fail the
-  // tRPC input validation, so a hand-edited URL broke the whole table.
+  // NaN or an unchecked string would fail the tRPC input validation and break the whole table.
   it.each(["abc", "0", "-2", "1.5", "", "Infinity"])(
     "falls back to defaults for page and limit %j",
     (value) => {

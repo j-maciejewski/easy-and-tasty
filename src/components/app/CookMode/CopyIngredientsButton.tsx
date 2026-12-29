@@ -17,11 +17,7 @@ interface CopyIngredientsButtonProps {
   className?: string;
 }
 
-/**
- * Copies the ingredients, in the chosen servings and units, as a plain-text
- * shopping list. Touch devices get the share sheet instead, so the list can
- * go straight into a notes or messaging app.
- */
+/** Touch devices get the share sheet, so the list can go straight into a notes or messaging app. */
 export const CopyIngredientsButton = ({
   title,
   ingredientGroups,

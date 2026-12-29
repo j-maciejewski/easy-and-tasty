@@ -3,9 +3,8 @@ import { use, useEffect } from "react";
 import { PaginationContext } from "@/context";
 
 /**
- * Pushes the result count into the pagination context and leaves a page that
- * no longer has rows (e.g. after deleting the last rows of the last page).
- * `trigger` decides when to re-check; it defaults to the count itself.
+ * Also leaves a page that no longer has rows, e.g. after deleting the last ones. `trigger`
+ * decides when to re-check.
  */
 export const useSyncTotalItems = (
   total: number | undefined,

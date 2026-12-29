@@ -211,8 +211,7 @@ describe("getVisitorHash", () => {
     ).toBe(getVisitorHash(visitor));
   });
 
-  // Regression: `??` kept an empty x-forwarded-for value, so every visitor
-  // behind such a proxy collapsed into one hash per user agent.
+  // An empty x-forwarded-for must not put every visitor behind such a proxy in one hash.
   it.each([
     ["empty", ""],
     ["a leading empty entry", ` , ${IP_B}`],

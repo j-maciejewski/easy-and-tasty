@@ -11,7 +11,6 @@ export const createUnsubscribeToken = (userId: string, now = Date.now()) =>
     now,
   );
 
-/** The user id the token was issued for, or null if it is invalid or expired */
 export const verifyUnsubscribeToken = (
   token: string | null | undefined,
   now = Date.now(),

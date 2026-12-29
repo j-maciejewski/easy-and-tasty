@@ -53,7 +53,6 @@ export const previewLinkProcedure = (
       };
     });
 
-/** The dashboard table of articles or menus. */
 export const listProcedure = (table: typeof articles | typeof menus) => {
   const columns = {
     id: table.id,
@@ -117,10 +116,7 @@ export const listProcedure = (table: typeof articles | typeof menus) => {
     });
 };
 
-/**
- * Publishing and delete procedures that recipes, articles and menus share.
- * Every mutation expires the cache tags of the slugs it touched.
- */
+/** Every mutation expires the cache tags of the slugs it touched. */
 export const contentAdminProcedures = ({
   type,
   table,

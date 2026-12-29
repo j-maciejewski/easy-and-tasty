@@ -47,7 +47,6 @@ export const getSitePath = (
   return decodeURIComponent(url.pathname).replace(/(?<=.)\/+$/, "");
 };
 
-/** The recipes an article links to or shows in a hand-picked list. */
 export const getMentionedRecipes = (
   { slug, content }: { slug: string; content: string },
   siteUrl: string,

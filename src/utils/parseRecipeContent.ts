@@ -9,7 +9,6 @@ const INSTRUCTIONS_HEADING =
 
 const THEMATIC_BREAK = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
 
-// Strips inline markdown (bold, italics, code, links) down to plain text
 const toPlainText = (text: string) =>
   text
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -21,27 +20,10 @@ const toPlainText = (text: string) =>
     .trim();
 
 /**
- * Extracts ingredient and instruction lists from recipe markdown for
- * schema.org `recipeIngredient` / `recipeInstructions`.
- *
- * A section starts at any heading (`#`–`######`) whose text, ignoring a
- * trailing colon, a parenthetical ("(serves 4)") and inline formatting, is "Ingredients" or
- * "Instructions"/"Directions"/"Method"/"Steps", and ends at the next heading
- * of the same or a higher level, so "#### Dough" inside "### Instructions"
- * stays in it.
- * Only list items (`*`, `-`, `+` or `1.`/`1)`) are collected; sub-headings
- * written as bold paragraphs (`**For the sauce:**`) and prose are skipped.
- * Wrapped list items (indented continuation lines) are joined, and so are items
- * nested under an instruction, which are part of that step.
- *
- * Examples:
- * - "### Ingredients:\n\n* 200 g spaghetti\n* 2 eggs"
- *     → ingredients ["200 g spaghetti", "2 eggs"]
- * - "### Ingredients:\n\n**For the sauce:**\n\n* 2 tbsp fish sauce"
- *     → ingredients ["2 tbsp fish sauce"]
- * - "### Instructions:\n\n1. Boil water.\n2. Add **salt**.\n\n### Tips:\n\n* Serve hot"
- *     → instructions ["Boil water.", "Add salt."] (Tips are ignored)
- * - "Just a paragraph" → both lists empty
+ * For schema.org `recipeIngredient` / `recipeInstructions`. A section ends at the next heading of
+ * the same or a higher level, so "#### Dough" inside "### Instructions" stays in it. Prose and
+ * sub-headings written as bold paragraphs (`**For the sauce:**`) are skipped. Items nested under
+ * an instruction are joined onto it, as part of that step.
  */
 export function parseRecipeContent(markdown: string): ParsedRecipeContent {
   const result: ParsedRecipeContent = { ingredients: [], instructions: [] };
