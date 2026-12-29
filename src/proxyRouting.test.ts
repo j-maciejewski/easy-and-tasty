@@ -7,9 +7,9 @@ import {
   type ProxySession,
 } from "@/proxyRouting";
 
-const editor = { role: "editor" };
-const admin = { role: "admin" };
-const user = { role: "user" };
+const editor = { sub: "1", role: "editor" };
+const admin = { sub: "2", role: "admin" };
+const user = { sub: "3", role: "user" };
 
 describe("getPreviewRedirect", () => {
   const request = (pathname: string, search = "") =>
@@ -111,6 +111,13 @@ describe("getAuthRedirect", () => {
       "lets a signed-out visitor open %s",
       (pathname) => {
         expect(redirect(pathname, null)).toBeNull();
+      },
+    );
+
+    it.each(["/login", "/sign-up", "/reset-password"])(
+      "lets a visitor whose session was revoked open %s",
+      (pathname) => {
+        expect(redirect(pathname, { iat: 1, exp: 2, jti: "x" })).toBeNull();
       },
     );
 
