@@ -712,14 +712,6 @@ export const accounts = createTable(
     type: text("type").notNull(),
     provider: text("provider").notNull(),
     providerAccountId: text("providerAccountId").notNull(),
-    // Unused; dropped once no deployed code writes them
-    refresh_token: text("refresh_token"),
-    access_token: text("access_token"),
-    expires_at: integer("expires_at"),
-    token_type: text("token_type"),
-    scope: text("scope"),
-    id_token: text("id_token"),
-    session_state: text("session_state"),
   },
   (account) => [
     primaryKey({ columns: [account.provider, account.providerAccountId] }),
