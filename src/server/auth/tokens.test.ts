@@ -16,22 +16,22 @@ vi.mock("drizzle-orm", async (orig) => ({
     (r: Row) =>
       fns.every((f) => f(r)),
 }));
-vi.mock("@/server/db", () => ({
-  db: {
-    delete: () => ({
-      where: (match: (r: Row) => boolean) => ({
-        returning: async () => {
-          const i = rows.findIndex(match);
-          return i < 0 ? [] : rows.splice(i, 1);
-        },
-      }),
-    }),
-  },
-}));
+vi.mock("@/server/db", () => ({ db: {} }));
 
 import { createHash } from "node:crypto";
 
 import { consumeToken } from "@/server/auth/tokens";
+
+const tx = {
+  delete: () => ({
+    where: (match: (r: Row) => boolean) => ({
+      returning: async () => {
+        const i = rows.findIndex(match);
+        return i < 0 ? [] : rows.splice(i, 1);
+      },
+    }),
+  }),
+} as never;
 
 const seed = (token: string, expires: Date, purpose = "reset-password") =>
   rows.push({
@@ -47,17 +47,17 @@ describe("consumeToken", () => {
 
   it("returns the email once, then rejects reuse", async () => {
     seed("t", new Date(Date.now() + 60_000));
-    expect(await consumeToken("reset-password", "t")).toBe("a@b.c");
-    expect(await consumeToken("reset-password", "t")).toBeNull();
+    expect(await consumeToken(tx, "reset-password", "t")).toBe("a@b.c");
+    expect(await consumeToken(tx, "reset-password", "t")).toBeNull();
   });
 
   it("rejects an expired token", async () => {
     seed("t", new Date(Date.now() - 1));
-    expect(await consumeToken("reset-password", "t")).toBeNull();
+    expect(await consumeToken(tx, "reset-password", "t")).toBeNull();
   });
 
   it("rejects a token issued for another purpose", async () => {
     seed("t", new Date(Date.now() + 60_000), "verify-email");
-    expect(await consumeToken("reset-password", "t")).toBeNull();
+    expect(await consumeToken(tx, "reset-password", "t")).toBeNull();
   });
 });

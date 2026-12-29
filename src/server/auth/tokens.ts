@@ -3,6 +3,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, like, sql } from "drizzle-orm";
 
+import type { Transaction } from "@/server/api/helpers";
 import { db } from "@/server/db";
 import { verificationTokens } from "@/server/db/schema";
 
@@ -64,9 +65,14 @@ export async function createToken(purpose: TokenPurpose, email: string) {
 
 /**
  * Deletes the token and returns the email it was issued for, or null if it is invalid or expired.
+ * Takes a transaction so that a failed write after it leaves the link usable.
  */
-export async function consumeToken(purpose: TokenPurpose, token: string) {
-  const [row] = await db
+export async function consumeToken(
+  tx: Transaction,
+  purpose: TokenPurpose,
+  token: string,
+) {
+  const [row] = await tx
     .delete(verificationTokens)
     .where(
       and(
