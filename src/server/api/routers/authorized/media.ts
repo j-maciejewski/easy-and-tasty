@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { UTApi } from "uploadthing/server";
+import type { UTApi } from "uploadthing/server";
 import { z } from "zod";
 
 import { env } from "@/env";
@@ -40,6 +40,12 @@ const getAppId = () => {
 
 const getFileUrl = (key: string, appId: string | null) =>
   appId ? `https://${appId}.ufs.sh/f/${key}` : `https://utfs.io/f/${key}`;
+
+// Loaded on use: every API cold start, public ones included, would otherwise evaluate it
+const createUtapi = async () => {
+  const { UTApi } = await import("uploadthing/server");
+  return new UTApi();
+};
 
 const listAllFiles = async (utapi: UTApi) => {
   const files: Awaited<ReturnType<UTApi["listFiles"]>>["files"][number][] = [];
@@ -137,7 +143,7 @@ async function getMediaIndex() {
   cacheTag(CACHE_TAGS.media);
 
   const [files, findUsages] = await Promise.all([
-    listAllFiles(new UTApi()),
+    createUtapi().then(listAllFiles),
     getUsageSources(database),
   ]);
   const appId = getAppId();
@@ -197,7 +203,7 @@ export const authorizedMediaRouter = createTRPCRouter({
   deleteMedia: authorizedProcedure
     .input(deleteMediaInput)
     .mutation(async ({ ctx, input }) => {
-      const utapi = new UTApi();
+      const utapi = await createUtapi();
       const [files, findUsages] = await Promise.all([
         listAllFiles(utapi),
         getUsageSources(ctx.db),
