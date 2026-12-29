@@ -1,7 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { ProfileSchema } from "@/lib/definitions";
+import { enforceRateLimit, engagementLimits } from "@/server/api/engagement";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { users } from "@/server/db/schema";
 import { digestPreference, isSubscribed } from "@/server/newsletter/digest";
@@ -11,12 +12,19 @@ export const authenticatedUserRouter = createTRPCRouter({
   updateProfile: authenticatedProcedure
     .input(ProfileSchema)
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
+      await enforceRateLimit(engagementLimits.profileEdits, ctx.user.id);
+      const changed = await ctx.db
         .update(users)
         .set({ ...input, updatedAt: new Date() })
-        .where(eq(users.id, ctx.user.id));
-      // The cached recent comments hold their authors' names
-      revalidateComments();
+        .where(
+          and(
+            eq(users.id, ctx.user.id),
+            sql`(${users.name}, ${users.avatar}) IS DISTINCT FROM (${input.name}, ${input.avatar})`,
+          ),
+        )
+        .returning({ id: users.id });
+      // The cached recent comments hold their authors' names and avatars
+      if (changed.length) revalidateComments();
     }),
 
   isSubscribedToDigest: authenticatedProcedure.query(async ({ ctx }) => {

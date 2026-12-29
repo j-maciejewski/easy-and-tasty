@@ -19,9 +19,14 @@ export const engagementLimits = {
     limit: 10,
     windowMs: WINDOW_MS,
   },
-  // Edits and ratings expire cached pages
+  // Comment edits and deletes, profile changes and ratings expire cached pages
   commentEdits: {
     name: "commentEditByUser",
+    limit: 30,
+    windowMs: WINDOW_MS,
+  },
+  profileEdits: {
+    name: "profileEditByUser",
     limit: 30,
     windowMs: WINDOW_MS,
   },
