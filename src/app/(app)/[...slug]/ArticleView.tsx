@@ -29,7 +29,6 @@ interface ArticleViewProps {
   preview?: boolean;
 }
 
-/** The article page, shared by the public route and the editor preview */
 export async function ArticleView({ page, preview = false }: ArticleViewProps) {
   const sections = parsePageSections(page.content);
 

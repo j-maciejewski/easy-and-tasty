@@ -37,7 +37,6 @@ const VIEW_HREFS: Record<VIEWS, string> = {
   [VIEWS.FORGOT_PASSWORD]: "/reset-password",
 };
 
-/** Switches the modal's view, or links to the matching page */
 export const ViewLink = ({
   text,
   view,

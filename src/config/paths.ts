@@ -1,5 +1,4 @@
 export enum Path {
-  // App
   HOME = "/",
   ARTICLES = "/articles",
   ALL_RECIPES = "/all-recipes",
@@ -15,14 +14,12 @@ export enum Path {
   // An article, so its text stays editable in the dashboard
   KITCHEN_CONVERSIONS = "/kitchen-conversions",
 
-  // Auth
   LOGIN = "/login",
   SIGN_UP = "/sign-up",
   RESET_PASSWORD = "/reset-password",
   VERIFY_EMAIL = "/verify-email",
   POST_LOGIN = "/post-login",
 
-  // Dashboard
   DASHBOARD = "/dashboard",
   DASHBOARD_RECIPES = "/dashboard/recipes",
   DASHBOARD_CUISINES = "/dashboard/cuisines",

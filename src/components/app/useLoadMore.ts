@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 
-/** Calls `fetchNextPage` when the returned ref's element nears the viewport */
 export const useLoadMore = (fetchNextPage: () => unknown, enabled: boolean) => {
   const ref = useRef<HTMLDivElement>(null);
 

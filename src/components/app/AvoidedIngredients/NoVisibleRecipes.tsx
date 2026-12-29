@@ -7,7 +7,6 @@ import { listNames } from "@/utils";
 
 import { EmptyState } from "../EmptyState";
 
-/** An empty list for a reader who hides some recipes */
 export const NoVisibleRecipes = () => (
   <EmptyState
     icon={EyeOff}

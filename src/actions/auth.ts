@@ -72,7 +72,6 @@ const sendTokenEmail = (
     }
   });
 
-/** Applies the rate limit, then runs `action`, logging and reporting any error */
 const runLimited = async (
   limit: Promise<RateLimitResult>,
   failure: { log: string; message: string },

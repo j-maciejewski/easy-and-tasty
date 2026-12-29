@@ -33,8 +33,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           docs='^(docs/|\.claude/|\.github/screenshots/|.*\.md$)'
-          # Run on main pushes, when the file list is unavailable, or when any
-          # file outside docs changed.
+          # Fails open: run when the file list is unavailable.
           if [ "$EVENT" != pull_request ] \
             || ! files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY") \
             || printf '%s\n' "$files" | grep -vqE "$docs"; then
@@ -74,15 +73,10 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # Pushes the schema from schema.ts and seeds the editor and viewer
-      # accounts, recipes and articles the specs rely on.
       - name: Create and seed the database
         run: bun db:setup
 
-      # Turbopack's persistent cache cuts warm builds from ~20 s to ~6 s.
-      # Only the turbopack dir: fetch-cache holds build-time DB reads.
-      # Restore only: CI saves one entry per main commit, shared by all
-      # workflows, so PR runs don't fill the 10 GB quota with their own.
+      # Only this dir and restore only: see the same step in ci.yml.
       - name: Restore Turbopack build cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

@@ -90,7 +90,6 @@ const formatDate = (date: Date) =>
     minute: "2-digit",
   }).format(new Date(date));
 
-/** The comments under a recipe or an article; `RecipeComments` and `ArticleComments` connect it */
 export const Comments = <TTarget extends object>({
   kind,
   target,

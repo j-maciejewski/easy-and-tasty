@@ -38,7 +38,6 @@ const ArticleCard = ({
   priority,
 }: {
   article: Article;
-  /** Load the image eagerly at high priority, for cards likely above the fold */
   priority: boolean;
 }) => (
   <Link

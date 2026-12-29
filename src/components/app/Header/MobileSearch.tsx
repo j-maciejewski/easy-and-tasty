@@ -91,7 +91,6 @@ const BrowseChips = ({ handleClose }: CloseProps) => {
         (row) =>
           !!row.items?.length && (
             <Section key={row.title} title={row.title}>
-              {/* One swipeable row per taxonomy instead of a wall of chips */}
               <ul className="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 [&::-webkit-scrollbar]:hidden">
                 {row.items.map((item) => (
                   <li key={item.slug} className="shrink-0 snap-start">

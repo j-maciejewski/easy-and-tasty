@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import { JsonLd } from "./JsonLd";
 
 interface BreadcrumbsProps {
-  /** From the top level down to the current page */
   paths: Array<{ label: string; href: string }>;
   /** Page actions such as sharing. Passed in, so pages without them don't load their JS. */
   children?: ReactNode;

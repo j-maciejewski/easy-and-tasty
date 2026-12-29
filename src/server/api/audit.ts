@@ -1,6 +1,5 @@
 import type { AuditSummary } from "@/server/db/schema";
 
-// Mutations that change nothing worth auditing.
 const SKIPPED_ACTIONS = new Set(["analytics.exportCsv"]);
 
 // Defaults to the router name.

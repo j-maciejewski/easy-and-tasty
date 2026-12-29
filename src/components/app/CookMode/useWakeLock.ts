@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 type WakeLockStatus = "pending" | "active" | "unsupported" | "denied";
 
 /**
- * Keeps the screen on while `enabled`. The browser drops the lock whenever
- * the page is hidden, so it is requested again when the page comes back.
+ * The browser drops the lock whenever the page is hidden, so it is requested again when the
+ * page comes back.
  */
 export function useWakeLock(enabled: boolean): WakeLockStatus {
   const [status, setStatus] = useState<WakeLockStatus>("pending");

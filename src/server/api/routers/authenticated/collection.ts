@@ -84,7 +84,6 @@ export const authenticatedCollectionRouter = createTRPCRouter({
       .orderBy(sql`lower(${collections.name})`),
   ),
 
-  /** Creates a collection, with a saved recipe in it when `recipeId` is given. */
   create: authenticatedProcedure
     .input(z.object({ name: nameInput, recipeId: idInput.optional() }))
     .mutation(async ({ ctx, input }) => {

@@ -11,7 +11,6 @@ export const COURSE_LABELS: Record<Course, string> = {
   drink: "Drinks",
 };
 
-/** Courses that have recipes, in serving order; recipes keep their order within each */
 export const groupByCourse = <T extends { course: Course }>(recipes: T[]) =>
   COURSES.map((course) => ({
     course,

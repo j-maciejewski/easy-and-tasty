@@ -7,8 +7,6 @@ import { formatRecipeTime } from "@/utils";
 
 import { RetryImage } from "../RetryImage";
 
-// Wraps the first case-insensitive match of the query so readers can see why
-// a recipe showed up.
 const highlightMatch = (text: string, query: string): ReactNode => {
   const index = text.toLowerCase().indexOf(query.toLowerCase());
   if (!query || index === -1) return text;

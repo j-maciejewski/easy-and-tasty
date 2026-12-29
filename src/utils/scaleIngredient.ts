@@ -36,7 +36,6 @@ export const NUMBER_PATTERN = [
 
 export const RANGE_SEPARATOR_PATTERN = "\\s*(?:-|–|—|to)\\s*";
 
-/** Parses one amount matched by {@link NUMBER_PATTERN}. */
 export function parseNumber(text: string): number | null {
   const value = text.trim();
 
@@ -103,13 +102,8 @@ type ParsedQuantity = {
 };
 
 /**
- * Reads the quantity at the start of an ingredient line, with its unit when
- * the unit is metric. Returns null when the line doesn't start with one.
- *
- * - "200 g spaghetti" → { min: 200, max: null, unit: "g" }
- * - "1 1/2 tbsp oil" → { min: 1.5, max: null, unit: null }
- * - "2-3 cloves garlic" → { min: 2, max: 3, unit: null }
- * - "Salt to taste" → null
+ * Returns null when the line doesn't start with a quantity ("Salt to taste"); `unit` is only set
+ * for metric units, so "1 1/2 tbsp oil" has none.
  */
 export function parseQuantity(line: string): ParsedQuantity | null {
   const match = line.match(LEADING_QUANTITY);
@@ -138,7 +132,6 @@ export const roundTo = (value: number, step: number) =>
 export const trimNumber = (value: number, decimals: number) =>
   String(Number(value.toFixed(decimals)));
 
-/** Rounds grams or millilitres to a precision that makes sense in a kitchen */
 export function roundMetricBase(value: number) {
   if (value < 1) return Math.max(roundTo(value, 0.1), 0.1);
   if (value < 10) return roundTo(value, 0.5);
@@ -320,7 +313,6 @@ function findCountedNoun(rest: string): { start: number; word: string } | null {
 
 export const joinRange = (texts: string[]) => [...new Set(texts)].join("–");
 
-/** Scaled text of a parsed quantity */
 function formatQuantity(quantity: ParsedQuantity, factor: number): string {
   const values = [quantity.min, quantity.max]
     .filter((value) => value !== null)
@@ -381,22 +373,9 @@ function followsServings(
 }
 
 /**
- * Scales every amount in an ingredient line that follows the servings: the one
- * it starts with, its equivalents and the alternatives.
- *
- * Metric weights and volumes are rounded to kitchen precision and normalised
- * (g ↔ kg, ml ↔ l, cl and dl to ml); counts and spoon or cup measures use
- * fractions, and the noun they count follows the new number. Pack sizes,
- * amounts per item, lengths and times stay, and a factor of 1 changes nothing.
- *
- * - ("200 g spaghetti", 2.5) → "500 g spaghetti"
- * - ("600 g flour", 2) → "1.2 kg flour"
- * - ("1 1/2 tbsp oil", 2) → "3 tbsp oil"
- * - ("2-3 cloves garlic", 2) → "4–6 cloves garlic"
- * - ("1 onion (about 150 g), diced", 2) → "2 onions (about 300 g), diced"
- * - ("30 g lard or 2 tbsp oil", 2) → "60 g lard or 4 tbsp oil"
- * - ("Juice of 1 lemon", 2) → "Juice of 2 lemons"
- * - ("2 steaks (about 250 g each)", 2) → "4 steaks (about 250 g each)"
+ * Metric weights and volumes are rounded to kitchen precision and normalised (g ↔ kg, ml ↔ l, cl
+ * and dl to ml). Pack sizes, amounts per item, lengths and times stay as written:
+ * ("2 steaks (about 250 g each)", 2) → "4 steaks (about 250 g each)".
  */
 export function scaleIngredient(line: string, factor: number): string {
   if (factor === 1 || !Number.isFinite(factor) || factor <= 0) return line;

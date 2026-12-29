@@ -25,10 +25,8 @@ export namespace GenericConfirmModal {
     confirmVariant?: "default" | "destructive";
     handleClose: () => void;
     /**
-     * May return a promise. If it does, the dialog stays open with a pending
-     * state until it settles: it closes (via `handleClose`) on resolve, and
-     * stays open with an error toast on reject. A synchronous handler closes
-     * the dialog immediately.
+     * If it returns a promise, the dialog stays open until that settles: it closes on resolve and
+     * stays open with an error toast on reject.
      */
     handleConfirm: () => unknown;
   }

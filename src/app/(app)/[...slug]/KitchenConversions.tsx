@@ -99,7 +99,6 @@ const ConversionTable = ({
   </section>
 );
 
-/** The converter and tables of the kitchen conversions page, computed with the factors recipes use */
 export const KitchenConversions = () => (
   <>
     <LazyUnitConverter />

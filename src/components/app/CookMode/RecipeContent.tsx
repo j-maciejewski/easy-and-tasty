@@ -21,11 +21,7 @@ const followsServingsOrUnits = (text: string) =>
   scaleIngredient(text, 2) !== text ||
   convertIngredient(text, "us") !== convertIngredient(text, "metric");
 
-/**
- * Swaps the leading text of a list item for a client component that scales
- * and converts it. Everything else, including the rest of the markdown, stays server
- * rendered, so the only client code is the scaling itself.
- */
+/** Only the leading text becomes a client component; the rest of the item stays server rendered. */
 function scaleLeadingText(children: ReactNode): ReactNode {
   const [first, ...rest] = Children.toArray(children);
 
@@ -50,10 +46,9 @@ function scaleLeadingText(children: ReactNode): ReactNode {
   return children;
 }
 
-// A checkbox lets readers tick off what they've gathered without shipping any
-// client code; the label's pseudo-element makes the whole row tappable. The strike is a background on the inline
-// label so it can be drawn across every wrapped line; a loose list's block
-// paragraph can't carry it, so that falls back to a plain line-through.
+// A checkbox needs no client code; the label's pseudo-element makes the whole row tappable.
+// The strike is a background on the inline label, so it covers every wrapped line. A loose
+// list's block paragraph can't carry it and gets a plain line-through.
 const IngredientItem = ({ children, ...props }: React.ComponentProps<"li">) => (
   <li
     {...props}
@@ -78,10 +73,6 @@ type MatchStep = (step: string) => StepMention[];
 /** Stands in for bold text, links and images, so nothing in them is matched */
 const NESTED = "\uFFFC";
 
-/**
- * Bolds the durations in a step so they can be found at a glance, and lets
- * readers open the amounts of the ingredients it names.
- */
 const annotateStep = (
   children: ReactNode,
   matchIngredients?: MatchStep,
@@ -196,11 +187,7 @@ const getStepOptions = (
 const hash = (text: string) =>
   [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);
 
-/**
- * Recipe markdown with the quantities in its ingredients section following
- * the servings chosen in the surrounding `ServingsProvider`, and those and the
- * temperatures following the reader's units.
- */
+/** Must be inside a `ServingsProvider`, whose servings the ingredient quantities follow. */
 export const RecipeContent = ({
   slug,
   matchIngredients,

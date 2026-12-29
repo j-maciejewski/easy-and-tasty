@@ -8,7 +8,6 @@ import { AvoidButton } from "./AvoidButton";
 
 const list = new Intl.ListFormat("en-GB");
 
-/** Names what a recipe contains that the reader avoids */
 export const AvoidNotice = ({
   ingredients,
 }: {

@@ -30,7 +30,6 @@ const EmblaCarousel = lazy(() =>
 
 type Props = {
   recipes: RecipeCardProps["recipe"][];
-  /** Load the first slide's image eagerly at high priority */
   priority?: boolean;
 };
 

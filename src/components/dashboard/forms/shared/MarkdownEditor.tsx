@@ -110,8 +110,6 @@ const extensions = [
 const proseClassName =
   "prose prose-headings:font-display prose-a:text-primary prose-headings:tracking-tight prose-li:marker:text-primary max-w-none [&>div>:first-child]:mt-0";
 
-// CodeMirror markdown editor with rendered preview and side-by-side modes.
-// Images can be pasted, dropped, uploaded or picked from the media library.
 export const MarkdownEditor = ({
   value,
   onChange,

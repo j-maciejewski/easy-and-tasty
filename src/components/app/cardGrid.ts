@@ -1,7 +1,6 @@
 export const recipeListGridClassName =
   "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10";
 
-/** The grid of 1, 2 or 3 columns by screen width */
 export const cardGridClassName =
   "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
 

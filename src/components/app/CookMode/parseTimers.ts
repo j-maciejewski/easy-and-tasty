@@ -10,7 +10,6 @@ import {
 import type { StepIngredient, StepMention } from "./matchIngredients";
 
 export type DetectedTimer = {
-  /** Index of the duration in the step text */
   start: number;
   end: number;
   /** The duration as written, e.g. "25-30 minutes" */
@@ -142,7 +141,6 @@ export type StepSegment =
   | ({ type: "temperature" } & Record<Units, string>)
   | { type: "ingredient"; text: string; ingredients: StepIngredient[] };
 
-/** Splits a step into plain text and the timers, temperatures and ingredients in it */
 export function segmentStep(
   text: string,
   mentions: StepMention[] = [],

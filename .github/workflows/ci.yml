@@ -31,8 +31,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           docs='^(docs/|\.claude/|\.github/screenshots/|.*\.md$)'
-          # Run on main pushes, when the file list is unavailable, or when any
-          # file outside docs changed.
+          # Fails open: run when the file list is unavailable.
           if [ "$EVENT" != pull_request ] \
             || ! files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY") \
             || printf '%s\n' "$files" | grep -vqE "$docs"; then

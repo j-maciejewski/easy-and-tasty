@@ -1,8 +1,7 @@
 name: Deployment smoke
 
-# Vercel reports each finished deployment back to GitHub. Smoke-test the real
-# deployment: it catches what local builds can't, such as missing env vars or
-# runtime-only failures.
+# Smoke-tests each finished Vercel deployment: it catches what local builds can't,
+# such as missing env vars or runtime-only failures.
 on: deployment_status
 
 permissions:

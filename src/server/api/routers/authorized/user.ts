@@ -80,7 +80,7 @@ const getTargetUser = async (tx: Database | Transaction, id: string) => {
   return user;
 };
 
-/** Deletes the users and everything tied to them. Returns slugs of recipes they rated. */
+/** Returns the slugs of recipes they rated. */
 const deleteUserData = async (
   tx: Transaction,
   targets: { id: string; email: string }[],

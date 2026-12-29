@@ -466,7 +466,6 @@ export function findTemperatures(text: string): FoundTemperature[] {
   return found;
 }
 
-/** Rewrites every temperature in a text in the chosen units */
 export function convertTemperatures(text: string, units: Units): string {
   let result = "";
   let cursor = 0;

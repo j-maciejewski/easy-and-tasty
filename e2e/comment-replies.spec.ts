@@ -83,7 +83,6 @@ test.describe("comment replies", { tag: "@advanced" }, () => {
     });
   }
 
-  /** A comment by a throwaway user on a seeded recipe, with replies by the owner. */
   const seedThread = async (replies: string[]) => {
     const name = unique("E2E Author");
     const userId = crypto.randomUUID();

@@ -10,7 +10,6 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
   use: {
     ...devices["Desktop Chrome"],
-    // The deployment to test, e.g. https://easy-and-tasty.vercel.app
     baseURL: process.env.PREVIEW_URL,
     channel: process.env.CI ? "chrome" : undefined,
     trace: "retain-on-failure",

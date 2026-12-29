@@ -1,9 +1,8 @@
 import { DesktopHeader } from "./DesktopHeader";
 import { MobileHeader } from "./MobileHeader";
 
-// Both variants are server-rendered and toggled with CSS. Picking one with a
-// JS media query rendered the desktop header on the server and then swapped
-// it out after hydration on phones, re-rendering the whole header.
+// Both variants are server-rendered and toggled with CSS: picking one with a JS media query
+// would swap and re-render the whole header after hydration on phones.
 export const Header = ({ navigation }: { navigation: HeaderNavigation }) => (
   <>
     <div className="hidden md:contents">

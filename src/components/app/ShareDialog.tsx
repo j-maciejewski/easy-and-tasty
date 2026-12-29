@@ -16,7 +16,6 @@ import type { ShareChannel } from "./ShareDialogContent";
 import { getShareUrl } from "./shareUrl";
 import { useLazyDialog } from "./useLazyDialog";
 
-// Fetched on intent and rendered on click, like cook mode
 const loadContent = () => import("./ShareDialogContent");
 const ShareDialogContent = dynamic(() =>
   loadContent().then(
@@ -44,9 +43,7 @@ export const ShareDialog = ({ shareConfig }: ShareDialogProps) => {
   const { hasOpened, openDialog, triggerProps, dialogProps } =
     useLazyDialog(loadContent);
 
-  // Prefer the platform share sheet (mostly mobile) and only fall back to the
-  // dialog when it is unavailable or fails for a reason other than the user
-  // dismissing it.
+  // An AbortError means the user dismissed the share sheet, so the dialog must not open.
   const handleClick = async () => {
     const data: ShareData = { title: text, text, url: shareUrl };
     if (!navigator.share || (navigator.canShare && !navigator.canShare(data)))

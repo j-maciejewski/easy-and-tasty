@@ -12,11 +12,7 @@ function compareValues(a: unknown, b: unknown): number {
   });
 }
 
-/**
- * Returns a sorted copy of `items` by `sortKey`. Supports numbers, Dates,
- * strings (case-insensitive) and booleans. `null`/`undefined` values are
- * always placed last, regardless of direction.
- */
+/** Strings compare case-insensitively; `null` and `undefined` come last in both directions. */
 export function sortItems<T>(
   items: T[],
   sortKey: keyof T,

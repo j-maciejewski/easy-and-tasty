@@ -8,7 +8,6 @@ import { Button } from "@/components/ui";
 import { LoadFailed } from "../LoadFailed";
 import { useLazyDialog } from "../useLazyDialog";
 
-// Fetched on intent and rendered on click, like cook mode
 const loadDialog = () => import("./ReportMistakeDialog");
 const ReportMistakeDialog = dynamic(() =>
   loadDialog().then(

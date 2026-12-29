@@ -34,6 +34,7 @@ Recipe site + admin dashboard: Next.js 16 (app router, React Compiler, Cache Com
 - Public `[slug]` routes set `ensureStatic = "navigation"` so unknown slugs return 404; they can't read request data. That is why editor previews live at `/preview/<type>/<token>`.
 
 ## Conventions
+- Comments: only a non-obvious why (constraint, workaround, gotcha), in one or two lines. Never restate code, label sections, narrate changes or reference tasks or PRs.
 - Import from barrels (`@/components/ui`, `@/components/app`, `@/utils`…); inside a folder, import the file. `src/utils`, `src/constants` and `schema.ts` import each other's files directly, because barrels there form cycles. Barrels use named re-exports; `export *` is a lint error because it bloats bundles.
 - Public pages: heavy or signed-in-only UI loads on intent: `useLazyDialog.ts` for dialogs, `preloadOnIntent.ts` for the rest, both in `src/components/app`. Lists there share `LoadMore.tsx` and `cardGrid.ts`.
 - Client data: `useTRPC()` from `@/trpc/react`, then TanStack Query with `queryOptions()` / `mutationOptions()`. Dashboard pages load it with `prefetch` + `HydrateClient` from `@/trpc/server`.

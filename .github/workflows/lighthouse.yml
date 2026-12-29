@@ -34,9 +34,7 @@ jobs:
         run: |
           skip='^(e2e/|docs/|\.github/|\.claude/|.*\.md$|.*\.test\.tsx?$|playwright(\.preview)?\.config\.ts$|src/app/\(dashboard\)/|src/components/dashboard/|src/utils/dashboard/)'
           own='^\.github/(workflows/lighthouse\.yml|actions/)'
-          # Audit on main pushes, when the file list is unavailable, or when
-          # any file outside the skip list (or this workflow or the setup
-          # action) changed.
+          # Fails open: audit when the file list is unavailable.
           if [ "$EVENT" != pull_request ] \
             || ! files=$(gh pr diff "$PR" --name-only --repo "$GITHUB_REPOSITORY") \
             || printf '%s\n' "$files" | grep -qE "$own" \
@@ -86,10 +84,7 @@ jobs:
       - name: Create and seed database
         run: bun db:setup
 
-      # Turbopack's persistent cache cuts warm builds from ~20 s to ~6 s.
-      # Only the turbopack dir: fetch-cache holds build-time DB reads.
-      # Restore only: CI saves one entry per main commit, shared by all
-      # workflows, so PR runs don't fill the 10 GB quota with their own.
+      # Only this dir and restore only: see the same step in ci.yml.
       - name: Restore Turbopack build cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

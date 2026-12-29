@@ -60,10 +60,7 @@ export type IngredientGroup = {
   items: string[];
 };
 
-/**
- * The ingredients section as plain-text lists, grouped by its sub-headings,
- * for the cook mode checklist. Empty groups are dropped.
- */
+/** Plain text, for the cook mode checklist; empty groups are dropped. */
 export function getIngredientGroups(markdown: string): IngredientGroup[] {
   const { ingredients } = splitIngredientsSection(markdown);
   const groups: IngredientGroup[] = [];

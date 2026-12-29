@@ -15,7 +15,6 @@ import {
   loadCollectionPicker,
 } from "./LazyCollectionPicker";
 
-/** Opens the collection picker for a recipe the reader has saved */
 export const CollectionButton = ({ recipeId }: { recipeId: number }) => {
   const { hasOpened, openDialog, triggerProps, dialogProps } =
     useLazyDialog(loadCollectionPicker);

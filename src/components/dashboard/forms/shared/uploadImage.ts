@@ -40,7 +40,6 @@ async function uploadImage(file: File) {
   return null;
 }
 
-/** Uploads a file and refreshes the media library, so the picker lists it. */
 export const useUploadImage = () => {
   const api = useTRPC();
   const queryClient = useQueryClient();
