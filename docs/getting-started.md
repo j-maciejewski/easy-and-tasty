@@ -60,4 +60,5 @@ Pull requests that can affect the public pages run Lighthouse on `/`, `/all-reci
 ```bash
 bunx @lhci/cli@0.17.0 autorun
 bunx @lhci/cli@0.17.0 assert --no-lighthouserc --budgetsFile=budget.json
+bunx @lhci/cli@0.17.0 autorun --config=lighthouserc.mobile.json --collect.url=http://localhost:3000/articles
 ```

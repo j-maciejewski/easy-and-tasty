@@ -122,6 +122,15 @@ jobs:
           path: ${{ steps.lhci.outputs.resultsPath }}
           include-hidden-files: true
 
+      # Last, because it overwrites the desktop results. Throttled for real: the default
+      # simulated throttling misses images that compete for bandwidth.
+      - name: Run Lighthouse as a phone
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
+        with:
+          configPath: ./lighthouserc.mobile.json
+          urls: ${{ matrix.url }}
+          temporaryPublicStorage: true
+
   # The required check. `always()`, because a job skipped by a failed `needs`
   # would count as passed.
   lighthouse:
