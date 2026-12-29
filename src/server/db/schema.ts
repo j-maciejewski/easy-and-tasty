@@ -712,6 +712,7 @@ export const accounts = createTable(
     type: text("type").notNull(),
     provider: text("provider").notNull(),
     providerAccountId: text("providerAccountId").notNull(),
+    // Unused; dropped once no deployed code writes them
     refresh_token: text("refresh_token"),
     access_token: text("access_token"),
     expires_at: integer("expires_at"),
@@ -726,14 +727,6 @@ export const accounts = createTable(
   ],
 );
 
-export const sessions = createTable("session", {
-  sessionToken: text("sessionToken").primaryKey(),
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expires: timestamp("expires", { withTimezone: true }).notNull(),
-});
-
 export const verificationTokens = createTable(
   "verificationToken",
   {
@@ -745,24 +738,5 @@ export const verificationTokens = createTable(
     primaryKey({
       columns: [verificationToken.identifier, verificationToken.token],
     }),
-  ],
-);
-
-export const authenticators = createTable(
-  "authenticator",
-  {
-    credentialID: text("credentialID").notNull().unique(),
-    userId: text("userId")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    providerAccountId: text("providerAccountId").notNull(),
-    credentialPublicKey: text("credentialPublicKey").notNull(),
-    counter: integer("counter").notNull(),
-    credentialDeviceType: text("credentialDeviceType").notNull(),
-    credentialBackedUp: boolean("credentialBackedUp").notNull(),
-    transports: text("transports"),
-  },
-  (authenticator) => [
-    primaryKey({ columns: [authenticator.userId, authenticator.credentialID] }),
   ],
 );

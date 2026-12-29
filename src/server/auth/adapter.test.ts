@@ -18,7 +18,7 @@ describe("toUserValues", () => {
 });
 
 describe("toAccountValues", () => {
-  it("keeps only account table columns", () => {
+  it("drops the OAuth tokens", () => {
     const account: AdapterAccount = {
       userId: "user-1",
       type: "oauth",
@@ -36,13 +36,6 @@ describe("toAccountValues", () => {
       type: "oauth",
       provider: "google",
       providerAccountId: "123",
-      refresh_token: undefined,
-      access_token: "access",
-      expires_at: 1_800_000_000,
-      token_type: "bearer",
-      scope: "openid email",
-      id_token: "id",
-      session_state: undefined,
     });
   });
 });
