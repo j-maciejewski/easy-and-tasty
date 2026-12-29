@@ -219,23 +219,26 @@ export async function resetPassword(
         "An error occurred while resetting your password. Please try again.",
     },
     async () => {
-      const email = await consumeToken("reset-password", token);
-      if (!email) return INVALID_RESET_LINK;
-
+      // Before the transaction, which would hold a connection while hashing
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Opening the link proves ownership of the address, so it also confirms the email
-      await db
-        .update(users)
-        .set({
-          password: hashedPassword,
-          passwordChangedAt: new Date(),
-          emailVerified: new Date(),
-          updatedAt: new Date(),
-        })
-        .where(userEmailEquals(email));
+      return db.transaction(async (tx) => {
+        const email = await consumeToken(tx, "reset-password", token);
+        if (!email) return INVALID_RESET_LINK;
 
-      return { success: true };
+        // Opening the link proves ownership of the address, so it also confirms the email
+        await tx
+          .update(users)
+          .set({
+            password: hashedPassword,
+            passwordChangedAt: new Date(),
+            emailVerified: new Date(),
+            updatedAt: new Date(),
+          })
+          .where(userEmailEquals(email));
+
+        return { success: true };
+      });
     },
   );
 
@@ -260,17 +263,18 @@ export async function verifyEmail(
       log: "Email verification error",
       message: "Couldn't confirm your email. Please try again.",
     },
-    async () => {
-      const email = await consumeToken("verify-email", token);
-      if (!email) return invalid;
+    () =>
+      db.transaction(async (tx) => {
+        const email = await consumeToken(tx, "verify-email", token);
+        if (!email) return invalid;
 
-      await db
-        .update(users)
-        .set({ emailVerified: new Date(), updatedAt: new Date() })
-        .where(userEmailEquals(email));
+        await tx
+          .update(users)
+          .set({ emailVerified: new Date(), updatedAt: new Date() })
+          .where(userEmailEquals(email));
 
-      return { success: true };
-    },
+        return { success: true };
+      }),
   );
 
   if (result?.success) redirect(`${Path.LOGIN}?verified=true`);
