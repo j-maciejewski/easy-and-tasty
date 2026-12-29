@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Typecheck, lint, build | `ci.yml` | typecheck, `biome ci ./src`, unit tests, knip, a schema-vs-migration check (fails if `schema.ts` changed without `bun db:generate`), then the build |
 | Playwright smoke tests | `e2e.yml` | e2e against a seeded Postgres in CI, basic or full tier (below), split over 4 runners by `scripts/ci/e2e-shard.ts` |
-| Lighthouse budgets | `lighthouse.yml` | 3 desktop runs per page against `next start`, one runner per page in `lighthouserc.json`; fails on `lighthouserc.json` / `budget.json` budgets. Then 3 phone runs that only check LCP (`lighthouserc.mobile.json`) |
+| Lighthouse budgets | `lighthouse.yml` | 3 desktop runs per page against `next start`, one runner per page in `lighthouserc.json`; fails on `lighthouserc.json` / `budget.json` budgets. Then 3 phone runs whose best LCP must stay under 2 s (`lighthouserc.mobile.json`); the first run is slow because it converts the images |
 
 Not required:
 - **Vercel**: the preview deployment. "Deployment rate limited — retry in 24 hours" is the account's build quota, not a code failure.
