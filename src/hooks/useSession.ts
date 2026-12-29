@@ -1,6 +1,7 @@
 import type { Session } from "next-auth";
 import { useSyncExternalStore } from "react";
 
+import { setUnits } from "@/context";
 import { SESSION_HINT_COOKIE, SESSION_HINT_MAX_AGE } from "@/lib/sessionHint";
 
 type SessionState =
@@ -34,6 +35,7 @@ export const refreshSession = async () => {
     const session: Session | Record<string, never> = await res.json();
     const signedIn = !!session.user;
     writeHint(signedIn);
+    if (session.user?.units) setUnits(session.user.units);
     setState(
       signedIn
         ? { status: "authenticated", data: session as Session }

@@ -43,7 +43,7 @@ type SendState = { recipients: number; progress?: SendProgress };
 type LastDigest = SendState & { lastSentAt: string };
 type LastBroadcast = SendState & { subject: string; sentAt: string };
 
-const preferences = sql`coalesce(${users.preferences}, '{}')::jsonb`;
+export const preferences = sql`coalesce(${users.preferences}, '{}')::jsonb`;
 
 export const digestPreference = (subscribed: boolean) =>
   subscribed

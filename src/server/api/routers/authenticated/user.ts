@@ -5,7 +5,11 @@ import { ProfileSchema } from "@/lib/definitions";
 import { enforceRateLimit, engagementLimits } from "@/server/api/engagement";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { users } from "@/server/db/schema";
-import { digestPreference, isSubscribed } from "@/server/newsletter/digest";
+import {
+  digestPreference,
+  isSubscribed,
+  preferences,
+} from "@/server/newsletter/digest";
 import { revalidateComments } from "@/server/revalidate";
 
 export const authenticatedUserRouter = createTRPCRouter({
@@ -41,6 +45,17 @@ export const authenticatedUserRouter = createTRPCRouter({
       await ctx.db
         .update(users)
         .set({ preferences: digestPreference(input) })
+        .where(eq(users.id, ctx.user.id));
+    }),
+
+  setUnits: authenticatedProcedure
+    .input(z.enum(["metric", "us"]))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db
+        .update(users)
+        .set({
+          preferences: sql`jsonb_set(${preferences}, '{units}', to_jsonb(${input}::text))::text`,
+        })
         .where(eq(users.id, ctx.user.id));
     }),
 });
