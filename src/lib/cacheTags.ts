@@ -18,7 +18,7 @@ export const CACHE_TAGS = {
   comments: "comments",
   /** Recipe card sets shown on every recipe page, kept off `recipes` so a plain edit doesn't expire them all. */
   suggestedRecipes: "suggested-recipes",
-  /** Listings built from the view stats the daily events cron refreshes. */
+  /** Listings built from the view stats a daily cron refreshes. */
   viewStats: "view-stats",
   recipe: (slug: string) => `recipe:${slug}`,
   article: (slug: string) => `article:${slug}`,

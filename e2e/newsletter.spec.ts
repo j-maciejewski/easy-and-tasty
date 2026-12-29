@@ -2,12 +2,18 @@ import { expect, test } from "@playwright/test";
 
 import { OWNER_STORAGE_STATE } from "./fixtures";
 
-test("the digest cron rejects requests without the secret", async ({
-  request,
-}) => {
-  const response = await request.get("/api/cron/newsletter-digest");
-  expect(response.status()).toBe(401);
-});
+for (const job of [
+  "newsletter-digest",
+  "anonymize-events",
+  "refresh-view-stats",
+]) {
+  test(`the ${job} cron rejects requests without the secret`, async ({
+    request,
+  }) => {
+    const response = await request.get(`/api/cron/${job}`);
+    expect(response.status()).toBe(401);
+  });
+}
 
 test.describe("newsletter dashboard", () => {
   test.use({ storageState: OWNER_STORAGE_STATE });
