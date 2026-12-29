@@ -2,7 +2,7 @@ import { Users } from "lucide-react";
 import Link from "next/link";
 
 import { cn, getImageTransitionName } from "@/lib/utils";
-import { getDifficultyIcon } from "@/utils";
+import { countNoun, getDifficultyIcon } from "@/utils";
 
 import { RetryImage } from "../RetryImage";
 import { SharedImage } from "../SharedImage";
@@ -63,7 +63,7 @@ export const RecipeCard = ({
           </span>
           <span className={chip}>
             <Users className="size-3.5" strokeWidth={1.75} aria-hidden />
-            {recipe.servings} {recipe.servings === 1 ? "serving" : "servings"}
+            {countNoun(recipe.servings, "serving")}
           </span>
         </div>
       </div>

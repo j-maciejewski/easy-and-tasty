@@ -12,6 +12,7 @@ import { Button, Form } from "@/components/ui";
 import { userEmailFormSchema } from "@/constants";
 import { renderBroadcast } from "@/lib/newsletterEmail";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 
 import { TextField } from "./forms/shared/fields";
 import { useLeaveGuard } from "./forms/shared/useLeaveGuard";
@@ -41,11 +42,11 @@ export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
     const { recipients, finished } = await sendBroadcast.mutateAsync(pending);
     if (!finished) {
       toast.warning(
-        `Time ran out after ${recipients} subscribers. Send this email again in a minute to reach the rest.`,
+        `Time ran out after ${countNoun(recipients, "subscriber")}. Send this email again in a minute to reach the rest.`,
       );
       return;
     }
-    toast.success(`Email sent to ${recipients} subscribers`);
+    toast.success(`Email sent to ${countNoun(recipients, "subscriber")}`);
     form.reset();
   };
 
@@ -82,7 +83,7 @@ export const BroadcastForm = ({ subscribers }: { subscribers: number }) => {
       </div>
       <GenericConfirmModal
         open={pending !== null}
-        title={`Send "${pending?.subject}" to ${subscribers} ${subscribers === 1 ? "subscriber" : "subscribers"}?`}
+        title={`Send "${pending?.subject}" to ${countNoun(subscribers, "subscriber")}?`}
         description="This can't be undone."
         confirmText="Send"
         handleClose={() => setPending(null)}

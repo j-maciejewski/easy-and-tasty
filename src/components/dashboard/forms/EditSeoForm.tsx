@@ -4,13 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import type { z } from "zod";
 
 import { useDialogDirty } from "@/components/dashboard/modals";
 import { Button, Form } from "@/components/ui";
 import { seoFormSchema } from "@/constants";
 import { useTRPC } from "@/trpc/react";
+import { runAction } from "@/utils/dashboard";
 
 import { ImageField, TextField } from "./shared/fields";
 
@@ -29,23 +29,18 @@ export function EditSeoForm({ onSubmit, data, pageType }: EditSeoForm.Props) {
     api.authorized.seo.updateSeoConfig.mutationOptions(),
   );
 
-  async function handleSubmit(values: z.infer<typeof seoFormSchema>) {
-    try {
-      await updateSeoConfig.mutateAsync({ ...values, pageType });
-      await queryClient.invalidateQueries(
-        api.authorized.seo.getSeoConfig.pathFilter(),
-      );
-
-      toast.success("Config was modified.");
-
-      onSubmit?.();
-    } catch (error) {
-      toast.error(
-        (error as Error)?.message ??
-          "There was an error while modifying config.",
-      );
-    }
-  }
+  const handleSubmit = (values: z.infer<typeof seoFormSchema>) =>
+    runAction(
+      async () => {
+        await updateSeoConfig.mutateAsync({ ...values, pageType });
+        await queryClient.invalidateQueries(
+          api.authorized.seo.getSeoConfig.pathFilter(),
+        );
+      },
+      "Config was modified.",
+      "There was an error while modifying config.",
+      onSubmit,
+    );
 
   const form = useForm<z.infer<typeof seoFormSchema>>({
     resolver: zodResolver(seoFormSchema),

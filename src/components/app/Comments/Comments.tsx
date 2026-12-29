@@ -17,11 +17,11 @@ import {
 import { type AvatarEmoji, DEFAULT_AVATAR } from "@/constants/avatars";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
+import { countNoun } from "@/utils/countNoun";
 
 import {
   CommentInput,
   type CommentToDelete,
-  countLabel,
   DeleteDialog,
   EditForm,
   Likes,
@@ -381,7 +381,8 @@ export const Comments = <TTarget extends object>({
                       setToggledThreads({ ...toggledThreads, [id]: !isOpen })
                     }
                   >
-                    {isOpen ? "Hide" : "Show"} {countLabel(replies.length)}
+                    {isOpen ? "Hide" : "Show"}{" "}
+                    {countNoun(replies.length, "reply", "replies")}
                   </Button>
                 )}
                 {isOpen && replies.length > 0 && (

@@ -1,3 +1,4 @@
+export { capitalize } from "./capitalize";
 export {
   convertIngredient,
   convertMeasure,
@@ -8,6 +9,7 @@ export {
   type OvenScale,
   type Units,
 } from "./convertUnits";
+export { countNoun } from "./countNoun";
 export { diffIds } from "./diffIds";
 export { formatRecipeTime } from "./formatRecipeTime";
 export { getDifficultyIcon } from "./getDifficultyIcon";

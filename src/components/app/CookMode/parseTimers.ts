@@ -1,4 +1,5 @@
 import {
+  countNoun,
   findTemperatures,
   NUMBER_PATTERN,
   parseNumber,
@@ -204,13 +205,11 @@ export function formatDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  const plural = (value: number, unit: string) =>
-    `${value} ${unit}${value === 1 ? "" : "s"}`;
 
   return [
-    hours && plural(hours, "hour"),
-    minutes && plural(minutes, "minute"),
-    seconds && plural(seconds, "second"),
+    hours && countNoun(hours, "hour"),
+    minutes && countNoun(minutes, "minute"),
+    seconds && countNoun(seconds, "second"),
   ]
     .filter(Boolean)
     .join(" ");

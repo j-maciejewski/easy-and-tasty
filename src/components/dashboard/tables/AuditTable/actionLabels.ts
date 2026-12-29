@@ -1,5 +1,7 @@
+import { capitalize } from "@/utils";
+
 const contentLabels = (noun: string, plural: string) => {
-  const Noun = `${noun.charAt(0).toUpperCase()}${noun.slice(1)}`;
+  const Noun = capitalize(noun);
 
   return {
     [`${noun}.add${Noun}`]: `Added ${noun}`,

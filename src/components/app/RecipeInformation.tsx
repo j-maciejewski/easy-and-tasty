@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Star, Timer, Users, Wallet } from "lucide-react";
 
-import { formatRecipeTime, getDifficultyIcon } from "@/utils";
+import { countNoun, formatRecipeTime, getDifficultyIcon } from "@/utils";
 
 interface RecipeInformationProps {
   recipe: Pick<
@@ -60,9 +60,7 @@ export const RecipeInformation = ({
         ]
       : []),
     {
-      label: isRated
-        ? `${recipe.ratingsCount} ${recipe.ratingsCount === 1 ? "rating" : "ratings"}`
-        : "Rating",
+      label: isRated ? countNoun(recipe.ratingsCount, "rating") : "Rating",
       icon: isRated ? (
         <Star
           className="fill-saffron text-saffron size-4 stroke-0"

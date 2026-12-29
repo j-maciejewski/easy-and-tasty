@@ -118,7 +118,7 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
     await sendNow();
     // A re-run against the same local database is inside the 6 days already.
     await expect(
-      page.getByText(/Digest sent to [1-9]\d* subscribers/).or(refused),
+      page.getByText(/Digest sent to [1-9]\d* subscribers?/).or(refused),
     ).toBeVisible();
 
     await sendNow();
@@ -222,7 +222,7 @@ test.describe("newsletter sending", { tag: "@advanced" }, () => {
     const first = await send();
     await expect(first).toBeHidden();
     await expect(
-      page.getByText(/Email sent to [1-9]\d* subscribers/),
+      page.getByText(/Email sent to [1-9]\d* subscribers?/),
     ).toBeVisible();
 
     await page.getByRole("textbox", { name: "Subject" }).fill(subject);

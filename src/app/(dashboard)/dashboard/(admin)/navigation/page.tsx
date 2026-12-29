@@ -23,13 +23,14 @@ import {
 import { AddButton } from "@/components/dashboard/tables/shared";
 import {
   Button,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
+import { runAction } from "@/utils/dashboard";
 
 type Navigation = {
   label: string;
@@ -58,31 +59,19 @@ function parseNavigation(navigation: Navigation) {
   }));
 }
 
-// Serializes the user-visible content of the navigation (ignoring generated
-// ids and empty-vs-missing sublinks) so local edits can be compared with
-// the saved version.
-function serializeNavigation(navigation: NavigationItem[]) {
-  return JSON.stringify(
-    navigation.map(({ label, href, children }) => ({
-      label,
-      href,
-      sublinks: (children ?? []).map((child) => ({
-        label: child.label,
-        href: child.href,
-      })),
-    })),
-  );
-}
-
+// Drops the generated ids, so local edits can be compared with the saved version
 const toSavedNavigation = (navigation: NavigationItem[]) =>
-  navigation.map(({ label, href, children }) => ({
+  navigation.map(({ label, href, children = [] }) => ({
     label,
     href,
-    sublinks: children?.map((child) => ({
+    sublinks: children.map((child) => ({
       label: child.label,
       href: child.href,
     })),
   }));
+
+const serializeNavigation = (navigation: NavigationItem[]) =>
+  JSON.stringify(toSavedNavigation(navigation));
 
 export default function () {
   return (
@@ -128,24 +117,18 @@ function NavigationEditor() {
       return;
     }
 
-    try {
-      const navigationWithoutIds = toSavedNavigation(navigation);
-      await updateNavigation.mutateAsync(navigationWithoutIds);
-      queryClient.setQueryData(
-        api.authorized.navigation.getNavigation.queryKey(),
-        navigationWithoutIds.map((item) => ({
-          ...item,
-          sublinks: item.sublinks ?? [],
-        })),
-      );
-
-      toast.success("Navigation was updated.");
-    } catch (error) {
-      toast.error(
-        (error as Error)?.message ??
-          "There was an error while updating navigation.",
-      );
-    }
+    await runAction(
+      async () => {
+        const saved = toSavedNavigation(navigation);
+        await updateNavigation.mutateAsync(saved);
+        queryClient.setQueryData(
+          api.authorized.navigation.getNavigation.queryKey(),
+          saved,
+        );
+      },
+      "Navigation was updated.",
+      "There was an error while updating navigation.",
+    );
   }
 
   const openEditDialog = (item: NavigationItem | null) => {
@@ -221,7 +204,7 @@ function NavigationEditor() {
             </DialogDescription>
           </DialogHeader>
           <NavigationItemForm
-            data={editingItem!}
+            data={editingItem ?? undefined}
             isSublink={sublinks.some(({ id }) => id === editingItem?.id)}
             onSubmit={(values) => {
               const edit = <T extends { id: string }>(item: T) =>
@@ -239,14 +222,13 @@ function NavigationEditor() {
               setEditDialogOpen(false);
             }}
           />
-          <DialogClose />
         </DialogContent>
       </GuardedDialog>
       <GenericConfirmModal
         title={`Delete "${deletingItem?.label}"?`}
         description={`${
           sublinksCount
-            ? `Its ${sublinksCount} ${sublinksCount === 1 ? "sublink" : "sublinks"} will be deleted too. `
+            ? `Its ${countNoun(sublinksCount, "sublink")} will be deleted too. `
             : ""
         }The site changes once you save.`}
         confirmText="Delete"

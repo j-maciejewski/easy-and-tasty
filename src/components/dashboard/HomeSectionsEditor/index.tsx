@@ -15,6 +15,7 @@ import {
   randomRecipeFeed,
 } from "@/constants";
 import { useTRPC } from "@/trpc/react";
+import { runAction } from "@/utils/dashboard";
 
 import { useLeaveGuard, useSyncedState } from "../forms/shared";
 import {
@@ -92,19 +93,18 @@ export function HomeSectionsEditor() {
   });
   const { draft, setDraft } = dialogProps;
 
-  async function handleSaveSections() {
-    try {
-      const savedSections = sections;
-      await updateSections.mutateAsync(savedSections);
-      queryClient.setQueryData(
-        api.authorized.home.getSections.queryKey(),
-        savedSections,
-      );
-      toast.success("Home sections saved.");
-    } catch (error) {
-      toast.error((error as Error).message ?? "Failed to save sections.");
-    }
-  }
+  const handleSaveSections = () =>
+    runAction(
+      async () => {
+        await updateSections.mutateAsync(sections);
+        queryClient.setQueryData(
+          api.authorized.home.getSections.queryKey(),
+          sections,
+        );
+      },
+      "Home sections saved.",
+      "Failed to save sections.",
+    );
 
   return (
     <div className="min-w-0">

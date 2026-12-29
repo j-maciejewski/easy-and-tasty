@@ -27,7 +27,7 @@ import type {
 } from "@/constants";
 import { DIFFICULTIES, type Difficulty } from "@/constants/recipeEnums";
 import { useCategories, useCuisines } from "@/context";
-import { capitalize } from "@/utils/dashboard";
+import { capitalize } from "@/utils";
 
 // Fields the shared section editors read and write. Both the page form and the
 // home sections editor drafts are supersets of this shape.
@@ -118,6 +118,13 @@ export const InputField = ({
   <Field label={label}>{(id) => <Input id={id} {...props} />}</Field>
 );
 
+const TextareaField = ({
+  label,
+  ...props
+}: { label: string } & ComponentProps<typeof Textarea>) => (
+  <Field label={label}>{(id) => <Textarea id={id} {...props} />}</Field>
+);
+
 export const SelectField = ({
   label,
   value,
@@ -167,15 +174,11 @@ export const BannerFields = <T extends SharedSectionDraft>({
         value={draft.title ?? ""}
         onChange={(evt) => patch({ title: evt.target.value })}
       />
-      <Field label="Text">
-        {(id) => (
-          <Textarea
-            id={id}
-            value={draft.text ?? ""}
-            onChange={(evt) => patch({ text: evt.target.value })}
-          />
-        )}
-      </Field>
+      <TextareaField
+        label="Text"
+        value={draft.text ?? ""}
+        onChange={(evt) => patch({ text: evt.target.value })}
+      />
       <Field label="Image">
         {(id) => (
           <ImageUploadField
@@ -476,15 +479,11 @@ export const FaqFields = <T extends SharedSectionDraft>({
             value={item.question}
             onChange={(evt) => setItem(index, { question: evt.target.value })}
           />
-          <Field label="Answer">
-            {(id) => (
-              <Textarea
-                id={id}
-                value={item.answer}
-                onChange={(evt) => setItem(index, { answer: evt.target.value })}
-              />
-            )}
-          </Field>
+          <TextareaField
+            label="Answer"
+            value={item.answer}
+            onChange={(evt) => setItem(index, { answer: evt.target.value })}
+          />
           <Button
             type="button"
             variant="ghost"
@@ -538,15 +537,11 @@ export const CalloutFields = <T extends SharedSectionDraft>({
         value={draft.title ?? ""}
         onChange={(evt) => patch({ title: evt.target.value })}
       />
-      <Field label="Text">
-        {(id) => (
-          <Textarea
-            id={id}
-            value={draft.text ?? ""}
-            onChange={(evt) => patch({ text: evt.target.value })}
-          />
-        )}
-      </Field>
+      <TextareaField
+        label="Text"
+        value={draft.text ?? ""}
+        onChange={(evt) => patch({ text: evt.target.value })}
+      />
     </>
   );
 };

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/app/toast";
 import { useUnits } from "@/context";
 import { cn } from "@/lib/utils";
-import { convertIngredient, scaleIngredient } from "@/utils";
+import { convertIngredient, countNoun, scaleIngredient } from "@/utils";
 
 import { useServings } from "./Servings";
 import type { IngredientGroup } from "./splitIngredientsSection";
@@ -36,7 +36,7 @@ export const CopyIngredientsButton = ({
 
   const handleClick = async () => {
     const text = [
-      `${title} (${servings} ${servings === 1 ? "serving" : "servings"})`,
+      `${title} (${countNoun(servings, "serving")})`,
       ...ingredientGroups.map((group) =>
         [
           group.title ? `${group.title}:` : null,

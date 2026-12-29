@@ -19,6 +19,7 @@ import {
 import { PaginationContext } from "@/context";
 import { canChangeRole } from "@/lib/roles";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 import {
   getUsersTableInput,
   USER_ROLES,
@@ -71,10 +72,8 @@ const ROLE_INFO = {
   },
 } satisfies Record<UserRole, { label: string; description: string }>;
 
-const formatWaiting = (createdAt: Date) => {
-  const days = Math.floor((Date.now() - createdAt.getTime()) / DAY);
-  return days === 1 ? "1 day" : `${days} days`;
-};
+const formatWaiting = (createdAt: Date) =>
+  countNoun(Math.floor((Date.now() - createdAt.getTime()) / DAY), "day");
 
 export const UsersTable = () => {
   const api = useTRPC();

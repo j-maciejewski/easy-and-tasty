@@ -1,5 +1,6 @@
 import { normalizeEmail } from "@/lib/email";
 import { consumeAll } from "@/server/auth/rateLimit";
+import { countNoun } from "@/utils/countNoun";
 
 const MINUTE = 60 * 1000;
 
@@ -98,5 +99,5 @@ export const limitTokenUse = (ip: string | null) =>
 
 export const tooManyAttemptsMessage = (retryAfterMs: number) => {
   const minutes = Math.max(1, Math.ceil(retryAfterMs / MINUTE));
-  return `Too many attempts. Please try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+  return `Too many attempts. Please try again in ${countNoun(minutes, "minute")}.`;
 };

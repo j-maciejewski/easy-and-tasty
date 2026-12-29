@@ -21,7 +21,9 @@ import {
 } from "@/components/ui";
 import { PaginationContext } from "@/context";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 import {
+  getErrorMessage,
   type MediaFilter,
   useDebouncedSearchQuery,
   useMediaFilter,
@@ -132,20 +134,17 @@ export const MediaLibrary = () => {
         api.authorized.media.getMedia.pathFilter(),
       );
 
-      if (deleted)
-        toast.success(
-          `Deleted ${deleted} ${deleted === 1 ? "file" : "files"}.`,
-        );
+      if (deleted) toast.success(`Deleted ${countNoun(deleted, "file")}.`);
       if (skipped)
         toast.warning(
           action.type === "allUnused"
-            ? `Kept ${skipped} ${skipped === 1 ? "file" : "files"} uploaded in the last 24 hours.`
-            : `Skipped ${skipped} ${skipped === 1 ? "file" : "files"} that ${skipped === 1 ? "is" : "are"} in use or no longer exist.`,
+            ? `Kept ${countNoun(skipped, "file")} uploaded in the last 24 hours.`
+            : `Skipped ${countNoun(skipped, "file")} that ${skipped === 1 ? "is" : "are"} in use or no longer exist.`,
         );
       if (!deleted && !skipped) toast.info("Nothing to delete.");
     } catch (error) {
       toast.error(
-        (error as Error)?.message ?? "There was an error deleting the files.",
+        getErrorMessage(error, "There was an error deleting the files."),
       );
     }
   };
@@ -159,13 +158,13 @@ export const MediaLibrary = () => {
         };
       case "selected":
         return {
-          title: `Delete ${selectedKeys.size} selected ${selectedKeys.size === 1 ? "file" : "files"}?`,
+          title: `Delete ${countNoun(selectedKeys.size, "selected file")}?`,
           description:
             "Files that are currently in use will be skipped. This action cannot be undone.",
         };
       case "allUnused":
         return {
-          title: `Delete all ${unusedCount} unused ${unusedCount === 1 ? "file" : "files"}?`,
+          title: `Delete all ${countNoun(unusedCount, "unused file")}?`,
           description:
             "Every file not referenced by recipes, articles, menus, SEO or page configs will be permanently removed, except files uploaded in the last 24 hours. This action cannot be undone.",
         };

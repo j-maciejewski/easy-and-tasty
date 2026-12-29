@@ -1,3 +1,5 @@
+import { capitalize } from "@/utils/capitalize";
+
 /** Ingredients with fewer recipes are left out of the index and search engines */
 export const MIN_INGREDIENT_RECIPES = 3;
 
@@ -784,10 +786,8 @@ export const INGREDIENTS: Record<string, Ingredient> = {
 export const getPlainName = (slug: string) =>
   INGREDIENTS[slug]?.name ?? slug.replaceAll("-", " ");
 
-export const getIngredientName = (slug: string) => {
-  const name = getPlainName(slug);
-  return name.charAt(0).toUpperCase() + name.slice(1);
-};
+export const getIngredientName = (slug: string) =>
+  capitalize(getPlainName(slug));
 
 const isPartOf = (broad: string, slug: string): boolean => {
   const { is = [], contains = [] } = INGREDIENTS[slug]!;
