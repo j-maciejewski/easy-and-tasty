@@ -5,7 +5,12 @@ import { LANDING_PAGE_SLUGS } from "@/constants";
 import { env } from "@/env";
 import { verifyPreviewToken } from "@/lib/preview";
 import { getMentionedRecipes } from "@/server/api/contentLinks";
-import { cursorPage, cursorSchema, getNextCursor } from "@/server/api/helpers";
+import {
+  cursorPage,
+  cursorSchema,
+  getNextCursor,
+  inPickedOrder,
+} from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { articles } from "@/server/db/schema";
 
@@ -90,7 +95,7 @@ export const publicArticleRouter = createTRPCRouter({
         return [];
       }
 
-      return ctx.db
+      const baseQuery = ctx.db
         .select(cardColumns)
         .from(articles)
         .where(
@@ -100,9 +105,11 @@ export const publicArticleRouter = createTRPCRouter({
               ? inArray(articles.id, input.articleIds)
               : undefined,
           ),
-        )
-        .orderBy(desc(articles.createdAt))
-        .limit(input.limit);
+        );
+
+      return input.mode === "specific"
+        ? baseQuery.orderBy(inPickedOrder(articles.id, input.articleIds))
+        : baseQuery.orderBy(desc(articles.createdAt)).limit(input.limit);
     }),
 
   getRecipeMentions: publicProcedure.query(async ({ ctx }) => {

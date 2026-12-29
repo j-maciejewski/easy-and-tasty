@@ -32,6 +32,7 @@ import {
   type Database,
   getNextCursor,
   idInput,
+  inPickedOrder,
   recipeCardColumns,
   recipeDetailColumns,
   subqueryRatings,
@@ -492,12 +493,7 @@ export const publicRecipeRouter = createTRPCRouter({
       ).leftJoin(ratings, eq(ratings.recipeId, recipes.id));
 
       if (input.mode === "specific") {
-        return baseQuery.orderBy(
-          sql`array_position(ARRAY[${sql.join(
-            input.recipeIds.map((id) => sql`${id}`),
-            sql`, `,
-          )}]::int[], ${recipes.id})`,
-        );
+        return baseQuery.orderBy(inPickedOrder(recipes.id, input.recipeIds));
       }
 
       const newest = desc(recipes.createdAt);
