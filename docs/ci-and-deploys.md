@@ -41,7 +41,8 @@ Vercel Cron calls these (`crons` in `vercel.json`, times in UTC) with `CRON_SECR
 
 | Job | When | What it does |
 | --- | --- | --- |
-| `/api/cron/anonymize-events` | daily, 03:00 | Refreshes the view stats behind "most viewed", "trending" and "People also viewed". Deletes search and engaged-read events older than 90 days and anonymizes the rest. Deletes expired tokens and rate limits, and email log rows older than 30 days |
+| `/api/cron/refresh-view-stats` | daily, 02:00 | Refreshes the view stats behind "most viewed", "trending" and "People also viewed" |
+| `/api/cron/anonymize-events` | daily, 03:00 | Deletes search and engaged-read events older than 90 days and anonymizes the rest. Deletes expired tokens and rate limits, and email log rows older than 30 days |
 | `/api/cron/newsletter-digest` | Thursday, 08:00 and 10:00 | Sends the weekly digest; the second run finishes a send that ran out of time |
 
 ## Production migrations
