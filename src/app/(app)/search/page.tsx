@@ -17,6 +17,8 @@ import { APP_NAME } from "@/constants/site";
 import { parseMetadata } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";
 import {
+  capitalize,
+  countNoun,
   type RecipeFilters as Filters,
   getRecipeFilterParams,
   getSearchPath,
@@ -30,9 +32,6 @@ import { getSearch, SEARCH_PAGE_SIZE } from "./data";
 import { SearchResults } from "./SearchResults";
 
 type SearchPageProps = PageProps<"/search">;
-
-const pluralize = (count: number) =>
-  count === 1 ? "1 recipe" : `${count} recipes`;
 
 export async function generateMetadata({
   searchParams,
@@ -54,8 +53,8 @@ export async function generateMetadata({
   }
 
   return parseMetadata(
-    `${query.charAt(0).toUpperCase()}${query.slice(1)} recipes`,
-    `${pluralize(results.total)} matching "${query}" on ${APP_NAME}, best matches first.`,
+    `${capitalize(query)} recipes`,
+    `${countNoun(results.total, "recipe")} matching "${query}" on ${APP_NAME}, best matches first.`,
     getSearchPath(query),
   );
 }

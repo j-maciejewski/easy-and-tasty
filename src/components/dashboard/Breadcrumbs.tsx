@@ -7,7 +7,8 @@ import { Fragment } from "react";
 
 import { Path } from "@/config/paths";
 import { cn } from "@/lib/utils";
-import { capitalize, getReturnTo } from "@/utils/dashboard";
+import { capitalize } from "@/utils";
+import { getReturnTo } from "@/utils/dashboard";
 
 const sectionLabels: Record<string, string> = {
   recipes: "Recipes",

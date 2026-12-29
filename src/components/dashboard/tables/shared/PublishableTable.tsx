@@ -8,8 +8,8 @@ import {
   GenericModal,
 } from "@/components/dashboard/modals";
 import { PaginationContext } from "@/context";
+import { capitalize, countNoun } from "@/utils";
 import {
-  capitalize,
   type PublishableActions,
   useDebouncedSearchQuery,
   useModalAction,
@@ -326,7 +326,7 @@ export const PublishableTable = <T extends PublishableRow>({
             icon: Trash2,
             variant: "destructive",
             confirm: {
-              title: `Delete ${count} ${count === 1 ? noun : plural}?`,
+              title: `Delete ${countNoun(count, noun, plural)}?`,
               description: deleteDescriptions.bulk,
             },
             onClick: () =>

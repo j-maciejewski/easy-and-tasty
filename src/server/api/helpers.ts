@@ -277,9 +277,6 @@ export const createSummaryStats = (db: Database) => {
   };
 };
 
-// Cursor pagination needs a unique sort key, so rows sharing a createdAt or
-// title (e.g. seeded in one insert) are tie-broken by id. The key is passed
-// around as Postgres text to keep its exact value (microseconds, float digits).
 /** Null and undefined both mean the first page: TanStack Query sends null when refetching it */
 export const cursorSchema = z
   .object({ value: z.string(), id: z.int32() })
@@ -318,6 +315,9 @@ const cursorSorts = {
 
 type CursorSortBy = keyof typeof cursorSorts;
 
+// Cursor pagination needs a unique sort key, so rows sharing a createdAt or
+// title (e.g. seeded in one insert) are tie-broken by id. The key is passed
+// around as Postgres text to keep its exact value (microseconds, float digits).
 export const cursorPage = <SortBy extends CursorSortBy>(
   columns: Record<SortBy, Column | SQL> & { id: Column },
   sortBy: SortBy,

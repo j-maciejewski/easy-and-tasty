@@ -19,15 +19,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { countNoun } from "@/utils/countNoun";
 
 import type { CommentItem } from "./Comments";
 
 type Kind = "recipe" | "article";
 
 const MAX_LENGTH = 256;
-
-export const countLabel = (count: number) =>
-  `${count} ${count === 1 ? "reply" : "replies"}`;
 
 const focusOnMount = (element: HTMLTextAreaElement | null) => element?.focus();
 
@@ -218,7 +216,7 @@ export const DeleteDialog = ({
         </AlertDialogTitle>
         <AlertDialogDescription>
           {!!comment?.repliesCount &&
-            `This also deletes ${countLabel(comment.repliesCount)} to it, including other people's. `}
+            `This also deletes ${countNoun(comment.repliesCount, "reply", "replies")} to it, including other people's. `}
           {kind === "article"
             ? "This action cannot be undone. This will permanently delete your comment."
             : "Are you sure you want to delete this comment? This action cannot be undone."}

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { countNoun } from "@/utils/countNoun";
 
 interface BulkActionBase {
   label: string;
@@ -150,7 +151,7 @@ export const BulkActionsBar = ({
           description={confirmAction.confirm.description}
           confirmText={
             confirmAction.confirm.confirmText ??
-            `${confirmAction.label} ${count} ${count === 1 ? "item" : "items"}`
+            `${confirmAction.label} ${countNoun(count, "item")}`
           }
           confirmVariant={confirmAction.variant}
           handleClose={() => setConfirmAction(null)}

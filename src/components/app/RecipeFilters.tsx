@@ -9,6 +9,7 @@ import { Button } from "@/components/ui";
 import { DIET_LABELS, DIETS } from "@/constants/diets";
 import { DIFFICULTIES } from "@/constants/recipeEnums";
 import { useAvoidedIngredients } from "@/context/avoided";
+import { capitalize } from "@/utils/capitalize";
 import {
   type RecipeFilters as Filters,
   getFilteredPath,
@@ -30,9 +31,6 @@ const inactiveChip =
 
 const timeLabel = (minutes: number) =>
   minutes > 60 ? `Up to ${minutes / 60} hours` : `Up to ${minutes} min`;
-
-const difficultyLabel = (difficulty: string) =>
-  `${difficulty.charAt(0).toUpperCase()}${difficulty.slice(1)}`;
 
 interface FilterBarProps {
   filters: Filters;
@@ -63,10 +61,10 @@ const FilterBar = ({
     {
       label: "Difficulty",
       value: difficulty,
-      text: difficulty ? difficultyLabel(difficulty) : "Any difficulty",
+      text: difficulty ? capitalize(difficulty) : "Any difficulty",
       options: DIFFICULTIES.map((value) => ({
         value,
-        label: difficultyLabel(value),
+        label: capitalize(value),
       })),
       onSelect: (value?: string) =>
         onChange({

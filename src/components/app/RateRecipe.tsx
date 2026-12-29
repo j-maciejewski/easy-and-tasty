@@ -11,6 +11,7 @@ import { Button, Dialog, DialogTrigger } from "@/components/ui";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 
 import { StarBurst } from "./StarBurst";
 
@@ -199,7 +200,7 @@ export const RateRecipe = ({ recipeId }: { recipeId: number }) => {
               }}
               role="radio"
               aria-checked={userRating === star}
-              aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
+              aria-label={countNoun(star, "star")}
               tabIndex={star === tabStop ? 0 : -1}
               variant="ghost"
               size="icon"

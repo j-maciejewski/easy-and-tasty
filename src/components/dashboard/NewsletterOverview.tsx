@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { Button, Card, Skeleton } from "@/components/ui";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 
 import { BroadcastForm } from "./BroadcastForm";
 import { GenericConfirmModal } from "./modals/GenericConfirmModal";
@@ -42,7 +43,9 @@ export const NewsletterOverview = () => {
         );
         if ("recipients" in result) {
           if (result.finished) {
-            toast.success(`Digest sent to ${result.recipients} subscribers`);
+            toast.success(
+              `Digest sent to ${countNoun(result.recipients, "subscriber")}`,
+            );
           } else {
             toast.warning(
               `Time ran out after ${result.recipients} subscribers. Send the digest again in a minute to reach the rest.`,

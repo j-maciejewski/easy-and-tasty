@@ -10,6 +10,7 @@ import {
 import { LoadMore, LoadMoreError } from "@/components/app/LoadMore";
 import { useAvoidInput } from "@/context/avoided";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 import type { RecipeFilters } from "@/utils/recipeFilters";
 
 type SearchPage = RouterOutputs["public"]["recipe"]["searchRecipes"];
@@ -61,7 +62,7 @@ export const SearchResults = ({
   return (
     <div className={avoidInput.avoid ? undefined : "in-data-avoided:invisible"}>
       <p className="text-muted-foreground mb-6 text-sm" aria-live="polite">
-        {total === 1 ? "1 recipe" : `${total} recipes`}, best matches first
+        {countNoun(total, "recipe")}, best matches first
       </p>
       <RecipeGrid
         recipes={data.pages.flatMap((page) => page.recipes)}

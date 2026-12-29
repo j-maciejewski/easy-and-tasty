@@ -9,6 +9,7 @@ import {
   getSectionLinks,
   getSitePath,
 } from "@/server/api/contentLinks";
+import { capitalize, countNoun } from "@/utils";
 
 type Item = { id: number; slug: string; publishedAt: Date | null };
 
@@ -48,9 +49,7 @@ const getSectionLabel = (section: HomeSection | PageSection) => {
         : undefined;
   const type = section.type.replaceAll("_", " ");
 
-  return title
-    ? `"${title}" section`
-    : `${type.charAt(0).toUpperCase()}${type.slice(1)} section`;
+  return title ? `"${title}" section` : `${capitalize(type)} section`;
 };
 
 const getPickIssues = (ids: number[], items: Item[], noun: string) => {
@@ -58,8 +57,7 @@ const getPickIssues = (ids: number[], items: Item[], noun: string) => {
   const picked = [...new Set(ids)];
   const deleted = picked.filter((id) => !byId.has(id)).length;
   const drafts = picked.filter((id) => byId.get(id)?.publishedAt === null);
-  const count = (total: number) =>
-    `${total} hand-picked ${noun}${total === 1 ? "" : "s"}`;
+  const count = (total: number) => countNoun(total, `hand-picked ${noun}`);
 
   return [
     ...(deleted

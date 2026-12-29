@@ -34,7 +34,7 @@ export const ArticlesSummary = () => {
         description="By views, last 30 days"
         items={data.topViewed.map((article) => ({
           ...article,
-          href: `/articles/${article.slug}`,
+          href: `/${article.slug}`,
           statsHref: getDashboardArticleStatsPath(article.id),
         }))}
       />
@@ -45,7 +45,7 @@ export const ArticlesSummary = () => {
         items={data.recentComments.map((comment) => ({
           id: comment.id,
           title: comment.article.title,
-          href: `/articles/${comment.article.slug}`,
+          href: `/${comment.article.slug}`,
           author: comment.user?.name ?? "Anonymous",
           date: comment.createdAt,
           text: comment.text,

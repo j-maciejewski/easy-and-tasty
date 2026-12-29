@@ -11,8 +11,8 @@ import { REPORT_REASON_LABELS, REPORT_STATUSES } from "@/constants/reports";
 import { PaginationContext } from "@/context";
 import { cn } from "@/lib/utils";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
+import { capitalize } from "@/utils";
 import {
-  capitalize,
   getReportsTableInput,
   useDebouncedSearchQuery,
   useModalAction,

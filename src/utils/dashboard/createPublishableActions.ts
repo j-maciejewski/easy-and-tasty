@@ -1,4 +1,5 @@
-import { capitalize } from "./capitalize";
+import { capitalize, countNoun } from "@/utils";
+
 import { runAction } from "./runAction";
 
 interface PublishableMutations<V, E, R> {
@@ -30,8 +31,7 @@ export const createPublishableActions = <V, E = V, R = unknown>({
   refresh,
   invalidateItem,
 }: PublishableOptions<V, E, R>) => {
-  const countItems = (count: number) =>
-    `${count} ${count === 1 ? noun : plural}`;
+  const countItems = (count: number) => countNoun(count, noun, plural);
 
   const single =
     (

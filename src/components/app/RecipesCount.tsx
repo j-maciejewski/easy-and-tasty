@@ -5,11 +5,12 @@ import { useSearchParams } from "next/navigation";
 
 import { useAvoidInput } from "@/context/avoided";
 import { useTRPC } from "@/trpc/react";
+import { countNoun } from "@/utils/countNoun";
 import { hasRecipeFilters, parseRecipeFilters } from "@/utils/recipeFilters";
 
 export const RecipesCount = ({ count }: { count?: number }) => (
   <p className="text-muted-foreground mb-6 min-h-5 text-sm" aria-live="polite">
-    {count !== undefined && `${count} ${count === 1 ? "recipe" : "recipes"}`}
+    {count !== undefined && countNoun(count, "recipe")}
   </p>
 );
 

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { capitalize } from "@/utils/dashboard";
+import { capitalize } from "@/utils";
 
 import { KpiTile, StatCard } from "./KpiTile";
 import { TrendChart } from "./LazyTrendChart";

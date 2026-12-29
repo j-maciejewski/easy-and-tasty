@@ -37,6 +37,7 @@ import {
   recipes,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
+import { countNoun } from "@/utils/countNoun";
 
 const otherCategoryLink = alias(recipe_categories, "other_link");
 const otherCuisineLink = alias(recipe_cuisines, "other_link");
@@ -140,7 +141,7 @@ export const taxonomyAdminProcedures = (kind: keyof typeof taxonomies) => {
       if (orphaned?.count) {
         throw new TRPCError({
           code: "PRECONDITION_FAILED",
-          message: `${orphaned.count} ${orphaned.count === 1 ? "recipe" : "recipes"} would be left without a ${kind}. Assign ${orphaned.count === 1 ? "it" : "them"} another ${kind} first.`,
+          message: `${countNoun(orphaned.count, "recipe")} would be left without a ${kind}. Assign ${orphaned.count === 1 ? "it" : "them"} another ${kind} first.`,
         });
       }
 

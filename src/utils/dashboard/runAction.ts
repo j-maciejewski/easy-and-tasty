@@ -9,7 +9,7 @@ const USER_FACING_CODES = new Set([
   "TOO_MANY_REQUESTS",
 ]);
 
-const getErrorMessage = (error: unknown, fallback: string) =>
+export const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof TRPCClientError && USER_FACING_CODES.has(error.data?.code)
     ? error.message
     : fallback;
