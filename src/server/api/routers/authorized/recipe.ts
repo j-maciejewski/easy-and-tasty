@@ -55,8 +55,7 @@ import {
   users,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
-import { diffIds, slugify } from "@/utils";
-import { matchRecipeIngredients } from "@/utils/matchRecipeIngredients";
+import { diffIds, matchRecipeIngredients, slugify } from "@/utils";
 
 const deleteRecipesWithRelations = async (tx: Transaction, ids: number[]) => {
   await tx.delete(recipe_ratings).where(inArray(recipe_ratings.recipeId, ids));

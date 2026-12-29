@@ -2,10 +2,7 @@
 
 import { TriangleAlert } from "lucide-react";
 
-import {
-  type AvoidedIngredients,
-  useAvoidedIngredients,
-} from "@/context/avoided";
+import { type AvoidedIngredients, useAvoidedIngredients } from "@/context";
 
 import { AvoidButton } from "./AvoidButton";
 

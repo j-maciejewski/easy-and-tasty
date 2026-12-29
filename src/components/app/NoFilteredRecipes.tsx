@@ -3,7 +3,7 @@
 import { ListFilter } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-import { getFilteredPath } from "@/utils/recipeFilters";
+import { getFilteredPath } from "@/utils";
 
 import { EmptyState } from "./EmptyState";
 

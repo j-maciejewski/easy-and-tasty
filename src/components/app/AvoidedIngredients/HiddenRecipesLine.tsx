@@ -1,8 +1,8 @@
 "use client";
 
-import { useAvoidedIngredients } from "@/context/avoided";
+import { useAvoidedIngredients } from "@/context";
 import { cn } from "@/lib/utils";
-import { listNames } from "@/utils/listNames";
+import { listNames } from "@/utils";
 
 import { AvoidButton } from "./AvoidButton";
 

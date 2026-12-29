@@ -2,8 +2,8 @@
 
 import { EyeOff } from "lucide-react";
 
-import { useAvoidedIngredients } from "@/context/avoided";
-import { listNames } from "@/utils/listNames";
+import { useAvoidedIngredients } from "@/context";
+import { listNames } from "@/utils";
 
 import { EmptyState } from "../EmptyState";
 

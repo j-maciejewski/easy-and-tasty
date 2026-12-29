@@ -12,7 +12,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCContext } from "@trpc/tanstack-react-query";
 import SuperJSON from "superjson";
 
-import { MAX_BATCH_SIZE } from "@/constants/site";
+import { MAX_BATCH_SIZE } from "@/constants";
 import type { AppRouter } from "@/server/api/root";
 
 import { createQueryClient } from "./query-client";

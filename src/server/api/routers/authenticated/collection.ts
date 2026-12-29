@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { COLLECTION_NAME_MAX } from "@/constants/site";
+import { COLLECTION_NAME_MAX } from "@/constants";
 import { enforceRateLimit, engagementLimits } from "@/server/api/engagement";
 import {
   type Database,

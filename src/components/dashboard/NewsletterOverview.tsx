@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { Button, Card, Skeleton } from "@/components/ui";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 import { BroadcastForm } from "./BroadcastForm";
 import { GenericConfirmModal } from "./modals/GenericConfirmModal";

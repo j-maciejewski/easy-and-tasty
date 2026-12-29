@@ -40,11 +40,13 @@ import {
 import { getRecipeStructuredData } from "@/lib/structuredData";
 import { getImageTransitionName } from "@/lib/utils";
 import { TRPCReactProvider } from "@/trpc/react";
-import { findTin, formatTinParam, parseRecipeContent } from "@/utils";
 import {
+  findTin,
+  formatTinParam,
   getLinkedIngredients,
   matchRecipeIngredients,
-} from "@/utils/matchRecipeIngredients";
+  parseRecipeContent,
+} from "@/utils";
 
 interface RecipeViewProps {
   recipe: NonNullable<Awaited<ReturnType<typeof getRecipe>>>;

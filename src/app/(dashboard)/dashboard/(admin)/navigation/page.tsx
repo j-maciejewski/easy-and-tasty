@@ -29,7 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 import { runAction } from "@/utils/dashboard";
 
 type Navigation = {

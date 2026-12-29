@@ -1,7 +1,7 @@
 import { RECIPES } from "drizzle/seed/data";
 import { MORE_RECIPES } from "drizzle/seed/recipes";
 
-import { matchRecipeIngredients } from "@/utils/matchRecipeIngredients";
+import { matchRecipeIngredients } from "@/utils";
 
 // Prints a data migration that links the seed's recipes to their ingredients:
 // bun db:generate --custom --name <name>, then redirect this into the new file.

@@ -4,7 +4,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 
-import type { AvatarEmoji } from "@/constants/avatars";
+import type { AvatarEmoji } from "@/constants";
 import { env } from "@/env";
 import { createAuthAdapter } from "@/server/auth/adapter";
 import { getClientIp, limitLogin } from "@/server/auth/authRateLimits";

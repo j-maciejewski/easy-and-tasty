@@ -19,7 +19,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 import type { CommentItem } from "./Comments";
 

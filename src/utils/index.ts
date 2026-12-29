@@ -15,16 +15,24 @@ export { formatRecipeTime } from "./formatRecipeTime";
 export { getDifficultyIcon } from "./getDifficultyIcon";
 export { getPaginationTiles } from "./getPaginationTiles";
 export { holdOrder } from "./holdOrder";
+export { listNames } from "./listNames";
 export { maskEmail, maskEmailIn } from "./maskEmail";
+export {
+  getLinkedIngredients,
+  matchRecipeIngredients,
+} from "./matchRecipeIngredients";
 export {
   INGREDIENTS_HEADING,
   parseRecipeContent,
 } from "./parseRecipeContent";
 export { readingMinutes } from "./readingTime";
 export {
+  getFilteredPath,
   getRecipeFilterParams,
   hasRecipeFilters,
+  MAX_TIMES,
   parseRecipeFilters,
+  parseRecipeSort,
   type RecipeFilters,
 } from "./recipeFilters";
 export {

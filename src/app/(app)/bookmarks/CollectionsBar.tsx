@@ -4,8 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 
-import { CollectionForm } from "@/components/app";
-import { toast } from "@/components/app/toast";
+import { CollectionForm, toast } from "@/components/app";
 import {
   AlertDialog,
   AlertDialogAction,

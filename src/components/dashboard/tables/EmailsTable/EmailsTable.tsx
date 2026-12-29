@@ -5,7 +5,7 @@ import { Mail } from "lucide-react";
 import { use } from "react";
 
 import { Badge } from "@/components/ui";
-import { EMAIL_STATUSES, EMAIL_TYPES } from "@/constants/emails";
+import { EMAIL_STATUSES, EMAIL_TYPES } from "@/constants";
 import { PaginationContext } from "@/context";
 import { useTRPC } from "@/trpc/react";
 import {

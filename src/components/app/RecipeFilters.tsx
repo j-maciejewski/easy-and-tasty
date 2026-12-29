@@ -6,17 +6,16 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useOptimistic, useTransition } from "react";
 
 import { Button } from "@/components/ui";
-import { DIET_LABELS, DIETS } from "@/constants/diets";
-import { DIFFICULTIES } from "@/constants/recipeEnums";
-import { useAvoidedIngredients } from "@/context/avoided";
-import { capitalize } from "@/utils/capitalize";
+import { DIET_LABELS, DIETS, DIFFICULTIES } from "@/constants";
+import { useAvoidedIngredients } from "@/context";
 import {
+  capitalize,
   type RecipeFilters as Filters,
   getFilteredPath,
   hasRecipeFilters,
   MAX_TIMES,
   parseRecipeFilters,
-} from "@/utils/recipeFilters";
+} from "@/utils";
 
 import { AvoidButton } from "./AvoidedIngredients/AvoidButton";
 import { FilterSelect } from "./FilterSelect";

@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { RECIPE_SORT_LABELS, RECIPE_SORTS } from "@/constants/recipeSorts";
-import { parseRecipeSort } from "@/utils/recipeFilters";
+import { RECIPE_SORT_LABELS, RECIPE_SORTS } from "@/constants";
+import { parseRecipeSort } from "@/utils";
 
 import { FilterSelect } from "./FilterSelect";
 

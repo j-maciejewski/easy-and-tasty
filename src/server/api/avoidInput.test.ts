@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { INGREDIENTS, MAX_AVOIDED_INGREDIENTS } from "@/constants/ingredients";
+import { INGREDIENTS, MAX_AVOIDED_INGREDIENTS } from "@/constants";
 
 import { avoidInput } from "./avoidInput";
 

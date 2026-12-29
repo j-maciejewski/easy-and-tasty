@@ -11,7 +11,7 @@ import { Button, Dialog, DialogTrigger } from "@/components/ui";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 import { StarBurst } from "./StarBurst";
 

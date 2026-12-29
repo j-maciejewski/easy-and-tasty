@@ -1,5 +1,4 @@
-import { ResetOnVisit } from "@/components/dashboard";
-import { HomeSectionsEditor } from "@/components/dashboard/HomeSectionsEditor";
+import { HomeSectionsEditor, ResetOnVisit } from "@/components/dashboard";
 
 export default function () {
   return (

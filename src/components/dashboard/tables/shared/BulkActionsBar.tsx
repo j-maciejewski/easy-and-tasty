@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 interface BulkActionBase {
   label: string;

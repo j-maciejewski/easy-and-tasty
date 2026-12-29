@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 import { Breadcrumbs, PageHeading } from "@/components/app";
 import { Path } from "@/config/paths";
-import { APP_NAME } from "@/constants/site";
+import { APP_NAME } from "@/constants";
 import { TRPCReactProvider } from "@/trpc/react";
 
 import { AccountSettings } from "./AccountSettings";

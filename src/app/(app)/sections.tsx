@@ -19,8 +19,12 @@ import {
   TaxonomyGrid,
 } from "@/components/app";
 import { Separator } from "@/components/ui";
-import { getYoutubeId, type HomeSection, type PageSection } from "@/constants";
-import { DEFAULT_AVATAR } from "@/constants/avatars";
+import {
+  DEFAULT_AVATAR,
+  getYoutubeId,
+  type HomeSection,
+  type PageSection,
+} from "@/constants";
 import {
   getArticlesForSection,
   getCategories,

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { useAvoidInput } from "@/context/avoided";
+import { useAvoidInput } from "@/context";
 import { useTRPC } from "@/trpc/react";
 import { MIN_SEARCH_LENGTH } from "@/utils";
 

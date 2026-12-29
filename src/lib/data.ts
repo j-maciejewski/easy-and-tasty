@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { MIN_INGREDIENT_RECIPES } from "@/constants/ingredients";
-import { APP_DESCRIPTION } from "@/constants/site";
+import { APP_DESCRIPTION, MIN_INGREDIENT_RECIPES } from "@/constants";
 import { CACHE_TAGS } from "@/lib/cacheTags";
 import { parseMetadata } from "@/lib/metadata";
 import { staticPageTypeEnum } from "@/server/db/schema";

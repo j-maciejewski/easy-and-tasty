@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { INGREDIENTS, MAX_AVOIDED_INGREDIENTS } from "@/constants/ingredients";
+import { INGREDIENTS, MAX_AVOIDED_INGREDIENTS } from "@/constants";
 
 /**
  * Ingredients whose recipes are left out. Unknown slugs are dropped rather than

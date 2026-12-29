@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { AVATAR_EMOJIS } from "@/constants/avatars";
-import { USER_NAME_MAX, USER_NAME_MIN } from "@/constants/site";
+import { AVATAR_EMOJIS, USER_NAME_MAX, USER_NAME_MIN } from "@/constants";
 
 // Size of the users.email column
 const MAX_EMAIL_LENGTH = 256;

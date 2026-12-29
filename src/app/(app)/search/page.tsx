@@ -13,7 +13,7 @@ import {
   RecipesCount,
 } from "@/components/app";
 import { Button, Input } from "@/components/ui";
-import { APP_NAME } from "@/constants/site";
+import { APP_NAME } from "@/constants";
 import { parseMetadata } from "@/lib/metadata";
 import { TRPCReactProvider } from "@/trpc/react";
 import {

@@ -19,7 +19,7 @@ import {
 import { PaginationContext } from "@/context";
 import { canChangeRole } from "@/lib/roles";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 import {
   getUsersTableInput,
   USER_ROLES,

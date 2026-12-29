@@ -19,8 +19,11 @@ import {
   SelectValue,
   Textarea,
 } from "@/components/ui";
-import { FIELD_LIMITS, reportFormSchema } from "@/constants/formSchemas";
-import { REPORT_REASON_LABELS } from "@/constants/reports";
+import {
+  FIELD_LIMITS,
+  REPORT_REASON_LABELS,
+  reportFormSchema,
+} from "@/constants";
 import { useTRPC } from "@/trpc/react";
 
 import type { LazyDialogProps } from "../useLazyDialog";
