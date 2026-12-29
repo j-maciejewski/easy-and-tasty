@@ -47,6 +47,7 @@ const commentProcedures = (
     delete: authenticatedProcedure
       .input(idInput)
       .mutation(async ({ ctx, input: commentId }) => {
+        await enforceRateLimit(engagementLimits.commentEdits, ctx.user.id);
         await ctx.db.transaction(async (tx) => {
           const [comment] = await tx
             .select({ id: source.comments.id })
