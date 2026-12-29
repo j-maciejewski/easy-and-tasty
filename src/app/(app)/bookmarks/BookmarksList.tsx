@@ -10,10 +10,10 @@ import {
   LazyCollectionPicker,
   loadCollectionPicker,
   PageHeading,
+  preloadOnIntent,
   RecipeCard,
   RecipeGridSkeleton,
 } from "@/components/app";
-import { preloadOnIntent } from "@/components/app/preloadOnIntent";
 import { Button, Skeleton } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";

@@ -37,7 +37,7 @@ import {
   recipes,
 } from "@/server/db/schema";
 import { revalidateContent } from "@/server/revalidate";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 const otherCategoryLink = alias(recipe_categories, "other_link");
 const otherCuisineLink = alias(recipe_cuisines, "other_link");

@@ -1,6 +1,6 @@
 import { normalizeEmail } from "@/lib/email";
 import { consumeAll } from "@/server/auth/rateLimit";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 const MINUTE = 60 * 1000;
 

@@ -9,8 +9,8 @@ import {
   PageHeading,
   RecipeCard,
   RecipeGridSkeleton,
+  toast,
 } from "@/components/app";
-import { toast } from "@/components/app/toast";
 import { Button } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { useSession } from "@/hooks";

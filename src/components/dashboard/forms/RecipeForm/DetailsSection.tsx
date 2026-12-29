@@ -15,8 +15,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
-import { DIET_LABELS, DIETS, normalizeDiets, VEGAN_IMPLIES } from "@/constants";
-import { BUDGETS, DIFFICULTIES } from "@/constants/recipeEnums";
+import {
+  BUDGETS,
+  DIET_LABELS,
+  DIETS,
+  DIFFICULTIES,
+  normalizeDiets,
+  VEGAN_IMPLIES,
+} from "@/constants";
 import { capitalize } from "@/utils";
 
 import { FormSection } from "../shared";

@@ -21,7 +21,7 @@ import {
   useSidebar,
 } from "@/components/ui";
 import { Path } from "@/config/paths";
-import { DEFAULT_AVATAR } from "@/constants/avatars";
+import { DEFAULT_AVATAR } from "@/constants";
 import { clearOfflinePages } from "@/lib/pwa";
 import { useTRPC } from "@/trpc/react";
 

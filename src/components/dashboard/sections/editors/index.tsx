@@ -19,13 +19,14 @@ import {
   SelectValue,
   Textarea,
 } from "@/components/ui";
-import type {
-  articleFeedModeEnum,
-  calloutVariantEnum,
-  recipeFeedModeEnum,
-  taxonomyEnum,
+import {
+  type articleFeedModeEnum,
+  type calloutVariantEnum,
+  DIFFICULTIES,
+  type Difficulty,
+  type recipeFeedModeEnum,
+  type taxonomyEnum,
 } from "@/constants";
-import { DIFFICULTIES, type Difficulty } from "@/constants/recipeEnums";
 import { useCategories, useCuisines } from "@/context";
 import { capitalize } from "@/utils";
 

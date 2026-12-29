@@ -18,13 +18,9 @@ import {
   getPlainName,
   INGREDIENTS,
   MAX_AVOIDED_INGREDIENTS,
-} from "@/constants/ingredients";
-import {
-  setAvoidedIngredients,
-  useAvoidedIngredients,
-} from "@/context/avoided";
-import { listNames } from "@/utils/listNames";
-import { searchItems } from "@/utils/searchItems";
+} from "@/constants";
+import { setAvoidedIngredients, useAvoidedIngredients } from "@/context";
+import { listNames, searchItems } from "@/utils";
 
 const options = Object.entries(INGREDIENTS)
   .map(([slug, { aliases = [] }]) => ({

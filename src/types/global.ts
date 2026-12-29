@@ -1,6 +1,6 @@
 import type { DefaultSession } from "next-auth";
 
-import type { AvatarEmoji } from "@/constants/avatars";
+import type { AvatarEmoji } from "@/constants";
 import type { categories, cuisines, recipes, seo } from "@/server/db/schema";
 
 declare global {

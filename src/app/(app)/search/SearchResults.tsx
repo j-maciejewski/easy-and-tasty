@@ -3,15 +3,15 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 import {
+  LoadMore,
+  LoadMoreError,
   NoVisibleRecipes,
   RecipeGrid,
   RecipeGridSkeleton,
 } from "@/components/app";
-import { LoadMore, LoadMoreError } from "@/components/app/LoadMore";
-import { useAvoidInput } from "@/context/avoided";
+import { useAvoidInput } from "@/context";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
-import type { RecipeFilters } from "@/utils/recipeFilters";
+import { countNoun, type RecipeFilters } from "@/utils";
 
 type SearchPage = RouterOutputs["public"]["recipe"]["searchRecipes"];
 

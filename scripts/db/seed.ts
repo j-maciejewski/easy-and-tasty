@@ -31,7 +31,7 @@ import {
   recipes,
   users,
 } from "@/server/db/schema";
-import { matchRecipeIngredients } from "@/utils/matchRecipeIngredients";
+import { matchRecipeIngredients } from "@/utils";
 
 import { connectLocal } from "./local";
 

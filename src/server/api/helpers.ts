@@ -15,8 +15,11 @@ import {
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
-import { defaultHomeSections, homeSectionsSchema } from "@/constants";
-import { INT32_MAX } from "@/constants/formSchemas";
+import {
+  defaultHomeSections,
+  homeSectionsSchema,
+  INT32_MAX,
+} from "@/constants";
 import type { db } from "@/server/db";
 import {
   article_comment_likes,

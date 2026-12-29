@@ -1,7 +1,6 @@
 import "server-only";
 
-import type { Diet } from "@/constants";
-import { APP_NAME } from "@/constants/site";
+import { APP_NAME, type Diet } from "@/constants";
 import { env } from "@/env";
 import { parseRecipeContent } from "@/utils";
 

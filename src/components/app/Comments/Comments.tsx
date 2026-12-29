@@ -14,10 +14,10 @@ import {
   DialogTrigger,
   Skeleton,
 } from "@/components/ui";
-import { type AvatarEmoji, DEFAULT_AVATAR } from "@/constants/avatars";
+import { type AvatarEmoji, DEFAULT_AVATAR } from "@/constants";
 import { useSession } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 import {
   CommentInput,

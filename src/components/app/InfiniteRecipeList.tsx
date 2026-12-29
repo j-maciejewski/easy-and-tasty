@@ -4,14 +4,10 @@ import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
-import { useAvoidInput } from "@/context/avoided";
+import { useAvoidInput } from "@/context";
 import { cn } from "@/lib/utils";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";
-import {
-  hasRecipeFilters,
-  parseRecipeFilters,
-  parseRecipeSort,
-} from "@/utils/recipeFilters";
+import { hasRecipeFilters, parseRecipeFilters, parseRecipeSort } from "@/utils";
 
 import { NoVisibleRecipes } from "./AvoidedIngredients/NoVisibleRecipes";
 import { LoadMore } from "./LoadMore";

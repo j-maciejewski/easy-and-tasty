@@ -12,7 +12,7 @@ import { Button, Form } from "@/components/ui";
 import { userEmailFormSchema } from "@/constants";
 import { renderBroadcast } from "@/lib/newsletterEmail";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 
 import { TextField } from "./forms/shared/fields";
 import { useLeaveGuard } from "./forms/shared/useLeaveGuard";

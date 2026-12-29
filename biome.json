@@ -57,7 +57,24 @@
         "noUnusedTemplateLiteral": "error",
         "useNumberNamespace": "error",
         "noInferrableTypes": "error",
-        "noUselessElse": "error"
+        "noUselessElse": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "@/constants/*",
+                  "@/context/*",
+                  "@/hooks/*",
+                  "@/utils/*",
+                  "!@/utils/dashboard"
+                ],
+                "message": "Import from the folder's barrel."
+              }
+            ]
+          }
+        }
       },
       "performance": {
         "noDelete": "off",
@@ -65,6 +82,18 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": [
+        "src/constants/**",
+        "src/utils/**",
+        "src/server/db/schema.ts"
+      ],
+      "linter": {
+        "rules": { "style": { "noRestrictedImports": "off" } }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double",

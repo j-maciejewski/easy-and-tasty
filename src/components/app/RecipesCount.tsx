@@ -3,10 +3,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 
-import { useAvoidInput } from "@/context/avoided";
+import { useAvoidInput } from "@/context";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
-import { hasRecipeFilters, parseRecipeFilters } from "@/utils/recipeFilters";
+import { countNoun, hasRecipeFilters, parseRecipeFilters } from "@/utils";
 
 export const RecipesCount = ({ count }: { count?: number }) => (
   <p className="text-muted-foreground mb-6 min-h-5 text-sm" aria-live="polite">

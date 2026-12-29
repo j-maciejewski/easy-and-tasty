@@ -1,4 +1,4 @@
-import { reportFormSchema } from "@/constants/formSchemas";
+import { reportFormSchema } from "@/constants";
 import { getVisitorHash } from "@/server/analytics";
 import {
   assertPublished,

@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { REPORT_STATUSES } from "@/constants/reports";
+import { REPORT_STATUSES } from "@/constants";
 import {
   containsPattern,
   countAll,

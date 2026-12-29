@@ -1,4 +1,4 @@
-import { MIN_INGREDIENT_RECIPES } from "@/constants/ingredients";
+import { MIN_INGREDIENT_RECIPES } from "@/constants";
 import { getIngredientRecipesCount, getListedIngredients } from "@/lib/data";
 import { withPlaceholderParam } from "@/lib/utils";
 

@@ -7,7 +7,7 @@ import { use } from "react";
 
 import { GenericConfirmModal } from "@/components/dashboard/modals";
 import { getDashboardRecipePath, Path } from "@/config/paths";
-import { REPORT_REASON_LABELS, REPORT_STATUSES } from "@/constants/reports";
+import { REPORT_REASON_LABELS, REPORT_STATUSES } from "@/constants";
 import { PaginationContext } from "@/context";
 import { cn } from "@/lib/utils";
 import { type RouterOutputs, useTRPC } from "@/trpc/react";

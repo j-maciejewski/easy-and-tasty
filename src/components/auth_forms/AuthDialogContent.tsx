@@ -4,8 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { VisuallyHidden } from "radix-ui";
 
-import { Logo } from "@/components/app";
-import { LoadFailed } from "@/components/app/LoadFailed";
+import { LoadFailed, Logo } from "@/components/app";
 import { DialogContent, DialogTitle } from "@/components/ui";
 
 const AuthModalSkeleton = () => (

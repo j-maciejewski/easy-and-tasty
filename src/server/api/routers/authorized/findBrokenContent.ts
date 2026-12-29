@@ -2,8 +2,8 @@ import {
   type HomeSection,
   type PageSection,
   parsePageSections,
+  RESERVED_SLUGS,
 } from "@/constants";
-import { RESERVED_SLUGS } from "@/constants/formSchemas";
 import {
   getMarkdownLinks,
   getSectionLinks,

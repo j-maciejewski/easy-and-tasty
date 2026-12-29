@@ -21,7 +21,7 @@ import {
 } from "@/components/ui";
 import { PaginationContext } from "@/context";
 import { useTRPC } from "@/trpc/react";
-import { countNoun } from "@/utils/countNoun";
+import { countNoun } from "@/utils";
 import {
   getErrorMessage,
   type MediaFilter,

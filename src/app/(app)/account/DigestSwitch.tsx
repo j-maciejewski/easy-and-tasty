@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { toast } from "@/components/app/toast";
+import { toast } from "@/components/app";
 import { Label, Switch } from "@/components/ui";
 import { useTRPC } from "@/trpc/react";
 

@@ -2,16 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Session } from "next-auth";
 import { type FormEvent, useState } from "react";
 
-import { toast } from "@/components/app/toast";
+import { toast } from "@/components/app";
 import { Button, Input, Label } from "@/components/ui";
 import {
   AVATAR_EMOJIS,
   AVATARS,
   type AvatarEmoji,
   DEFAULT_AVATAR,
-} from "@/constants/avatars";
-import { USER_NAME_MAX, USER_NAME_MIN } from "@/constants/site";
-import { refreshSession } from "@/hooks/useSession";
+  USER_NAME_MAX,
+  USER_NAME_MIN,
+} from "@/constants";
+import { refreshSession } from "@/hooks";
 import { useTRPC } from "@/trpc/react";
 
 export const ProfileForm = ({ user }: { user: Session["user"] }) => {
