@@ -6,6 +6,30 @@ test.describe("public pages when things go wrong", { tag: "@advanced" }, () => {
   // Requests made by the service worker would bypass page.route
   test.use({ serviceWorkers: "block" });
 
+  test("a photo that fails to load is requested again", async ({ page }) => {
+    let requests = 0;
+    await page.route("**/_next/image?*", (route) => {
+      requests += 1;
+      return requests === 1
+        ? route.fulfill({ status: 504 })
+        : route.fulfill({
+            contentType: "image/svg+xml",
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="3" height="2"/>',
+          });
+    });
+    await page.goto("/recipe/spaghetti-carbonara");
+
+    const photo = page
+      .getByRole("img", { name: "Spaghetti Carbonara" })
+      .first();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0);
+    await expect(photo).toHaveAttribute("data-retry", "1");
+  });
+
   test("a carousel starts when scroll changes arrive together", async ({
     page,
   }) => {
