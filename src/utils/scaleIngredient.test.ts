@@ -200,7 +200,7 @@ describe("scaleIngredient", () => {
 
   it("only scales the count of a multiplied pack", () => {
     expect(scaleIngredient("1 x 400 g tin tomatoes", 2)).toBe(
-      "2 x 400 g tin tomatoes",
+      "2 x 400 g tins tomatoes",
     );
   });
 
@@ -328,6 +328,29 @@ describe("scaleIngredient", () => {
     );
     expect(scaleIngredient("500 g tomatoes (about 1 medium)", 2)).toBe(
       "1 kg tomatoes (about 2 medium)",
+    );
+  });
+
+  it.each([
+    ["2 x 400 ml tins coconut milk", 0.5, "1 x 400 ml tin coconut milk"],
+    ["2 cod or haddock fillets", 0.5, "1 cod or haddock fillet"],
+    [
+      "1 boneless, skinless chicken breast",
+      2,
+      "2 boneless, skinless chicken breasts",
+    ],
+    ["1 strip lemon zest", 2, "2 strips lemon zest"],
+    ["2 cups fish or chicken fillets", 0.5, "1 cup fish or chicken fillets"],
+  ])("inflects the counted noun of %s", (line, factor, expected) => {
+    expect(scaleIngredient(line, factor)).toBe(expected);
+  });
+
+  it("leaves an amount per item alone, but not one per weight", () => {
+    expect(scaleIngredient("1 tsp (6 g) salt per steak", 2)).toBe(
+      "1 tsp (6 g) salt per steak",
+    );
+    expect(scaleIngredient("1 tsp salt per 500 g flour", 2)).toBe(
+      "2 tsp salt per 1 kg flour",
     );
   });
 
