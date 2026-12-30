@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { searchItems } from "@/utils/searchItems";
+import { foldText, searchItems } from "@/utils/searchItems";
 
 type Item = { name: string; description: string | null; views: number };
 
@@ -10,7 +10,25 @@ const items: Item[] = [
   { name: "Greek Salad", description: "Fresh tomato and feta", views: 7 },
 ];
 
+describe("foldText", () => {
+  it.each([
+    ["Żurek", "zurek"],
+    ["Gołąbki", "golabki"],
+    ["Bún Chả", "bun cha"],
+    ["Pancakes 🥞", "pancakes 🥞"],
+  ])("folds %s without changing its length", (text, folded) => {
+    expect(foldText(text)).toBe(folded);
+    expect(folded).toHaveLength(text.length);
+  });
+});
+
 describe("searchItems", () => {
+  it("ignores accents on either side", () => {
+    const crepes = [{ name: "Crêpes" }];
+    expect(searchItems(crepes, ["name"], "crepe")).toEqual(crepes);
+    expect(searchItems(items, ["name"], "sálad")).toEqual([items[2]]);
+  });
+
   it("matches case-insensitively", () => {
     expect(searchItems(items, ["name"], "SOUP")).toEqual([items[0]]);
     expect(searchItems(items, ["name"], "pAnCaKeS")).toEqual([items[1]]);

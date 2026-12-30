@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 
 import { Input } from "@/components/ui";
-import { getSearchPath, MIN_SEARCH_LENGTH } from "@/utils";
+import { getSearchPath, MAX_SEARCH_LENGTH, MIN_SEARCH_LENGTH } from "@/utils";
 
 import { LoadFailed } from "../LoadFailed";
 import { SearchResultItem } from "./SearchResultItem";
@@ -56,6 +56,7 @@ export const Searchbar = () => {
           type="search"
           aria-label="Search recipes"
           placeholder="Search recipes"
+          maxLength={MAX_SEARCH_LENGTH}
           className="bg-muted focus-visible:border-ring focus-visible:bg-card focus-visible:ring-primary/30 h-10 w-full rounded-xl border-transparent pl-10 shadow-none transition-colors duration-150"
           value={query}
           onFocus={() => void loadSuggestions()}

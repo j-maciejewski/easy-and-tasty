@@ -45,7 +45,7 @@ export {
   scaleIngredient,
   singularize,
 } from "./scaleIngredient";
-export { searchItems } from "./searchItems";
+export { foldText, searchItems } from "./searchItems";
 export {
   getSearchPath,
   MAX_SEARCH_LENGTH,

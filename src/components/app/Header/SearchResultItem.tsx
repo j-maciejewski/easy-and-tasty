@@ -3,12 +3,12 @@ import { ChefHat, Timer } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { formatRecipeTime } from "@/utils";
+import { foldText, formatRecipeTime } from "@/utils";
 
 import { RetryImage } from "../RetryImage";
 
 const highlightMatch = (text: string, query: string): ReactNode => {
-  const index = text.toLowerCase().indexOf(query.toLowerCase());
+  const index = foldText(text).indexOf(foldText(query));
   if (!query || index === -1) return text;
 
   return (
