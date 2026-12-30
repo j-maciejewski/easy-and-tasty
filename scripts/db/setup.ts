@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 
-import { connectLocal, createExtensions, localDatabaseUrl } from "./local";
+import { connectLocal, createSearchSupport, localDatabaseUrl } from "./local";
 import { seed } from "./seed";
 
 localDatabaseUrl();
-await createExtensions();
+await createSearchSupport();
 
 // The committed migrations don't replay on an empty database (0000 alters tables
 // that were first created with db:push), so create the schema from schema.ts.

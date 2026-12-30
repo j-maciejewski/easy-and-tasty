@@ -9,7 +9,7 @@ What the site and its dashboard do. For pictures, see [Screenshots](screenshots.
 
 ### Finding recipes
 
-- 🔍 Full-text search across titles, descriptions and content, with suggestions as you type
+- 🔍 Full-text search across titles, descriptions and content, with suggestions as you type. Accents don't matter: "zurek" finds "Żurek"
 - 🥗 Filters for diet (vegetarian, vegan, gluten-free, dairy-free), maximum time and difficulty, on all recipes and in search
 - ↕️ Sorting by newest, name, top rated and quickest. Top rated weighs the number of ratings, so a single five-star vote doesn't win. Search results stay in order of best match
 - 🗂️ Browsing by category, by cuisine and by main ingredient (`/ingredients`), with infinite scroll

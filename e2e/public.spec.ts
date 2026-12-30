@@ -290,6 +290,15 @@ test("header search finds recipes and opens one", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("search ignores accents", async ({ page }) => {
+  for (const query of ["zurek", "żurek"]) {
+    await page.goto(`/search?q=${encodeURIComponent(query)}`);
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Żurek" }).first(),
+    ).toBeVisible();
+  }
+});
+
 test("header search says when nothing matches", async ({ page }) => {
   await page.goto("/");
 
