@@ -6,10 +6,12 @@ vi.mock("@/env", () => ({ env: { NODE_ENV: "test" } }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/server/db", () => ({ db: {} }));
 
-const { sendEmail, consumeAll } = vi.hoisted(() => ({
+const { sendEmail, consumeAll, revalidateContent } = vi.hoisted(() => ({
   sendEmail: vi.fn(),
+  revalidateContent: vi.fn(),
   consumeAll: vi.fn(),
 }));
+vi.mock("@/server/revalidate", () => ({ revalidateContent }));
 vi.mock("@/server/auth/email", () => ({
   sendEmail,
   sendVerificationEmail: vi.fn(),
@@ -107,6 +109,12 @@ describe("changing roles and deleting accounts", () => {
       update,
       insert: () => ({ values: async () => [] }),
       transaction: (run: (tx: unknown) => unknown) => run(chain),
+      delete: () => ({ where: async () => [] }),
+      selectDistinct: () => ({
+        from: () => ({
+          innerJoin: () => ({ where: async () => [{ slug: "rated" }] }),
+        }),
+      }),
     };
     const caller = createCaller({
       db: chain,
@@ -154,5 +162,17 @@ describe("changing roles and deleting accounts", () => {
       caller.setUserRole({ id: "actor", role: "editor" }),
     ).rejects.toMatchObject(forbidden);
     await expect(caller.deleteUser("actor")).rejects.toMatchObject(forbidden);
+  });
+
+  it("expires the cached ratings and comments of a deleted account", async () => {
+    const { caller } = as("owner", { id: "2", role: "viewer" });
+
+    await caller.deleteUser("2");
+
+    expect(revalidateContent).toHaveBeenCalledWith(
+      "recipes",
+      "recipe:rated",
+      "comments",
+    );
   });
 });

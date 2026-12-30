@@ -3,7 +3,7 @@ import { and, asc, eq, ilike, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { userEmailFormSchema } from "@/constants";
-import { recipeCacheTags } from "@/lib/cacheTags";
+import { CACHE_TAGS, recipeCacheTags } from "@/lib/cacheTags";
 import { canChangeRole } from "@/lib/roles";
 import { enforceRateLimit } from "@/server/api/engagement";
 import {
@@ -80,7 +80,7 @@ const getTargetUser = async (tx: Database | Transaction, id: string) => {
   return user;
 };
 
-/** Returns the slugs of recipes they rated. */
+/** Returns the cache tags to expire: the recipes they rated and the recent comments. */
 const deleteUserData = async (
   tx: Transaction,
   targets: { id: string; email: string }[],
@@ -141,7 +141,10 @@ const deleteUserData = async (
   );
   await tx.delete(users).where(inArray(users.id, ids));
 
-  return ratedRecipes.map(({ slug }) => slug);
+  return [
+    ...recipeCacheTags(ratedRecipes.map(({ slug }) => slug)),
+    CACHE_TAGS.comments,
+  ];
 };
 
 export const authorizedUserRouter = createTRPCRouter({
@@ -267,14 +270,13 @@ export const authorizedUserRouter = createTRPCRouter({
         });
       }
 
-      const ratedRecipeSlugs = await ctx.db.transaction(async (tx) => {
+      const tags = await ctx.db.transaction(async (tx) => {
         const user = await getTargetUser(tx, id);
 
         return deleteUserData(tx, [user]);
       });
 
-      // The user's ratings are gone, which changes cached recipe ratings.
-      revalidateContent(...recipeCacheTags(ratedRecipeSlugs));
+      revalidateContent(...tags);
     }),
 
   resendVerification: adminProcedure
@@ -327,15 +329,15 @@ export const authorizedUserRouter = createTRPCRouter({
           .where(staleUnverifiedUsers(input.olderThanDays))
           .for("update");
 
-        const slugs = new Set<string>();
+        const tags = new Set<string>();
         // Batched so the IN lists stay well under Postgres's 65535-parameter limit.
         for (let i = 0; i < stale.length; i += 1000)
-          for (const slug of await deleteUserData(tx, stale.slice(i, i + 1000)))
-            slugs.add(slug);
-        return { slugs: [...slugs], count: stale.length };
+          for (const tag of await deleteUserData(tx, stale.slice(i, i + 1000)))
+            tags.add(tag);
+        return { tags, count: stale.length };
       });
 
-      revalidateContent(...recipeCacheTags(result.slugs));
+      revalidateContent(...result.tags);
       return { deleted: result.count };
     }),
 });
