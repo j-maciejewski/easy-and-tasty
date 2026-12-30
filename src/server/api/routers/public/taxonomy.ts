@@ -1,6 +1,6 @@
 import { and, asc, eq, isNotNull } from "drizzle-orm";
-import { z } from "zod";
 
+import { slugInput } from "@/server/api/helpers";
 import { publicProcedure } from "@/server/api/trpc";
 import type { categories, cuisines } from "@/server/db/schema";
 
@@ -22,7 +22,7 @@ export const publicTaxonomyProcedures = (
       .where(isNotNull(table.publishedAt)),
   ),
 
-  bySlug: publicProcedure.input(z.string()).query(async ({ ctx, input }) => {
+  bySlug: publicProcedure.input(slugInput).query(async ({ ctx, input }) => {
     const [item] = await ctx.db
       .select()
       .from(table)

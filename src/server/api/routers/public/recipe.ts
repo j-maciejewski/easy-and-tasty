@@ -35,6 +35,7 @@ import {
   inPickedOrder,
   recipeCardColumns,
   recipeDetailColumns,
+  slugInput,
   subqueryRatings,
 } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
@@ -267,8 +268,9 @@ const getRecipeDetails = async (db: Database, where: SQL | undefined) => {
 // "paste" rather than mixed in by rank.
 const searchCursorSchema = z.object({
   exact: z.boolean(),
-  rank: z.number(),
-  id: z.number(),
+  // Rounded like the column, as Postgres rejects numbers too small for a float4
+  rank: z.float32().transform(Math.fround),
+  id: z.int32(),
 });
 
 const searchRecipesInput = recipeFiltersInput.extend({
@@ -369,7 +371,7 @@ type RecipeList = {
 
 const infiniteListProcedure = (type: RecipeList["type"]) =>
   publicProcedure
-    .input(infiniteRecipesInput.extend({ slug: z.string() }))
+    .input(infiniteRecipesInput.extend({ slug: slugInput }))
     .query(({ ctx, input }) =>
       getInfiniteRecipes(
         ctx.db,
@@ -415,7 +417,7 @@ export const publicRecipeRouter = createTRPCRouter({
     }),
 
   getRecipeBySlug: publicProcedure
-    .input(z.string())
+    .input(slugInput)
     .query(({ ctx, input }) =>
       getRecipeDetails(
         ctx.db,
@@ -457,10 +459,7 @@ export const publicRecipeRouter = createTRPCRouter({
     .input(
       z.object({
         mode: recipeFeedModeEnum,
-        recipeIds: z
-          .array(z.number().int().positive())
-          .max(MAX_SECTION_IDS)
-          .default([]),
+        recipeIds: z.array(idInput).max(MAX_SECTION_IDS).default([]),
         limit: z.number().int().min(1).max(24).default(6),
         maxTime: z.number().int().min(1).max(1440).optional(),
         difficulty: recipeDifficultyEnum.optional(),
@@ -554,7 +553,7 @@ export const publicRecipeRouter = createTRPCRouter({
           list: z
             .object({
               type: z.enum(["category", "cuisine", "ingredient"]),
-              slug: z.string(),
+              slug: slugInput,
             })
             .optional(),
         })
@@ -573,7 +572,8 @@ export const publicRecipeRouter = createTRPCRouter({
     ),
 
   getRecipesPublishedSince: publicProcedure
-    .input(z.iso.datetime())
+    // Postgres has no year 0
+    .input(z.iso.datetime().regex(/^(?!0000)/))
     .query(({ ctx, input: since }) =>
       getPublishedCards(ctx.db, gte(recipes.publishedAt, new Date(since)))
         .orderBy(desc(recipes.publishedAt))

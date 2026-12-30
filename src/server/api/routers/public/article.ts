@@ -9,7 +9,9 @@ import {
   cursorPage,
   cursorSchema,
   getNextCursor,
+  idInput,
   inPickedOrder,
+  slugInput,
 } from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { articles } from "@/server/db/schema";
@@ -24,7 +26,7 @@ const cardColumns = {
 
 export const publicArticleRouter = createTRPCRouter({
   getArticle: publicProcedure
-    .input(z.string())
+    .input(slugInput)
     .query(({ ctx, input: articleSlug }) => {
       return ctx.db.query.articles.findFirst({
         where: and(
@@ -52,7 +54,7 @@ export const publicArticleRouter = createTRPCRouter({
     .input(
       z.object({
         limit: z.number().int().min(1).max(24).default(6),
-        excludeSlug: z.string().optional(),
+        excludeSlug: slugInput.optional(),
       }),
     )
     .query(({ ctx, input }) => {
@@ -86,7 +88,7 @@ export const publicArticleRouter = createTRPCRouter({
     .input(
       z.object({
         mode: z.enum(["most_recent", "specific"]).default("most_recent"),
-        articleIds: z.array(z.number().int().positive()).max(24).default([]),
+        articleIds: z.array(idInput).max(24).default([]),
         limit: z.number().int().min(1).max(24).default(6),
       }),
     )
