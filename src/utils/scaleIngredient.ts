@@ -217,8 +217,8 @@ const INVARIANT_UNITS =
 const COUNTABLE_UNITS = new Set(
   `bag bottle breast bulb bunch can clove cube cup dash drop fillet gallon
   glass handful head jar knob leaf ounce pack packet piece pinch pint pound
-  quart rasher sheet slice splash sprig stalk stick tablespoon teaspoon thigh
-  tin`.split(/\s+/),
+  quart rack rasher ring sheet slice splash sprig stalk stick strip tablespoon
+  teaspoon thigh tin`.split(/\s+/),
 );
 
 const IRREGULAR_PLURALS: Record<string, string> = {
@@ -271,6 +271,13 @@ const NOUN_PHRASE_END =
 const SHARED_NOUN_COLOURS =
   /^\s*(?:(?:small|medium|large)\s+)?(?:green|red|yellow|orange|white|black|brown)\s+or\s+/i;
 
+/** "2 cod or haddock fillets" and "2 boneless, skinless chicken breasts" count the last word */
+const DISTANT_CUT =
+  /^(\s*(?:(?:[\p{L}-]+\s+){1,2}or\s+\p{L}+|(?:boneless|skinless|bone-in|skin-on),(?:\s+[\p{L}-]+){1,3})\s+)((?:breast|chop|cutlet|fillet|leg|steak|thigh)s?)\b/iu;
+
+/** "2 x 400 ml tins" counts tins */
+const PACK_SIZE = /^\s*[x×]\s*[\d.,]+\s*(?:g|kg|ml|cl|l)\b/i;
+
 /** "about 2 medium", "plus 1 extra" */
 const NOT_A_NOUN = /^(?:small|medium|large|extra|more)$/;
 
@@ -280,6 +287,12 @@ const NOT_A_NOUN = /^(?:small|medium|large|extra|more)$/;
  * word of a short name ("1 large onion, diced", "1 garlic clove").
  */
 function findCountedNoun(rest: string): { start: number; word: string } | null {
+  const packSize = rest.match(PACK_SIZE)?.[0].length;
+  if (packSize) {
+    const pack = findCountedNoun(rest.slice(packSize));
+    return pack && { ...pack, start: pack.start + packSize };
+  }
+
   const shared = rest.match(SHARED_NOUN_COLOURS)?.[0].length ?? 0;
   const phraseEnd = rest.slice(shared).search(NOUN_PHRASE_END);
   const phrase = rest.slice(0, shared + phraseEnd);
@@ -295,7 +308,11 @@ function findCountedNoun(rest: string): { start: number; word: string } | null {
 
   if (INVARIANT_UNITS.test(first[0])) return null;
 
-  const candidate = COUNTABLE_UNITS.has(singularize(first[0]))
+  const isMeasure = COUNTABLE_UNITS.has(singularize(first[0]));
+  const cut = !isMeasure && rest.match(DISTANT_CUT);
+  if (cut) return { start: cut[1]!.length, word: cut[2]! };
+
+  const candidate = isMeasure
     ? first
     : words.length <= 3
       ? words.at(-1)!
@@ -345,6 +362,8 @@ const MEASURE =
 
 /** "about 250 g each", "4 x 150 g", "2 (6 oz) fillets" */
 const PER_ITEM_AFTER = /^[^(),;]*\b(?:each|per|apiece)\b/i;
+/** "1 tsp salt per steak": more steaks already mean more salt */
+const PER_ITEM_LINE = /^[^,;]*\bper\s+\p{L}/iu;
 const PER_ITEM_BEFORE = /[x×]\s*$|^\s*[\d\s./⁄½⅓⅔¼¾]+\($/i;
 
 /** Where a bare number counts something the recipe needs: "or 4 limes", "(from about 6 limes)" */
@@ -379,6 +398,7 @@ function followsServings(
  */
 export function scaleIngredient(line: string, factor: number): string {
   if (factor === 1 || !Number.isFinite(factor) || factor <= 0) return line;
+  if (PER_ITEM_LINE.test(line.replace(/\([^)]*\)/g, ""))) return line;
 
   let result = "";
   let cursor = 0;
