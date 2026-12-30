@@ -470,17 +470,7 @@ export const publicRecipeRouter = createTRPCRouter({
       if (input.mode === "specific" && !input.recipeIds.length) return [];
 
       // Only "most_liked" sorts by it; otherwise Postgres drops the join
-      const ratings = ctx.db
-        .select({
-          recipeId: recipe_ratings.recipeId,
-          avg: sql<number | null>`AVG(${recipe_ratings.score})`.as(
-            "rating_avg",
-          ),
-          count: sql<number>`CAST(COUNT(*) as int)`.as("rating_count"),
-        })
-        .from(recipe_ratings)
-        .groupBy(recipe_ratings.recipeId)
-        .as("ratings");
+      const scores = getRatingScores(ctx.db);
 
       const baseQuery = getPublishedCards(
         ctx.db,
@@ -490,7 +480,7 @@ export const publicRecipeRouter = createTRPCRouter({
             : undefined,
           matchesFilters(input),
         ),
-      ).leftJoin(ratings, eq(ratings.recipeId, recipes.id));
+      ).leftJoin(scores, eq(scores.recipeId, recipes.id));
 
       if (input.mode === "specific") {
         return baseQuery.orderBy(inPickedOrder(recipes.id, input.recipeIds));
@@ -499,11 +489,7 @@ export const publicRecipeRouter = createTRPCRouter({
       const newest = desc(recipes.createdAt);
       const orderings: Record<typeof input.mode, SQL[]> = {
         most_recent: [newest],
-        most_liked: [
-          desc(sql`COALESCE(${ratings.avg}, 0)`),
-          desc(sql`COALESCE(${ratings.count}, 0)`),
-          newest,
-        ],
+        most_liked: [desc(sql`COALESCE(${scores.score}, 0)`), newest],
         most_viewed: [desc(recipeViewsCount("views")), newest],
         trending: [desc(recipeViewsCount("recentViews")), newest],
         most_bookmarked: [
