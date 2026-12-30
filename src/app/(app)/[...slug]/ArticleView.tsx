@@ -94,7 +94,7 @@ export async function ArticleView({ page, preview = false }: ArticleViewProps) {
             {page.title}
           </h1>
           <p className="text-muted-foreground mt-4 text-sm">
-            <PublishedDate date={page.createdAt} />
+            <PublishedDate date={page.publishedAt ?? page.createdAt} />
             <span aria-hidden> · </span>
             <span>{minutes} min read</span>
           </p>

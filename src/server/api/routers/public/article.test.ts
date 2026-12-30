@@ -38,6 +38,6 @@ it("shows every hand-picked article in the picked order", async () => {
 it("limits the newest articles", async () => {
   await getArticlesForSection({ mode: "most_recent", limit: 4 });
 
-  expect(query.sql).toMatch(/order by .*"created_at" desc limit/);
+  expect(query.sql).toMatch(/order by .*"publishedAt" desc limit/);
   expect(query.params).toEqual([4]);
 });

@@ -39,7 +39,7 @@ export const publicMenuRouter = createTRPCRouter({
           ),
         ),
       )
-      .orderBy(desc(menus.createdAt), asc(menus.id)),
+      .orderBy(desc(menus.publishedAt), asc(menus.id)),
   ),
 
   getMenuBySlug: publicProcedure

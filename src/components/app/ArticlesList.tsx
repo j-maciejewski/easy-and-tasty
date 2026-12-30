@@ -14,6 +14,7 @@ interface Article {
   title: string;
   image: string | null;
   createdAt: Date;
+  publishedAt: Date | null;
 }
 
 export const PublishedDate = ({
@@ -65,7 +66,7 @@ const ArticleCard = ({
       {article.title}
     </h3>
     <PublishedDate
-      date={article.createdAt}
+      date={article.publishedAt ?? article.createdAt}
       className="text-muted-foreground mt-1 block text-sm"
     />
   </Link>
@@ -96,7 +97,7 @@ const ArticleListItem = ({ article }: { article: Article }) => (
         {article.title}
       </h3>
       <PublishedDate
-        date={article.createdAt}
+        date={article.publishedAt ?? article.createdAt}
         className="text-muted-foreground mt-1 block text-xs"
       />
     </div>
