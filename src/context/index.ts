@@ -9,8 +9,8 @@ export {
   useAvoidedIngredients,
   useAvoidInput,
 } from "./avoided";
-export { NextAuthProvider } from "./NextAuthProvider";
 export { PaginationContext, PaginationProvider } from "./PaginationProvider";
+export { RoleProvider, useRole } from "./RoleProvider";
 export {
   CategoriesProvider,
   CuisinesProvider,

@@ -23,6 +23,26 @@ test.describe("as the owner", () => {
     ).toBe(0);
   });
 
+  for (const { from, landsOn } of [
+    { from: "/", landsOn: /\/$/ },
+    { from: "/dashboard", landsOn: /\/login/ },
+  ]) {
+    test(`logging out on ${from} ends the session`, async ({ page }) => {
+      await page.goto(from);
+      await (from === "/"
+        ? page.getByRole("button", { name: "Open user menu" })
+        : page.getByRole("button", { name: /owner/i })
+      ).click();
+      // Reading the session renews its cookie, so wait until logging out is done
+      const signedOut = page.waitForResponse("**/api/auth/signout");
+      await page.getByRole("menuitem", { name: "Log out" }).click();
+      await signedOut;
+      await expect(page).toHaveURL(landsOn);
+      const session = await page.request.get("/api/auth/session");
+      expect(await session.json()).toEqual({});
+    });
+  }
+
   test("admin creates and publishes a recipe", async ({ page, context }) => {
     // Unique per run, so the spec can be re-run against the same database.
     const title = `Smoke Test Lentil Soup ${Date.now()}`;

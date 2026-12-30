@@ -2,11 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button, Card, Skeleton } from "@/components/ui";
+import { useRole } from "@/context";
 import { useTRPC } from "@/trpc/react";
 import { countNoun } from "@/utils";
 
@@ -29,7 +29,7 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 
 export const NewsletterOverview = () => {
   const api = useTRPC();
-  const isOwner = useSession().data?.user.role === "owner";
+  const isOwner = useRole() === "owner";
   const [confirmOpen, setConfirmOpen] = useState(false);
   const queryClient = useQueryClient();
   const { data, error } = useQuery(
