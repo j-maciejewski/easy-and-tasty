@@ -102,8 +102,8 @@ export const recipes = createTable(
     ),
   },
   (recipe) => [
-    index("recipe_published_created_at_id_idx")
-      .on(recipe.createdAt.desc().nullsFirst(), recipe.id.desc().nullsFirst())
+    index("recipe_published_at_id_idx")
+      .on(recipe.publishedAt.desc().nullsFirst(), recipe.id.desc().nullsFirst())
       .where(sql`"publishedAt" IS NOT NULL`),
     index("recipe_search_vector_idx").using("gin", recipe.searchVector),
   ],
@@ -600,8 +600,8 @@ export const articles = createTable(
     publishedAt: timestamp("publishedAt", { withTimezone: true }),
   },
   (article) => [
-    index("article_published_created_at_idx")
-      .on(article.createdAt)
+    index("article_published_at_idx")
+      .on(article.publishedAt)
       .where(sql`"publishedAt" IS NOT NULL`),
   ],
 );

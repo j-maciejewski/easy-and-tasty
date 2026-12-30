@@ -140,7 +140,7 @@ export const RecipeView = ({
             </p>
           )}
           <p className="text-muted-foreground mt-3 text-sm">
-            Added {formatDate(recipe.createdAt)}
+            Added {formatDate(publicSince)}
             {wasUpdated && `, updated ${formatDate(recipe.updatedAt!)}`}
           </p>
           <SharedHeroImage

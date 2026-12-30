@@ -22,6 +22,7 @@ const cardColumns = {
   title: articles.title,
   image: articles.image,
   createdAt: articles.createdAt,
+  publishedAt: articles.publishedAt,
 };
 
 export const publicArticleRouter = createTRPCRouter({
@@ -69,7 +70,7 @@ export const publicArticleRouter = createTRPCRouter({
               : undefined,
           ),
         )
-        .orderBy(desc(articles.createdAt))
+        .orderBy(desc(articles.publishedAt))
         .limit(input.limit);
     }),
 
@@ -111,7 +112,7 @@ export const publicArticleRouter = createTRPCRouter({
 
       return input.mode === "specific"
         ? baseQuery.orderBy(inPickedOrder(articles.id, input.articleIds))
-        : baseQuery.orderBy(desc(articles.createdAt)).limit(input.limit);
+        : baseQuery.orderBy(desc(articles.publishedAt)).limit(input.limit);
     }),
 
   getRecipeMentions: publicProcedure.query(async ({ ctx }) => {
@@ -124,7 +125,7 @@ export const publicArticleRouter = createTRPCRouter({
           notInArray(articles.slug, LANDING_PAGE_SLUGS),
         ),
       )
-      .orderBy(desc(articles.createdAt));
+      .orderBy(desc(articles.publishedAt));
 
     return rows.map(({ content, ...article }) => ({
       ...article,
@@ -148,13 +149,20 @@ export const publicArticleRouter = createTRPCRouter({
       }),
     )
     .query(async ({ ctx, input }) => {
-      const page = cursorPage(articles, input.sortBy, input.cursor);
+      const page = cursorPage(
+        {
+          id: articles.id,
+          title: articles.title,
+          createdAt: articles.publishedAt,
+        },
+        input.sortBy,
+        input.cursor,
+      );
 
       const results = await ctx.db
         .select({
           ...cardColumns,
           description: articles.description,
-          publishedAt: articles.publishedAt,
           cursorValue: page.cursorValue,
         })
         .from(articles)

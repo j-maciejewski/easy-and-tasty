@@ -26,6 +26,31 @@ test.describe("recipe sorting", { tag: "@advanced" }, () => {
     }).toPass();
   };
 
+  test("newest puts a long-held draft first once it's published", async ({
+    request,
+  }) => {
+    const [held] = await sql<
+      { id: number; created_at: Date; publishedAt: Date }[]
+    >`
+      select id, created_at, "publishedAt" from "easy-and-tasty_recipe"
+      where "publishedAt" is not null order by "publishedAt" limit 1`;
+    const setDates = (createdAt: Date, publishedAt: Date) => sql`
+      update "easy-and-tasty_recipe"
+      set created_at = ${createdAt}, "publishedAt" = ${publishedAt}
+      where id = ${held!.id}`;
+
+    await setDates(new Date("2020-01-01"), new Date("2100-01-01"));
+    try {
+      const response = await request.get(
+        "/api/trpc/public.recipe.getInfiniteAllRecipes?input=%7B%22json%22%3A%7B%7D%7D",
+      );
+      const { result } = await response.json();
+      expect(result.data.json.recipes[0].id).toBe(held!.id);
+    } finally {
+      await setDates(held!.created_at, held!.publishedAt);
+    }
+  });
+
   test("top rated keeps its order while ratings change", async ({ page }) => {
     const recipes = await sql<{ id: number; slug: string }[]>`
       select r.id, r.slug from "easy-and-tasty_recipe" r

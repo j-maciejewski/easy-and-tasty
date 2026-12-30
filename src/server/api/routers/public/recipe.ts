@@ -134,7 +134,7 @@ const getInfiniteRecipes = async (
     {
       id: recipes.id,
       title: recipes.title,
-      createdAt: recipes.createdAt,
+      createdAt: recipes.publishedAt,
       rating: sql`COALESCE(${scores.score}, 0)`,
       time: recipes.time,
     },
@@ -485,7 +485,7 @@ export const publicRecipeRouter = createTRPCRouter({
         return baseQuery.orderBy(inPickedOrder(recipes.id, input.recipeIds));
       }
 
-      const newest = desc(recipes.createdAt);
+      const newest = desc(recipes.publishedAt);
       const orderings: Record<typeof input.mode, SQL[]> = {
         most_recent: [newest],
         most_liked: [desc(sql`COALESCE(${scores.score}, 0)`), newest],
