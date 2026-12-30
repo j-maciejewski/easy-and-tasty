@@ -19,6 +19,7 @@ import { useRecipeSuggestions } from "@/hooks";
 import { TRPCReactProvider, useTRPC } from "@/trpc/react";
 import {
   getSearchPath,
+  MAX_SEARCH_LENGTH,
   MIN_SEARCH_LENGTH,
   SEARCH_SUGGESTIONS_LIMIT,
 } from "@/utils";
@@ -330,6 +331,7 @@ const SearchPanel = ({ handleClose }: CloseProps) => {
             spellCheck={false}
             aria-label="Search recipes"
             placeholder="Search recipes"
+            maxLength={MAX_SEARCH_LENGTH}
             value={query}
             onChange={(evt) => setQuery(evt.target.value)}
             className="bg-muted focus-visible:ring-primary/30 h-11 w-full rounded-xl pr-11 pl-10 text-base outline-none focus-visible:ring-[3px] [&::-webkit-search-cancel-button]:hidden"
