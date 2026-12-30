@@ -62,6 +62,11 @@ export const statusInput = z.enum(["published", "draft"]).optional();
 
 export const idInput = z.number().int().positive().max(INT32_MAX);
 
+/** Postgres rejects NUL characters, so they're swapped for one that no slug contains */
+export const slugInput = z
+  .string()
+  .transform((slug) => slug.replaceAll("\0", "\uFFFD"));
+
 export const idsInput = idInput.array().min(1).max(1000);
 
 export const inPickedOrder = (column: Column, ids: number[]) =>
@@ -303,7 +308,11 @@ const isPgTimestamp = (value: string) => {
 };
 
 const cursorSorts = {
-  title: { descending: false, type: sql`text`, isValid: () => true },
+  title: {
+    descending: false,
+    type: sql`text`,
+    isValid: (value: string) => !value.includes("\0"),
+  },
   createdAt: {
     descending: true,
     type: sql`timestamptz`,

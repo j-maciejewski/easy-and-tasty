@@ -453,6 +453,38 @@ test("article page renders and unknown paths show the 404 page", async ({
   ).toBeVisible();
 });
 
+test("malformed URLs and API inputs are refused instead of failing", async ({
+  request,
+}) => {
+  for (const path of ["", "/recipe", "/categories", "/cuisines", "/menus"]) {
+    const response = await request.get(`${path}/no-such-page%00`);
+    expect(response.status(), path).toBe(404);
+  }
+
+  const inputs: [string, unknown][] = [
+    [
+      "searchRecipes",
+      { query: "soup", cursor: { exact: true, rank: 1e300, id: 1 } },
+    ],
+    [
+      "searchRecipes",
+      { query: "soup", cursor: { exact: true, rank: 1, id: 1.5 } },
+    ],
+    ["getRecipesForSection", { mode: "specific", recipeIds: [99999999999] }],
+    [
+      "getInfiniteAllRecipes",
+      { sortBy: "title", cursor: { value: "\0", id: 1 } },
+    ],
+    ["getRecipesPublishedSince", "0000-01-01T00:00:00Z"],
+  ];
+  for (const [procedure, json] of inputs) {
+    const response = await request.get(
+      `/api/trpc/public.recipe.${procedure}?input=${encodeURIComponent(JSON.stringify({ json }))}`,
+    );
+    expect(response.status(), procedure).toBe(400);
+  }
+});
+
 test("ingredient pages list main ingredients, and thin ones aren't indexed", async ({
   page,
 }) => {

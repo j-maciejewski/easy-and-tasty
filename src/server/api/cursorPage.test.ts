@@ -35,6 +35,7 @@ describe("cursorPage", () => {
 
   it("takes any text when sorting by title", () => {
     expect(() => page("Żurek", "title")).not.toThrow();
+    expect(() => page("\0", "title")).toThrow("Invalid cursor");
   });
 
   const numericPage = (sortBy: "rating" | "time", value: string) =>

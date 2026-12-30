@@ -1,7 +1,10 @@
 import { and, asc, desc, eq, exists, isNotNull } from "drizzle-orm";
-import { z } from "zod";
 
-import { recipeCardColumns, subqueryRatings } from "@/server/api/helpers";
+import {
+  recipeCardColumns,
+  slugInput,
+  subqueryRatings,
+} from "@/server/api/helpers";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { menu_recipes, menus, recipes } from "@/server/db/schema";
 
@@ -40,7 +43,7 @@ export const publicMenuRouter = createTRPCRouter({
   ),
 
   getMenuBySlug: publicProcedure
-    .input(z.string())
+    .input(slugInput)
     .query(async ({ ctx, input: slug }) => {
       const menu = await ctx.db.query.menus.findFirst({
         where: and(eq(menus.slug, slug), isNotNull(menus.publishedAt)),
