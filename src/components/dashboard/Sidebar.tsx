@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { FC } from "react";
 
 import { Logo } from "@/components/app";
@@ -41,6 +40,7 @@ import {
   Sidebar as SidebarWrapper,
 } from "@/components/ui";
 import { Path } from "@/config/paths";
+import { useRole } from "@/context";
 import { isAdmin } from "@/lib/roles";
 
 import { LinkSpinner } from "./LinkSpinner";
@@ -148,7 +148,7 @@ const isItemActive = (pathname: string, { url, exact }: SidebarItem) =>
 
 export const Sidebar = () => {
   const pathname = usePathname();
-  const hasAdminAccess = isAdmin(useSession().data?.user.role);
+  const hasAdminAccess = isAdmin(useRole());
 
   return (
     <SidebarWrapper>

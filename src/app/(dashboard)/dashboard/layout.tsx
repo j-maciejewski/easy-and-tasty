@@ -10,8 +10,8 @@ import { APP_NAME } from "@/constants";
 import {
   CategoriesProvider,
   CuisinesProvider,
-  NextAuthProvider,
   PaginationProvider,
+  RoleProvider,
 } from "@/context";
 import { env } from "@/env";
 import { authOptions } from "@/lib/auth";
@@ -44,7 +44,7 @@ export default async function ({ children }: React.PropsWithChildren) {
   const cuisines = api.authorized.cuisine.getCuisines();
 
   return (
-    <NextAuthProvider session={session}>
+    <RoleProvider value={session.user.role}>
       <SidebarProvider>
         <div className="flex h-svh w-full overflow-hidden">
           <Sidebar />
@@ -64,6 +64,6 @@ export default async function ({ children }: React.PropsWithChildren) {
         </div>
         <Toaster richColors />
       </SidebarProvider>
-    </NextAuthProvider>
+    </RoleProvider>
   );
 }

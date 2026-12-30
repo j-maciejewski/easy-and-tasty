@@ -3,7 +3,6 @@
 import { Copy, ExternalLink, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 import {
@@ -18,6 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui";
+import { useRole } from "@/context";
 import { isAdmin } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +71,7 @@ export const MediaDetailsSheet = ({
     }
   };
 
-  const hasAdminAccess = isAdmin(useSession().data?.user.role);
+  const hasAdminAccess = isAdmin(useRole());
   const isUsed = !!item?.usages.length;
 
   return (

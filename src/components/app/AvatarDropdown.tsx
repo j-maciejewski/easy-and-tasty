@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Session } from "next-auth";
-import { signOut } from "next-auth/react";
 
 import {
   Avatar,
@@ -22,7 +21,7 @@ import {
 } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { DEFAULT_AVATAR } from "@/constants";
-import { clearOfflinePages } from "@/lib/pwa";
+import { signOut } from "@/lib/signOut";
 
 const itemClassName =
   "focus:bg-muted focus:text-foreground gap-3 rounded-xl px-3 py-2.5 font-medium";
@@ -87,10 +86,7 @@ export const AvatarDropdown = ({ user }: { user: Session["user"] }) => {
         <DropdownMenuItem
           variant="destructive"
           className={itemClassName}
-          onClick={async () => {
-            await clearOfflinePages();
-            await signOut();
-          }}
+          onClick={() => signOut()}
         >
           <LogOut />
           Log out

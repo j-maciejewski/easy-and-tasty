@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronsUpDown, ExternalLink, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
-import { signOut } from "next-auth/react";
 
 import {
   Avatar,
@@ -22,7 +21,7 @@ import {
 } from "@/components/ui";
 import { Path } from "@/config/paths";
 import { DEFAULT_AVATAR } from "@/constants";
-import { clearOfflinePages } from "@/lib/pwa";
+import { signOut } from "@/lib/signOut";
 import { useTRPC } from "@/trpc/react";
 
 export const NavUser = () => {
@@ -105,10 +104,7 @@ export const NavUser = () => {
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="cursor-pointer"
-              onClick={async () => {
-                await clearOfflinePages();
-                await signOut({ callbackUrl: Path.LOGIN });
-              }}
+              onClick={() => signOut(Path.LOGIN)}
             >
               <LogOut />
               Log out
