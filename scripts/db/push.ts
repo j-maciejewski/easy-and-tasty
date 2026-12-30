@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 
-import { createExtensions, localDatabaseUrl } from "./local";
+import { createSearchSupport, localDatabaseUrl } from "./local";
 
 localDatabaseUrl();
-await createExtensions();
+await createSearchSupport();
 
 const push = spawnSync(
   "bunx",

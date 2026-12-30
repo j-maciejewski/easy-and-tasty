@@ -92,12 +92,13 @@ export const recipes = createTable(
     updatedAt: timestamp("updatedAt", { withTimezone: true }),
     publishedAt: timestamp("publishedAt", { withTimezone: true }),
     // Kept in sync by Postgres. The weights rank a title hit above a
-    // description hit above a match buried in the method. Migration 0018 also
-    // sets STORAGE MAIN (drizzle can't express it): out-of-line TOAST vectors
+    // description hit above a match buried in the method. english_unaccent
+    // (migration 0057) is english without accents, so "zurek" finds "Żurek".
+    // The migration also sets STORAGE MAIN (drizzle can't express it): out-of-line TOAST vectors
     // made every match a TOAST lookup and hid that cost from the planner.
     searchVector: tsvector("search_vector").generatedAlwaysAs(
       (): SQL =>
-        sql`setweight(to_tsvector('english', ${recipes.title}), 'A') || setweight(to_tsvector('english', ${recipes.description}), 'B') || setweight(to_tsvector('english', ${recipes.content}), 'C')`,
+        sql`setweight(to_tsvector('english_unaccent', ${recipes.title}), 'A') || setweight(to_tsvector('english_unaccent', ${recipes.description}), 'B') || setweight(to_tsvector('english_unaccent', ${recipes.content}), 'C')`,
     ),
   },
   (recipe) => [

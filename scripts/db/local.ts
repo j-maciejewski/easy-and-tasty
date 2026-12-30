@@ -20,12 +20,19 @@ export const localDatabaseUrl = () => {
   return url;
 };
 
-// drizzle-kit push doesn't create extensions, and the schema's trigram indexes
-// need pg_trgm (production gets it from the migration that added them).
-export const createExtensions = async () => {
+// drizzle-kit push doesn't create extensions or search configurations, and the schema's
+// indexes and search vector need them (production gets them from migrations 0022 and 0057).
+export const createSearchSupport = async () => {
   const { conn } = connectLocal();
   try {
     await conn`create extension if not exists pg_trgm`;
+    await conn`create extension if not exists unaccent`;
+    const [existing] =
+      await conn`select 1 from pg_ts_config where cfgname = 'english_unaccent'`;
+    if (!existing) {
+      await conn`create text search configuration english_unaccent (copy = english)`;
+      await conn`alter text search configuration english_unaccent alter mapping for hword, hword_part, word with unaccent, english_stem`;
+    }
   } finally {
     await conn.end();
   }

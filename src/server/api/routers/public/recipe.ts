@@ -282,9 +282,9 @@ const searchRecipesInput = recipeFiltersInput.extend({
 // name rather than repeated in every clause. `match` ORs them so the filter
 // reads each recipe's vector once and is answered by a single GIN scan.
 const getSearchMatch = ({ text, prefix }: ParsedSearchQuery) => {
-  const exact = sql`websearch_to_tsquery('english', ${text})`;
+  const exact = sql`websearch_to_tsquery('english_unaccent', ${text})`;
   const terms = prefix
-    ? sql`(SELECT q.exact, q.exact || q.prefix AS match, q.prefix FROM (SELECT ${exact} AS exact, to_tsquery('english', ${prefix}) AS prefix) AS q) AS search_terms`
+    ? sql`(SELECT q.exact, q.exact || q.prefix AS match, q.prefix FROM (SELECT ${exact} AS exact, to_tsquery('english_unaccent', ${prefix}) AS prefix) AS q) AS search_terms`
     : sql`(SELECT ${exact} AS exact, ${exact} AS match, ${exact} AS prefix) AS search_terms`;
   const isExact = sql<boolean>`(${recipes.searchVector} @@ search_terms.exact)`;
 
